@@ -1,0 +1,2 @@
+# Python 3.11, separate venv (.venv-garak): garak needs openai<3 and transformers<5.20, which clash with PyRIT and the app
+garak==0.17.1

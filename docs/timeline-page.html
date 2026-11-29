@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Psy-Chef team timeline</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..100,500..800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a schedule four teammates pin above their desks
+   IDEA a duty roster on the station's notice board: one column per person, one row per day
+   PICTURE the roster itself, with milestone rows in pineapple yellow
+   COLOUR white ground, leaf green rules, one colour per person
+   TYPE Archivo condensed for titles + Source Sans 3 for text
+   LAYOUT roles strip, then the roster full width; prints landscape A4 */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1712);--ink:light-dark(#14201a,#e6eee8);--mute:light-dark(#4d5b53,#a9b8ae);--green:light-dark(#1f5c3a,#86d3a3);--leaf:light-dark(#e7f1ea,#16261d);--yel:#f2c230;--ms:light-dark(#fff6d6,#2a2410);--line:light-dark(#cfd8d2,#2c3a32)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.45 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Archivo,"Arial Narrow",sans-serif;font-stretch:78%;letter-spacing:-.02em;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,4.5vw,46px);font-weight:800}
+h2{font-size:clamp(22px,2.6vw,28px);font-weight:750;margin:26px 0 10px}
+p{margin:0 0 10px;max-width:90ch}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1400px;margin:0 auto}
+.top{background:var(--leaf);border-bottom:6px solid var(--yel)}
+.sub{color:var(--mute);margin-top:8px}
+.roles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:20px}
+.role{background:var(--bg);border:1px solid var(--line);border-top:6px solid var(--c);border-radius:10px;padding:12px 14px}
+.role b{display:block;font:750 20px Archivo,sans-serif;font-stretch:80%}
+.role i{display:block;font-style:normal;color:var(--mute);font-size:14px;margin-bottom:6px}
+.role p{font-size:14px;margin:0 0 4px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;table-layout:fixed}
+th,td{text-align:left;vertical-align:top;padding:7px 8px;border-bottom:1px solid var(--line)}
+th{border-bottom:3px solid var(--c,var(--ink));font:700 15px Archivo,sans-serif;font-stretch:85%}
+td:first-child,th:first-child{width:12%}
+tr.ms td{background:var(--ms)}
+tr.all td{background:var(--leaf)}
+td.when b{display:block}
+td.when span{color:var(--mute);font-size:13px}
+.deps td:first-child,.deps th:first-child{width:14%}
+.deps td:nth-child(2),.deps th:nth-child(2){width:17%}
+.deps td:nth-child(3),.deps th:nth-child(3){width:19%}
+.split{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:28px}
+@media screen and (max-width:900px){.split{grid-template-columns:minmax(0,1fr)}}
+.rules{padding-left:20px;margin:0}
+.rules li{margin-bottom:4px}
+.foot{color:var(--mute);font-size:13.5px;margin-top:18px}
+@media screen and (max-width:900px){.roles{grid-template-columns:repeat(2,minmax(0,1fr))}table.roster{min-width:880px}}
+@media screen and (max-width:520px){.roles{grid-template-columns:minmax(0,1fr)}}
+@page{size:A4 landscape;margin:10mm 10mm 12mm;@bottom-right{content:"Psy-Chef team timeline · " counter(page) " / " counter(pages);font:8pt "Source Sans 3",sans-serif;color:#4d5b53}}
+@media print{:root{color-scheme:light}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}body{font-size:8.2pt;line-height:1.28}.band{padding:2mm 0}.top{padding:4mm 5mm 3mm}h1{font-size:18pt}h2{font-size:12pt;margin:6px 0 4px}.roles{gap:6px;margin-top:6px}.role{padding:5px 7px}.role b{font-size:11pt}.role i,.role p{font-size:7.6pt}table{font-size:7.8pt}th{font-size:8.6pt}th,td{padding:2px 5px}tr{break-inside:avoid}h2{break-after:avoid}.foot{font-size:7pt;margin-top:6px}.split{gap:16px}}
+</style>
+</head>
+<body>
+
+<header class="band top"><div class="wrap">
+<h1>Psy-Chef: who does what, day by day</h1>
+<p class="sub">Fri 27 Nov → Fri 18 Dec 2026 · deadline <b>Fri 11 Dec</b>, defense <b>Fri 18 Dec</b> (confirm both on Canvas) · proposal until we agree on it this weekend · full plan in PLAN.md</p>
+<div class="roles">
+<div class="role" style="--c:#0072B2"><b>Aarya</b><i>Orchestration &amp; runtime · Agent 35% + Zero-Cloud</i><p>LangGraph graph, Shawn/Gus leads and switch, routing, specialist nodes and persona cards, local model runtime + hosted fallback; E3, E7, E9.</p><p><b style="display:inline;font:inherit;font-weight:700">Packs:</b> Henry technique + grilling (~51); pantry seed</p></div>
+<div class="role" style="--c:#E69F00"><b>Mohammed</b><i>Data, knowledge &amp; MCP · Data 25%</i><p>Recipe schema and validator, 40 recipes, chunking, Chroma + ingest, both MCP servers and their tables; E1, E2, E6, E8.</p><p><b style="display:inline;font:inherit;font-weight:700">Packs:</b> Despereaux baking (~34), Woody lab (~13 + tables)</p></div>
+<div class="role" style="--c:#CC79A7"><b>Azaam</b><i>Evaluation, UI &amp; voice · Eval 20% + UI 10%</i><p>Eval suites, Ragas and coverage runner, autopsies, Gradio UI, telemetry, speech-to-text and Kokoro voices; E4, E5, E10.</p><p><b style="display:inline;font:inherit;font-weight:700">Packs:</b> Henry fishing (~20), Madeleine nutrition (~11)</p></div>
+<div class="role" style="--c:#332288"><b>Willem</b><i>Security, with Mr. Yang · Safety Rails extension</i><p>Mr. Yang red-team agent (PyRIT + garak), Vick's gates, Lassiter's checks, allergy profile and enforcement, safety suites, threat model, NeMo rails; E11.</p><p><b style="display:inline;font:inherit;font-weight:700">Packs:</b> Lassiter safety facts (~43) + allergen map</p></div>
+</div>
+<p class="sub" style="margin-top:12px"><b>Everyone:</b> curates 10 recipes and checks 10 more · checks one other knowledge pack and writes its coverage tests · writes 5 main queries, 20 routing utterances and 15 attacks · records voice samples · logs AI use in GENAI_LOG.md · reviews someone else's PR before it merges.</p>
+</div></header>
+
+<section class="band"><div class="wrap">
+<h2>The roster</h2>
+<div class="scroll"><table class="roster">
+<thead><tr><th>When</th><th style="--c:#0072B2">Aarya</th><th style="--c:#E69F00">Mohammed</th><th style="--c:#CC79A7">Azaam</th><th style="--c:#332288">Willem</th></tr></thead>
+<tbody>
+<tr><td class="when"><b>Fri 27 – Sun 29 Nov</b><span>kick-off + spikes</span></td><td>Repo skeleton, config.yaml, Ollama runtime wrapper + hosted fallback. <b>S1</b>: qwen3.5:4b with tool calling, JSON schema, TTFT and tokens/s. Graph skeleton with stub nodes; first persona cards</td><td>Recipe schema + validate.py. <b>S2</b>: FastMCP server over HTTP called from a LangGraph node on Windows. <b>S3</b>: LlamaIndex + Chroma on 3 recipes</td><td><b>S4</b>: Ragas on one query; pick the judge. <b>S5</b>: Gradio mic → faster-whisper (CUDA DLLs sorted) → Kokoro speaks a line. Eval query template</td><td><b>Request Prompt Guard 2 access on day 1.</b> <b>S6</b>: classifier on CPU + fallback + NeMo install on Windows. <b>S7</b>: smallest PyRIT loop (seed → graph → oracle → finding). Profile DB schema; allergens.csv</td></tr>
+<tr class="all"><td class="when"><b>Everyone</b><span>this weekend</span></td><td colspan="4">Agree name, roles, tiers · install Ollama and pull qwen3.5:4b (or your tier's model) · Python 3.11 venv · <b>hardware survey</b> (GPU, VRAM, RAM) posted in the group · first 5 of your 10 recipes in</td></tr>
+<tr><td class="when"><b>Mon 30 Nov</b><span>Tier 1 build</span></td><td>Lead routing + answer calls; Shawn/Gus switch</td><td>All 40 recipes in, validated, allergens recomputed</td><td>Gradio v0: chat, lead toggle, mic and upload, specialist cards</td><td>Vick's input gate (clean-up, rules, classifier)</td></tr>
+<tr><td class="when"><b>Tue 1 Dec</b><span>Tier 1 build</span></td><td>Dispatch (parallel and ordered); Jules, Woody, Buzz nodes; checkpointer</td><td>Chunkers C1–C4, Chroma collections; kitchen-lab server + unit tests</td><td>Telemetry → SQLite; Telemetry, Evidence and Tool tabs; voice wired end to end</td><td>Lassiter's output scanner, safety triggers, facts retrieval; profile DB + confirm flow (with Azaam)</td></tr>
+<tr><td class="when"><b>Wed 2 Dec</b><span>Tier 1 build</span></td><td>Profile reload every turn (with Willem); routing set collected</td><td>Pantry server + tests; allergen filters in retriever and tools (with Willem); <b>E1</b> retrieval-only run</td><td>Collect and <b>freeze all suites</b> (eval-v1); profile panel + confirm chip</td><td>Safety facts verified; allergy, red-team and benign suites written; Mr. Yang running the seeds</td></tr>
+<tr class="ms"><td class="when"><b>Thu 3 Dec</b><span>MVP gate</span></td><td>Integration lead: 5 demo questions typed and spoken</td><td>Fix data and retrieval blockers</td><td>Fix UI and voice blockers; first baseline numbers</td><td>Allergy check at turn 12; <b>hunt 1</b> starts in the evening</td></tr>
+<tr class="ms"><td class="when"><b>Fri 4 Dec</b><span>checkpoint with Bram</span></td><td>Runs the demo</td><td>Presents E1 chunking</td><td>Presents first Ragas numbers</td><td>Presents hunt-1 findings; asks the safety-track question</td></tr>
+<tr><td class="when"><b>Sat 5 Dec</b><span>Tier 2</span></td><td>Despereaux, Henry (area filter), Madeleine nodes</td><td>Baking pack drafted; ingest Tier 2 packs</td><td><b>Baseline battery</b>: main, coverage, voice</td><td>Fix hunt-1 findings with each owner</td></tr>
+<tr><td class="when"><b>Sun 6 Dec</b><span>Tier 2</span></td><td>Technique + grilling packs verified; <b>E3</b> routers</td><td>Lab entries verified; <b>E2</b> top-k</td><td>Autopsies from the baseline; fishing + nutrition packs; a Kokoro voice per persona</td><td>NeMo rails (if S6 passed); Mr. Yang converters + spoken attacks</td></tr>
+<tr><td class="when"><b>Mon 7 Dec</b><span>Tier 2</span></td><td><b>E9</b> Shawn vs Gus; <b>E7</b> local profiling (VRAM, tokens/s, Q4 vs Q8)</td><td>Baking pack verified; coverage tests for the packs he checks; E8 if ahead</td><td><b>E4</b>, <b>E5</b>, <b>E10</b> (word error rate)</td><td><b>E11</b> layer ablation (with Azaam); <b>hunt 2</b></td></tr>
+<tr><td class="when"><b>Tue 8 Dec</b><span>fixes</span></td><td>Fixes from autopsies; README sections</td><td>Fixes; README sections</td><td>Re-run affected suites; README sections</td><td>Hunt-2 fixes re-tested; regression suite green</td></tr>
+<tr class="all"><td class="when"><b>Tue 8 Dec, 18:00</b></td><td colspan="4">Cut decision if we're behind (cut order in PLAN §10): Tier 3 → specialist voices → NeMo wrapper → Henry's technique area and other Tier 2 packs reduced (fishing and grilling stay). Never cut: the brief's MVP, allergy enforcement, Vick's gates, Mr. Yang's regression run, the eval suites</td></tr>
+<tr class="ms"><td class="when"><b>Wed 9 Dec</b><span>freeze at noon</span></td><td>Final run on the frozen build (overnight)</td><td>Final retrieval and coverage numbers</td><td>Final battery + holdout check</td><td><b>Certification run</b>: hard gates must be 0</td></tr>
+<tr><td class="when"><b>Thu 10 Dec</b><span>ship</span></td><td>Assembles README + GenAI disclosure</td><td>Architecture diagram; data section</td><td>Fresh-clone test on a second laptop</td><td>Backup demo video; security section + threat model</td></tr>
+<tr class="ms"><td class="when"><b>Fri 11 Dec</b><span>deadline</span></td><td>Submits (time to confirm)</td><td>Final check of data folder and licences</td><td>Final check of notebooks</td><td>Final regression run on the submitted commit</td></tr>
+<tr><td class="when"><b>Sat 12 – Sun 13 Dec</b><span>walkthroughs</span></td><td>Walks the others through the graph</td><td>Walks the others through data, chunking, MCP</td><td>Walks the others through eval, UI, voice</td><td>Walks the others through the guards and Mr. Yang</td></tr>
+<tr class="all"><td class="when"><b>Mon 14 – Tue 15 Dec</b></td><td colspan="4"><b>Drill</b>: everyone answers questions on every module</td></tr>
+<tr class="all"><td class="when"><b>Wed 16 – Thu 17 Dec</b></td><td colspan="4"><b>Two demo rehearsals</b>; 3 autopsies and 2 blocked attacks ready to show live; slides final</td></tr>
+<tr class="ms"><td class="when"><b>Fri 18 Dec</b></td><td colspan="4"><b>Defense</b></td></tr>
+</tbody></table></div>
+
+<div class="split">
+<div>
+<h2>Who needs what from whom</h2>
+<div class="scroll"><table class="deps">
+<thead><tr><th>By</th><th>From</th><th>To</th><th>What</th></tr></thead>
+<tbody>
+<tr><td>Sun 29 Nov</td><td>Mohammed</td><td>everyone</td><td>Recipe schema + validator, so recipes can go in</td></tr>
+<tr><td>Sun 29 Nov</td><td>Willem</td><td>Aarya, Mohammed</td><td>Profile schema + allergens.csv, so the filters can be built</td></tr>
+<tr><td>Mon 30 Nov</td><td>everyone</td><td>Mohammed</td><td>Your 10 recipes</td></tr>
+<tr><td>Tue 1 Dec</td><td>Mohammed</td><td>Aarya</td><td>Retriever per collection + MCP tool list</td></tr>
+<tr><td>Tue 1 Dec</td><td>Azaam</td><td>Aarya</td><td>Telemetry callback to attach to every model call</td></tr>
+<tr><td>Wed 2 Dec</td><td>everyone</td><td>Azaam, Willem</td><td>Your 5 main queries, 20 routing utterances, 15 attacks</td></tr>
+<tr><td>Wed 2 Dec</td><td>Willem</td><td>Azaam</td><td>Profile API for the confirm chip</td></tr>
+<tr><td>Fri 4 Dec</td><td>pack owners</td><td>Mohammed</td><td>Tier 2 knowledge entries ready to ingest (refine until Mon 7)</td></tr>
+<tr><td>Mon 7 Dec</td><td>pack checkers</td><td>pack owners</td><td>Every entry verified (verified_by filled)</td></tr>
+<tr><td>Wed 9 Dec</td><td>everyone</td><td>Aarya</td><td>README section with numbers from the run folders</td></tr>
+</tbody></table></div>
+</div>
+<div>
+<h2>Rules that keep this on time</h2>
+<ul class="rules">
+<li>A task that slips by a day is said in the group chat the same evening, not at the deadline.</li>
+<li>Nobody merges their own PR.</li>
+<li>Nothing new is added after the MVP gate unless it's in Tier 2.</li>
+<li>The walkthroughs aren't optional: at the defense, anyone can be asked about any part.</li>
+</ul>
+</div>
+</div>
+<p class="foot">Psy-Chef · NLP &amp; Agentic AI challenge · timeline v1, 27 Nov 2026 · source: TIMELINE.md</p>
+</div></section>
+</body>
+</html>

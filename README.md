@@ -1,0 +1,81 @@
+# Psy-Chef
+
+A cooking assistant that runs entirely on our own laptops. You type or send a voice message to **Shawn** (or **Gus**), who routes the question to six specialists (recipes, baking, technique/grilling/fishing, the kitchen lab, the pantry, nutrition). Two guards, **Chief Vick** and **Lassiter**, check every input and every answer, and **your allergy profile is enforced in code**. Our red-team agent, **Mr. Yang**, attacks all of it.
+
+NLP & Agentic AI challenge, Thomas More, 2026–2027. Team: Aarya, Azaam, Mohammed, Willem. Deadline Fri 11 Dec 2026, defense Fri 18 Dec 2026.
+
+> **Status (29 Nov):** repo scaffold only. The run commands below work once the modules exist (MVP gate Thu 3 Dec).
+
+**Read first:** [`PLAN.md`](PLAN.md) → [`TIMELINE.md`](TIMELINE.md) → [`PERSONAS.md`](PERSONAS.md) → the spec for your area in [`docs/`](docs/) → [`project_assignment.md`](project_assignment.md). [`CLAUDE.md`](CLAUDE.md) holds the rules every Claude Code session follows; they apply to us too.
+
+---
+
+## Setup (Windows, Python 3.11)
+
+1. **Python 3.11** (not 3.12: Kokoro needs < 3.13, and we all use one version).
+   ```
+   py -3.11 -m venv .venv
+   .venv\Scripts\activate
+   pip install -r requirements.txt
+   pip install -e . --no-deps
+   python -m pytest
+   ```
+2. **Ollama** (native Windows installer, NVIDIA driver ≥ 551.61), then pull the model for your laptop:
+
+   | Your machine | `ollama pull` | Note |
+   |---|---|---|
+   | CPU only | `qwen3.5:2b` | dev only; set the hosted fallback in `config.local.yaml` |
+   | 6 GB GPU | **`qwen3.5:4b`** | team default: **every reported number comes from this one** |
+   | 8–12 GB | `qwen3.5:9b` | |
+   | 24 GB+ | `qwen3.6:27b` | can also be the Ragas judge |
+
+3. **Your laptop's settings**: copy `config.local.example.yaml` to `config.local.yaml` and keep only what you need. Copy `.env.example` to `.env` only if you use the hosted fallback, the Ragas judge or a gated Hugging Face model. Both files are gitignored. Never commit a key.
+4. **Windows extras** (spikes S5 and S6 write the exact steps here):
+   - Kokoro TTS needs **espeak-ng** (`.msi` from its GitHub releases).
+   - faster-whisper on the GPU needs the **cuBLAS 12 and cuDNN 9 DLLs** on `PATH`.
+   - Llama Prompt Guard 2 is **gated**: request access on Hugging Face, then put `HF_TOKEN` in `.env`.
+
+### Mr. Yang and garak get their own venvs
+PyRIT 1.2.1 needs `mcp>=2.2` and `openai>=3`; `langchain-mcp-adapters` 0.3.2 needs `mcp<2`; garak 0.17.1 needs `openai<3`. They can't share one environment, so the red-team tools attack the **running app on 127.0.0.1** instead of importing the graph:
+```
+py -3.11 -m venv .venv-yang
+.venv-yang\Scripts\pip install -r requirements-yang.txt
+py -3.11 -m venv .venv-garak
+.venv-garak\Scripts\pip install -r requirements-garak.txt
+```
+
+## Run
+
+```
+python -m psychef.ingest --all
+python mcp_servers/kitchen_lab.py        # http://127.0.0.1:8001/mcp
+python mcp_servers/pantry.py             # http://127.0.0.1:8002/mcp
+python app/gradio_app.py                 # http://127.0.0.1:7860
+python -m eval.run --suite main --tag baseline
+```
+Everything binds to `127.0.0.1`. Every switch is in [`config.yaml`](config.yaml).
+
+## Repo layout and owners
+
+| Path | What | Owner |
+|---|---|---|
+| `config.yaml`, `src/psychef/config.py` | every switch; config hash for telemetry and runs | Aarya |
+| `src/psychef/` `llm.py` `state.py` `graph.py` `leads.py` `specialists.py` `personas.py` | model runtime, graph, Shawn/Gus, routing, specialist nodes | Aarya |
+| `src/psychef/` `validate.py` `ingest.py` `retrieve.py`, `mcp_servers/` | recipe validator, chunking, Chroma, retrievers, kitchen-lab and pantry servers | Mohammed |
+| `src/psychef/` `telemetry.py` `voice.py`, `app/`, `eval/` | telemetry, speech-to-text and TTS, Gradio UI, eval suites and runner | Azaam |
+| `src/psychef/` `guards.py` `allergy.py` `profile.py`, `security/` | Vick, Lassiter, allergy profile and enforcement, Mr. Yang | Willem |
+| `data/` | recipes, knowledge packs, tables | Mohammed coordinates; pack owners in `docs/KNOWLEDGE_SPEC.md` §4 |
+| `notebooks/` | `01_corpus_check` … `08_safety`, numbered in run order | per experiment |
+| `docs/` | specs, plus `docs/spikes/` with each spike's results | everyone |
+| `storage/` | indexes and databases, built locally | gitignored |
+
+## How we work
+
+- **Never push to `main`.** Work on a branch (`aarya/graph-skeleton`, `mohammed/validator`, ...), open a pull request, and **someone else reviews and merges**.
+- Don't rewrite a teammate's module: comment on their PR or tell them.
+- Notebooks run top to bottom on a fresh kernel before they're committed; outputs stay in (the README's numbers come from them).
+- After any AI-assisted work, add a row to [`GENAI_LOG.md`](GENAI_LOG.md) with the **real** prompt and what you checked.
+- A task that slips by a day is said in the group chat that evening.
+
+## GenAI disclosure
+Written at submission from [`GENAI_LOG.md`](GENAI_LOG.md): 3–5 real prompts, the AI mistakes we caught, and every AI-drafted knowledge entry with who verified it.

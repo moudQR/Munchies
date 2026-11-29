@@ -1,0 +1,15 @@
+# Copy to config.local.yaml (gitignored) and keep only the lines your laptop needs; they override config.yaml.
+
+# 8-12 GB GPU: a bigger model for development (reported numbers still come from qwen3.5:4b)
+# models:
+#   lead_shawn: qwen3.5:9b
+#   lead_gus: qwen3.5:9b
+#   specialists: qwen3.5:9b
+
+# CPU only: small speech-to-text model, and the hosted fallback for real runs (needs GOOGLE_API_KEY in .env)
+# runtime:
+#   provider: google
+# voice:
+#   stt_model: small
+#   stt_device: cpu
+#   stt_compute_type: int8

@@ -1,0 +1,51 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv*/
+venv/
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Secrets and machine-specific settings (commit the .example files only)
+.env
+.env.*
+!.env.example
+config.local.yaml
+.claude/settings.local.json
+
+# Local databases, indexes, caches and run output that is not ours to share
+storage/
+eval/cache/
+eval/voice/
+*.db
+*.sqlite
+*.sqlite3
+
+# Audio never goes into git
+*.wav
+*.mp3
+*.m4a
+*.ogg
+*.webm
+*.flac
+
+# Model files
+models/
+*.gguf
+*.safetensors
+*.onnx
+*.pt
+*.pth
+*.bin
+
+# OS and editors
+.DS_Store
+Thumbs.db
+desktop.ini
+~$*
+.vscode/
+.idea/

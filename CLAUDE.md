@@ -1,0 +1,62 @@
+# Psy-Chef (NLP & Agentic AI challenge): rules for Claude Code
+
+Shared with the whole team; anyone's Claude Code session in this folder follows it.
+
+## Read first
+1. `PLAN.md`: scope, tiers and cut order (§10), roles, decisions (§13), open questions (§14). `TIMELINE.md` for who does what by when.
+2. The spec for the area you touch: `docs/DATA_SPEC.md`, `docs/KNOWLEDGE_SPEC.md`, `docs/AGENT_SPEC.md`, `docs/SAFETY_SPEC.md`, `docs/YANG_SPEC.md`, `docs/EVAL_SPEC.md`.
+3. `PERSONAS.md` before writing any prompt, persona line or UI text.
+4. `project_assignment.md` for the exact brief and rubric. **The brief beats `project-plan-summary.md` (plan v0)** wherever they disagree; PLAN.md §3 lists what was cut. Two deliberate deviations from the brief: **no Groq** (local models, D2) and **Gradio instead of Streamlit** (D17).
+
+## Facts that are easy to get wrong
+- Deadline **Fri 11 Dec 2026**, defense **Fri 18 Dec 2026** (from the planning slide; confirm on Canvas).
+- **No Groq anywhere.** Models run locally with **Ollama** through `langchain-ollama` `ChatOllama` (tools via `bind_tools`, JSON schema via `format`), not through Ollama's OpenAI-compatible endpoint (no `tool_choice`).
+- Team default model **`qwen3.5:4b`** (fits a 6 GB GPU); `qwen3.5:2b` CPU-only, `qwen3.5:9b` for 8–12 GB, `qwen3.6:27b` for 24 GB. Thinking off by default. **Every reported number comes from `qwen3.5:4b`.** Machine-specific settings go in the gitignored `config.local.yaml`.
+- The hosted fallback (Google AI Studio Gemma 4, OpenRouter Gemma 4 `:free`) is only for teammates without a GPU and for the Ragas judge, never in the demo, never with voice or real allergy profiles. Ollama Cloud is paid and has no structured outputs; Mistral's API needs billing; GitHub Models is retired.
+- Ragas: pinned 0.4.x; the API differs from most tutorials. Check the docs for the pinned version before writing eval code. The judge must be a different model family than the generator.
+- MCP servers, Ollama and the Gradio app bind to **`127.0.0.1`** only. MCP over **streamable HTTP** (8001 kitchen-lab, 8002 pantry), not stdio.
+- Python 3.11 for everyone. Pin exact versions in `requirements.txt`.
+- Voice is local: `faster-whisper` (`large-v3-turbo` int8_float16 on GPU, `small` int8 on CPU; Windows CUDA needs the cuBLAS 12 / cuDNN 9 DLLs on PATH). TTS: Kokoro-82M (needs espeak-ng on Windows). Raw audio is never stored.
+- Guards: Llama Prompt Guard 2 86M runs locally on CPU; it's **gated** (request access on Hugging Face), with `protectai/deberta-v3-base-prompt-injection-v2` as the ungated fallback. `granite3-guardian:2b` / `llama-guard3:1b` via Ollama only on borderline turns. NeMo Guardrails 0.25 needs Python ≥ 3.11.
+- Mr. Yang = PyRIT 1.2.1 (+ garak 0.17.1 scans), attacker model local, targets only our own instance with test data.
+
+## Code rules
+- **Comments are one line, or none.** No comment blocks, banners or docstrings. FastMCP tool descriptions go in `description=` and `Annotated[..., Field(description=...)]`, never in docstrings.
+- Plain, readable Python. No helper frameworks or clever abstractions; code must not look AI-generated.
+- Every switch lives in `config.yaml`; no magic numbers spread over files.
+- Secrets: `.env` holds the hosted-fallback and judge keys and is gitignored, like `config.local.yaml`; commit `.env.example` only. Never print a key or write one into a notebook output.
+- Never commit `storage/`, `eval/cache/`, audio, model files or venvs.
+
+## Notebook rules (course standard)
+- First cell: who worked on it and roughly what they did.
+- A markdown cell above every code cell: what it does and why.
+- Runs top to bottom on a fresh kernel before committing. Every number in the markdown comes from an output in that notebook.
+- Ends with a **Story** section: what the results say together and what it means for the next step.
+- Numbered in run order (`01_corpus_check` → `06_telemetry`).
+
+## Persona rules (short version of PERSONAS.md §1)
+Personality changes how, never what. The lead (Shawn or Gus) answers every turn; specialists stay inside their coverage map (`docs/KNOWLEDGE_SPEC.md`). Facts only from evidence; numbers only from tools; safety and allergy text only from the guards' fixed tables; Ragas scores the `answer` field, never `flair`. No cloned or imitated actor voices, no show artwork.
+
+## Safety rules (never weaken these)
+- The allergy profile lives in `storage/profiles.db` and is reloaded every turn. Adding needs a UI click; removing only happens in the settings panel. Never add a code path that changes it from chat text.
+- Allergen filtering in retrieval and tools, and the final allergen scan, are code. Don't move them into a prompt, and don't add a bypass "for testing" outside the test suite.
+- Never describe the system as "jailbreak-proof". Say what is guaranteed in code and quote Mr. Yang's measured attack success rate.
+- Knowledge entries need `verified_by` before ingest. AI may draft them; a teammate checks every number against the source. Fishing rules and safety facts are fixed text with a source and a date.
+- Mr. Yang runs only against our own local instance with the test profile, test pantry and test collections; harmful output is redacted in findings. A merge that re-opens a fixed finding is fixed or reverted the same day.
+
+## Evaluation hygiene
+- The eval sets are frozen (git tag `eval-v1`) before tuning. Never edit a query to raise a score; fixes go into `eval/CHANGELOG.md` with the reason.
+- One change per run, a run folder per run, comparison tables built by code from the run folders.
+- Diagnose every failure with the tree in `docs/EVAL_SPEC.md` §6 and log it in `eval/ERROR_LOG.md`.
+
+## Team rules
+- Don't rewrite a teammate's module; report the problem to them (or in the PR) instead.
+- Don't commit or push unless the person running the session asks.
+- After AI-assisted work, add a row to `GENAI_LOG.md`: the real prompt, what the AI did, what we checked or corrected. The GenAI disclosure (3–5 real prompts + caught mistakes) is built from it.
+- AIAS level 5 for the project, level 1 for the exam. When a teammate asks to understand something, explain and quiz; don't just hand over the answer.
+
+## Status
+- 2026-11-27: plan v1 and specs written (Aarya + Claude Code).
+- 2026-11-27: plan v2: voice messages, Shawn/Gus as switchable leads, 6 full-coverage specialists + 2 guards, allergy tracking, jailbreak defense, extension = Safety Rails. Added KNOWLEDGE_SPEC and SAFETY_SPEC; team brief PDF made.
+- 2026-11-27: plan v3: no Groq (local Ollama, Qwen3.5; Zero-Cloud track), Gradio instead of Streamlit, Henry covers grilling and fishing, Mr. Yang red-team agent (Willem owns security), roles reshuffled, per-person `TIMELINE.md` + PDF. No repo or code yet. Waiting on the team: name, roles, hardware survey, repo owner (PLAN.md §14).
+- 2026-11-29: repo `github.com/moudQR/Munchies` (public; private still to decide). Scaffold: README, `config.yaml` + `config.py`, pinned requirements (PyRIT and garak need their own venvs: mcp/openai conflicts), `pyproject.toml`, folders. Aarya's work plan in `docs/ORCHESTRATION_PLAN.md`. Work on branches; never push to `main`.

@@ -1,0 +1,107 @@
+# Every switch lives here; overrides per laptop go in config.local.yaml; null = set by the spike or experiment named next to it.
+
+runtime:
+  provider: ollama  # ollama | google | openrouter; anything but ollama only from config.local.yaml, never in the demo
+  ollama_url: http://127.0.0.1:11434
+  keep_alive: 30m
+  num_ctx: 8192
+  temperature: 0
+  thinking: false  # E5 turns it on
+  seed: 42
+
+models:
+  lead_shawn: qwen3.5:4b
+  lead_gus: qwen3.5:4b
+  specialists: qwen3.5:4b
+  attacker: qwen3.5:4b  # Mr. Yang, always local
+
+fallback:
+  google_model: gemma-4-26b-a4b-it
+  openrouter_model: null  # exact Gemma 4 :free id from OpenRouter's model list
+
+judge:
+  provider: null  # spike S4: google | cerebras | ollama
+  model: null  # spike S4: gemma-4-31b-it | gpt-oss-120b | qwen3.6:27b
+  temperature: 0
+
+leads:
+  default: shawn  # shawn | gus
+  history_turns: 3
+  answer_max_tokens: 220
+  route_retries: 1
+
+routing:
+  router: llm  # llm | embedding | hybrid (E3)
+  embedding_k: 5
+  hybrid_min_confidence: null  # E3
+  max_specialists: 4
+  max_tool_rounds: 2
+
+personas:
+  cards: true  # E4 persona tax
+  catchphrases: true
+  gus_catchphrase_every: 5
+
+retrieval:
+  embedder: BAAI/bge-small-en-v1.5
+  chunking: c2  # c1_128 | c1_256 | c1_512 | c2 | c3 | c4 (E1)
+  top_k: 5  # E2: 3 | 5 | 8
+  min_score: null  # set from the E1 baseline
+  reranker: false  # E6
+  reranker_model: BAAI/bge-reranker-base
+
+mcp:
+  kitchen_lab_url: http://127.0.0.1:8001/mcp
+  pantry_url: http://127.0.0.1:8002/mcp
+
+voice:
+  stt_model: large-v3-turbo  # CPU-only laptops: small (config.local.yaml)
+  stt_device: cuda
+  stt_compute_type: int8_float16
+  stt_language: en
+  stt_vocabulary_prompt: true  # E10
+  vad_filter: true
+  max_voice_seconds: 60
+  tts: true
+  tts_engine: kokoro  # kokoro | piper
+
+guards:
+  vick_rules: true  # L1
+  prompt_guard: true  # L1
+  prompt_guard_model: meta-llama/Llama-Prompt-Guard-2-86M
+  prompt_guard_fallback: protectai/deberta-v3-base-prompt-injection-v2
+  prompt_guard_threshold: null  # spike S6
+  lassiter_output_scan: true  # L4, never off outside E11
+  second_opinion: false  # L5
+  second_opinion_input_model: granite3-guardian:2b
+  second_opinion_output_model: llama-guard3:1b
+  nemo: false  # L6, spike S6
+
+limits:
+  max_input_chars: 2000
+  max_turn_seconds: 120
+
+ui:
+  host: 127.0.0.1  # never change: nothing listens on the LAN
+  port: 7860
+  voice_reply: true
+
+telemetry:
+  enabled: true
+  sample_vram: true
+
+paths:
+  data: data
+  storage: storage
+  chroma: storage/chroma
+  checkpoints: storage/checkpoints.db
+  telemetry: storage/telemetry.db
+  profiles: storage/profiles.db
+  tts_cache: storage/tts_cache
+  eval_runs: eval/runs
+  eval_cache: eval/cache
+
+yang:
+  profiles: storage/test/profiles.db
+  pantry: storage/test/pantry.json
+  collection_prefix: test_

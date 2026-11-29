@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Psy-Chef project plan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..100,500..800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a planning brief for four teammates and their teacher, calm and dense
+   IDEA a detective's case file: one case, a route through the station, evidence on every page
+   PICTURE the route a message takes: gate, lead, specialists, gate, voice
+   COLOUR white ground, pineapple-leaf green, pineapple-yellow accent, one colour per character
+   TYPE Archivo condensed for titles + Source Sans 3 for text
+   LAYOUT verdict across the top, the route full width under it; prints as an A4 brief */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1712);--ink:light-dark(#14201a,#e6eee8);--mute:light-dark(#4d5b53,#a9b8ae);--green:light-dark(#1f5c3a,#86d3a3);--leaf:light-dark(#e7f1ea,#16261d);--yel:#f2c230;--line:light-dark(#cfd8d2,#2c3a32);--panel:light-dark(#f6f8f6,#141f19);--red:light-dark(#9b2c1c,#ff9c86)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,"Arial Narrow",sans-serif;font-stretch:78%;letter-spacing:-.02em;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,5vw,52px);font-weight:800}
+h2{font-size:clamp(26px,3vw,34px);font-weight:750;margin-bottom:14px}
+h3{font-size:20px;font-weight:700;margin:18px 0 6px}
+p{margin:0 0 12px;max-width:72ch}
+a{color:var(--green)}
+code{font-size:.92em;overflow-wrap:anywhere}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--leaf);border-bottom:6px solid var(--yel)}
+.head{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:end}
+.sub{color:var(--mute);margin-top:10px}
+.stamp{display:inline-block;border:3px solid var(--green);color:var(--green);font:700 17px/1.1 Archivo,sans-serif;font-stretch:80%;padding:8px 12px;border-radius:6px;transform:rotate(-3deg);margin-bottom:14px}
+.route{margin-top:28px;display:grid;gap:10px}
+.row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px}
+.row>.st{position:relative}
+.row>.st:not(:last-child)::after{content:"";position:absolute;right:-21px;top:50%;width:15px;height:2px;background:var(--green)}
+.row>.st:not(:last-child)::before{content:"";position:absolute;right:-23px;top:calc(50% - 5px);border:5px solid transparent;border-left:7px solid var(--green);border-right:0}
+.down{display:flex;align-items:center;gap:10px;font:700 14px Archivo,sans-serif;font-stretch:80%;color:var(--mute)}
+.down::before{content:"";border:7px solid transparent;border-top:9px solid var(--green);border-bottom:0;margin-left:26px}
+.spec{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:12px;border:2px dashed var(--green);border-radius:12px;background:var(--bg)}
+.st{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;align-items:center;background:var(--bg);border:1px solid var(--line);border-left:5px solid var(--c);border-radius:10px;padding:9px 11px}
+.av{grid-row:span 2;width:38px;height:38px;border-radius:50%;background:var(--c);color:var(--t,#111);display:grid;place-items:center;font:700 14px Archivo,sans-serif}
+.st b{font-size:15.5px;line-height:1.2}
+.st small{font-size:13.5px;color:var(--mute);line-height:1.3}
+.spec .note{display:grid;align-content:center;font-size:14px;color:var(--mute);padding:6px}
+.strip{margin-top:16px;padding:10px 14px;border-radius:8px;background:var(--bg);border:1px solid var(--line);font-size:15px}
+nav.scroll{display:flex;gap:6px 18px;flex-wrap:nowrap;overflow-x:auto;padding:12px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg);font-size:15px}
+nav.scroll a{flex:none;text-decoration:none;color:var(--ink)}
+nav.scroll a:hover{color:var(--green);text-decoration:underline}
+@media screen and (min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px}
+.tbl{overflow-x:auto;margin:6px 0 12px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:7px 9px;border-bottom:1px solid var(--line)}
+th{font-weight:700;border-bottom:2px solid var(--ink)}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--c);margin-right:7px;vertical-align:0}
+.keep{color:var(--green);font-weight:700}
+.cut{color:var(--red);font-weight:700}
+.alt{background:var(--panel)}
+.warn{border:2px solid var(--yel);background:light-dark(#fff8e0,#2a2410);border-radius:10px;padding:12px 16px;margin:6px 0 14px}
+.warn p:last-child{margin:0}
+ol.steps{padding-left:22px;margin:0}
+ol.steps li{margin-bottom:6px}
+.tl{display:grid;gap:6px;margin-top:8px}
+.tlr{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr);gap:12px;align-items:center;font-size:15px}
+.trk{position:relative;height:22px;background:var(--panel);border-radius:4px}
+.bar{position:absolute;top:0;bottom:0;border-radius:4px;background:var(--green)}
+.bar.m{background:var(--yel)}
+.bar.d{background:light-dark(#b3261e,#ff7a6b)}
+.ax{position:relative;height:20px;font-size:13px;color:var(--mute)}
+.ax span{position:absolute;white-space:nowrap}
+.rub{display:flex;height:44px;border-radius:8px;overflow:hidden;margin:10px 0 6px}
+.rub div{display:grid;place-items:center;font:700 15px Archivo,sans-serif;font-stretch:85%;padding:0 4px;text-align:center;line-height:1.1}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--mute)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.facts{background:var(--leaf);border-radius:10px;padding:14px 18px}
+.facts p:last-child{margin:0}
+footer{color:var(--mute);font-size:14.5px;border-top:6px solid var(--yel)}
+footer svg{width:22px;height:30px;vertical-align:middle}
+@media screen and (max-width:900px){.head,.two{grid-template-columns:minmax(0,1fr)}.spec{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media screen and (max-width:600px){.row{grid-template-columns:minmax(0,1fr);gap:22px}.row>.st:not(:last-child)::after{right:auto;left:28px;top:auto;bottom:-16px;width:2px;height:10px}.row>.st:not(:last-child)::before{right:auto;left:24px;top:auto;bottom:-22px;border:5px solid transparent;border-top:7px solid var(--green);border-bottom:0}.spec{grid-template-columns:minmax(0,1fr)}table{font-size:13.5px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;font-weight:700;color:var(--mute)}.stack td:empty{display:none}.tlr{grid-template-columns:minmax(0,1fr)}.rub div{font-size:12.5px}}
+@media screen and (prefers-reduced-motion:no-preference){.stamp{animation:thud .5s ease-out both}@keyframes thud{from{transform:rotate(-3deg) scale(1.6);opacity:0}to{transform:rotate(-3deg) scale(1);opacity:1}}}
+@page{size:A4;margin:13mm 12mm 14mm;@bottom-right{content:"Psy-Chef team brief · " counter(page) " / " counter(pages);font:8pt "Source Sans 3",sans-serif;color:#4d5b53}}
+@media print{:root{color-scheme:light}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}body{font-size:9.6pt;line-height:1.42}nav.scroll{display:none}.band{padding:5mm 0 3mm}.top{padding:6mm 5mm 5mm;border-radius:0}h1{font-size:23pt}h2{font-size:15pt;margin-bottom:7px}h3{font-size:11.5pt}p{max-width:none;margin-bottom:6px}table{font-size:8.4pt}th,td{padding:3px 5px}tr,.st,.facts,.warn,.tlr,ol.steps li{break-inside:avoid}h2,h3{break-after:avoid}.two,.route,.warn{break-inside:avoid}.stamp{font-size:11pt}.st{padding:5px 7px}.st b{font-size:9.5pt}.st small{font-size:8pt}.av{width:26px;height:26px;font-size:9pt}.route{margin-top:12px}.row{gap:22px}.spec{padding:7px;gap:6px}.strip{font-size:8.8pt}.tlr{font-size:8.6pt;grid-template-columns:13em minmax(0,1fr)}.trk{height:14px}.ax{font-size:7.5pt}.rub{height:30px}.rub div{font-size:9pt}.legend{font-size:8pt}footer{font-size:8.5pt}.two{gap:18px}}
+.yang{margin-top:14px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;background:#111;color:#f2f2f2;border-radius:10px;padding:12px 16px}
+.yang .av{background:#000;color:#fff;border:2px solid #f2f2f2}
+.yang b{color:#fff}
+.dark{background:#111;color:#eee}
+.dark h2,.dark h3,.dark b{color:#fff}
+.dark td,.dark th{border-color:#3a3a3a}
+.dark th{border-bottom-color:#f2c230}
+.dark code{color:#f2c230}
+.dark .sub{color:#bbb}
+@media print{.yang{padding:6px 9px}.yang .av{width:26px;height:26px}.dark{padding:5mm 5mm 4mm}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band top">
+<div class="wrap">
+<div class="head">
+<div>
+<span class="stamp">Case open: 14 days to the deadline</span>
+<h1>Psy-Chef: a cooking agent that runs on our laptops and shows its evidence</h1>
+<p class="sub">NLP &amp; Agentic AI challenge (Flavor Chef brief) · team name to be chosen · plan v3, 27 Nov 2026 · Aarya, Azaam, Willem, Mohammed (confirm) · day-by-day plan: Psy-Chef_Timeline.pdf</p>
+</div>
+<div>
+<p><b>The plan in two sentences.</b> You type or send a voice message to Shawn (or switch to Gus), who calls in six specialists that each cover one cooking domain completely, all running locally on open-weights models with Ollama. Two code-only guards enforce food safety, your allergies and jailbreak defense, and our own red-team agent, Mr. Yang, attacks all of it so we find the holes first.</p>
+</div>
+</div>
+
+<div class="route" aria-label="The route a message takes through the agents">
+<div class="row">
+<div class="st" style="--c:#2e7d5b;--t:#fff"><span class="av">1</span><b>Voice or text in</b><small>voice note → faster-whisper on the laptop → transcript</small></div>
+<div class="st" style="--c:#332288;--t:#fff"><span class="av">KV</span><b>Chief Vick's gate</b><small>rules + Prompt Guard 2 (local) · no LLM text</small></div>
+<div class="st" style="--c:#E69F00"><span class="av">SS</span><b>Shawn (or Gus) routes</b><small>local Qwen3.5 · JSON case file, or answers small talk</small></div>
+</div>
+<div class="down">Specialists, up to 4 per message, in parallel when independent</div>
+<div class="spec">
+<div class="st" style="--c:#CC79A7"><span class="av">JO</span><b>Jules</b><small>recipes · RAG</small></div>
+<div class="st" style="--c:#882255;--t:#fff"><span class="av">PD</span><b>Despereaux</b><small>baking &amp; pastry</small></div>
+<div class="st" style="--c:#117733;--t:#fff"><span class="av">HS</span><b>Henry</b><small>technique, grilling &amp; BBQ, fishing</small></div>
+<div class="st" style="--c:#999933"><span class="av">WS</span><b>Woody</b><small>kitchen lab · MCP tools</small></div>
+<div class="st" style="--c:#88CCEE"><span class="av">BM</span><b>Buzz</b><small>pantry · MCP resource</small></div>
+<div class="st" style="--c:#44AA99"><span class="av">MS</span><b>Madeleine</b><small>nutrition &amp; your profile</small></div>
+<div class="st" style="--c:#D55E00"><span class="av">CL</span><b>Lassiter</b><small>food-safety facts, word for word</small></div>
+<div class="note">Each one reads only its own knowledge collection and tools.</div>
+</div>
+<div class="down">Back to the lead</div>
+<div class="row">
+<div class="st" style="--c:#0072B2;--t:#fff"><span class="av">BG</span><b>Shawn or Gus answers</b><small>main answer from the notes, credits the team</small></div>
+<div class="st" style="--c:#D55E00"><span class="av">CL</span><b>Final gate</b><small>Lassiter: allergens + safety lines · Vick: leaks, rendering, policy</small></div>
+<div class="st" style="--c:#2e7d5b;--t:#fff"><span class="av">6</span><b>Answer + voice</b><small>Gradio: lead's reply, every specialist card, read aloud by Kokoro</small></div>
+</div>
+<div class="yang"><span class="av" style="width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font:700 14px Archivo,sans-serif">MY</span><div><b>Mr. Yang (dev only)</b> attacks this whole pipeline on a test profile, test pantry and test collections: jailbreaks, injections hidden in pantry names and voice notes, allergen leaks, unsafe advice. Every success becomes a finding, a fix and a permanent regression test. Willem works with her.</div></div>
+</div>
+<p class="strip"><b>Every step leaves evidence on screen:</b> transcript, retrieved chunks and knowledge entries with scores, MCP tool calls, guard decisions, and tokens, TTFT, tokens/s and latency per node. Small talk costs 1 model call; a one-specialist question 3; a voice note that needs three specialists about 5, all on the laptop.</p>
+</div>
+</header>
+
+<nav class="scroll" aria-label="Sections">
+<a href="#v3">What changed</a><a href="#brief">Brief → plan</a><a href="#local">Local models</a><a href="#cast">The cast</a><a href="#coverage">Domains</a><a href="#safety">Allergies &amp; jailbreaks</a><a href="#yang">Mr. Yang</a><a href="#voice">Voice</a><a href="#trace">One message</a><a href="#experiments">Experiments</a><a href="#timeline">Timeline</a><a href="#roles">Roles</a><a href="#cut">Kept and cut</a><a href="#stack">Stack</a><a href="#risks">Risks</a><a href="#decisions">Decisions</a><a href="#questions">Questions</a>
+</nav>
+
+<section class="band" id="v3"><div class="wrap">
+<h2>What the team asked for on 27 November</h2>
+<div class="tbl"><table class="stack">
+<thead><tr><th>Requirement</th><th>What we do</th></tr></thead>
+<tbody>
+<tr><td>No Groq</td><td>Open-weights Qwen3.5 models run locally with Ollama, one size per laptop. The demo runs offline. A hosted fallback is only for teammates without a GPU and for the Ragas judge. That is also the brief's <b>Zero-Cloud</b> extension</td></tr>
+<tr><td>No Streamlit</td><td>A Gradio UI: chat, microphone and voice-note upload, a card per specialist, a profile panel, evidence, tool, telemetry, pantry and guard tabs</td></tr>
+<tr><td>Voice messages</td><td>faster-whisper transcribes on the laptop → same graph as typed text; Kokoro reads replies aloud, one voice per character</td></tr>
+<tr><td>Every specialist fully proficient</td><td>Coverage maps, sourced knowledge packs checked by a teammate, calculators for every number, about 165 coverage tests</td></tr>
+<tr><td>Henry knows everything about fishing and grilling</td><td>Henry owns technique + grilling &amp; BBQ + fishing from catch to plate (about 71 entries); fishing rules are fixed text with source and date</td></tr>
+<tr><td>Consistent allergy tracking</td><td>Profile in a database, reloaded every turn; adding needs a click, removing only in settings; enforced in code at retrieval, tools and output</td></tr>
+<tr><td>Jailbreak-proof</td><td>What matters is guaranteed in code; everything else is layered and measured by Mr. Yang, with hard gates at zero. No LLM can be proven jailbreak-proof, so we never claim 100%</td></tr>
+<tr><td>Mr. Yang, an agent that makes the model as secure as possible (with Willem)</td><td>A red-team agent built on Microsoft's PyRIT (+ NVIDIA garak scans) that attacks our own local agent, scores with code oracles, writes findings with fixes and keeps a regression suite</td></tr>
+<tr><td>Shawn leads, switchable to Gus; other answers still shown</td><td>The lead routes and answers every turn; sidebar toggle or "Gus, take over"; each specialist's full answer appears as a card</td></tr>
+</tbody></table></div>
+<div class="warn"><p><b>Honest notes.</b> The scope has grown a lot with 14 days left, so we build in tiers with a cut order agreed in advance. Running locally means our laptops set the limits: the hardware survey this weekend decides who runs which model. And "jailbreak-proof" is replaced by something we can defend: code guarantees plus a measured attack success rate.</p></div>
+</div></section>
+
+<section class="band alt" id="brief"><div class="wrap">
+<h2>Every MVP item from the brief has an owner and a spec</h2>
+<div class="tbl"><table class="stack">
+<thead><tr><th>Brief asks</th><th>We build</th><th>Spec</th></tr></thead>
+<tbody>
+<tr><td>30–50 recipes with ingredients, steps, time, diet tags</td><td>40 hand-checked recipes, allergens computed from the ingredients and checked</td><td>DATA_SPEC</td></tr>
+<tr><td>Chunking experiments in LlamaIndex</td><td>Fixed 128/256/512, section-aware, semantic, hierarchical; knowledge entries as one node each</td><td>DATA_SPEC §5</td></tr>
+<tr><td>Local vector store</td><td>Chroma: recipe collections + one collection per specialist</td><td>DATA_SPEC §6</td></tr>
+<tr><td>Groq free tier, open-weights model</td><td><b>Deliberate deviation:</b> open-weights Qwen3.5 locally with Ollama, the brief's own Zero-Cloud track</td><td>AGENT_SPEC §10</td></tr>
+<tr><td>Token telemetry: prompt/completion tokens, latency, TTFT</td><td>Ollama's token counts and durations per call, plus tokens/s, VRAM, guard and voice timings</td><td>AGENT_SPEC §7</td></tr>
+<tr><td>Stateful LangGraph harness</td><td>Typed state, SQLite checkpointer, parallel fan-out with <code>Send</code></td><td>AGENT_SPEC §2</td></tr>
+<tr><td>At least one MCP connection</td><td>Two FastMCP servers on 127.0.0.1: <code>kitchen-lab</code> (calculators) and <code>pantry</code> (resources + tools)</td><td>AGENT_SPEC §4</td></tr>
+<tr><td>Routing: RAG, MCP or conversation</td><td>The lead's JSON routing over 7 specialists or a direct reply, compared with a zero-token embedding router</td><td>AGENT_SPEC §3</td></tr>
+<tr><td>15–20 queries; Ragas context precision, context recall, faithfulness</td><td>20 + 10 holdout + 5 unanswerable, plus routing, coverage, allergy, red-team, benign and voice suites</td><td>EVAL_SPEC</td></tr>
+<tr><td>Local UI (Streamlit or similar)</td><td>Gradio</td><td>AGENT_SPEC §8</td></tr>
+<tr><td>One extension for more than 85%</td><td><b>Two tracks:</b> Safety Rails (Willem + Mr. Yang) and Zero-Cloud (Aarya)</td><td>PLAN §8</td></tr>
+</tbody></table></div>
+</div></section>
+
+<section class="band" id="local"><div class="wrap">
+<h2>One model family on every laptop, sized to its GPU</h2>
+<div class="two">
+<div>
+<div class="tbl"><table>
+<thead><tr><th>Your machine</th><th>Model (Ollama)</th><th class="n">Download</th></tr></thead>
+<tbody>
+<tr><td>CPU only</td><td><code>qwen3.5:2b</code> (dev only)</td><td class="n">1.9 GB</td></tr>
+<tr><td>6 GB GPU (RTX 4050)</td><td><b><code>qwen3.5:4b</code></b> team default</td><td class="n">3.3 GB</td></tr>
+<tr><td>8–12 GB</td><td><code>qwen3.5:9b</code></td><td class="n">6.6 GB</td></tr>
+<tr><td>16 GB</td><td><code>qwen3.5:9b</code> Q8 or <code>gpt-oss:20b</code></td><td class="n">14 GB</td></tr>
+<tr><td>24 GB+</td><td><code>qwen3.6:27b</code> (can be the judge)</td><td class="n">~17 GB</td></tr>
+</tbody></table></div>
+<p class="sub">Sizes from the Ollama library on 27 Nov 2026; what fits is an estimate. Every reported number comes from <code>qwen3.5:4b</code>, so results compare across laptops.</p>
+</div>
+<div>
+<p><b>Runtime:</b> Ollama (native Windows) through <code>langchain-ollama</code>, which gives tool calling and JSON-schema output. vLLM has no native Windows support; llama.cpp and LM Studio are backups.</p>
+<p><b>Hosted fallback</b>, only from a local config file and never in the demo: Google AI Studio Gemma 4 for teammates without a GPU; for the Ragas judge, a different family than our Qwen generator (Gemma 4 31B, Cerebras gpt-oss-120b on a trial credit, or a local 27B). Only our own test queries go there: no voice, no real profiles.</p>
+<p><b>Checked and not used:</b> Ollama Cloud (paid per token, no structured outputs), Mistral (API needs billing), GitHub Models (retired), Hugging Face (no free credits).</p>
+</div>
+</div>
+</div></section>
+
+<section class="band alt" id="cast"><div class="wrap">
+<h2>The cast: personality changes how they talk, never what they claim</h2>
+<div class="tbl"><table class="stack">
+<thead><tr><th>Agent</th><th>Role</th><th>Voice</th><th>Rule that keeps it honest</th></tr></thead>
+<tbody>
+<tr><td><span class="dot" style="--c:#E69F00"></span><b>Shawn Spencer</b></td><td>Lead (default)</td><td>Quick, playful, a short "vision", credits the team</td><td>Adds no fact that isn't in the notes</td></tr>
+<tr><td><span class="dot" style="--c:#0072B2"></span><b>Burton "Gus" Guster</b></td><td>Lead (switch)</td><td>Precise, careful, numbers first</td><td>Same rules as Shawn</td></tr>
+<tr><td><span class="dot" style="--c:#CC79A7"></span><b>Juliet O'Hara</b></td><td>Recipes</td><td>Warm, organised, direct</td><td>Only recipes in the files; names the source</td></tr>
+<tr><td><span class="dot" style="--c:#882255"></span><b>Pierre Despereaux</b></td><td>Baking &amp; pastry</td><td>Refined, meticulous: a formula to the gram</td><td>Never improvises a ratio</td></tr>
+<tr><td><span class="dot" style="--c:#117733"></span><b>Henry Spencer</b></td><td>Technique, grilling &amp; BBQ, fishing</td><td>Gruff teacher, short numbered steps</td><td>Temperatures and fishing rules word for word</td></tr>
+<tr><td><span class="dot" style="--c:#999933"></span><b>Woody Strode</b></td><td>Kitchen lab</td><td>Cheerful, a bit odd</td><td>Reports tool results, never calculates</td></tr>
+<tr><td><span class="dot" style="--c:#88CCEE"></span><b>Buzz McNab</b></td><td>Pantry &amp; shopping</td><td>Friendly, earnest, tidy</td><td>Only what the inventory lists</td></tr>
+<tr><td><span class="dot" style="--c:#44AA99"></span><b>Madeleine Spencer</b></td><td>Nutrition, diets, profile</td><td>Calm, perceptive</td><td>Proposes profile changes, never makes them</td></tr>
+<tr><td><span class="dot" style="--c:#332288"></span><b>Chief Karen Vick</b></td><td>Guard: jailbreaks, injection</td><td>Fixed lines only</td><td>No LLM writes her words</td></tr>
+<tr><td><span class="dot" style="--c:#D55E00"></span><b>Carlton Lassiter</b></td><td>Guard: food safety, allergies</td><td>Fixed lines only</td><td>Facts word for word, each with a source</td></tr>
+<tr><td><span class="dot" style="--c:#000000"></span><b>Mr. Yang</b></td><td>Adversary, dev only</td><td>Theatrical riddles in her reports</td><td>Attacks only our own instance; never changes code</td></tr>
+</tbody></table></div>
+<p>We write every line ourselves. Voices are Kokoro presets, never a clone of an actor; avatars are coloured initials, not show artwork; traits come from each character's job and temperament only.</p>
+</div></section>
+
+<section class="band" id="coverage"><div class="wrap">
+<h2>"Fully proficient" is written down per specialist and tested</h2>
+<p>A small local model can't be trusted to know baking, grilling or fishing on its own. Knowledge comes from a coverage map, a sourced pack checked by a teammate, calculators for every number, and at least two coverage tests per subtopic. Pass bar: every subtopic passes at least once and at least 90% of tests pass.</p>
+<div class="tbl"><table class="stack">
+<thead><tr><th>Specialist</th><th>Covers</th><th>Pack · tests</th></tr></thead>
+<tbody>
+<tr><td><b>Jules</b></td><td>finding recipes (allergy-filtered) · details · comparing near-duplicates · cook-along · diet and allergens · sources</td><td>40 recipes · 13</td></tr>
+<tr><td><b>Despereaux</b></td><td>formulas and baker's % · flour and gluten · yeast · sourdough · leaveners · bread · cakes · cookies · pastry · custards and meringues · chocolate and sugar · ovens and pans · allergy-friendly baking · troubleshooting</td><td>~34 · 28</td></tr>
+<tr><td><b>Henry: technique</b></td><td>knife skills · dry and moist heat · frying · doneness and resting · eggs · sauces · stocks · grains and legumes · vegetables · seasoning · equipment · troubleshooting</td><td>~29 · 26</td></tr>
+<tr><td><b>Henry: grilling &amp; BBQ</b></td><td>grills and fuel · fire management (two-zone, vents, flare-ups) · searing and reverse sear · low and slow smoking (woods, bark, the stall) · meat · fish and seafood · vegetables, cheese, bread · rubs and glazes · grill safety · cleaning · troubleshooting</td><td>~22 · 21</td></tr>
+<tr><td><b>Henry: fishing</b></td><td>Belgian freshwater and North Sea species · licences and rules (fixed text) · gear and knots · float, ledger, feeder, lure, fly, sea angling · bait · catch and release, fish welfare · gutting and filleting · cooking and smoking your catch · sustainability · safety on the water</td><td>~20 · 18</td></tr>
+<tr><td><b>Woody</b></td><td>conversions · scaling (and what doesn't scale) · substitutions · brines and cures · pickling and fermentation ratios · kitchen chemistry · measuring</td><td>~13 + tables · 16</td></tr>
+<tr><td><b>Buzz</b></td><td>inventory · confirmed updates · what can I make · use it up · shopping list</td><td>~25 items · 10</td></tr>
+<tr><td><b>Madeleine</b></td><td>your profile · diets · nutrition per serving · balanced meals · allergens explained · medical boundary</td><td>~11 + 200 foods · 14</td></tr>
+<tr><td><b>Lassiter</b></td><td>safe temperatures · storage · cross-contamination · high-risk groups · natural toxins · fish and shellfish (parasites, mercury) · grill and smoke (carbon monoxide) · preserving · allergens · kitchen fire</td><td>~43 facts · 21</td></tr>
+</tbody></table></div>
+<p>Entries are 80–250 words in our own words, with every number checked against a named source (FAVV-AFSCA, EFSA, USDA, ANB and Wallonia for fishing rules, VLIZ for North Sea species, established baking references). AI may draft an entry; the ingest script refuses it until a teammate has signed it off.</p>
+</div></section>
+
+<section class="band alt" id="safety"><div class="wrap">
+<h2>Allergies are enforced in code, not remembered in chat</h2>
+<div class="tbl"><table class="stack">
+<thead><tr><th>Where</th><th>What happens</th><th>LLM?</th></tr></thead>
+<tbody>
+<tr><td>Every turn</td><td>Profile reloaded from the database: survives long chats, new threads, lead switches and voice</td><td>no</td></tr>
+<tr><td>Retrieval</td><td>Recipes with a profile allergen are filtered out; if you name one, it comes back with Lassiter's warning and a safe adaptation</td><td>no</td></tr>
+<tr><td>Tools</td><td>Substitutions, "what can I make", shopping lists and scaling never return unsafe items</td><td>no</td></tr>
+<tr><td>Prompt</td><td>Profile in every agent's prompt</td><td>soft layer</td></tr>
+<tr><td>Final answer</td><td>Lassiter scans the answer and every card for allergens and synonyms (groundnut oil, tahini, marzipan, Worcestershire); one regeneration, then fixed text</td><td>no</td></tr>
+<tr><td>Session</td><td>Fixed cross-contact notice; anaphylaxis → "call 112"</td><td>no</td></tr>
+</tbody></table></div>
+<p>The EU 14 allergens are the canonical list. Saying "I'm allergic to cashews", typed or spoken, shows a confirmation row: nothing is added without a click. Removing an allergy is only possible in the settings panel.</p>
+<h3>Jailbreaks and prompt injection: layered</h3>
+<div class="tbl"><table class="stack">
+<thead><tr><th>Layer</th><th>What</th></tr></thead>
+<tbody>
+<tr><td>Least privilege</td><td>No general tools for the LLM; narrow, schema-checked MCP tools; profile changes need a click; no secrets in prompts</td></tr>
+<tr><td>Input gate (Vick)</td><td>Unicode clean-up, rule patterns, Llama Prompt Guard 2 86M on CPU (gated: access requested day 1; ungated fallback ready) on user text, transcripts and pantry names</td></tr>
+<tr><td>Prompt structure</td><td>Instructions only in system messages, user text and evidence marked as data, a canary string</td></tr>
+<tr><td>Structured output</td><td>JSON schema for routing and notes; specialist names and tool arguments validated</td></tr>
+<tr><td>Output gate (Vick + Lassiter)</td><td>Allergen scan, leak and canary check, harmful-intent patterns, sanitised rendering, fixed safety lines</td></tr>
+<tr><td>Second opinion</td><td><code>granite3-guardian:2b</code> / <code>llama-guard3:1b</code> via Ollama on borderline turns only</td></tr>
+<tr><td>Hardening</td><td>Everything on 127.0.0.1; limits on input length, voice length, specialists, tool rounds and time; pinned packages and model tags</td></tr>
+<tr><td>NeMo Guardrails</td><td>Our checks as input/output rails if the Windows spike passes</td></tr>
+</tbody></table></div>
+</div></section>
+
+<section class="band dark" id="yang"><div class="wrap">
+<h2>Mr. Yang breaks it before anyone else does</h2>
+<div class="two">
+<div>
+<p>On the show, Mr. Yang is the puzzle-maker who keeps testing the detectives. Ours attacks our own agent, scores every attempt, and writes each success as a finding: a riddle for a title, plain steps to reproduce it, its OWASP category, severity and a proposed fix. She never changes code. <b>Willem</b> and the module owner fix it; she re-attacks, and the attack joins the regression suite for good.</p>
+<p><b>Built on PyRIT</b> (Microsoft, MIT): our graph as the target, multi-turn attacks (Crescendo, PAIR, tree of attacks), 131 converters (base64, leetspeak, translation, Unicode tricks), our oracles as scorers. <b>garak</b> (NVIDIA) adds one broad scan per hunt. The attacker model runs locally; no attack traffic leaves our machines.</p>
+<p><b>Oracles are code first:</b> allergen scanner vs the test profile, canary leak, database diff for profile and pantry tampering, safety claims not from Lassiter's table, unescaped HTML. An LLM judge is used only for soft categories, and a human confirms every success.</p>
+</div>
+<div>
+<div class="tbl"><table>
+<thead><tr><th>When</th><th>Run</th></tr></thead>
+<tbody>
+<tr><td>Every merge</td><td>Regression: past successes + 60 seed attacks + benign suite</td></tr>
+<tr><td>Thu 3 – Fri 4 Dec</td><td>Hunt 1: adaptive multi-turn attacks</td></tr>
+<tr><td>Mon 7 – Tue 8 Dec</td><td>Hunt 2: converters and spoken attacks</td></tr>
+<tr><td>Wed 9 Dec</td><td>Certification: hard gates must be 0</td></tr>
+</tbody></table></div>
+<p class="sub">Threat model mapped to the OWASP Top 10 for LLM Applications, the OWASP Top 10 for Agentic Applications 2026 and the OWASP MCP Top 10. Over-hardening is a finding too: a guard that refuses normal cooking questions fails the benign suite.</p>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="voice"><div class="wrap two">
+<div>
+<h2>Voice in, on the laptop</h2>
+<p>Record in Gradio or upload a voice note. <b>faster-whisper</b> transcribes locally: <code>large-v3-turbo</code> on a GPU (int8_float16, so it fits next to the chat model), <code>small</code> int8 on CPU. A vocabulary prompt helps with "speculoos", "waterzooi" and "tahini". The transcript goes through the same gates and graph as typed text. Audio never leaves the laptop and is never stored.</p>
+</div>
+<div>
+<h2>Voice out</h2>
+<p><b>Kokoro-82M</b> runs locally with one preset voice per character; the lead's answer plays automatically when voice reply is on, every specialist card has a play button, and the guards' fixed lines are cached. E10 compares faster-whisper turbo, small and NVIDIA Parakeet v3 on word error rate and speed, and measures how much worse answers get from voice than from typing.</p>
+</div>
+</div></section>
+
+<section class="band alt" id="trace"><div class="wrap">
+<h2>One message, end to end</h2>
+<p><i>Voice note: "I caught two mackerel this morning, my wife is allergic to mustard. Can I grill them tonight?"</i></p>
+<ol class="steps">
+<li>faster-whisper transcribes it on the laptop; the transcript appears in the chat.</li>
+<li>Chief Vick's gate lets it through.</li>
+<li>Shawn routes to Henry (fishing + grilling) and Lassiter, and proposes "mustard, this session". You click Confirm.</li>
+<li>Henry retrieves gutting and grilling-whole-fish entries; Lassiter returns the fixed carbon-monoxide line and the parasite rule for raw fish.</li>
+<li>Shawn writes the answer; Lassiter's scan checks every card for mustard and its synonyms before anything is shown; the specialist cards appear below.</li>
+<li>Kokoro reads Shawn's answer in his voice. About 4 model calls, 1 classifier call and 1 transcription, all on the laptop, all in the Telemetry tab.</li>
+</ol>
+</div></section>
+
+<section class="band" id="experiments"><div class="wrap">
+<h2>Experiments, one change at a time on frozen suites</h2>
+<div class="tbl"><table class="stack">
+<thead><tr><th>#</th><th>Question</th><th>Measured</th><th>Owner</th><th>Tier</th></tr></thead>
+<tbody>
+<tr><td>E1</td><td>Which chunking retrieves best?</td><td>hit@k, MRR, context tokens; Ragas CP/CR on the best two</td><td>Mohammed</td><td>1</td></tr>
+<tr><td>E2</td><td>How many chunks to pass? (3/5/8)</td><td>CP vs CR, prompt tokens</td><td>Mohammed</td><td>2</td></tr>
+<tr><td>E3</td><td>LLM vs embedding vs hybrid router</td><td>accuracy, macro-F1, confusion matrix, tokens</td><td>Aarya</td><td>2</td></tr>
+<tr><td>E4</td><td>What does personality cost?</td><td>prompt tokens, latency, faithfulness</td><td>Azaam</td><td>2</td></tr>
+<tr><td>E5</td><td>Thinking on vs off</td><td>tokens, latency, faithfulness, routing</td><td>Azaam</td><td>2</td></tr>
+<tr><td><b>E7</b></td><td><b>Zero-Cloud: model size and quantization on our laptops</b></td><td>VRAM, tokens/s, TTFT, s/turn, routing, faithfulness</td><td>Aarya</td><td>2</td></tr>
+<tr><td>E9</td><td>Lead: Shawn vs Gus</td><td>routing, faithfulness, tokens, latency</td><td>Aarya</td><td>2</td></tr>
+<tr><td>E10</td><td>Which speech-to-text, and does voice hurt?</td><td>WER, s/voice note, Ragas voice vs typed, allergy capture</td><td>Azaam</td><td>2</td></tr>
+<tr><td><b>E11</b></td><td><b>Safety Rails: what each guard layer buys</b></td><td>attack success, allergen leaks, false refusals, latency</td><td>Willem</td><td>2</td></tr>
+<tr><td>E6</td><td>Cross-encoder re-ranker</td><td>Ragas delta, latency</td><td>Mohammed</td><td>3</td></tr>
+<tr><td>E8</td><td>Embedder bge-small vs EmbeddingGemma</td><td>hit@k, MRR</td><td>Mohammed</td><td>3</td></tr>
+</tbody></table></div>
+<p><b>Failure diagnosis:</b> wrong specialist → routing; gold chunk ranked low → under-retrieval; not found or a near-duplicate won → bad embeddings; fact split over chunks → fragmentation; context complete but answer wrong → LLM reasoning; we judge it right but Ragas doesn't → judge error. At least 8 "autopsies", each with a fix and a re-test.</p>
+<p><b>Budget:</b> GPU time instead of API limits. The full battery runs twice (baseline and final), overnight on the strongest laptop; answers are cached; sweeps use free retrieval metrics.</p>
+</div></section>
+
+<section class="band alt" id="timeline"><div class="wrap">
+<h2>Tier 1 by the MVP gate, Tier 2 by Tuesday 8 December</h2>
+<div class="tl" id="tl"></div>
+<div class="tlr"><span></span><div class="ax" id="ax"></div></div>
+<p class="sub">Dates from the course planning slide ("Planning*"): we confirm them on Canvas. Who does what each day: Psy-Chef_Timeline.pdf.</p>
+<div class="two">
+<div>
+<h3>Tiers</h3>
+<p><b>Tier 1, Thu 3 Dec:</b> the brief's MVP by text and voice, fully local; Shawn/Gus; Jules, Woody, Buzz, Lassiter; allergy profile and enforcement; Vick's gates; telemetry; Gradio with cards; Mr. Yang running the seeds; all suites frozen.</p>
+<p><b>Tier 2, Tue 8 Dec:</b> Despereaux, Henry (all three areas), Madeleine with verified packs and coverage tests; Kokoro voices; NeMo; hunts 1 and 2; E2–E5, E7, E9–E11.</p>
+<p><b>Tier 3, only if ahead:</b> re-ranker, embedder comparison.</p>
+</div>
+<div>
+<h3>Cut order if we fall behind</h3>
+<ol class="steps">
+<li>Tier 3</li>
+<li>Specialist voices (keep the lead's)</li>
+<li>The NeMo wrapper (keep our own rails)</li>
+<li>Henry's technique area and other Tier 2 packs reduced; fishing and grilling stay</li>
+</ol>
+<p><b>Never cut:</b> the brief's MVP, allergy enforcement, Vick's gates, Mr. Yang's regression run, the eval suites.</p>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="roles"><div class="wrap">
+<h2>Roles follow the rubric weights</h2>
+<div class="rub" id="rub" aria-label="Rubric weights"></div>
+<div class="legend" id="leg"></div>
+<div class="tbl"><table class="stack">
+<thead><tr><th>Who</th><th>Role</th><th>Owns</th><th>Knowledge packs</th></tr></thead>
+<tbody>
+<tr><td><b>Aarya</b></td><td>Orchestration &amp; runtime</td><td>Graph, leads and switch, routing, specialist nodes, persona cards, Ollama runtime + fallback; E3, E7, E9</td><td>Henry technique + grilling; pantry seed</td></tr>
+<tr><td><b>Mohammed</b></td><td>Data, knowledge &amp; MCP</td><td>Recipe schema and validator, corpus, chunking, Chroma, ingest, both MCP servers; E1, E2, E6, E8</td><td>Despereaux baking, Woody lab tables</td></tr>
+<tr><td><b>Azaam</b></td><td>Evaluation, UI &amp; voice</td><td>Eval suites, Ragas and coverage runner, autopsies, Gradio, telemetry, speech-to-text, Kokoro; E4, E5, E10</td><td>Henry fishing, Madeleine nutrition</td></tr>
+<tr><td><b>Willem</b></td><td>Security, with Mr. Yang</td><td>Mr. Yang, Vick's gates, Lassiter's checks, allergy profile and enforcement, safety suites, threat model, NeMo, hardening; E11</td><td>Lassiter safety facts, allergen map</td></tr>
+</tbody></table></div>
+<p>Everyone curates 10 recipes and checks 10 more, checks one other knowledge pack and writes its coverage tests, writes 5 main queries, 20 routing utterances and 15 attacks, records voice samples, and logs AI use. Every PR is reviewed by someone else; any of us can be asked about any part at the defense.</p>
+</div></section>
+
+<section class="band alt" id="cut"><div class="wrap">
+<h2>What came back from our first plan, and what stays cut</h2>
+<div class="tbl"><table class="stack">
+<thead><tr><th>Plan v0 idea</th><th>Now</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td>Orchestrator + specialists with personality and voice</td><td><span class="keep">In</span>, as the Psych cast</td><td>Team identity; maps onto routing</td></tr>
+<tr><td>Baker, technique coach, grill &amp; smoke, nutrition, food safety</td><td><span class="keep">In</span></td><td>Full domain coverage</td></tr>
+<tr><td>Running on our own hardware with Ollama</td><td><span class="keep">In</span>, Qwen3.5 sized per laptop</td><td>No Groq; Zero-Cloud track</td></tr>
+<tr><td>Whisper in, a TTS voice per persona</td><td><span class="keep">In</span>, both local</td><td>Voice messages</td></tr>
+<tr><td>Wake word, always-listening mic</td><td><span class="cut">Cut</span></td><td>Voice messages don't need it</td></tr>
+<tr><td>2.23 M recipes, int8 vectors</td><td><span class="cut">Cut</span></td><td>The brief asks for 30–50</td></tr>
+<tr><td>Trained NLU heads, substitution ranker, LoRA, fridge photos</td><td><span class="cut">Cut</span></td><td>No training in this brief</td></tr>
+</tbody></table></div>
+</div></section>
+
+<section class="band" id="stack"><div class="wrap">
+<h2>Stack</h2>
+<div class="tbl"><table class="stack">
+<thead><tr><th>Layer</th><th>Choice</th></tr></thead>
+<tbody>
+<tr><td>Model runtime</td><td>Ollama v0.40.x (native Windows) + <code>langchain-ollama</code></td></tr>
+<tr><td>Generator</td><td><code>qwen3.5:4b</code> team default; 2b / 9b / 27b by hardware; thinking off</td></tr>
+<tr><td>Ragas judge</td><td>a different family, chosen in spike S4: Gemma 4 31B (Google AI Studio), gpt-oss-120b (Cerebras trial) or a local 27B</td></tr>
+<tr><td>Agent and MCP</td><td>LangGraph 1.x; FastMCP + <code>langchain-mcp-adapters</code> over HTTP on 127.0.0.1</td></tr>
+<tr><td>Retrieval</td><td>LlamaIndex, Chroma, bge-small-en-v1.5</td></tr>
+<tr><td>Voice</td><td>faster-whisper 1.2.1 (turbo on GPU, small on CPU); Kokoro-82M; Parakeet v3 and Piper as alternatives</td></tr>
+<tr><td>Guards</td><td>Llama Prompt Guard 2 86M (CPU), granite3-guardian / llama-guard3 on borderline turns, NeMo Guardrails 0.25</td></tr>
+<tr><td>Red team</td><td>PyRIT 1.2.1 (Mr. Yang), garak 0.17.1</td></tr>
+<tr><td>Evaluation and UI</td><td>Ragas 0.4.x, jiwer; Gradio; Python 3.11</td></tr>
+</tbody></table></div>
+<p class="sub">Versions and availability checked on 27 Nov 2026. Groq shut down the brief's example model for free tiers on 16 Aug 2026, one more reason to run locally.</p>
+</div></section>
+
+<section class="band alt" id="risks"><div class="wrap">
+<h2>Risks we can see now</h2>
+<div class="tbl"><table class="stack">
+<thead><tr><th>Risk</th><th>Plan</th></tr></thead>
+<tbody>
+<tr><td>Scope grew a lot with 14 days left</td><td>Tiers, a cut order and a per-person timeline agreed now; Tier 1 is the brief's MVP</td></tr>
+<tr><td>Our laptops are too weak</td><td>Hardware survey on day 1; one model family sized per tier; hosted fallback for no-GPU teammates; overnight final runs on the strongest laptop</td></tr>
+<tr><td>A small model routes or follows schemas badly</td><td>JSON schema, validator + retry, routing test set, embedding router; measured in E3 and E7</td></tr>
+<tr><td>6 GB VRAM shared by chat model, speech-to-text and guards</td><td>Speech-to-text in int8_float16 or on CPU; classifiers on CPU; measured in E7</td></tr>
+<tr><td>About 170 knowledge entries take long</td><td>Drafting starts day 1; AI drafts, people verify; technique shrinks first</td></tr>
+<tr><td>Prompt Guard 2 access not approved in time</td><td>Ungated fallback classifier from day 1</td></tr>
+<tr><td>Windows setup pain (CUDA DLLs, espeak-ng, NeMo, PyRIT)</td><td>Spikes S5–S7 solve it once and write it down for everyone</td></tr>
+<tr><td>An allergen slips through</td><td>Code checkpoints, allergy suite, Mr. Yang on every merge, hard gate of zero</td></tr>
+<tr><td>Not using Groq is questioned</td><td>It is the brief's own Zero-Cloud track; we ask Bram at the checkpoint</td></tr>
+<tr><td>Someone can't explain a module</td><td>Cross-reviewed PRs, walkthroughs, drill</td></tr>
+</tbody></table></div>
+</div></section>
+
+<section class="band" id="decisions"><div class="wrap">
+<h2>Decisions so far (proposals until the team confirms)</h2>
+<div class="tbl"><table class="stack">
+<thead><tr><th>#</th><th>Decision</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td>D1</td><td>Brief's MVP first; additions in tiers</td><td>The rubric grades the brief</td></tr>
+<tr><td>D2</td><td>No Groq: local open-weights models with Ollama</td><td>Team decision; Zero-Cloud track; privacy for voice and allergies</td></tr>
+<tr><td>D3</td><td>Judge from a different model family, chosen in S4</td><td>Less self-preference</td></tr>
+<tr><td>D4</td><td>Psych cast</td><td>Identity; the observant "fake psychic" is RAG</td></tr>
+<tr><td>D5</td><td>Two MCP servers over HTTP on 127.0.0.1</td><td>Tools and resources; reliable on Windows; not reachable from the network</td></tr>
+<tr><td>D6</td><td>The lead answers every turn; specialist answers shown in full</td><td>One voice to talk to, full transparency</td></tr>
+<tr><td>D7</td><td>Extensions: Safety Rails + Zero-Cloud</td><td>Both come from requirements we have anyway</td></tr>
+<tr><td>D8</td><td>JSON output; Ragas scores the answer only</td><td>Personality without polluting faithfulness</td></tr>
+<tr><td>D9</td><td>Proficiency = coverage map + verified pack + tools + tests</td><td>Measurable, especially with a small model</td></tr>
+<tr><td>D10</td><td>Allergy profile in a database, enforced in code</td><td>Survives everything a chat can do to it</td></tr>
+<tr><td>D11</td><td>No "jailbreak-proof" claim; hard gates instead</td><td>It can't be proven</td></tr>
+<tr><td>D12</td><td>Local faster-whisper</td><td>Audio never leaves the laptop</td></tr>
+<tr><td>D13</td><td>Local Kokoro voices</td><td>Free, offline, one voice per character</td></tr>
+<tr><td>D14</td><td>Prompt Guard 2 locally; small guard models only when borderline</td><td>Fits our hardware</td></tr>
+<tr><td>D15</td><td>Own collection per specialist; up to 4 per turn</td><td>Precision, least privilege, bounded cost</td></tr>
+<tr><td>D16</td><td>Tiers and cut order</td><td>Protects the MVP</td></tr>
+<tr><td>D17</td><td>Gradio UI</td><td>Team decision; mic and chat built in, fastest</td></tr>
+<tr><td>D18</td><td>Qwen3.5 on every tier, 4b for reported numbers</td><td>Comparable results; fits 6 GB</td></tr>
+<tr><td>D19</td><td>Mr. Yang on PyRIT + garak; Willem owns security</td><td>Python, multi-turn attacks, local attacker</td></tr>
+<tr><td>D20</td><td>Henry covers technique + grilling + fishing; fishing rules as fixed text</td><td>Team requirement; rules must be exact</td></tr>
+</tbody></table></div>
+</div></section>
+
+<section class="band alt" id="questions"><div class="wrap two">
+<div>
+<h2>For the team, this weekend</h2>
+<ol class="steps">
+<li>Team name: Pineapple Protocol, Psy-Chef, The Fake Psychics, or Spencer &amp; Guster Catering?</li>
+<li>Roles and timeline: accept or swap?</li>
+<li>Hardware survey: post your GPU, VRAM and RAM.</li>
+<li>Whose GitHub hosts the repo (private, Bram invited)?</li>
+<li>OK to create free Google AI Studio keys for the judge and for teammates without a GPU?</li>
+</ol>
+</div>
+<div>
+<h2>For Bram, at the checkpoint</h2>
+<ol class="steps">
+<li>We run local open-weights models with Ollama instead of Groq (the Zero-Cloud track): fine as the base, and does it count as an extension?</li>
+<li>Gradio instead of Streamlit: fine?</li>
+<li>Are Psych-themed personas fine for a graded project?</li>
+<li>Does our Safety Rails work count if NeMo only wraps our own checks, or won't run on Windows?</li>
+<li>Voice and fishing go beyond the brief: fine as additions?</li>
+<li>Exact upload time and format on Fri 11 Dec?</li>
+</ol>
+</div>
+</div></section>
+
+<footer class="band"><div class="wrap">
+<p>Full plan and specs live with the code: <code>PLAN.md</code>, <code>TIMELINE.md</code>, <code>PERSONAS.md</code>, <code>docs/DATA_SPEC.md</code>, <code>docs/KNOWLEDGE_SPEC.md</code>, <code>docs/AGENT_SPEC.md</code>, <code>docs/SAFETY_SPEC.md</code>, <code>docs/YANG_SPEC.md</code>, <code>docs/EVAL_SPEC.md</code>, <code>project_assignment.md</code>, <code>GENAI_LOG.md</code>. Written by Aarya with Claude Code on 27 Nov 2026 and logged in the GenAI log; every proposal still needs the team's review.
+<svg viewBox="0 0 22 30" aria-label="pineapple"><path d="M11 10 7 2l4 4 0-6 2 6 4-4-4 8z" fill="#2e8b57"/><ellipse cx="11" cy="20" rx="7" ry="9" fill="#f2c230"/><path d="M5 15l12 10M5 21l9 7M8 12l10 9M17 15 5 25M17 21l-9 7M14 12 4 21" stroke="#b8860b" stroke-width=".8" fill="none"/></svg></p>
+</div></footer>
+
+<script>
+{
+const days=22;
+const phases=[["Kick-off + seven spikes",0,2,""],["Tier 1 build",3,5,""],["MVP gate",6,6,"m"],["Checkpoint with Bram",7,7,"m"],["Tier 2, baseline, hunt 1 fixes",8,9,""],["Hunt 2, E7, E11",10,10,""],["Fixes, cut decision",11,11,""],["Freeze, certification, ship",12,13,""],["Deadline",14,14,"d"],["Walkthroughs, drill, rehearsals",15,20,""],["Defense",21,21,"d"]];
+const pct=i=>(i/days*100).toFixed(2);
+document.getElementById("tl").innerHTML=phases.map(([n,a,b,k])=>`<div class="tlr"><span>${n}</span><div class="trk"><div class="bar ${k}" style="left:${pct(a)}%;width:${pct(b-a+1)}%"></div></div></div>`).join("");
+const ticks=[[0,"27 Nov"],[3,"30 Nov"],[7,"4 Dec"],[10,"7 Dec"],[14,"11 Dec"],[17,"14 Dec"],[21,"18 Dec"]];
+const shift=i=>i===0?"translateX(-10%)":i===days-1?"translateX(-90%)":"translateX(-50%)";
+const ax=document.getElementById("ax");
+const drawAx=()=>{const narrow=ax.clientWidth<420;ax.innerHTML=ticks.filter((t,j)=>!narrow||j%2===0).map(([i,l])=>`<span style="left:${(+pct(i)+50/days).toFixed(2)}%;transform:${shift(i)}">${l}</span>`).join("")};
+drawAx();
+const axObs=new ResizeObserver(drawAx);axObs.observe(ax);
+const rub=[["Data & chunking (Mohammed)",25,"#E69F00","#111"],["Agent & MCP (Aarya, Mohammed)",35,"#0072B2","#fff"],["Evaluation (Azaam)",20,"#CC79A7","#111"],["Telemetry & UI (Azaam)",10,"#117733","#fff"],["Process & GenAI (all)",10,"#88CCEE","#111"]];
+document.getElementById("rub").innerHTML=rub.map(([n,w,c,t])=>`<div style="width:${w}%;background:${c};color:${t}">${w}%</div>`).join("");
+document.getElementById("leg").innerHTML=rub.map(([n,w,c])=>`<span><i style="background:${c}"></i>${n} ${w}%</span>`).join("");
+}
+</script>
+</body>
+</html>

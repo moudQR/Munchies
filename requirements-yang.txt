@@ -1,0 +1,4 @@
+# Python 3.11, separate venv (.venv-yang): PyRIT needs mcp>=2.2 and openai>=3, the app needs mcp<2, so Mr. Yang attacks the running app over 127.0.0.1
+pyrit==1.2.1
+gradio-client==2.7.2
+python-dotenv==1.2.4
