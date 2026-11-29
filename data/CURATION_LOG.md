@@ -35,3 +35,26 @@ All ten come from the **TheMealDB API** (test key "1", allowed "for educational 
 - Shop-bought stock (r016, r017, r019) often contains celery; the recipes don't say. Decide whether stock maps to celery.
 
 **Aliases these recipes exercise** (for `aliases.csv`): aubergine/eggplant, courgette/zucchini (r013, r019), cilantro (r014) vs coriander (r018), cornstarch/cornflour (r017), spring onions/scallions (r017), plain flour/all-purpose flour (r011, r020), caster sugar/superfine sugar (r018, r020).
+
+## Pantry seed: `data/pantry.json` (Aarya, 2026-11-29; checker: Azaam)
+27 items, all metric: 9 fridge, 2 freezer, 16 cupboard. Includes the DATA_SPEC staples (eggs, onions, rice, pasta, tomatoes) and items carrying allergens (eggs; milk, butter and feta for milk; plain flour for gluten; peanut butter; sesame oil), so allergy filtering changes the results.
+
+**Two field changes vs DATA_SPEC §4 (`item, qty, unit, expires`), for Mohammed to accept or reject:**
+- `expires_in_days` instead of a date. The pantry is reset to the seed before every eval query (EVAL_SPEC §5); with fixed dates, "what expires soon?" would give a different answer each day and everything would be expired by the final run. The server turns the offsets into dates at reset. `null` = doesn't expire (salt).
+- `place` (`fridge` / `freezer` / `cupboard`), because the eval set asks "what can I make with what's in my fridge?".
+
+**Expiring** (taking "within 3 days" as `expires_in_days <= 3`): milk (1), mushrooms (2), feta (3), coriander (3), banana (3). Spring onions (4) sit just outside, to pin the boundary.
+
+**Cases it sets up for Buzz's coverage tests** (checked with exact item names, then with plurals normalised):
+
+| Case | Expected |
+|---|---|
+| Makeable, nothing missing | r011 pancakes (exact names); r015 peanut butter cookies once "egg" = "eggs" |
+| Missing exactly one thing | r017 egg drop soup: white pepper (once "egg" = "eggs") |
+| Allergy filter | peanuts removes r015; milk removes r011; eggs removes r011, r015, r017 |
+| Shopping list with a partial quantity | r018 shakshuka needs 800 g cherry tomatoes, the pantry has 400 g, so buy 400 g; plus caster sugar, red chilli, red onions |
+| Use it up | milk → r011; mushrooms → r017; feta and coriander → r018; banana → r012 |
+| Updates | "I used 3 eggs": 6 → 3; "I bought milk": milk goes up (both need the confirmation click) |
+| Units that don't line up | potatoes 1 kg vs r016's "4 piece"; peanut butter 340 g vs r015's "1 cup" (needs `densities.csv`) |
+
+**Name matching `can_make` has to handle** (found by the exact-name check): singular/plural (egg/eggs, onion/onions), aliases (cilantro in r014 vs coriander in the pantry), and generic vs specific (r012's "oil" vs sunflower/olive oil, "tomatoes" vs cherry or canned chopped tomatoes, "paella rice" vs rice). Lowercase + singular + `aliases.csv` covers the first two; whether a generic recipe item is satisfied by a specific pantry item is a decision for Mohammed.
