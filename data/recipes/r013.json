@@ -1,0 +1,125 @@
+{
+  "id": "r013",
+  "title": "Ratatouille",
+  "source": {
+    "type": "themealdb",
+    "url": "https://www.themealdb.com/meal/52908",
+    "note": "From TheMealDB (API, test key, educational use). Steps retyped in our own words with Claude Code; diet tags and allergens set by hand; servings and times estimated by the curator because TheMealDB has neither. Original source (https://www.bbcgoodfood.com/recipes/2903/ratatouille): BBC Good Food, ratatouille. Salt and pepper come from the steps."
+  },
+  "curated_by": "Aarya",
+  "checked_by": null,
+  "cuisine": "French",
+  "course": "side",
+  "servings": 4,
+  "time": {
+    "prep_min": 25,
+    "cook_min": 35,
+    "total_min": 60
+  },
+  "diet": {
+    "vegetarian": true,
+    "vegan": true,
+    "gluten_free": true,
+    "dairy_free": true,
+    "nut_free": true
+  },
+  "allergens": [
+    "sulphites"
+  ],
+  "ingredients": [
+    {
+      "qty": 2,
+      "unit": "piece",
+      "item": "aubergines",
+      "prep": "large"
+    },
+    {
+      "qty": 4,
+      "unit": "piece",
+      "item": "courgettes",
+      "prep": null
+    },
+    {
+      "qty": 2,
+      "unit": "piece",
+      "item": "yellow peppers",
+      "prep": null
+    },
+    {
+      "qty": 4,
+      "unit": "piece",
+      "item": "tomatoes",
+      "prep": "large"
+    },
+    {
+      "qty": 5,
+      "unit": "tbsp",
+      "item": "olive oil",
+      "prep": "used in stages"
+    },
+    {
+      "qty": 1,
+      "unit": "bunch",
+      "item": "basil",
+      "prep": null
+    },
+    {
+      "qty": 1,
+      "unit": "piece",
+      "item": "onion",
+      "prep": "medium"
+    },
+    {
+      "qty": 3,
+      "unit": "clove",
+      "item": "garlic",
+      "prep": "finely chopped"
+    },
+    {
+      "qty": 1,
+      "unit": "tsp",
+      "item": "red wine vinegar",
+      "prep": null
+    },
+    {
+      "qty": 1,
+      "unit": "tsp",
+      "item": "sugar",
+      "prep": null
+    },
+    {
+      "qty": null,
+      "unit": "to_taste",
+      "item": "salt",
+      "prep": null
+    },
+    {
+      "qty": null,
+      "unit": "to_taste",
+      "item": "black pepper",
+      "prep": null
+    }
+  ],
+  "steps": [
+    "Halve the aubergines lengthways, halve them again, then cut across into 1.5 cm chunks.",
+    "Trim the courgettes and cut them into 1.5 cm slices.",
+    "Peel the peppers, cut out the stalk and membrane, and chop them into bite-size pieces.",
+    "Score a small cross in the base of each tomato and cover them with boiling water for 20 seconds.",
+    "Move the tomatoes to cold water, let them cool, then peel off the skins.",
+    "Quarter the tomatoes, scrape out the seeds and roughly chop the flesh.",
+    "Heat 2 tbsp of the olive oil in a saute pan over medium heat and brown the aubergines for 5 minutes per side until soft, then set them aside.",
+    "Fry the courgettes in another 1 tbsp of oil for 5 minutes until golden on both sides, then set them aside.",
+    "Fry the peppers the same way. Don't overcook the vegetables: they cook again later.",
+    "Tear up the basil leaves.",
+    "Cook the onion in the pan for 5 minutes, add the garlic and fry for 1 minute more.",
+    "Stir in the vinegar and sugar, then the tomatoes and half the basil.",
+    "Return the vegetables to the pan, season with salt and pepper and cook for 5 minutes.",
+    "Serve scattered with the rest of the basil."
+  ],
+  "equipment": [
+    "saute pan",
+    "heatproof bowl"
+  ],
+  "tips": [],
+  "substitutions": []
+}

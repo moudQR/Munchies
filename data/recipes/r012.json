@@ -1,0 +1,89 @@
+{
+  "id": "r012",
+  "title": "Banana pancakes",
+  "source": {
+    "type": "themealdb",
+    "url": "https://www.themealdb.com/meal/52855",
+    "note": "From TheMealDB (API, test key, educational use). Steps retyped in our own words with Claude Code; diet tags and allergens set by hand; servings and times estimated by the curator because TheMealDB has neither. Original source (https://www.bbcgoodfood.com/recipes/banana-pancakes): BBC Good Food, banana pancakes. TheMealDB lists the area as United States; same BBC Good Food family as r011. Near-duplicate of r011 on purpose: no flour and no milk."
+  },
+  "curated_by": "Aarya",
+  "checked_by": null,
+  "cuisine": "British",
+  "course": "breakfast",
+  "servings": 1,
+  "time": {
+    "prep_min": 5,
+    "cook_min": 8,
+    "total_min": 13
+  },
+  "diet": {
+    "vegetarian": true,
+    "vegan": false,
+    "gluten_free": true,
+    "dairy_free": true,
+    "nut_free": false
+  },
+  "allergens": [
+    "eggs",
+    "tree_nuts"
+  ],
+  "ingredients": [
+    {
+      "qty": 1,
+      "unit": "piece",
+      "item": "banana",
+      "prep": "large"
+    },
+    {
+      "qty": 2,
+      "unit": "piece",
+      "item": "eggs",
+      "prep": "medium"
+    },
+    {
+      "qty": 1,
+      "unit": "pinch",
+      "item": "baking powder",
+      "prep": null
+    },
+    {
+      "qty": null,
+      "unit": "to_taste",
+      "item": "vanilla extract",
+      "prep": "a sprinkling"
+    },
+    {
+      "qty": 1,
+      "unit": "tsp",
+      "item": "oil",
+      "prep": null
+    },
+    {
+      "qty": 25,
+      "unit": "g",
+      "item": "pecans",
+      "prep": null
+    },
+    {
+      "qty": 125,
+      "unit": "g",
+      "item": "raspberries",
+      "prep": null
+    }
+  ],
+  "steps": [
+    "Mash the banana with a fork until it is a thick puree.",
+    "Stir in the eggs, baking powder and vanilla.",
+    "Heat a large non-stick frying pan over medium heat and brush it with half the oil.",
+    "Spoon in half the batter as two pancakes and cook for 1-2 minutes per side.",
+    "Tip them onto a plate, then repeat with the rest of the oil and batter.",
+    "Top the pancakes with the pecans and raspberries."
+  ],
+  "equipment": [
+    "mixing bowl",
+    "fork",
+    "non-stick frying pan"
+  ],
+  "tips": [],
+  "substitutions": []
+}

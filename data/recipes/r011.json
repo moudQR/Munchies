@@ -1,0 +1,111 @@
+{
+  "id": "r011",
+  "title": "Easy thin pancakes",
+  "source": {
+    "type": "themealdb",
+    "url": "https://www.themealdb.com/meal/52854",
+    "note": "From TheMealDB (API, test key, educational use). Steps retyped in our own words with Claude Code; diet tags and allergens set by hand; servings and times estimated by the curator because TheMealDB has neither. Original source (https://www.bbcgoodfood.com/recipes/2907669/easy-pancakes): BBC Good Food, easy pancakes. TheMealDB lists the area as United States; this is the thin, crepe-style British pancake. Salt, pan oil and lemon come from the steps. The source's freezing time was left out: storage advice comes from Lassiter's verified facts."
+  },
+  "curated_by": "Aarya",
+  "checked_by": null,
+  "cuisine": "British",
+  "course": "breakfast",
+  "servings": 2,
+  "time": {
+    "prep_min": 5,
+    "cook_min": 20,
+    "total_min": 25
+  },
+  "diet": {
+    "vegetarian": true,
+    "vegan": false,
+    "gluten_free": false,
+    "dairy_free": false,
+    "nut_free": true
+  },
+  "allergens": [
+    "gluten",
+    "eggs",
+    "milk"
+  ],
+  "ingredients": [
+    {
+      "qty": 100,
+      "unit": "g",
+      "item": "plain flour",
+      "prep": null
+    },
+    {
+      "qty": 2,
+      "unit": "piece",
+      "item": "eggs",
+      "prep": "large"
+    },
+    {
+      "qty": 300,
+      "unit": "ml",
+      "item": "milk",
+      "prep": null
+    },
+    {
+      "qty": 1,
+      "unit": "tbsp",
+      "item": "sunflower oil",
+      "prep": "for the batter"
+    },
+    {
+      "qty": null,
+      "unit": "to_taste",
+      "item": "sunflower oil",
+      "prep": "for wiping the pan"
+    },
+    {
+      "qty": 1,
+      "unit": "pinch",
+      "item": "salt",
+      "prep": null
+    },
+    {
+      "qty": null,
+      "unit": "to_taste",
+      "item": "sugar",
+      "prep": "to serve"
+    },
+    {
+      "qty": null,
+      "unit": "to_taste",
+      "item": "raspberries",
+      "prep": "to serve"
+    },
+    {
+      "qty": null,
+      "unit": "to_taste",
+      "item": "blueberries",
+      "prep": "to serve"
+    },
+    {
+      "qty": null,
+      "unit": "to_taste",
+      "item": "lemon",
+      "prep": "wedges, to serve"
+    }
+  ],
+  "steps": [
+    "Put the flour, eggs, milk, 1 tbsp of the oil and a pinch of salt in a bowl or large jug.",
+    "Whisk to a smooth batter.",
+    "Rest the batter for 30 minutes if you have time, or start cooking straight away.",
+    "Heat a medium frying pan or crepe pan over medium heat and wipe it with oiled kitchen paper.",
+    "Cook each pancake for about 1 minute per side, until golden.",
+    "Keep the cooked pancakes warm in a low oven while you make the rest.",
+    "Serve with sugar, the berries and lemon wedges, or a filling you like."
+  ],
+  "equipment": [
+    "mixing bowl",
+    "whisk",
+    "frying pan or crepe pan"
+  ],
+  "tips": [
+    "Resting the batter adds 30 minutes to the total time."
+  ],
+  "substitutions": []
+}

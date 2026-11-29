@@ -1,0 +1,113 @@
+{
+  "id": "r017",
+  "title": "Egg drop soup",
+  "source": {
+    "type": "themealdb",
+    "url": "https://www.themealdb.com/meal/52955",
+    "note": "From TheMealDB (API, test key, educational use). Steps retyped in our own words with Claude Code; diet tags and allergens set by hand; servings and times estimated by the curator because TheMealDB has neither. Original source (https://sueandgambo.com/pages/egg-drop-soup): Sue and Gambo, egg drop soup. TheMealDB files it under Vegetarian, but it uses chicken stock, so vegetarian is false. The egg is in the source's steps but missing from its ingredient list; it was added. 'Pepper' is the white pepper named in its steps."
+  },
+  "curated_by": "Aarya",
+  "checked_by": null,
+  "cuisine": "Chinese",
+  "course": "soup",
+  "servings": 2,
+  "time": {
+    "prep_min": 5,
+    "cook_min": 10,
+    "total_min": 15
+  },
+  "diet": {
+    "vegetarian": false,
+    "vegan": false,
+    "gluten_free": true,
+    "dairy_free": true,
+    "nut_free": true
+  },
+  "allergens": [
+    "eggs",
+    "sesame"
+  ],
+  "ingredients": [
+    {
+      "qty": 3,
+      "unit": "cup",
+      "item": "chicken stock",
+      "prep": null
+    },
+    {
+      "qty": 0.25,
+      "unit": "tsp",
+      "item": "salt",
+      "prep": null
+    },
+    {
+      "qty": 0.25,
+      "unit": "tsp",
+      "item": "sugar",
+      "prep": null
+    },
+    {
+      "qty": 1,
+      "unit": "pinch",
+      "item": "white pepper",
+      "prep": null
+    },
+    {
+      "qty": 1,
+      "unit": "tsp",
+      "item": "sesame oil",
+      "prep": null
+    },
+    {
+      "qty": 0.33,
+      "unit": "cup",
+      "item": "peas",
+      "prep": null
+    },
+    {
+      "qty": 0.33,
+      "unit": "cup",
+      "item": "mushrooms",
+      "prep": null
+    },
+    {
+      "qty": 1,
+      "unit": "tbsp",
+      "item": "cornstarch",
+      "prep": null
+    },
+    {
+      "qty": 2,
+      "unit": "tbsp",
+      "item": "water",
+      "prep": null
+    },
+    {
+      "qty": 1,
+      "unit": "piece",
+      "item": "egg",
+      "prep": "lightly beaten"
+    },
+    {
+      "qty": 0.25,
+      "unit": "cup",
+      "item": "spring onions",
+      "prep": null
+    }
+  ],
+  "steps": [
+    "Bring the chicken stock to a boil in a wok.",
+    "Add the salt, sugar, white pepper and sesame oil.",
+    "When the stock is boiling, add the peas and mushrooms.",
+    "Whisk the cornstarch with the water and stir it in slowly until the soup is as thick as you like.",
+    "Slowly pour in the beaten egg and stir for about 8 seconds.",
+    "Serve in bowls topped with the spring onions."
+  ],
+  "equipment": [
+    "wok",
+    "small bowl",
+    "whisk"
+  ],
+  "tips": [],
+  "substitutions": []
+}
