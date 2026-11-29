@@ -28,7 +28,7 @@ leads:
   default: shawn  # shawn | gus
   history_turns: 3
   answer_max_tokens: 220
-  route_retries: 1
+  json_retries: 1
 
 routing:
   router: llm  # llm | embedding | hybrid (E3)

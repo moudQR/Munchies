@@ -25,13 +25,13 @@ Owner **Aarya** (R2). Written 2026-11-29, updated as work lands. Rubric: **Agent
 | TIMELINE item for Fri 27 – Sun 29 | State |
 |---|---|
 | Repo skeleton, `config.yaml` | **done** (this commit), pins resolved on Python 3.11 |
-| Ollama runtime wrapper + hosted fallback | not started |
-| **S1**: `qwen3.5:4b` with tools, JSON schema, TTFT, tokens/s | not started; **Ollama isn't installed on my laptop yet** (RTX 4050, 6 GB) |
-| Graph skeleton with stub nodes | not started |
-| First persona cards | text exists in `PERSONAS.md`; not in code |
+| Ollama runtime wrapper + hosted fallback | **done** (`llm.py`); the fallback is untested (no key here) |
+| **S1**: `qwen3.5:4b` with tools, JSON schema, TTFT, tokens/s | **done**: `docs/spikes/S1_local_model.md` |
+| Graph skeleton with stub nodes | **done** (`state.py`, `graph.py`, `stubs.py`, `specialists.py`), and Monday's routing + answer calls and lead switch (`leads.py`) with it; 34 tests |
+| First persona cards | **done** (`personas.py`) |
 | 5 of my 10 recipes | not started |
 
-That's a day behind on four items, so it goes in the group chat tonight (TIMELINE rule). Catch-up is in §5: S1 tonight, skeleton + `llm.py` Monday, routing calls Monday as planned.
+Update 29 Nov evening: everything but the recipes caught up. The S1 headline for the group: valid JSON 20/20, routing exact 11/20 (Lassiter never picked), ~42 tok/s, ~0.4 GB VRAM left with the model loaded.
 
 ---
 
@@ -49,7 +49,9 @@ Field shapes follow `AGENT_SPEC.md` §2. Each row is a proposal until its other 
 | `load_profile(user_id)` | Willem → me | `{allergies, intolerances, diets, dislikes, guests}` with EU-14 keys; called in `turn_start` every turn | schema Sun 29, reload Wed 2 |
 | `vick_gate(state)`, `final_gate(state)`, `lassiter(state)` | Willem → me | LangGraph nodes returning partial state: `guard_events`, `gate = {blocked, line}`, Lassiter's verbatim note | stubs from me Mon 30, real Tue 1–Wed 2 |
 
-**Proposed additions to the state** in AGENT_SPEC §2 (it has no field for these yet): `turn_id`, `input_mode` (text / voice), `answer` (the lead's `{flair, answer, credits}`), `gate` (`{blocked, line}`, set by Vick or Lassiter).
+**Proposed additions to the state** in AGENT_SPEC §2 (it has no field for these yet): `turn_id`, `input_mode` (text / voice), `question` (the user's text after the lead-switch command is removed; Vick may replace it with the normalised text), `answer` (the lead's `{flair, answer, credits}`), `gate` (`{blocked, by, line}`, set by Vick or Lassiter), `stage` and `done` (the dispatcher's bookkeeping). In code: `src/psychef/state.py`.
+
+**Routing contract changes** vs AGENT_SPEC §3 (in `leads.py`): `args.area` (technique / grilling / fishing) for Henry's filter; `args.diet` limited to the five recipe diet keys; `args.pantry_action` an enum; `profile_change.action` can only be `add`, so the schema can't even express removing an allergy.
 
 ---
 
