@@ -29,9 +29,9 @@ Owner **Aarya** (R2). Written 2026-11-29, updated as work lands. Rubric: **Agent
 | **S1**: `qwen3.5:4b` with tools, JSON schema, TTFT, tokens/s | **done**: `docs/spikes/S1_local_model.md` |
 | Graph skeleton with stub nodes | **done** (`state.py`, `graph.py`, `stubs.py`, `specialists.py`), and Monday's routing + answer calls and lead switch (`leads.py`) with it; 34 tests |
 | First persona cards | **done** (`personas.py`) |
-| 5 of my 10 recipes | not started |
+| 5 of my 10 recipes | **all 10 done** (r011–r020, branch `aarya/recipes`); need a checker |
 
-Update 29 Nov evening: everything but the recipes caught up. The S1 headline for the group: valid JSON 20/20, routing exact 11/20 (Lassiter never picked), ~42 tok/s, ~0.4 GB VRAM left with the model loaded.
+Update 29 Nov evening: everything caught up, recipes included. The S1 headline for the group: valid JSON 20/20, routing exact 11/20 (Lassiter never picked), ~42 tok/s, ~0.4 GB VRAM left with the model loaded.
 
 ---
 
