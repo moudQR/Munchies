@@ -117,7 +117,7 @@ Honesty notes for the defense: with 40 test utterances, one utterance is 2.5 poi
 |---|---:|---|---|---|
 | Henry grilling | ~22 | Mohammed | **first** (asked for explicitly, never cut) | Fri 4 |
 | Henry technique | ~29 | Mohammed | second (cut first if we fall behind) | drafts Sat 5, verified Mon 7 |
-| Pantry seed (`data/pantry.json`) | ~25 items | Azaam | Mon 30, so Mohammed's pantry server has data | Mon 30 |
+| Pantry seed (`data/pantry.json`) | 27 items, **done 29 Nov** (branch `aarya/recipes`) | Azaam | so Mohammed's pantry server has data | Mon 30 |
 
 AI may draft entries; every number is checked against the source by the checker, `verified_by` is filled before ingest, and each drafting prompt goes in `GENAI_LOG.md`. For the packs **I check** (`kb_lab`, fishing, `kb_safety`), I write the coverage tests **from the coverage map and the sources before reading the entries**, so the tests don't just mirror what was written.
 
