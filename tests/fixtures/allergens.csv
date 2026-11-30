@@ -1,0 +1,19 @@
+allergen,term,language,note
+gluten,flour,en,
+gluten,plain flour,en,
+gluten,bread,en,
+gluten,beer,en,
+milk,butter,en,
+milk,milk,en,
+milk,ghee,en,
+milk,feta,en,
+none,cocoa butter,en,look-alike: no milk
+none,coconut milk,en,look-alike: no milk
+eggs,egg,en,
+peanuts,peanut,en,
+peanuts,peanut butter,en,
+tree_nuts,almond,en,
+tree_nuts,ground almonds,en,
+fish,worcestershire sauce,en,anchovies
+gluten,worcestershire sauce,en,malt vinegar
+sesame,sesame oil,en,

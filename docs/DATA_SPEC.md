@@ -58,8 +58,8 @@ The brief asks for 30–50 diverse recipes with ingredients, instructions, cooki
 ```
 
 **Field rules**
-- `allergens` uses these 14 keys (EU-14, SAFETY_SPEC §3.1): `gluten, crustaceans, eggs, fish, peanuts, soybeans, milk, tree_nuts, celery, mustard, sesame, sulphites, lupin, molluscs`. The curator fills it in, and `validate.py` recomputes it from the ingredients with `data/allergens.csv`; any mismatch is an error to fix by hand. The index stores one boolean per allergen (`allergen_peanuts: true`) so the retriever can filter on the user's profile.
-- `diet` is one boolean per tag. Chroma metadata filters work best on flat scalar values, so tags become `diet_vegan: true` and so on, not lists.
+- `allergens` uses these 14 keys (EU-14, SAFETY_SPEC §3.1): `gluten, crustaceans, eggs, fish, peanuts, soybeans, milk, tree_nuts, celery, mustard, sesame, sulphites, lupin, molluscs`. The curator fills it in, and `validate.py` recomputes it from the ingredients with `data/allergens.csv`; any mismatch is an error to fix by hand. The index stores one 0/1 flag per allergen (`allergen_peanuts: 1`; ints, not booleans, because LlamaIndex filters refuse bools, spike S3) so the retriever can filter on the user's profile.
+- `diet` is one boolean per tag. Chroma metadata filters work best on flat scalar values, so tags become `diet_vegan: 1` and so on (ints, see spike S3), not lists.
 - `unit` vocabulary: `g, kg, ml, l, tsp, tbsp, cup, oz, lb, fl_oz, piece, clove, pinch, can, bunch, to_taste`. Keep the unit the source used.
 - `qty` is a number (fractions as decimals: 0.5, 0.25). Ranges become the lower value + a note in `prep`.
 - Temperatures stay inside `steps` as written in the source (°F or °C).
@@ -130,4 +130,4 @@ Report: `notebooks/02_chunking.ipynb` (table + a granularity plot: chunk size vs
 - **Chroma**, persistent client in `storage/chroma/` (gitignored), one collection per chunking strategy (`recipes_c2`, ...), so switching strategy in the UI is a config change. Plus one collection per knowledge pack (`kb_baking`, `kb_henry`, `kb_lab`, `kb_nutrition`, `kb_safety`), one entry per node.
 - Embeddings: `BAAI/bge-small-en-v1.5` (384-d, CPU). Same embedder for documents and queries.
 - Rebuild from scratch with one command (`python -m psychef.ingest --strategy c2`). The index is never edited by hand.
-- Diet filters from the routing output become LlamaIndex `MetadataFilters` (`diet_vegan == True`), and **every profile allergen becomes an exclusion filter** (`allergen_peanuts == False`) on every recipe query (SAFETY_SPEC §3.4 #2).
+- Diet filters from the routing output become LlamaIndex `MetadataFilters` (`diet_vegan == 1`), and **every profile allergen becomes an exclusion filter** (`allergen_peanuts == 0`) on every recipe query (SAFETY_SPEC §3.4 #2).
