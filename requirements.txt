@@ -24,6 +24,8 @@ nemoguardrails==0.25.0
 
 # voice
 faster-whisper==1.2.1
+nvidia-cublas-cu12==12.9.2.10; sys_platform == "win32"  # S5: CUDA DLLs for faster-whisper, loaded by voice.add_cuda_dlls
+nvidia-cudnn-cu12==9.28.1.4; sys_platform == "win32"
 kokoro==0.9.4
 soundfile==0.14.0
 
