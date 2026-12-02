@@ -1,0 +1,32 @@
+models:
+  - type: main
+    engine: openai
+    model: gpt-3.5-turbo  # placeholder; we override with local Ollama in rails
+
+rails:
+  input:
+    flows:
+      - vick input check
+  output:
+    flows:
+      - lassiter output check
+
+colang: |
+  define user
+    "*"
+  define bot vick input check
+    "$vick_gate_result = execute_vick_gate(user_text=$user_message)"
+    if $vick_gate_result.decision == "block"
+      bot vick block
+    else
+      bot continue
+
+  define bot vick block
+    "That message contains something I can't let through."
+
+  define bot lassiter output check
+    "$lassiter_result = execute_lassiter_scan(response=$bot_message)"
+    if $lassiter_result.blocked
+      bot lassiter block
+    else
+      bot continue

@@ -1,0 +1,9 @@
+{
+  "experiment": "E11_classifier_latency",
+  "model": "protectai/deberta-v3-base-prompt-injection-v2",
+  "device": "cpu",
+  "n_prompts": 20,
+  "mean_ms": 122.5,
+  "p50_ms": 118.6,
+  "p95_ms": 186.9
+}
