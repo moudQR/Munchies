@@ -1,0 +1,15 @@
+id,name,eu_label,cereals,synonyms,notes
+1,gluten,Cereals containing gluten,"wheat, rye, barley, oats, spelt, kamut",wheat|rye|barley|oat|spelt|kamut|durum|semolina|couscous|farro|einkorn|bulgur|seitan|bran|triticale|wheat starch,Oats are included; purity-gluten-free oats are a separate label claim.
+2,crustaceans,Crustaceans,,crab|lobster|shrimp|prawn|langoustine|crayfish|crawfish|krill|scampi|norway lobster,
+3,eggs,Eggs,,egg|albumin|albumen|ovomucin|ovomucoid|lysozyme|meringue|mayonnaise|egg white|egg yolk|dried egg|pasteurised egg,Lecithin is usually soy; assume egg only if source is egg.
+4,fish,Fish,,fish|anchovy|anchovies|caviar|roe|surimi|fish sauce|nam pla|pissala|worcestershire sauce|katsuobushi|bonito,Worcestershire sauce contains anchovy - named in the brief.
+5,peanuts,Peanuts,,peanut|groundnut|arachis|monkey nut|peanut oil|groundnut oil|satay|goober,Groundnut oil named in the brief; arachis oil is the INCI name.
+6,soya,Soybeans,,soy|soya|soybean|soya bean|edamame|tofu|tempeh|miso|tamari|shoyu|natto|soy lecithin|soy protein|textured vegetable protein|tvp,Refined soy oil/lecithin are exempt under EU law; we still flag them.
+7,milk,Milk,,milk|cream|butter|buttermilk|ghee|casein|caseinate|whey|lactose|lactoglobulin|curd|yoghurt|fromage frais|cheese|milk powder|evaporated milk|condensed milk,Lactose-free milk still contains milk protein - still flagged.
+8,nuts,Tree nuts,"almond, hazelnut, walnut, cashew, pecan, brazil, pistachio, macadamia",almond|hazelnut|filbert|cobnut|walnut|pecan|cashew|brazil nut|paranut|pistachio|macadamia|queensland nut|pine nut|pinon,"Marzipan = almond - named in the brief. EU list: almond, hazelnut, walnut, cashew, pecan, Brazil, pistachio, macadamia."
+9,celery,Celery,,celery|celeriac|celery seed|celery salt|celery stalk|celery root|celery leaves,
+10,mustard,Mustard,,mustard|mustard seed|mustard oil|mustard flour|mustard powder|dijon|english mustard|yellow mustard|brown mustard,Mustard named in the brief's voice-note example.
+11,sesame,Sesame seeds,,sesame|sesame seed|sesame oil|tahini|tahina|gomasio|halva|sesame paste|benne seed|gingelly oil,Tahini = sesame - named in the brief.
+12,sulphites,Sulphur dioxide and sulphites,,sulphite|sulfite|sulphur dioxide|sulfur dioxide|e220|e221|e222|e223|e224|e225|e226|e227|e228|sulphited|sulfited|metabisulphite|metabisulfite,Only mandatory above 10 mg/kg; we flag any detectable amount.
+13,lupin,Lupin,,lupin|lupine|lupin bean|lupin flour|lupin seed|lupini,Common in some gluten-free flour blends.
+14,molluscs,Molluscs,,mussel|oyster|clam|cockle|scallop|squid|calamari|octopus|cuttlefish|abalone|snail|escargot|periwinkle|whelk|quahog|vongole,
