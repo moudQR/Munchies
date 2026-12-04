@@ -168,7 +168,10 @@ async def test_the_fallback_does_not_pass_on_an_answer_without_a_source():
 def test_failure_lines_are_recognised_with_any_server_or_collection():
     assert personas.is_failure_line(personas.NOT_INDEXED.format(collection="kb_henry"))
     assert personas.is_failure_line(personas.RUNTIME_DOWN)
+    assert personas.is_failure_line(personas.SERVER_DOWN.format(server="kitchen_lab"))
     assert not personas.is_failure_line("The pantry server is fine.")
+    wrapped = "The pantry is safe. Use 3 cups of flour. " + personas.SERVER_DOWN.format(server="pantry")
+    assert not personas.is_failure_line(wrapped)
 
 
 async def test_nothing_found_stays_when_no_note_has_a_source():

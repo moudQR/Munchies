@@ -97,9 +97,10 @@ SERVER_DOWN = "The {server} server isn't answering, so I can't check that right 
 
 NOT_INDEXED = "My files ({collection}) aren't indexed yet, so there's nothing from this desk."
 
+# a server or collection name is one token, so model text around a failure line can't pass as one
 FILLED_FAILURES = [
-    re.compile(".+".join(re.escape(part) for part in SERVER_DOWN.split("{server}"))),
-    re.compile(".+".join(re.escape(part) for part in NOT_INDEXED.split("{collection}"))),
+    re.compile(r"[\w-]+".join(re.escape(part) for part in SERVER_DOWN.split("{server}"))),
+    re.compile(r"[\w-]+".join(re.escape(part) for part in NOT_INDEXED.split("{collection}"))),
 ]
 
 
