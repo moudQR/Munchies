@@ -1,0 +1,117 @@
+{
+  "id": "r020",
+  "title": "Bakewell tart",
+  "source": {
+    "type": "themealdb",
+    "url": "https://www.themealdb.com/meal/52767",
+    "note": "From TheMealDB (API, test key, educational use). Steps retyped in our own words with Claude Code; diet tags and allergens set by hand; servings and times estimated by the curator because TheMealDB has neither. Original source: TheMealDB (no original source listed). Flour for dusting comes from the steps. TheMealDB tags it 'Alcoholic', probably because of the almond extract."
+  },
+  "curated_by": "Aarya",
+  "checked_by": null,
+  "cuisine": "British",
+  "course": "dessert",
+  "servings": 8,
+  "time": {
+    "prep_min": 45,
+    "cook_min": 55,
+    "total_min": 100
+  },
+  "diet": {
+    "vegetarian": true,
+    "vegan": false,
+    "gluten_free": false,
+    "dairy_free": false,
+    "nut_free": false
+  },
+  "allergens": [
+    "gluten",
+    "milk",
+    "eggs",
+    "tree_nuts"
+  ],
+  "ingredients": [
+    {
+      "qty": 175,
+      "unit": "g",
+      "item": "plain flour",
+      "prep": "plus extra for dusting"
+    },
+    {
+      "qty": 75,
+      "unit": "g",
+      "item": "butter",
+      "prep": "chilled, for the pastry"
+    },
+    {
+      "qty": 2,
+      "unit": "tbsp",
+      "item": "cold water",
+      "prep": "2-3 tbsp"
+    },
+    {
+      "qty": 1,
+      "unit": "tbsp",
+      "item": "raspberry jam",
+      "prep": null
+    },
+    {
+      "qty": 125,
+      "unit": "g",
+      "item": "butter",
+      "prep": "for the filling"
+    },
+    {
+      "qty": 125,
+      "unit": "g",
+      "item": "caster sugar",
+      "prep": null
+    },
+    {
+      "qty": 125,
+      "unit": "g",
+      "item": "ground almonds",
+      "prep": null
+    },
+    {
+      "qty": 1,
+      "unit": "piece",
+      "item": "egg",
+      "prep": "free-range, beaten"
+    },
+    {
+      "qty": 0.5,
+      "unit": "tsp",
+      "item": "almond extract",
+      "prep": null
+    },
+    {
+      "qty": 50,
+      "unit": "g",
+      "item": "flaked almonds",
+      "prep": null
+    }
+  ],
+  "steps": [
+    "Rub the chilled butter into the flour with your fingertips until it looks like fine breadcrumbs.",
+    "Mix in the cold water to form a soft dough.",
+    "Roll the dough out on a lightly floured surface and line a 20 cm (8 in) flan tin with it.",
+    "Chill the pastry case for 30 minutes.",
+    "Preheat the oven to 200°C / 400°F / gas 6 (180°C fan).",
+    "Line the pastry with foil, fill it with baking beans and bake blind for about 15 minutes.",
+    "Remove the beans and foil and bake for 5 minutes more to dry out the base.",
+    "Spread the base generously with the raspberry jam.",
+    "Melt the 125 g butter, take it off the heat and stir in the sugar.",
+    "Stir in the ground almonds, egg and almond extract.",
+    "Pour the filling into the tin and sprinkle the flaked almonds over it.",
+    "Bake for about 35 minutes; if the almonds brown too quickly, cover the tart loosely with foil."
+  ],
+  "equipment": [
+    "20 cm flan tin",
+    "rolling pin",
+    "baking beans",
+    "foil",
+    "saucepan"
+  ],
+  "tips": [],
+  "substitutions": []
+}

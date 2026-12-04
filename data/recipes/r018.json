@@ -1,0 +1,100 @@
+{
+  "id": "r018",
+  "title": "Shakshuka (spicy tomato baked eggs)",
+  "source": {
+    "type": "themealdb",
+    "url": "https://www.themealdb.com/meal/52963",
+    "note": "From TheMealDB (API, test key, educational use). Steps retyped in our own words with Claude Code; diet tags and allergens set by hand; servings and times estimated by the curator because TheMealDB has neither. Original source (https://www.bbcgoodfood.com/recipes/7573/spicy-tomato-baked-eggs): BBC Good Food, spicy tomato baked eggs. The feta is in the source's ingredient list but not its steps; it was added at serving. The source's freezing time was left out: storage advice comes from Lassiter's verified facts."
+  },
+  "curated_by": "Aarya",
+  "checked_by": null,
+  "cuisine": "Egyptian",
+  "course": "breakfast",
+  "servings": 2,
+  "time": {
+    "prep_min": 10,
+    "cook_min": 25,
+    "total_min": 35
+  },
+  "diet": {
+    "vegetarian": true,
+    "vegan": false,
+    "gluten_free": true,
+    "dairy_free": false,
+    "nut_free": true
+  },
+  "allergens": [
+    "eggs",
+    "milk"
+  ],
+  "ingredients": [
+    {
+      "qty": 1,
+      "unit": "tbsp",
+      "item": "olive oil",
+      "prep": null
+    },
+    {
+      "qty": 2,
+      "unit": "piece",
+      "item": "red onions",
+      "prep": "chopped"
+    },
+    {
+      "qty": 1,
+      "unit": "piece",
+      "item": "red chilli",
+      "prep": "finely chopped"
+    },
+    {
+      "qty": 1,
+      "unit": "clove",
+      "item": "garlic",
+      "prep": null
+    },
+    {
+      "qty": null,
+      "unit": "to_taste",
+      "item": "coriander",
+      "prep": "stalks and leaves chopped separately"
+    },
+    {
+      "qty": 800,
+      "unit": "g",
+      "item": "cherry tomatoes",
+      "prep": null
+    },
+    {
+      "qty": 1,
+      "unit": "tbsp",
+      "item": "caster sugar",
+      "prep": null
+    },
+    {
+      "qty": 4,
+      "unit": "piece",
+      "item": "eggs",
+      "prep": null
+    },
+    {
+      "qty": null,
+      "unit": "to_taste",
+      "item": "feta",
+      "prep": "a sprinkling"
+    }
+  ],
+  "steps": [
+    "Heat the oil in a frying pan that has a lid.",
+    "Soften the onions, chilli, garlic and coriander stalks for 5 minutes.",
+    "Stir in the tomatoes and sugar and let it bubble for 8-10 minutes until thick.",
+    "Make 4 dips in the sauce with the back of a large spoon and crack an egg into each.",
+    "Cover and cook over low heat for 6-8 minutes, until the eggs are done the way you like them.",
+    "Scatter with the coriander leaves and the feta, and serve with crusty bread."
+  ],
+  "equipment": [
+    "frying pan with a lid",
+    "large spoon"
+  ],
+  "tips": [],
+  "substitutions": []
+}

@@ -1,0 +1,60 @@
+# Curation log
+
+What each curator picked, dropped or changed, and why (DATA_SPEC §3 rule 6). Notebook `01_corpus_check` summarises it.
+
+## Ids
+Proposed blocks so nobody collides: Mohammed r001–r010 (keeps the stoofvlees example as r001), Aarya r011–r020, Azaam r021–r030, Willem r031–r040.
+
+## Aarya, r011–r020 (2026-11-29)
+All ten come from the **TheMealDB API** (test key "1", allowed "for educational use"; their terms allow copying and changing API content as long as the official endpoints are used, not the website). Steps were retyped in our own words with Claude Code. TheMealDB has **no servings and no times**, so both are the curator's estimates and need checking against the original source in each file's `source.note`.
+
+| Recipe | Decision | Why |
+|---|---|---|
+| r011, r012 | cuisine British, not TheMealDB's "United States" | both are BBC Good Food recipes; r011 is the thin British pancake |
+| r011 + r012 | kept as a **near-duplicate pair** | same dish, one key difference: r012 has no flour and no milk (gluten-free, dairy-free) |
+| r011, r018 | left out the source's freezing times | storage advice comes only from Lassiter's verified facts |
+| r014 | vegetarian but **not vegan** | the ghee; TheMealDB also tags it "Cake" |
+| r017 | **vegetarian = false** although TheMealDB files it under Vegetarian | chicken stock |
+| r017 | added the egg | it's in the source's steps but missing from its ingredient list |
+| r018 | feta added at serving | in the source's ingredients but not its steps |
+| r019 | no oven temperature | the source doesn't give one: the checker should look at the original page |
+| r020 | TheMealDB tags it "Alcoholic" | ignored: almond extract only |
+| Spanish tortilla (52872) | **dropped** | swapped for a vegan recipe (r019): egg dishes were already covered, vegan wasn't |
+| Vegan chocolate cake (52794) | **dropped** | method too thin: no pan size, one-line steps |
+| Lamb tagine (52843) | **dropped** | the quotas didn't need it; the Bakewell tart adds baking and a long recipe |
+| Three Cookpad shakshuka variants | **dropped** | picked the BBC Good Food version |
+
+**Quotas from these ten**: 7 cuisines, 8 vegetarian, 2 vegan, 8 gluten-free, 2 baking (r015, r020), 3 quick ≤ 20 min, 3 long ≥ 90 min, 4 with US units (+ °F in r020), 1 near-duplicate pair, 10 using seed-pantry staples. Allergens covered: gluten, eggs, milk, peanuts, tree nuts, mustard, sesame, sulphites.
+
+**For Mohammed (`validate.py`)**: `to_taste` items have `qty: null` (DATA_SPEC says `qty` is a number); is null fine for `to_taste` only?
+
+**For Willem (`allergens.csv`, Lassiter's scan)**, cases these recipes contain:
+- "peanut butter" is peanuts, **not milk**, though "butter" alone is milk (also: almond butter, cocoa butter). Multi-word terms must win over single words.
+- wine vinegar and white wine → sulphites; mustard seeds → mustard; ghee and feta → milk; pecans and ground or flaked almonds → tree nuts; sesame oil → sesame.
+- Serving suggestions inside steps mention naan (r014) and crusty bread (r018): both gluten, though the recipes themselves are gluten-free.
+- Shop-bought stock (r016, r017, r019) often contains celery; the recipes don't say. Decide whether stock maps to celery.
+
+**Aliases these recipes exercise** (for `aliases.csv`): aubergine/eggplant, courgette/zucchini (r013, r019), cilantro (r014) vs coriander (r018), cornstarch/cornflour (r017), spring onions/scallions (r017), plain flour/all-purpose flour (r011, r020), caster sugar/superfine sugar (r018, r020).
+
+## Pantry seed: `data/pantry.json` (Aarya, 2026-11-29; checker: Azaam)
+27 items, all metric: 9 fridge, 2 freezer, 16 cupboard. Includes the DATA_SPEC staples (eggs, onions, rice, pasta, tomatoes) and items carrying allergens (eggs; milk, butter and feta for milk; plain flour for gluten; peanut butter; sesame oil), so allergy filtering changes the results.
+
+**Two field changes vs DATA_SPEC §4 (`item, qty, unit, expires`), for Mohammed to accept or reject:**
+- `expires_in_days` instead of a date. The pantry is reset to the seed before every eval query (EVAL_SPEC §5); with fixed dates, "what expires soon?" would give a different answer each day and everything would be expired by the final run. The server turns the offsets into dates at reset. `null` = doesn't expire (salt).
+- `place` (`fridge` / `freezer` / `cupboard`), because the eval set asks "what can I make with what's in my fridge?".
+
+**Expiring** (taking "within 3 days" as `expires_in_days <= 3`): milk (1), mushrooms (2), feta (3), coriander (3), banana (3). Spring onions (4) sit just outside, to pin the boundary.
+
+**Cases it sets up for Buzz's coverage tests** (checked with exact item names, then with plurals normalised):
+
+| Case | Expected |
+|---|---|
+| Makeable, nothing missing | r011 pancakes (exact names); r015 peanut butter cookies once "egg" = "eggs" |
+| Missing exactly one thing | r017 egg drop soup: white pepper (once "egg" = "eggs") |
+| Allergy filter | peanuts removes r015; milk removes r011; eggs removes r011, r015, r017 |
+| Shopping list with a partial quantity | r018 shakshuka needs 800 g cherry tomatoes, the pantry has 400 g, so buy 400 g; plus caster sugar, red chilli, red onions |
+| Use it up | milk → r011; mushrooms → r017; feta and coriander → r018; banana → r012 |
+| Updates | "I used 3 eggs": 6 → 3; "I bought milk": milk goes up (both need the confirmation click) |
+| Units that don't line up | potatoes 1 kg vs r016's "4 piece"; peanut butter 340 g vs r015's "1 cup" (needs `densities.csv`) |
+
+**Name matching `can_make` has to handle** (found by the exact-name check): singular/plural (egg/eggs, onion/onions), aliases (cilantro in r014 vs coriander in the pantry), and generic vs specific (r012's "oil" vs sunflower/olive oil, "tomatoes" vs cherry or canned chopped tomatoes, "paella rice" vs rice). Lowercase + singular + `aliases.csv` covers the first two; whether a generic recipe item is satisfied by a specific pantry item is a decision for Mohammed.
