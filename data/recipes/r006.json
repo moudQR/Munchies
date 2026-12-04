@@ -1,0 +1,81 @@
+{
+  "id": "r006",
+  "title": "Silken tofu with sesame soy sauce",
+  "source": {
+    "type": "themealdb",
+    "url": "https://www.themealdb.com/meal/53369",
+    "note": "From TheMealDB (API, test key, educational use). Steps retyped in our own words with Claude Code; diet tags and allergens set by hand; servings and times estimated by the curator because TheMealDB has neither. Original source (https://www.simplyrecipes.com/silken-tofu-with-sesame-soy-sauce-recipe-6979877). The source's fridge-storage advice left out: storage advice comes only from Lassiter's verified facts."
+  },
+  "curated_by": "Mohammed",
+  "checked_by": null,
+  "cuisine": "Chinese",
+  "course": "side",
+  "servings": 2,
+  "time": {
+    "prep_min": 5,
+    "cook_min": 0,
+    "total_min": 5
+  },
+  "diet": {
+    "vegetarian": true,
+    "vegan": true,
+    "gluten_free": false,
+    "dairy_free": true,
+    "nut_free": true
+  },
+  "allergens": [
+    "gluten",
+    "sesame",
+    "soybeans"
+  ],
+  "ingredients": [
+    {
+      "qty": 16,
+      "unit": "oz",
+      "item": "silken tofu",
+      "prep": null
+    },
+    {
+      "qty": 3,
+      "unit": "tbsp",
+      "item": "soy sauce",
+      "prep": null
+    },
+    {
+      "qty": 2,
+      "unit": "tbsp",
+      "item": "chinese sesame sauce",
+      "prep": null
+    },
+    {
+      "qty": 1,
+      "unit": "piece",
+      "item": "scallion",
+      "prep": "sliced"
+    },
+    {
+      "qty": 2,
+      "unit": "tsp",
+      "item": "sesame seeds",
+      "prep": null
+    }
+  ],
+  "steps": [
+    "Drain the tofu and ease it out of the packet onto a large plate.",
+    "Cut it widthwise into 1 cm (1/2 inch) slices and push them gently sideways so they fan out.",
+    "Drizzle over the soy sauce and the sesame sauce.",
+    "Scatter over the scallion and sesame seeds and serve."
+  ],
+  "equipment": [
+    "large plate",
+    "knife"
+  ],
+  "tips": [],
+  "substitutions": [
+    {
+      "for": "soy sauce",
+      "use": "tamari",
+      "why": "usually brewed without wheat, so the dish can be gluten-free; check the label"
+    }
+  ]
+}

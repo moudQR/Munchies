@@ -77,6 +77,7 @@ NOT_ANIMAL = [
     "coconut cream",
     "oat milk",
     "soy milk",
+    "soya milk",
     "almond milk",
     "rice milk",
     "cream of tartar",

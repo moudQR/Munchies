@@ -36,6 +36,29 @@ All ten come from the **TheMealDB API** (test key "1", allowed "for educational 
 
 **Aliases these recipes exercise** (for `aliases.csv`): aubergine/eggplant, courgette/zucchini (r013, r019), cilantro (r014) vs coriander (r018), cornstarch/cornflour (r017), spring onions/scallions (r017), plain flour/all-purpose flour (r011, r020), caster sugar/superfine sugar (r018, r020).
 
+## Mohammed, r001–r010 (2026-12-04)
+All ten from the **TheMealDB API** (same terms as above); steps retyped in our own words with Claude Code; servings and times are the curator's estimates. Picked to fill the gaps Aarya's ten left: vegan (+4), baking (+3), US units (+6), long (+3), two near-duplicate pairs.
+
+| Recipe | Decision | Why |
+|---|---|---|
+| r001 | **replaces the stoofvlees example** from DATA_SPEC | the example was a 2-step stub with no source; the hutsepot is a real Belgian recipe with a source. The stoofvlees stays as the test fixture |
+| r001 + r002 | **near-duplicate pair** (Belgian sausage and mash) | r001: mustard and stock; r002: beer and milk |
+| r004 + r005 | **near-duplicate pair** (bean/lentil chilli) | r004 slow and smoky with a cashew topping; r005 the quick shop-bought version, vegan |
+| r001, r002 | `gluten_free: false` and allergens gluten + sulphites from the **sausages** | sausages usually contain rusk and sulphite preservative; check the label |
+| r003, r004 | added **Worcestershire sauce** | in the source's steps but missing from its ingredient list |
+| r004 | **vegetarian = false** | Worcestershire sauce contains anchovies, though the source files the dish as vegetarian |
+| r003 | suet → gluten | shredded suet is coated in wheat flour |
+| r005 | mixed grain pouch → gluten | ready pouches usually contain spelt or wheat |
+| r006 | left out the source's fridge-storage advice | storage advice comes only from Lassiter's verified facts |
+| r008 | left out the optional stock cube | often contains celery, and it isn't in the ingredient list |
+| r009, r010 | cuisine American | American dishes, though the recipes are from BBC Good Food |
+| r010 | total time 230 min | includes at least 3 hours of chilling |
+| Vegan chocolate cake, chocolate avocado mousse | dropped | the mousse has honey (not vegan) |
+
+**Quotas with all 20**: 10 cuisines, 14 vegetarian, 6 vegan, 9 gluten-free, 5 baking, **5 quick (need 8: Azaam and Willem, please add 3 quick ones)**, 6 long, 11 US units, 19 using pantry items, 3 near-duplicate pairs (r011/r012, r001/r002, r004/r005).
+
+**Allergen words these recipes needed** (added to `data/allergens.csv`): sausage, suet, mixed grain, lasagne, biscuit, soya milk, vegan butter (look-alike), Worcestershire sauce → gluten as well as fish.
+
 ## Pantry seed: `data/pantry.json` (Aarya, 2026-11-29; checker: Azaam)
 27 items, all metric: 9 fridge, 2 freezer, 16 cupboard. Includes the DATA_SPEC staples (eggs, onions, rice, pasta, tomatoes) and items carrying allergens (eggs; milk, butter and feta for milk; plain flour for gluten; peanut butter; sesame oil), so allergy filtering changes the results.
 

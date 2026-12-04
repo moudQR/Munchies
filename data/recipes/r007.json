@@ -1,0 +1,71 @@
+{
+  "id": "r007",
+  "title": "Syrian green beans with olive oil (fasoliyyeh bi z-zayt)",
+  "source": {
+    "type": "themealdb",
+    "url": "https://www.themealdb.com/meal/53092",
+    "note": "From TheMealDB (API, test key, educational use). Steps retyped in our own words with Claude Code; diet tags and allergens set by hand; servings and times estimated by the curator because TheMealDB has neither. Original source (https://www.allrecipes.com/recipe/56161/fasoliyyeh-bi-z-zayt-syrian-green-beans-with-olive-oil/). The source cooks frozen beans so they steam in their own ice; cooking time to the cook's taste, estimated here."
+  },
+  "curated_by": "Mohammed",
+  "checked_by": null,
+  "cuisine": "Syrian",
+  "course": "side",
+  "servings": 4,
+  "time": {
+    "prep_min": 5,
+    "cook_min": 15,
+    "total_min": 20
+  },
+  "diet": {
+    "vegetarian": true,
+    "vegan": true,
+    "gluten_free": true,
+    "dairy_free": true,
+    "nut_free": true
+  },
+  "allergens": [],
+  "ingredients": [
+    {
+      "qty": 16,
+      "unit": "oz",
+      "item": "green beans",
+      "prep": "frozen"
+    },
+    {
+      "qty": 0.25,
+      "unit": "cup",
+      "item": "olive oil",
+      "prep": null
+    },
+    {
+      "qty": 1,
+      "unit": "pinch",
+      "item": "salt",
+      "prep": null
+    },
+    {
+      "qty": 1,
+      "unit": "clove",
+      "item": "garlic",
+      "prep": "crushed"
+    },
+    {
+      "qty": 0.25,
+      "unit": "cup",
+      "item": "cilantro",
+      "prep": "chopped"
+    }
+  ],
+  "steps": [
+    "Put the frozen beans in a large pot, drizzle with the olive oil and season with salt.",
+    "Cover and cook over medium-high heat, stirring now and then: the beans should steam in the water from the ice, not fry.",
+    "Cook them as soft as you like; in Syria they are often cooked until they start to turn brown.",
+    "Stir in the garlic and cilantro and cook just until the cilantro wilts.",
+    "Serve as a main with warm pitta bread, or as a side dish."
+  ],
+  "equipment": [
+    "large pot with lid"
+  ],
+  "tips": [],
+  "substitutions": []
+}
