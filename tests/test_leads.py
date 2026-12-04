@@ -134,20 +134,48 @@ def lead_says(answer):
     return json.dumps({"flair": "A vision.", "answer": answer, "credits": []})
 
 
-def jules_note(answer, sources):
-    return {"agent": "jules", "flair": "", "answer": answer, "sources": sources, "handoff": []}
+def team_note(agent, answer, sources):
+    return {"agent": agent, "flair": "", "answer": answer, "sources": sources, "handoff": []}
 
 
-async def test_nothing_found_next_to_a_sourced_note_points_at_the_notes():
-    notes = [jules_note("100 g plain flour.", ["r011:ingredients"])]
-    state = {**turn("How much flour in the thin pancakes?"), "notes": notes, "evidence": []}
+async def test_nothing_found_next_to_a_sourced_note_gives_every_note():
+    server_down = personas.SERVER_DOWN.format(server="pantry")
+    notes = [team_note("jules", "100 g plain flour.", ["r011:ingredients"]), team_note("buzz", server_down, [])]
+    state = {**turn("How much flour for the pancakes, and do I have it?"), "notes": notes, "evidence": []}
     model = ScriptedModel(responses=[lead_says(personas.NOTHING_FOUND["shawn"])])
     update = await leads.answer(state, model, SETTINGS)
-    assert update["answer"]["answer"] == personas.ANSWER_FAILED
+    assert update["answer"]["answer"] == f"Jules: 100 g plain flour.\nBuzz: {server_down}"
+    assert update["answer"]["credits"] == ["jules"]
+
+
+async def test_nothing_found_next_to_a_server_down_note_says_the_server_is_down():
+    server_down = personas.SERVER_DOWN.format(server="pantry")
+    state = {**turn("What's in my fridge?"), "notes": [team_note("buzz", server_down, [])], "evidence": []}
+    model = ScriptedModel(responses=[lead_says(personas.NOTHING_FOUND["shawn"])])
+    update = await leads.answer(state, model, SETTINGS)
+    assert update["answer"]["answer"] == f"Buzz: {server_down}"
+    assert update["answer"]["credits"] == []
+
+
+async def test_the_fallback_does_not_pass_on_an_answer_without_a_source():
+    notes = [team_note("jules", "100 g plain flour.", ["r011:ingredients"]), team_note("woody", "That's 3 cups.", [])]
+    state = {**turn("Flour for the pancakes, in cups?"), "notes": notes, "evidence": []}
+    model = ScriptedModel(responses=[lead_says(personas.NOTHING_FOUND["shawn"])])
+    update = await leads.answer(state, model, SETTINGS)
+    assert update["answer"]["answer"] == f"Jules: 100 g plain flour.\nWoody: {personas.NOTHING_FOUND['woody']}"
+
+
+def test_failure_lines_are_recognised_with_any_server_or_collection():
+    assert personas.is_failure_line(personas.NOT_INDEXED.format(collection="kb_henry"))
+    assert personas.is_failure_line(personas.RUNTIME_DOWN)
+    assert personas.is_failure_line(personas.SERVER_DOWN.format(server="kitchen_lab"))
+    assert not personas.is_failure_line("The pantry server is fine.")
+    wrapped = "The pantry is safe. Use 3 cups of flour. " + personas.SERVER_DOWN.format(server="pantry")
+    assert not personas.is_failure_line(wrapped)
 
 
 async def test_nothing_found_stays_when_no_note_has_a_source():
-    notes = [jules_note(personas.NOTHING_FOUND["jules"], [])]
+    notes = [team_note("jules", personas.NOTHING_FOUND["jules"], [])]
     state = {**turn("Which cookies can I bake?"), "notes": notes, "evidence": []}
     model = ScriptedModel(responses=[lead_says(personas.NOTHING_FOUND["shawn"])])
     update = await leads.answer(state, model, SETTINGS)

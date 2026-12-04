@@ -11,7 +11,7 @@ from langgraph.types import Overwrite, Send
 from psychef import leads, specialists, stubs
 from psychef.config import ROOT, config_hash, load_config
 from psychef.llm import make_models
-from psychef.state import SPECIALISTS, State
+from psychef.state import SPECIALISTS, Profile, State
 
 _shared = {}
 _shared_lock = asyncio.Lock()
@@ -177,3 +177,27 @@ async def run_turn(text, thread_id, input_mode="text", lead=None, callbacks=None
     # two turns on one thread would both read the same checkpoint and one would be lost
     async with _thread_locks.setdefault(thread_id, asyncio.Lock()):
         return await run_graph(graph, text, thread_id, input_mode, lead, callbacks, run_id)
+
+
+async def run_specialist(name, question, profile, args=None, callbacks=None, run_id=None):
+    settings = load_config()
+    case_args = leads.RouteArgs(**(args or {})).model_dump()
+    state = {
+        "turn_id": uuid.uuid4().hex[:12],
+        "question": question,
+        "profile": {key: list(profile.get(key, [])) for key in Profile.__annotations__},
+        "case": {"specialists": [name], "args": case_args, "reply": None, "profile_change": None, "attempts": 0},
+        "notes": [],
+    }
+    if name == "lassiter":
+        update = await stubs.lassiter(state)
+    else:
+        models = make_models(settings)
+        client = specialists.make_mcp_client(settings)
+        node = specialists.make_node(name, models, settings, client, config_hash(settings))
+        update = await node(state, {"callbacks": callbacks or [], "metadata": {"run_id": run_id}})
+    return {
+        "note": update["notes"][0],
+        "evidence": update.get("evidence", []),
+        "tool_events": update.get("tool_events", []),
+    }

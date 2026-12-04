@@ -151,6 +151,69 @@ def test_run_turn_works_again_in_a_new_event_loop_after_closing(monkeypatch, tmp
     assert asyncio.run(two_turns_at_once("loop-2")) == ["first", "Three.", "second", "Four."]
 
 
+async def test_allergy_is_reloaded_every_turn_and_holds_at_turn_12_after_a_switch_and_in_a_new_thread(monkeypatch):
+    saved = {"allergies": ["peanuts"], "intolerances": [], "diets": [], "dislikes": [], "guests": []}
+    seen = []
+
+    def load_profile(user_id):
+        return {key: list(value) for key, value in saved.items()}
+
+    def retrieve(*args, allergens=(), **kwargs):
+        seen.append(allergens)
+        return []
+
+    monkeypatch.setattr(graph_module.stubs, "load_profile", load_profile)
+    monkeypatch.setattr(stub_retrieve, "retrieve", retrieve)
+    small_talk = [route_json([], reply="Sure.") for _ in range(11)]
+    cookies = [route_json(["jules"], recipe_hint="cookies"), answer_json("Nothing safe found.")]
+    graph, _ = graph_with([*small_talk, *cookies, *cookies])
+    for turn in range(1, 12):
+        if turn == 6:
+            saved["guests"] = ["sesame"]
+        await run_graph(graph, f"chat {turn}", "long-thread")
+    state = await run_graph(graph, "Gus, take over. Which cookies can I bake?", "long-thread")
+    assert state["lead"] == "gus"
+    assert len(state["messages"]) == 24
+    assert seen == [["peanuts", "sesame"]]
+    await run_graph(graph, "Which cookies can I bake?", "new-thread")
+    assert seen[-1] == ["peanuts", "sesame"]
+
+
+async def test_run_specialist_runs_one_node_alone_with_the_given_profile(monkeypatch):
+    chunk = {
+        "id": "r011:ingredients",
+        "collection": "recipes_c2",
+        "recipe_id": "r011",
+        "section": "ingredients",
+        "score": 0.8,
+        "rerank_score": None,
+        "text": "- 100 g plain flour",
+    }
+    seen = {}
+
+    def retrieve(collection, query, k, diet=(), allergens=(), area=None, settings=None):
+        seen.update(collection=collection, allergens=allergens, diet=diet)
+        return [chunk]
+
+    reply = json.dumps({"flair": "Found it.", "answer": "100 g plain flour.", "sources": ["r011"], "handoff": []})
+    model = ScriptedModel(responses=[reply])
+    monkeypatch.setattr(stub_retrieve, "retrieve", retrieve)
+    monkeypatch.setattr(graph_module, "make_models", lambda settings: {"specialist": model})
+    result = await graph_module.run_specialist(
+        "jules", "How much flour in the thin pancakes?", {"allergies": ["peanuts"]}, {"diet": ["vegetarian"]}
+    )
+    assert result["note"]["answer"] == "100 g plain flour."
+    assert result["note"]["sources"] == ["r011"]
+    assert [item["id"] for item in result["evidence"]] == ["r011:ingredients"]
+    assert seen == {"collection": "recipes_c2", "allergens": ["peanuts"], "diet": ["vegetarian"]}
+
+
+async def test_run_specialist_reaches_lassiter_without_a_model():
+    result = await graph_module.run_specialist("lassiter", "How long does cooked rice keep?", {})
+    assert result["note"]["answer"] == personas.NOTHING_FOUND["lassiter"]
+    assert result["tool_events"] == []
+
+
 async def test_specialist_without_evidence_answers_with_its_fixed_line_and_no_model_call():
     graph, model = graph_with([route_json(["jules"]), answer_json("Nobody has it.")])
     state = await run_graph(graph, "Find me a durian cheesecake", "thread-7")

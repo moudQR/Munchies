@@ -134,6 +134,13 @@ def answer_messages(state, settings, allowed):
     return [SystemMessage(system), *past, HumanMessage(content)]
 
 
+# Lassiter's notes are fixed text from code; any other answer without a valid source is not passed on
+def passed_on(note):
+    if note["sources"] or note["agent"] == "lassiter" or personas.is_failure_line(note["answer"]):
+        return note["answer"]
+    return personas.NOTHING_FOUND[note["agent"]]
+
+
 def fixed_answer(lead, text):
     return {"lead": lead, "flair": "", "answer": text, "credits": []}
 
@@ -190,7 +197,12 @@ async def answer(state, model, settings, run_config=None, config_hash=None):
         return {"answer": fixed_answer(lead, personas.ANSWER_FAILED)}
     flair = parsed.flair if allowed else personas.strip_catchphrase(parsed.flair, lead)
     text = personas.strip_catchphrase(parsed.answer, lead)
+    passed = [(note, passed_on(note)) for note in state.get("notes", [])]
     # the 4b lead sometimes says "nobody has it" next to a sourced note (Jules's "100 g plain flour" on 4 Dec)
-    if text.strip() == personas.NOTHING_FOUND[lead] and any(note["sources"] for note in state.get("notes", [])):
-        return {"answer": fixed_answer(lead, personas.ANSWER_FAILED)}
+    if text.strip() == personas.NOTHING_FOUND[lead] and any(
+        line != personas.NOTHING_FOUND[note["agent"]] for note, line in passed
+    ):
+        text = "\n".join(f"{personas.DISPLAY[note['agent']]['name']}: {line}" for note, line in passed)
+        credits = [note["agent"] for note, _ in passed if note["sources"]]
+        return {"answer": {"lead": lead, "flair": "", "answer": text, "credits": credits}}
     return {"answer": {"lead": lead, "flair": flair, "answer": text, "credits": parsed.credits}}
