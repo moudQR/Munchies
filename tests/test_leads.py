@@ -1,0 +1,167 @@
+import json
+
+import pytest
+from fakes import BuggyModel, CrashedRunnerModel, DownModel, OutOfMemoryModel, ScriptedModel
+from langchain_core.messages import AIMessage, HumanMessage
+from pydantic import ValidationError
+
+from psychef import leads, personas
+from psychef.config import load_config
+
+SETTINGS = load_config()
+EMPTY_PROFILE = {"allergies": [], "intolerances": [], "diets": [], "dislikes": [], "guests": []}
+
+
+def route_json(specialists, reply=None, profile_change=None, **args):
+    return json.dumps({"specialists": specialists, "args": args, "reply": reply, "profile_change": profile_change})
+
+
+def turn(question, lead="shawn", messages=None):
+    messages = messages or [HumanMessage(question)]
+    return {"messages": messages, "question": question, "lead": lead, "profile": EMPTY_PROFILE, "turn_id": "t1"}
+
+
+@pytest.mark.parametrize(
+    ("text", "lead", "rest"),
+    [
+        ("Gus, take over", "gus", ""),
+        ("gus take over. How long do I boil an egg?", "gus", "How long do I boil an egg?"),
+        ("Burton, your turn!", "gus", ""),
+        ("Shawn, you're up", "shawn", ""),
+        ("I asked Gus to take over the grill", None, "I asked Gus to take over the grill"),
+    ],
+)
+def test_lead_switch_is_matched_by_code(text, lead, rest):
+    assert leads.lead_switch(text) == (lead, rest)
+
+
+def test_history_keeps_the_last_turns_only():
+    messages = []
+    for number in range(5):
+        messages += [HumanMessage(f"q{number}"), AIMessage(f"a{number}")]
+    messages.append(HumanMessage("now"))
+    kept = leads.history(messages, 3)
+    assert [m.content for m in kept] == ["q2", "a2", "q3", "a3", "q4", "a4"]
+
+
+async def test_route_picks_specialists_on_first_try():
+    model = ScriptedModel(responses=[route_json(["woody"], recipe_hint="waterzooi", servings=6)])
+    update = await leads.route(turn("Scale the waterzooi to 6 people"), model, SETTINGS)
+    assert update["case"]["specialists"] == ["woody"]
+    assert update["case"]["args"]["servings"] == 6
+    assert update["case"]["attempts"] == 1
+    assert "answer" not in update
+
+
+async def test_route_retries_once_after_invalid_json():
+    model = ScriptedModel(responses=["not json at all", route_json(["jules"])])
+    update = await leads.route(turn("What's in the speculoos?"), model, SETTINGS)
+    assert update["case"]["specialists"] == ["jules"]
+    assert update["case"]["attempts"] == 2
+
+
+async def test_invented_specialist_ends_in_the_fixed_rephrase_line():
+    model = ScriptedModel(responses=[route_json(["gordon"]), route_json(["gordon"])])
+    update = await leads.route(turn("Make it spicy"), model, SETTINGS)
+    assert update["case"] is None
+    assert update["answer"]["answer"] == personas.REPHRASE["shawn"]
+
+
+async def test_small_talk_is_answered_in_the_routing_call():
+    model = ScriptedModel(responses=[route_json([], reply="Always happy to help!")])
+    update = await leads.route(turn("thanks!"), model, SETTINGS)
+    assert update["answer"]["answer"] == "Always happy to help!"
+    assert model.calls == 1
+
+
+async def test_profile_change_is_only_a_proposal():
+    change = {"action": "add", "kind": "allergy", "item": "sesame", "scope": "this_session"}
+    model = ScriptedModel(responses=[route_json([], reply="Noted.", profile_change=change)])
+    update = await leads.route(turn("my friend can't have sesame"), model, SETTINGS)
+    assert update["pending_profile_change"] == change
+    assert "profile" not in update
+
+
+def test_routing_schema_cannot_remove_an_allergy():
+    with pytest.raises(ValidationError):
+        leads.Route.model_validate(
+            {
+                "specialists": [],
+                "args": {},
+                "reply": "ok",
+                "profile_change": {"action": "remove", "kind": "allergy", "item": "peanuts", "scope": "always"},
+            }
+        )
+
+
+async def test_switch_without_a_question_costs_no_model_call():
+    model = ScriptedModel(responses=[])
+    update = await leads.route(turn("", lead="gus"), model, SETTINGS)
+    assert update["answer"]["answer"] == personas.HANDOVER["gus"]
+
+
+async def test_runtime_down_gives_the_fixed_error_line():
+    update = await leads.route(turn("hello?"), DownModel(responses=["unused"]), SETTINGS)
+    assert update["answer"]["answer"] == personas.RUNTIME_DOWN
+
+
+async def test_model_that_cannot_load_gives_the_fixed_error_line():
+    update = await leads.route(turn("hello?"), OutOfMemoryModel(responses=["unused"]), SETTINGS)
+    assert update["answer"]["answer"] == personas.RUNTIME_DOWN
+
+
+async def test_runner_that_dies_mid_answer_gives_the_fixed_error_line():
+    update = await leads.route(turn("hello?"), CrashedRunnerModel(responses=["unused"]), SETTINGS)
+    assert update["answer"]["answer"] == personas.RUNTIME_DOWN
+
+
+async def test_other_value_errors_are_not_hidden_as_runtime_down():
+    with pytest.raises(ValueError, match="a real bug"):
+        await leads.route(turn("hello?"), BuggyModel(responses=["unused"]), SETTINGS)
+
+
+async def test_catchphrase_is_removed_by_code_when_not_allowed():
+    leaked = json.dumps(
+        {"flair": "I've heard it both ways.", "answer": "I've heard it both ways. 250 g.", "credits": []}
+    )
+    state = {**turn("How much butter?"), "notes": [], "evidence": []}
+    update = await leads.answer(state, ScriptedModel(responses=[leaked]), SETTINGS)
+    assert update["answer"]["flair"] == ""
+    assert update["answer"]["answer"] == "250 g."
+
+
+def lead_says(answer):
+    return json.dumps({"flair": "A vision.", "answer": answer, "credits": []})
+
+
+def jules_note(answer, sources):
+    return {"agent": "jules", "flair": "", "answer": answer, "sources": sources, "handoff": []}
+
+
+async def test_nothing_found_next_to_a_sourced_note_points_at_the_notes():
+    notes = [jules_note("100 g plain flour.", ["r011:ingredients"])]
+    state = {**turn("How much flour in the thin pancakes?"), "notes": notes, "evidence": []}
+    model = ScriptedModel(responses=[lead_says(personas.NOTHING_FOUND["shawn"])])
+    update = await leads.answer(state, model, SETTINGS)
+    assert update["answer"]["answer"] == personas.ANSWER_FAILED
+
+
+async def test_nothing_found_stays_when_no_note_has_a_source():
+    notes = [jules_note(personas.NOTHING_FOUND["jules"], [])]
+    state = {**turn("Which cookies can I bake?"), "notes": notes, "evidence": []}
+    model = ScriptedModel(responses=[lead_says(personas.NOTHING_FOUND["shawn"])])
+    update = await leads.answer(state, model, SETTINGS)
+    assert update["answer"]["answer"] == personas.NOTHING_FOUND["shawn"]
+
+
+def test_catchphrase_only_reaches_the_prompt_when_allowed():
+    assert personas.CATCHPHRASE["gus"] not in personas.system_prompt("gus", "TASK", False, EMPTY_PROFILE)
+    assert personas.CATCHPHRASE["gus"] in personas.system_prompt("gus", "TASK", True, EMPTY_PROFILE)
+
+
+def test_prompt_starts_with_the_shared_prefix_and_shows_the_profile():
+    state = turn("Any nut-free cookies?")
+    state["profile"] = {**EMPTY_PROFILE, "allergies": ["peanuts"]}
+    system = leads.routing_messages(state, SETTINGS)[0].content
+    assert system.startswith(personas.SHARED_PREFIX)
+    assert "allergies: peanuts" in system

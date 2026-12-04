@@ -29,6 +29,7 @@ NLP & Agentic AI challenge, Thomas More, 2026–2027. Team: Aarya, Azaam, Mohamm
    | 8–12 GB | `qwen3.5:9b` | |
    | 24 GB+ | `qwen3.6:27b` | can also be the Ragas judge |
 
+   **Short on space on C:, or is the repo in OneDrive?** Set the user environment variables `OLLAMA_MODELS` (e.g. `D:\ollama\models`) and `HF_HOME` (e.g. `D:\hf-cache`) **before** installing Ollama, and create the venv outside OneDrive (e.g. `py -3.11 -m venv D:\venvs\psychef`), otherwise OneDrive syncs thousands of package files. Measured on 29 Nov: Ollama 3.3 GB, `qwen3.5:4b` 3.1 GB, the venv 2.3 GB, plus the Hugging Face models (embedder, guard, speech) once they're downloaded.
 3. **Your laptop's settings**: copy `config.local.example.yaml` to `config.local.yaml` and keep only what you need. Copy `.env.example` to `.env` only if you use the hosted fallback, the Ragas judge or a gated Hugging Face model. Both files are gitignored. Never commit a key.
 4. **Windows extras** (spikes S5 and S6 write the exact steps here):
    - Kokoro TTS needs **espeak-ng** (`.msi` from its GitHub releases).
