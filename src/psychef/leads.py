@@ -190,7 +190,10 @@ async def answer(state, model, settings, run_config=None, config_hash=None):
         return {"answer": fixed_answer(lead, personas.ANSWER_FAILED)}
     flair = parsed.flair if allowed else personas.strip_catchphrase(parsed.flair, lead)
     text = personas.strip_catchphrase(parsed.answer, lead)
+    notes = state.get("notes", [])
+    sourced = [note["agent"] for note in notes if note["sources"]]
     # the 4b lead sometimes says "nobody has it" next to a sourced note (Jules's "100 g plain flour" on 4 Dec)
-    if text.strip() == personas.NOTHING_FOUND[lead] and any(note["sources"] for note in state.get("notes", [])):
-        return {"answer": fixed_answer(lead, personas.ANSWER_FAILED)}
+    if text.strip() == personas.NOTHING_FOUND[lead] and sourced:
+        text = "\n".join(f"{personas.DISPLAY[note['agent']]['name']}: {note['answer']}" for note in notes)
+        return {"answer": {"lead": lead, "flair": "", "answer": text, "credits": sourced}}
     return {"answer": {"lead": lead, "flair": flair, "answer": text, "credits": parsed.credits}}
