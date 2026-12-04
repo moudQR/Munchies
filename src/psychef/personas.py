@@ -97,6 +97,16 @@ SERVER_DOWN = "The {server} server isn't answering, so I can't check that right 
 
 NOT_INDEXED = "My files ({collection}) aren't indexed yet, so there's nothing from this desk."
 
+FILLED_FAILURES = [
+    re.compile(".+".join(re.escape(part) for part in SERVER_DOWN.split("{server}"))),
+    re.compile(".+".join(re.escape(part) for part in NOT_INDEXED.split("{collection}"))),
+]
+
+
+def is_failure_line(text):
+    return text in (RUNTIME_DOWN, SPECIALIST_FAILED) or any(line.fullmatch(text) for line in FILLED_FAILURES)
+
+
 DISPLAY = {
     "shawn": {"name": "Shawn", "color": "#E69F00", "voice": "am_puck"},
     "gus": {"name": "Gus", "color": "#0072B2", "voice": "am_michael"},
