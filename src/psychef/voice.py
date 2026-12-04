@@ -90,24 +90,22 @@ def voice_for(persona, config):
     return voices.get(persona, voices["shawn"])
 
 
-def load_tts(lang_code, config):
-    if lang_code not in _tts_pipelines:
-        from kokoro import KPipeline
+def load_tts(config):
+    if "kokoro" not in _tts_pipelines:
+        from kokoro_onnx import Kokoro
 
-        _tts_pipelines[lang_code] = KPipeline(
-            lang_code=lang_code, repo_id="hexgrad/Kokoro-82M", device=config["voice"]["tts_device"]
-        )
-    return _tts_pipelines[lang_code]
+        voice = config["voice"]
+        _tts_pipelines["kokoro"] = Kokoro(str(ROOT / voice["tts_model"]), str(ROOT / voice["tts_voices_file"]))
+    return _tts_pipelines["kokoro"]
 
 
 def speak(text, persona="shawn", config=None):
     config = config or load_config()
     voice_name = voice_for(persona, config)
     started = time.perf_counter()
-    pipeline = load_tts(voice_name[0], config)
-    pieces = [np.asarray(audio) for _, _, audio in pipeline(text, voice=voice_name, speed=config["voice"]["tts_speed"])]
-    audio = np.concatenate(pieces) if pieces else np.zeros(0, dtype=np.float32)
-    rate = config["voice"]["tts_sample_rate"]
+    lang = "en-gb" if voice_name.startswith("b") else "en-us"
+    audio, rate = load_tts(config).create(text, voice=voice_name, speed=config["voice"]["tts_speed"], lang=lang)
+    audio = np.asarray(audio, dtype=np.float32)
     ms = (time.perf_counter() - started) * 1000
     seconds = len(audio) / rate
     stats = {

@@ -11,19 +11,26 @@ Machine: RTX 3050 6 GB laptop GPU, Windows 11, Python 3.11.9, faster-whisper 1.2
 | STT time, 8.6 s note | first call 12.8 s (model load), warm 0.7 s (real-time factor 0.08) |
 | VRAM for the STT model | ~1.1 GB (368 → 1512 MB used, nvidia-ml-py) |
 | Raw audio deleted after transcription | yes |
-| Kokoro on CPU, warm | 1.5 s for 5.9 s of audio once; 12–18 s in later runs (see below) |
-| Kokoro first call | 85–110 s: downloads the model, the voices and spaCy `en_core_web_sm` once |
+| Kokoro on CPU, warm | torch package: 12–18 s per sentence; **kokoro-onnx int8: ~2 s for 7–8 s of audio** (see below) |
+| Kokoro first call | torch package downloaded its model and spaCy once (85–110 s); kokoro-onnx loads the local files |
 
 ## What everyone needs to do on Windows
 
 1. **CUDA DLLs**: `pip install -r requirements.txt` now pulls `nvidia-cublas-cu12` and `nvidia-cudnn-cu12` (Windows wheels exist; AGENT_SPEC §6 said the pip route was Linux-only, that's out of date). `voice.add_cuda_dlls()` adds their `bin` folders to the DLL search path, so **no PATH editing**. Without them: `RuntimeError: Library cublas64_12.dll is not found or cannot be loaded`.
 2. **eSpeak NG** for Kokoro: `winget install eSpeak-NG.eSpeak-NG` (goes to `C:\Program Files\eSpeak NG\`).
-3. Run Kokoro once before a demo, so the downloads are cached in `~/.cache/huggingface`.
+3. Download the two Kokoro model files (below) before the first run.
 4. The "symlinks on Windows" warning from Hugging Face is harmless (it copies instead of linking).
 
-## Problem found: Kokoro speed on CPU is unstable
+## Problem found and fixed: Kokoro (torch) was too slow on CPU
 
-The same sentence took 1.5 s in one run and 12–18 s in later runs (5.9–7.8 s of audio). cProfile: ~70% of the time is `torch.conv1d` in Kokoro's vocoder (`istftnet.py`). Not the cause: thread count (4/6/10), denormals (`set_flush_denormal`), oneDNN on/off (off is slower), OneDrive syncing (moving the repo to `C:\dev\Munchies` didn't help). A plain matmul benchmark is fast, so it's specific to these convolutions on this CPU. Options: Kokoro on the GPU (CUDA torch, VRAM is tight next to qwen3.5:4b + whisper), `kokoro-onnx` on CPU, or Piper (backup in AGENT_SPEC §6). To decide before Tue 1 Dec.
+With the `kokoro` 0.9.4 package (torch, CPU) one sentence took 12–18 s (cProfile: ~70% in `torch.conv1d` in the vocoder; not threads, denormals, oneDNN or OneDrive). **Fix (4 Dec): `kokoro-onnx` 0.6.1 with the int8 model**, same Kokoro voices: ~2 s for 7–8 s of audio (am_puck 2.3 s, am_michael 2.5 s, bm_george 2.3 s, am_onyx 1.9 s), about 4x faster than real time. Small download (~120 MB), no GPU needed. `requirements.txt` now has `kokoro-onnx` instead of `kokoro`.
+
+**Everyone downloads the two model files once** (gitignored, ~120 MB):
+```
+mkdir storage\kokoro
+curl -L -o storage/kokoro/kokoro-v1.0.int8.onnx https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.int8.onnx
+curl -L -o storage/kokoro/voices-v1.0.bin https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin
+```
 
 If your repo is in OneDrive, keep the **venv outside it** (e.g. `py -3.11 -m venv C:\dev\Munchies\.venv`, then `pip install -r requirements.txt -e <repo>`), so OneDrive doesn't sync several GB of packages.
 
