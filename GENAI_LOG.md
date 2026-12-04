@@ -16,6 +16,7 @@ Every AI-assisted step, logged when it happens. The GenAI disclosure (functional
 ## Mistakes we caught in AI output
 | Date | Where | What the AI got wrong | How we found it | Fix |
 |---|---|---|---|---|
+| 2026-12-04 | `src/psychef/validate.py` `load_allergen_terms` | Skipped rows without a `term` column without a word: Willem's `allergens.csv` (other header) loaded as **zero terms**, so the allergen recompute silently found nothing | Ran the validator on Aarya's recipes with Willem's file: every tagged allergen "not found" | Missing `allergen`/`term` columns now raise; test `test_wrong_csv_header_is_refused` |
 | 2026-11-30 | `docs/spikes/s2_mcp.py` | Sent the MCP server's stderr to a pipe nobody read: the spike hung for 5 minutes | The run timed out; `netstat` showed the connection open but idle | Logs go to a file |
 | 2026-11-30 | `src/psychef/ingest.py` | Stored allergen flags as booleans, which LlamaIndex's `MetadataFilter` refuses: a silent allergen-filter failure waiting to happen | A unit test failed on the filter | Flags are 0/1 ints everywhere; DATA_SPEC updated |
 | 2026-11-27 | `docs/DATA_SPEC.md` example recipe | Marked the stoofvlees `dairy_free: true` and listed only gluten as an allergen, though the recipe uses butter | The AI caught it itself while adding the allergen rules | Set `dairy_free: false`, allergens `["gluten", "milk"]`; this is exactly what `validate.py` must flag |

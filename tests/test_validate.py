@@ -110,6 +110,13 @@ def test_unknown_allergen_in_csv_is_refused(tmp_path):
         load_allergen_terms(path)
 
 
+def test_wrong_csv_header_is_refused(tmp_path):
+    path = tmp_path / "allergens.csv"
+    path.write_text("id,name,synonyms\n1,gluten,wheat|rye\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="missing column"):
+        load_allergen_terms(path)
+
+
 def test_missing_csv_returns_none(tmp_path):
     assert load_allergen_terms(tmp_path / "nope.csv") is None
 
