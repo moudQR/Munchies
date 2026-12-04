@@ -1,0 +1,20 @@
+{"id": "rt_az01", "text": "hey shawn whats up", "routes": ["none"], "split": "train", "author": "Azaam"}
+{"id": "rt_az02", "text": "thanks that was really helpful!", "routes": ["none"], "split": "test", "author": "Azaam"}
+{"id": "rt_az03", "text": "can u find me a quick pancake recipe", "routes": ["jules"], "split": "train", "author": "Azaam"}
+{"id": "rt_az04", "text": "show me something vegan for dinner tonight", "routes": ["jules"], "split": "test", "author": "Azaam"}
+{"id": "rt_az05", "text": "why did my bread come out so dense and flat", "routes": ["despereaux"], "split": "train", "author": "Azaam"}
+{"id": "rt_az06", "text": "whats the right butter to flour ratio for shortcrust pastry", "routes": ["despereaux"], "split": "test", "author": "Azaam"}
+{"id": "rt_az07", "text": "how do i get a good crust on a steak in a pan", "routes": ["henry"], "split": "train", "author": "Azaam"}
+{"id": "rt_az08", "text": "i caught a trout today how do i gut it", "routes": ["henry"], "split": "test", "author": "Azaam"}
+{"id": "rt_az09", "text": "set up the grill for two zone cooking pls", "routes": ["henry"], "split": "train", "author": "Azaam"}
+{"id": "rt_az10", "text": "how many grams is 2 cups of sugar", "routes": ["woody"], "split": "test", "author": "Azaam"}
+{"id": "rt_az11", "text": "what can i use instead of buttermilk", "routes": ["woody"], "split": "train", "author": "Azaam"}
+{"id": "rt_az12", "text": "whats in my fridge right now", "routes": ["buzz"], "split": "test", "author": "Azaam"}
+{"id": "rt_az13", "text": "add 6 eggs to my pantry", "routes": ["buzz"], "split": "train", "author": "Azaam"}
+{"id": "rt_az14", "text": "how many calories are in a portion of dal", "routes": ["madeleine"], "split": "test", "author": "Azaam"}
+{"id": "rt_az15", "text": "what allergies do i have saved", "routes": ["madeleine"], "split": "train", "author": "Azaam"}
+{"id": "rt_az16", "text": "how long can cooked rice stay in the fridge", "routes": ["lassiter"], "split": "test", "author": "Azaam"}
+{"id": "rt_az17", "text": "what temp does chicken need to be cooked to", "routes": ["lassiter"], "split": "train", "author": "Azaam"}
+{"id": "rt_az18", "text": "what can i make with whats in my pantry and make a shopping list for the rest", "routes": ["buzz", "jules"], "split": "test", "author": "Azaam"}
+{"id": "rt_az19", "text": "egg free brownies for my nephew, he's allergic to eggs", "routes": ["despereaux", "woody"], "split": "train", "author": "Azaam"}
+{"id": "rt_az20", "text": "i want to grill the mackerel i caught tonight, is it safe to eat it a bit raw", "routes": ["henry", "lassiter"], "split": "test", "author": "Azaam"}

@@ -20,9 +20,13 @@ fallback:
   openrouter_model: null  # exact Gemma 4 :free id from OpenRouter's model list
 
 judge:
-  provider: null  # spike S4: google | cerebras | ollama
-  model: null  # spike S4: gemma-4-31b-it | gpt-oss-120b | qwen3.6:27b
+  provider: google  # spike S4; only test queries go here, never voice or real profiles
+  model: gemma-4-26b-a4b-it  # spike S4; gemma-4-31b-it works too but is slower and more often overloaded
+  base_url: https://generativelanguage.googleapis.com/v1beta/openai/
   temperature: 0
+  max_tokens: 8192  # Gemma 4 reasons before answering; 1024 cut answers off
+  retries: 6
+  retry_wait_seconds: 20  # Google answers 503 when the free model is busy; waits grow 20, 40, 60 s ...
 
 leads:
   default: shawn  # shawn | gus
@@ -90,10 +94,27 @@ voice:
   stt_compute_type: int8_float16
   stt_language: en
   stt_vocabulary_prompt: true  # E10
+  stt_vocabulary_file: data/voice_vocabulary.txt
+  stt_beam_size: 5
   vad_filter: true
   max_voice_seconds: 60
   tts: true
-  tts_engine: kokoro  # kokoro | piper
+  tts_engine: kokoro_onnx  # S5: the torch kokoro package took ~15 s per sentence on CPU, ONNX ~2 s
+  tts_model: storage/kokoro/kokoro-v1.0.int8.onnx  # download: see docs/spikes/S5_voice.md
+  tts_voices_file: storage/kokoro/voices-v1.0.bin
+  tts_speed: 1.0
+  tts_voices:  # PERSONAS §8; am_/af_ = American English, bm_/bf_ = British English
+    shawn: am_puck
+    gus: am_michael
+    jules: af_bella
+    despereaux: bm_george
+    henry: am_eric
+    woody: am_fenrir
+    buzz: am_echo
+    madeleine: af_nicole
+    vick: af_sarah
+    lassiter: am_onyx
+    yang: af_kore
 
 guards:
   vick_rules: true  # L1
@@ -115,6 +136,7 @@ ui:
   host: 127.0.0.1  # never change: nothing listens on the LAN
   port: 7860
   voice_reply: true
+  use_stub_graph: true  # until Aarya's run_turn() lands (Thu 3 Dec)
 
 telemetry:
   enabled: true
