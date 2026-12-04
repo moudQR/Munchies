@@ -1,0 +1,196 @@
+import re
+from typing import Literal
+
+from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
+from pydantic import BaseModel, Field
+
+from psychef import personas
+from psychef.llm import RuntimeDown, ask_json
+from psychef.state import Specialist
+
+ROUTING_TASK = """ROUTING: decide who works this case.
+Pick the specialists whose domain the question needs (at most 4) and fill args.
+When no specialist is needed (small talk, thanks, a clarifying question), answer yourself in reply.
+- jules: find, explain or compare a recipe from our files; cook-along step by step; a recipe's diet tags and allergens
+- despereaux: baking and pastry: bread, cakes, cookies, pastry, yeast, sourdough, custards, chocolate, baking problems
+- henry: savoury cooking technique, grilling and BBQ, fishing from catch to plate (set args.area)
+- woody: convert units, scale a recipe, substitute an ingredient, brines, cures and pickling ratios
+- buzz: what is in the pantry, adding or using items, what can I make, shopping lists
+- madeleine: nutrition and calories, diets explained, what is on the user's profile
+- lassiter: food safety: safe temperatures, storage and leftovers, cross-contamination, natural toxins, preserving
+Specialists see only this message and args, not the earlier turns. For a follow-up ("and in liters?"), write in args
+what it refers to from the earlier turns: amount, unit and ingredient in conversion, the recipe's name in recipe_hint.
+If the user says they or a guest have an allergy, intolerance, diet or dislike, put it in profile_change (action add).
+Never remove anything from the profile.
+Leave reply null when you pick specialists."""
+
+ANSWER_TASK = """ANSWER: write the main answer for the user from your team's NOTES only.
+Put the point first and keep it short: a few sentences or a short numbered list.
+Credit who found what by name. If the notes found nothing, say so with your nothing-found line: "{nothing_found}"."""
+
+SWITCH = {
+    "gus": re.compile(r"^\W*(gus|burton)\W+(take over|you'?re up|your turn)\b\W*", re.IGNORECASE),
+    "shawn": re.compile(r"^\W*shawn\W+(take over|you'?re up|your turn)\b\W*", re.IGNORECASE),
+}
+
+
+class RouteArgs(BaseModel):
+    recipe_hint: str | None = None
+    diet: list[Literal["vegetarian", "vegan", "gluten_free", "dairy_free", "nut_free"]] = Field(default_factory=list)
+    servings: int | None = None
+    conversion: str | None = None
+    pantry_action: Literal["list", "expiring", "add", "use", "can_make", "shopping_list"] | None = None
+    area: Literal["technique", "grilling", "fishing"] | None = None
+
+
+class ProfileChange(BaseModel):
+    action: Literal["add"]
+    kind: Literal["allergy", "intolerance", "diet", "dislike"]
+    item: str
+    scope: Literal["always", "this_session"]
+
+
+class Route(BaseModel):
+    specialists: list[Specialist]
+    args: RouteArgs
+    reply: str | None
+    profile_change: ProfileChange | None
+
+
+class LeadReply(BaseModel):
+    flair: str
+    answer: str
+    credits: list[Specialist]
+
+
+def lead_switch(text):
+    for lead, pattern in SWITCH.items():
+        match = pattern.match(text)
+        if match:
+            return lead, text[match.end() :].strip()
+    return None, text.strip()
+
+
+def history(messages, turns):
+    earlier = messages[:-1]
+    kept = []
+    humans = 0
+    for message in reversed(earlier):
+        if not isinstance(message, (HumanMessage, AIMessage)):
+            continue
+        kept.append(message)
+        if isinstance(message, HumanMessage):
+            humans += 1
+            if humans == turns:
+                break
+    return list(reversed(kept))
+
+
+def user_block(question):
+    return f"USER:\n<<<\n{question}\n>>>"
+
+
+def notes_block(notes):
+    if not notes:
+        return "NOTES:\n<<<\n(no specialist was called)\n>>>"
+    lines = []
+    for note in notes:
+        sources = ", ".join(note["sources"]) or "none"
+        lines.append(f"[{note['agent']}] {note['answer']} (sources: {sources})")
+    return "NOTES:\n<<<\n" + "\n".join(lines) + "\n>>>"
+
+
+def with_metadata(run_config, **extra):
+    run_config = dict(run_config or {})
+    run_config["metadata"] = {**run_config.get("metadata", {}), **extra}
+    return run_config
+
+
+def catchphrase_allowed(state, settings, evidence_texts):
+    if not settings["personas"]["catchphrases"]:
+        return False
+    if state["lead"] == "gus":
+        return personas.gus_catchphrase_allowed(
+            state.get("counters", {}), settings["personas"]["gus_catchphrase_every"]
+        )
+    return personas.shawn_catchphrase_allowed(state["question"], evidence_texts, personas.load_aliases())
+
+
+def routing_messages(state, settings):
+    system = personas.system_prompt(
+        state["lead"], ROUTING_TASK, False, state["profile"], use_card=settings["personas"]["cards"]
+    )
+    past = history(state["messages"], settings["leads"]["history_turns"])
+    return [SystemMessage(system), *past, HumanMessage(user_block(state["question"]))]
+
+
+def answer_messages(state, settings, allowed):
+    task = ANSWER_TASK.format(nothing_found=personas.NOTHING_FOUND[state["lead"]])
+    system = personas.system_prompt(
+        state["lead"], task, allowed, state["profile"], use_card=settings["personas"]["cards"]
+    )
+    past = history(state["messages"], settings["leads"]["history_turns"])
+    content = notes_block(state.get("notes", [])) + "\n\n" + user_block(state["question"])
+    return [SystemMessage(system), *past, HumanMessage(content)]
+
+
+def fixed_answer(lead, text):
+    return {"lead": lead, "flair": "", "answer": text, "credits": []}
+
+
+async def route(state, model, settings, run_config=None, config_hash=None):
+    lead = state["lead"]
+    if not state["question"]:
+        return {"case": None, "answer": fixed_answer(lead, personas.HANDOVER[lead])}
+    run_config = with_metadata(
+        run_config, node="lead_route", persona=lead, turn_id=state["turn_id"], config_hash=config_hash
+    )
+    try:
+        parsed, _, attempts = await ask_json(
+            model, routing_messages(state, settings), Route, run_config, settings["leads"]["json_retries"]
+        )
+    except RuntimeDown:
+        return {"case": None, "answer": fixed_answer(lead, personas.RUNTIME_DOWN)}
+    if parsed is None or (not parsed.specialists and not parsed.reply):
+        return {"case": None, "answer": fixed_answer(lead, personas.REPHRASE[lead])}
+    chosen = list(dict.fromkeys(parsed.specialists))
+    case = {
+        "specialists": chosen,
+        "args": parsed.args.model_dump(),
+        "reply": None if chosen else parsed.reply,
+        "profile_change": parsed.profile_change.model_dump() if parsed.profile_change else None,
+        "attempts": attempts,
+    }
+    update = {"case": case}
+    if case["profile_change"]:
+        update["pending_profile_change"] = case["profile_change"]
+    if not chosen:
+        update["answer"] = fixed_answer(lead, case["reply"])
+    return update
+
+
+async def answer(state, model, settings, run_config=None, config_hash=None):
+    lead = state["lead"]
+    run_config = with_metadata(
+        run_config, node="lead_answer", persona=lead, turn_id=state["turn_id"], config_hash=config_hash
+    )
+    allowed = catchphrase_allowed(state, settings, [item["text"] for item in state.get("evidence", [])])
+    try:
+        parsed, _, _ = await ask_json(
+            model,
+            answer_messages(state, settings, allowed),
+            LeadReply,
+            run_config,
+            settings["leads"]["json_retries"],
+            settings["leads"]["answer_max_tokens"],
+        )
+    except RuntimeDown:
+        return {"answer": fixed_answer(lead, personas.RUNTIME_DOWN)}
+    if parsed is None:
+        return {"answer": fixed_answer(lead, personas.ANSWER_FAILED)}
+    flair = parsed.flair if allowed else personas.strip_catchphrase(parsed.flair, lead)
+    text = personas.strip_catchphrase(parsed.answer, lead)
+    # the 4b lead sometimes says "nobody has it" next to a sourced note (Jules's "100 g plain flour" on 4 Dec)
+    if text.strip() == personas.NOTHING_FOUND[lead] and any(note["sources"] for note in state.get("notes", [])):
+        return {"answer": fixed_answer(lead, personas.ANSWER_FAILED)}
+    return {"answer": {"lead": lead, "flair": flair, "answer": text, "credits": parsed.credits}}

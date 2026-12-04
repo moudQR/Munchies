@@ -25,13 +25,15 @@ Owner **Aarya** (R2). Written 2026-11-29, updated as work lands. Rubric: **Agent
 | TIMELINE item for Fri 27 – Sun 29 | State |
 |---|---|
 | Repo skeleton, `config.yaml` | **done** (this commit), pins resolved on Python 3.11 |
-| Ollama runtime wrapper + hosted fallback | not started |
-| **S1**: `qwen3.5:4b` with tools, JSON schema, TTFT, tokens/s | not started; **Ollama isn't installed on my laptop yet** (RTX 4050, 6 GB) |
-| Graph skeleton with stub nodes | not started |
-| First persona cards | text exists in `PERSONAS.md`; not in code |
-| 5 of my 10 recipes | not started |
+| Ollama runtime wrapper + hosted fallback | **done** (`llm.py`); the fallback is untested (no key here) |
+| **S1**: `qwen3.5:4b` with tools, JSON schema, TTFT, tokens/s | **done**: `docs/spikes/S1_local_model.md` |
+| Graph skeleton with stub nodes | **done** (`state.py`, `graph.py`, `stubs.py`, `specialists.py`), and Monday's routing + answer calls and lead switch (`leads.py`) with it; 34 tests |
+| First persona cards | **done** (`personas.py`) |
+| 5 of my 10 recipes | **all 10 done** (r011–r020, branch `aarya/recipes`); need a checker |
 
-That's a day behind on four items, so it goes in the group chat tonight (TIMELINE rule). Catch-up is in §5: S1 tonight, skeleton + `llm.py` Monday, routing calls Monday as planned.
+Update 29 Nov evening: everything caught up, recipes included. The S1 headline for the group: valid JSON 20/20, routing exact 11/20 (Lassiter never picked), ~42 tok/s, ~0.4 GB VRAM left with the model loaded.
+
+Update 4 Dec: `main` merged in (merge not committed yet). All six specialist nodes are real (`specialists.py`, one skeleton, tools and servers per specialist in `config.yaml`), on `stub_retrieve.py` until Mohammed's `retrieve.py` exists; `run_turn(text, thread_id, ...)` runs one shared graph with the SQLite checkpointer and a lock per thread; telemetry metadata goes on every model call. Codex review in three rounds (see GENAI_LOG for what was fixed and what was rejected). 113 tests. **Tue 1 done:** the live 3-specialist turn ran end to end on `qwen3.5:4b` with evidence, tool events and telemetry rows (`num_ctx` 4096 on my 6 GB laptop). Specialists now see only the current turn (as in AGENT_SPEC §5); the router writes follow-ups into args. Open answer-quality problems for the eval: Woody rounds tool numbers himself (0.4732 l became "0.5 liters"), the router invents args (`diet: vegan` for cookies, no `servings`), and Henry and Despereaux make tool calls that aren't needed. Not built yet: the pantry MCP server (Buzz answers "server not answering"), the knowledge collections (specialists say "not indexed"), the Sat 5 `run_specialist(name, question, profile, args)` wrapper for Azaam.
 
 ---
 
@@ -49,7 +51,9 @@ Field shapes follow `AGENT_SPEC.md` §2. Each row is a proposal until its other 
 | `load_profile(user_id)` | Willem → me | `{allergies, intolerances, diets, dislikes, guests}` with EU-14 keys; called in `turn_start` every turn | schema Sun 29, reload Wed 2 |
 | `vick_gate(state)`, `final_gate(state)`, `lassiter(state)` | Willem → me | LangGraph nodes returning partial state: `guard_events`, `gate = {blocked, line}`, Lassiter's verbatim note | stubs from me Mon 30, real Tue 1–Wed 2 |
 
-**Proposed additions to the state** in AGENT_SPEC §2 (it has no field for these yet): `turn_id`, `input_mode` (text / voice), `answer` (the lead's `{flair, answer, credits}`), `gate` (`{blocked, line}`, set by Vick or Lassiter).
+**Proposed additions to the state** in AGENT_SPEC §2 (it has no field for these yet): `turn_id`, `input_mode` (text / voice), `question` (the user's text after the lead-switch command is removed; Vick may replace it with the normalised text), `answer` (the lead's `{flair, answer, credits}`), `gate` (`{blocked, by, line}`, set by Vick or Lassiter), `stage` and `done` (the dispatcher's bookkeeping). In code: `src/psychef/state.py`.
+
+**Routing contract changes** vs AGENT_SPEC §3 (in `leads.py`): `args.area` (technique / grilling / fishing) for Henry's filter; `args.diet` limited to the five recipe diet keys; `args.pantry_action` an enum; `profile_change.action` can only be `add`, so the schema can't even express removing an allergy.
 
 ---
 
@@ -115,7 +119,7 @@ Honesty notes for the defense: with 40 test utterances, one utterance is 2.5 poi
 |---|---:|---|---|---|
 | Henry grilling | ~22 | Mohammed | **first** (asked for explicitly, never cut) | Fri 4 |
 | Henry technique | ~29 | Mohammed | second (cut first if we fall behind) | drafts Sat 5, verified Mon 7 |
-| Pantry seed (`data/pantry.json`) | ~25 items | Azaam | Mon 30, so Mohammed's pantry server has data | Mon 30 |
+| Pantry seed (`data/pantry.json`) | 27 items, **done 29 Nov** (branch `aarya/recipes`) | Azaam | so Mohammed's pantry server has data | Mon 30 |
 
 AI may draft entries; every number is checked against the source by the checker, `verified_by` is filled before ingest, and each drafting prompt goes in `GENAI_LOG.md`. For the packs **I check** (`kb_lab`, fishing, `kb_safety`), I write the coverage tests **from the coverage map and the sources before reading the entries**, so the tests don't just mirror what was written.
 

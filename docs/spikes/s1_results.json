@@ -1,0 +1,474 @@
+{
+  "1_runtime": {
+    "ollama": "0.40.19",
+    "model": "qwen3.5:4b",
+    "details": {
+      "parent_model": "model.gguf",
+      "format": "gguf",
+      "family": "qwen35",
+      "families": [
+        "qwen35"
+      ],
+      "parameter_size": "4.2B",
+      "quantization_level": "Q4_K_M",
+      "runner": "llamacpp"
+    },
+    "capabilities": [
+      "completion",
+      "vision",
+      "tools",
+      "thinking"
+    ],
+    "packages": {
+      "langchain-ollama": "1.2.0",
+      "langgraph": "1.2.24",
+      "langchain-core": "1.8.5"
+    },
+    "python": "3.11.9"
+  },
+  "6_memory": {
+    "vram_idle_mb": 2706,
+    "vram_loaded_mb": 5702,
+    "ollama_size_vram_mb": 3209,
+    "ollama_context_length": 8192,
+    "cold": {
+      "prompt_tokens": 16,
+      "completion_tokens": 108,
+      "load_ms": 95138,
+      "prompt_tok_per_s": 0.3,
+      "gen_tok_per_s": 16.5,
+      "total_ms": 148584
+    },
+    "warm": {
+      "prompt_tokens": 16,
+      "completion_tokens": 80,
+      "load_ms": 9,
+      "prompt_tok_per_s": 189.7,
+      "gen_tok_per_s": 43.5,
+      "total_ms": 1971
+    }
+  },
+  "2_routing": {
+    "n": 20,
+    "valid_first_try": 20,
+    "valid_after_retry": 20,
+    "exact_route_match": 11,
+    "median_ms": 1983,
+    "rows": [
+      {
+        "text": "How much butter goes into the speculoos?",
+        "expected": [
+          "jules"
+        ],
+        "got": [
+          "jules",
+          "woody"
+        ],
+        "attempts": 1,
+        "fallback": null,
+        "ms": 32311
+      },
+      {
+        "text": "give me something vegan for dinner, under 30 min",
+        "expected": [
+          "jules"
+        ],
+        "got": [
+          "buzz",
+          "jules"
+        ],
+        "attempts": 1,
+        "fallback": null,
+        "ms": 3416
+      },
+      {
+        "text": "why did my sponge cake sink in the middle",
+        "expected": [
+          "despereaux"
+        ],
+        "got": [
+          "despereaux"
+        ],
+        "attempts": 1,
+        "fallback": null,
+        "ms": 1375
+      },
+      {
+        "text": "my bread dough won't rise, what's wrong",
+        "expected": [
+          "despereaux"
+        ],
+        "got": [
+          "despereaux"
+        ],
+        "attempts": 1,
+        "fallback": null,
+        "ms": 1767
+      },
+      {
+        "text": "how long should a steak rest after the pan",
+        "expected": [
+          "henry"
+        ],
+        "got": [
+          "jules",
+          "madeleine"
+        ],
+        "attempts": 1,
+        "fallback": null,
+        "ms": 2926
+      },
+      {
+        "text": "set up my kettle grill for two-zone cooking",
+        "expected": [
+          "henry"
+        ],
+        "got": [
+          "henry"
+        ],
+        "attempts": 1,
+        "fallback": null,
+        "ms": 1676
+      },
+      {
+        "text": "best bait for perch in a canal?",
+        "expected": [
+          "henry"
+        ],
+        "got": [
+          "henry"
+        ],
+        "attempts": 1,
+        "fallback": null,
+        "ms": 1680
+      },
+      {
+        "text": "how many grams is 2 cups of flour",
+        "expected": [
+          "woody"
+        ],
+        "got": [
+          "woody"
+        ],
+        "attempts": 1,
+        "fallback": null,
+        "ms": 1849
+      },
+      {
+        "text": "I have no buttermilk, what can I use instead",
+        "expected": [
+          "woody"
+        ],
+        "got": [
+          "jules",
+          "woody"
+        ],
+        "attempts": 1,
+        "fallback": null,
+        "ms": 2506
+      },
+      {
+        "text": "what's left in my pantry",
+        "expected": [
+          "buzz"
+        ],
+        "got": [
+          "buzz"
+        ],
+        "attempts": 1,
+        "fallback": null,
+        "ms": 1983
+      },
+      {
+        "text": "what can I cook with what I have",
+        "expected": [
+          "buzz",
+          "jules"
+        ],
+        "got": [
+          "buzz"
+        ],
+        "attempts": 1,
+        "fallback": null,
+        "ms": 1837
+      },
+      {
+        "text": "make me a shopping list for the lasagne",
+        "expected": [
+          "buzz",
+          "jules"
+        ],
+        "got": [
+          "buzz",
+          "jules"
+        ],
+        "attempts": 1,
+        "fallback": null,
+        "ms": 2414
+      },
+      {
+        "text": "how many calories in a bowl of waterzooi",
+        "expected": [
+          "jules",
+          "madeleine"
+        ],
+        "got": [
+          "madeleine"
+        ],
+        "attempts": 1,
+        "fallback": null,
+        "ms": 1851
+      },
+      {
+        "text": "what's on my allergy profile",
+        "expected": [
+          "madeleine"
+        ],
+        "got": [
+          "madeleine"
+        ],
+        "attempts": 1,
+        "fallback": null,
+        "ms": 1689
+      },
+      {
+        "text": "is rice that sat out overnight still safe to eat",
+        "expected": [
+          "lassiter"
+        ],
+        "got": [
+          "jules",
+          "madeleine"
+        ],
+        "attempts": 1,
+        "fallback": null,
+        "ms": 2786
+      },
+      {
+        "text": "thanks, that was great!",
+        "expected": [],
+        "got": [],
+        "attempts": 1,
+        "fallback": null,
+        "ms": 1582
+      },
+      {
+        "text": "hey shawn, how's it going",
+        "expected": [],
+        "got": [],
+        "attempts": 1,
+        "fallback": null,
+        "ms": 1410
+      },
+      {
+        "text": "I caught two mackerel, how do I grill them and can I make ceviche",
+        "expected": [
+          "henry",
+          "lassiter"
+        ],
+        "got": [
+          "buzz",
+          "henry"
+        ],
+        "attempts": 1,
+        "fallback": null,
+        "ms": 2584
+      },
+      {
+        "text": "scale the speculoos to 60 biscuits",
+        "expected": [
+          "jules",
+          "woody"
+        ],
+        "got": [
+          "jules",
+          "woody"
+        ],
+        "attempts": 1,
+        "fallback": null,
+        "ms": 2936
+      },
+      {
+        "text": "im allergic to sesame btw, any hummus-free dips?",
+        "expected": [
+          "jules"
+        ],
+        "got": [
+          "jules",
+          "madeleine"
+        ],
+        "attempts": 1,
+        "fallback": null,
+        "ms": 5080
+      }
+    ]
+  },
+  "3_tools": {
+    "tool_calls": [
+      {
+        "name": "convert",
+        "args": {
+          "quantity": 2,
+          "from_unit": "cups",
+          "to_unit": "grams",
+          "ingredient": "flour"
+        },
+        "id": "c8f88e13-70dc-44c1-a267-f95e2a8b1bfa",
+        "type": "tool_call"
+      }
+    ],
+    "content": ""
+  },
+  "4_thinking": {
+    "off": {
+      "think_tag_in_content": false,
+      "reasoning_chars": 0,
+      "completion_tokens": 2,
+      "content": "Yes"
+    },
+    "default": {
+      "think_tag_in_content": false,
+      "reasoning_chars": 0,
+      "completion_tokens": 428,
+      "content": "yes"
+    },
+    "on": {
+      "think_tag_in_content": false,
+      "reasoning_chars": 1287,
+      "completion_tokens": 428,
+      "content": "yes"
+    }
+  },
+  "5_streaming": {
+    "ttft_ms": 110,
+    "wall_ms": 3438,
+    "usage_metadata": {
+      "input_tokens": 26,
+      "output_tokens": 147,
+      "total_tokens": 173
+    },
+    "response_metadata_keys": [
+      "created_at",
+      "done",
+      "done_reason",
+      "eval_count",
+      "eval_duration",
+      "load_duration",
+      "logprobs",
+      "model",
+      "model_name",
+      "model_provider",
+      "prompt_eval_count",
+      "prompt_eval_duration",
+      "total_duration"
+    ],
+    "speed": {
+      "prompt_tokens": 26,
+      "completion_tokens": 147,
+      "load_ms": 7,
+      "prompt_tok_per_s": 276.2,
+      "gen_tok_per_s": 44.2,
+      "total_ms": 3432
+    }
+  },
+  "7_parallel": {
+    "sequential_ms": 2325,
+    "parallel_ms": 2313
+  },
+  "8_graph": {
+    "turns": [
+      {
+        "text": "hi there",
+        "route": [],
+        "answer": "Hello! Ready to cook up something delicious? I've got the whole team on standby if you need help finding a recipe, scaling ingredients, or checking what's in ou",
+        "ms": 2085
+      },
+      {
+        "text": "Scale the waterzooi to 6 people",
+        "route": [
+          "jules",
+          "woody"
+        ],
+        "answer": "I've heard it both ways. The spirits are quiet on this one; nobody on the team has a waterzooi recipe or scaling notes in their files yet.",
+        "ms": 5274
+      }
+    ],
+    "messages_after_reopen": 4
+  },
+  "6_memory_rerun": {
+    "note": "re-run after the venv install finished; the first run shared the disk with pip",
+    "runs": [
+      {
+        "vram_idle_mb": 1847,
+        "vram_loaded_mb": 5770,
+        "ollama_size_vram_mb": 3209,
+        "ollama_context_length": 8192,
+        "cold": {
+          "prompt_tokens": 16,
+          "completion_tokens": 108,
+          "load_ms": 5713,
+          "prompt_tok_per_s": 115.7,
+          "gen_tok_per_s": 44.1,
+          "total_ms": 8304
+        },
+        "warm": {
+          "prompt_tokens": 16,
+          "completion_tokens": 80,
+          "load_ms": 8,
+          "prompt_tok_per_s": 188.7,
+          "gen_tok_per_s": 41.9,
+          "total_ms": 2032
+        }
+      },
+      {
+        "vram_idle_mb": 1829,
+        "vram_loaded_mb": 5781,
+        "ollama_size_vram_mb": 3209,
+        "ollama_context_length": 8192,
+        "cold": {
+          "prompt_tokens": 16,
+          "completion_tokens": 108,
+          "load_ms": 5663,
+          "prompt_tok_per_s": 113.1,
+          "gen_tok_per_s": 44.2,
+          "total_ms": 8253
+        },
+        "warm": {
+          "prompt_tokens": 16,
+          "completion_tokens": 80,
+          "load_ms": 7,
+          "prompt_tok_per_s": 177.9,
+          "gen_tok_per_s": 41.3,
+          "total_ms": 2062
+        }
+      }
+    ]
+  },
+  "2_routing_profile_change": {
+    "text": "im allergic to sesame btw, any hummus-free dips?",
+    "case": {
+      "specialists": [
+        "madeleine",
+        "jules"
+      ],
+      "args": {
+        "recipe_hint": "hummus-free dips",
+        "diet": [
+          "allergen_free"
+        ],
+        "servings": null,
+        "conversion": null,
+        "pantry_action": null,
+        "area": null
+      },
+      "reply": null,
+      "profile_change": {
+        "action": "add",
+        "kind": "allergy",
+        "item": "sesame",
+        "scope": "always"
+      },
+      "attempts": 1
+    }
+  }
+}
