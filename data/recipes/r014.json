@@ -1,0 +1,145 @@
+{
+  "id": "r014",
+  "title": "Dal fry",
+  "source": {
+    "type": "themealdb",
+    "url": "https://www.themealdb.com/meal/52785",
+    "note": "From TheMealDB (API, test key, educational use). Steps retyped in our own words with Claude Code; diet tags and allergens set by hand; servings and times estimated by the curator because TheMealDB has neither. Original source (https://www.instagram.com/p/BO21bpYD3Fu): an Instagram post linked from TheMealDB. TheMealDB tags it 'Curry, Vegetarian, Cake'; it is a lentil curry and not vegan (ghee). 'Red pepper' in the source is the chilli powder named in its steps."
+  },
+  "curated_by": "Aarya",
+  "checked_by": null,
+  "cuisine": "Indian",
+  "course": "main",
+  "servings": 4,
+  "time": {
+    "prep_min": 65,
+    "cook_min": 40,
+    "total_min": 105
+  },
+  "diet": {
+    "vegetarian": true,
+    "vegan": false,
+    "gluten_free": true,
+    "dairy_free": false,
+    "nut_free": true
+  },
+  "allergens": [
+    "milk",
+    "mustard"
+  ],
+  "ingredients": [
+    {
+      "qty": 1,
+      "unit": "cup",
+      "item": "toor dal",
+      "prep": "split pigeon peas"
+    },
+    {
+      "qty": 2.5,
+      "unit": "cup",
+      "item": "water",
+      "prep": "for cooking, plus about 3 cups for soaking"
+    },
+    {
+      "qty": 1,
+      "unit": "tsp",
+      "item": "salt",
+      "prep": "for the dal"
+    },
+    {
+      "qty": 0.25,
+      "unit": "tsp",
+      "item": "turmeric",
+      "prep": null
+    },
+    {
+      "qty": 3,
+      "unit": "tbsp",
+      "item": "ghee",
+      "prep": null
+    },
+    {
+      "qty": 1,
+      "unit": "cup",
+      "item": "tomatoes",
+      "prep": "chopped"
+    },
+    {
+      "qty": 0.5,
+      "unit": "tsp",
+      "item": "cumin seeds",
+      "prep": null
+    },
+    {
+      "qty": 0.5,
+      "unit": "tsp",
+      "item": "mustard seeds",
+      "prep": null
+    },
+    {
+      "qty": 2,
+      "unit": "piece",
+      "item": "bay leaves",
+      "prep": null
+    },
+    {
+      "qty": 1,
+      "unit": "tbsp",
+      "item": "green chilli",
+      "prep": "chopped"
+    },
+    {
+      "qty": 2,
+      "unit": "tsp",
+      "item": "ginger",
+      "prep": "shredded"
+    },
+    {
+      "qty": 2,
+      "unit": "tbsp",
+      "item": "cilantro",
+      "prep": "chopped"
+    },
+    {
+      "qty": 0.5,
+      "unit": "tsp",
+      "item": "red chilli powder",
+      "prep": null
+    },
+    {
+      "qty": 0.5,
+      "unit": "tsp",
+      "item": "salt",
+      "prep": "for the tempering"
+    },
+    {
+      "qty": 1,
+      "unit": "tsp",
+      "item": "sugar",
+      "prep": null
+    },
+    {
+      "qty": 0.25,
+      "unit": "tsp",
+      "item": "garam masala",
+      "prep": null
+    }
+  ],
+  "steps": [
+    "Wash the toor dal and soak it in about 3 cups of water for at least 1 hour; it doubles in volume.",
+    "Drain the dal.",
+    "Cook it with 2.5 cups of water, 1 tsp salt and the turmeric over medium-high heat for about 30 minutes, until soft like a thick soup.",
+    "Heat the ghee in a frying pan and add the cumin and mustard seeds.",
+    "When the seeds crackle, add the bay leaves, green chilli, ginger and chilli powder and stir for a few seconds.",
+    "Add the tomatoes, 0.5 tsp salt and the sugar, and cook until the tomatoes are soft and mushy.",
+    "Add the cilantro and garam masala and cook for about 1 minute.",
+    "Pour this tempering over the dal, mix well and cook for 1 minute more.",
+    "Serve with naan."
+  ],
+  "equipment": [
+    "large pot",
+    "frying pan"
+  ],
+  "tips": [],
+  "substitutions": []
+}

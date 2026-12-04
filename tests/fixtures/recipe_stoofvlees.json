@@ -1,0 +1,23 @@
+{
+  "id": "r001",
+  "title": "Flemish beef stew (stoofvlees)",
+  "source": {"type": "team", "url": null, "note": "test fixture"},
+  "curated_by": "Mohammed",
+  "checked_by": "Willem",
+  "cuisine": "Belgian",
+  "course": "main",
+  "servings": 4,
+  "time": {"prep_min": 20, "cook_min": 180, "total_min": 200},
+  "diet": {"vegetarian": false, "vegan": false, "gluten_free": false, "dairy_free": false, "nut_free": true},
+  "allergens": ["gluten", "milk"],
+  "ingredients": [
+    {"qty": 1, "unit": "kg", "item": "beef chuck", "prep": "in 4 cm cubes"},
+    {"qty": 2, "unit": "tbsp", "item": "butter", "prep": null},
+    {"qty": 330, "unit": "ml", "item": "brown beer", "prep": null},
+    {"qty": null, "unit": "to_taste", "item": "salt", "prep": null}
+  ],
+  "steps": ["Brown the beef in batches in the butter.", "Add the beer and simmer for 3 hours."],
+  "equipment": ["dutch oven"],
+  "tips": ["Tastes better the next day."],
+  "substitutions": [{"for": "brown beer", "use": "beef stock + 1 tsp vinegar", "why": "keeps the acidity without alcohol"}]
+}

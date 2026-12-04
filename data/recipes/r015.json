@@ -1,0 +1,65 @@
+{
+  "id": "r015",
+  "title": "Three-ingredient peanut butter cookies",
+  "source": {
+    "type": "themealdb",
+    "url": "https://www.themealdb.com/meal/52958",
+    "note": "From TheMealDB (API, test key, educational use). Steps retyped in our own words with Claude Code; diet tags and allergens set by hand; servings and times estimated by the curator because TheMealDB has neither. Original source (https://tasty.co/recipe/3-ingredient-peanut-butter-cookies): Tasty, 3-ingredient peanut butter cookies. Servings = number of cookies, estimated."
+  },
+  "curated_by": "Aarya",
+  "checked_by": null,
+  "cuisine": "American",
+  "course": "dessert",
+  "servings": 12,
+  "time": {
+    "prep_min": 10,
+    "cook_min": 10,
+    "total_min": 20
+  },
+  "diet": {
+    "vegetarian": true,
+    "vegan": false,
+    "gluten_free": true,
+    "dairy_free": true,
+    "nut_free": false
+  },
+  "allergens": [
+    "peanuts",
+    "eggs"
+  ],
+  "ingredients": [
+    {
+      "qty": 1,
+      "unit": "cup",
+      "item": "peanut butter",
+      "prep": null
+    },
+    {
+      "qty": 0.5,
+      "unit": "cup",
+      "item": "sugar",
+      "prep": null
+    },
+    {
+      "qty": 1,
+      "unit": "piece",
+      "item": "egg",
+      "prep": null
+    }
+  ],
+  "steps": [
+    "Preheat the oven to 350°F (180°C).",
+    "Mix the peanut butter, sugar and egg in a large bowl.",
+    "Roll spoonfuls of the dough into balls and put them on a non-stick baking sheet.",
+    "Flatten each ball with a fork, then press again at a right angle to make a criss-cross pattern.",
+    "Bake for 8-10 minutes, until the bottoms of the cookies are golden brown.",
+    "Take them off the baking sheet and let them cool."
+  ],
+  "equipment": [
+    "large bowl",
+    "non-stick baking sheet",
+    "fork"
+  ],
+  "tips": [],
+  "substitutions": []
+}

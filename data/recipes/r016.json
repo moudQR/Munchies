@@ -1,0 +1,132 @@
+{
+  "id": "r016",
+  "title": "Beef brisket pot roast",
+  "source": {
+    "type": "themealdb",
+    "url": "https://www.themealdb.com/meal/52812",
+    "note": "From TheMealDB (API, test key, educational use). Steps retyped in our own words with Claude Code; diet tags and allergens set by hand; servings and times estimated by the curator because TheMealDB has neither. Original source (http://www.simplyrecipes.com/recipes/beef_brisket_pot_roast/): Simply Recipes, beef brisket pot roast. Olive oil comes from the steps (only if the pot is dry). The mustard is optional, for the sauce."
+  },
+  "curated_by": "Aarya",
+  "checked_by": null,
+  "cuisine": "American",
+  "course": "main",
+  "servings": 8,
+  "time": {
+    "prep_min": 40,
+    "cook_min": 270,
+    "total_min": 310
+  },
+  "diet": {
+    "vegetarian": false,
+    "vegan": false,
+    "gluten_free": true,
+    "dairy_free": true,
+    "nut_free": true
+  },
+  "allergens": [
+    "mustard"
+  ],
+  "ingredients": [
+    {
+      "qty": 4,
+      "unit": "lb",
+      "item": "beef brisket",
+      "prep": "4-5 lb, with its fat layer"
+    },
+    {
+      "qty": null,
+      "unit": "to_taste",
+      "item": "salt",
+      "prep": null
+    },
+    {
+      "qty": 3,
+      "unit": "piece",
+      "item": "onions",
+      "prep": "chopped"
+    },
+    {
+      "qty": 5,
+      "unit": "clove",
+      "item": "garlic",
+      "prep": null
+    },
+    {
+      "qty": 1,
+      "unit": "piece",
+      "item": "thyme",
+      "prep": "sprig"
+    },
+    {
+      "qty": 1,
+      "unit": "piece",
+      "item": "rosemary",
+      "prep": "sprig"
+    },
+    {
+      "qty": 4,
+      "unit": "piece",
+      "item": "bay leaves",
+      "prep": null
+    },
+    {
+      "qty": 2,
+      "unit": "cup",
+      "item": "beef stock",
+      "prep": null
+    },
+    {
+      "qty": 3,
+      "unit": "piece",
+      "item": "carrots",
+      "prep": "large"
+    },
+    {
+      "qty": 1,
+      "unit": "tbsp",
+      "item": "mustard",
+      "prep": "optional, for the sauce"
+    },
+    {
+      "qty": 4,
+      "unit": "piece",
+      "item": "potatoes",
+      "prep": "mashed, to serve"
+    },
+    {
+      "qty": null,
+      "unit": "to_taste",
+      "item": "olive oil",
+      "prep": "only if needed"
+    }
+  ],
+  "steps": [
+    "Cut off any large chunks of fat from the brisket, but keep the fat layer on one side.",
+    "Score that fat in a cross-hatch pattern about 3/4 inch apart, cutting through the fat but not the meat.",
+    "Salt the brisket well and leave it at room temperature for 30 minutes.",
+    "Pat it dry and brown it fat side down in a thick-bottomed, oven-proof pot over medium-high heat for 5-8 minutes, with a steady sizzle rather than a raging sear.",
+    "Turn it over, brown the other side for a few minutes, then take it out of the pot.",
+    "If there aren't a couple of tablespoons of fat in the pot, add some olive oil.",
+    "Add the onions, salt them lightly and saute over high heat for 5-8 minutes until lightly browned.",
+    "Stir in the garlic and cook for 1-2 minutes more.",
+    "Preheat the oven to 300°F.",
+    "Tie the bay leaves, rosemary and thyme together with kitchen twine.",
+    "Push the onions to the sides, put the brisket back in, and add the stock and the herbs.",
+    "Bring to a boil on the stove, cover, and cook in the 300°F oven for 3 hours, turning the brisket every hour.",
+    "Add the carrots, cover, and cook for 1 hour more, until the carrots are cooked and the brisket is falling-apart tender.",
+    "Move the brisket to a cutting board, cover it with foil, and throw away the herbs.",
+    "For an optional sauce, set aside the carrots and half the onions, blend what is left in the pot until smooth, stir in the mustard if you like and keep it warm.",
+    "Slice the meat across the grain, 1/4 to 1/2 inch thick.",
+    "Serve with the onions, carrots, sauce and mashed potatoes."
+  ],
+  "equipment": [
+    "dutch oven",
+    "kitchen twine",
+    "blender",
+    "foil"
+  ],
+  "tips": [
+    "Roasted or boiled potatoes, egg noodles or polenta work instead of the mash."
+  ],
+  "substitutions": []
+}

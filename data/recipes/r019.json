@@ -1,0 +1,146 @@
+{
+  "id": "r019",
+  "title": "Roast fennel and aubergine paella",
+  "source": {
+    "type": "themealdb",
+    "url": "https://www.themealdb.com/meal/52942",
+    "note": "From TheMealDB (API, test key, educational use). Steps retyped in our own words with Claude Code; diet tags and allergens set by hand; servings and times estimated by the curator because TheMealDB has neither. Original source (https://www.homestylemag.co.uk/recipe/517/main-courses/roast-fennel-and-aubergine-paella): Homestyle magazine, roast fennel and aubergine paella. Olive oil comes from the steps. The source gives no oven temperature."
+  },
+  "curated_by": "Aarya",
+  "checked_by": null,
+  "cuisine": "Spanish",
+  "course": "main",
+  "servings": 4,
+  "time": {
+    "prep_min": 15,
+    "cook_min": 45,
+    "total_min": 60
+  },
+  "diet": {
+    "vegetarian": true,
+    "vegan": true,
+    "gluten_free": true,
+    "dairy_free": true,
+    "nut_free": true
+  },
+  "allergens": [
+    "sulphites"
+  ],
+  "ingredients": [
+    {
+      "qty": 6,
+      "unit": "piece",
+      "item": "baby aubergines",
+      "prep": "small"
+    },
+    {
+      "qty": 4,
+      "unit": "piece",
+      "item": "fennel bulbs",
+      "prep": "small"
+    },
+    {
+      "qty": 1,
+      "unit": "piece",
+      "item": "red pepper",
+      "prep": "thinly sliced"
+    },
+    {
+      "qty": 1,
+      "unit": "piece",
+      "item": "courgette",
+      "prep": "medium"
+    },
+    {
+      "qty": 1,
+      "unit": "piece",
+      "item": "onion",
+      "prep": "finely chopped"
+    },
+    {
+      "qty": 300,
+      "unit": "g",
+      "item": "paella rice",
+      "prep": null
+    },
+    {
+      "qty": 1,
+      "unit": "tsp",
+      "item": "paprika",
+      "prep": null
+    },
+    {
+      "qty": 1,
+      "unit": "pinch",
+      "item": "saffron",
+      "prep": null
+    },
+    {
+      "qty": 200,
+      "unit": "ml",
+      "item": "white wine",
+      "prep": null
+    },
+    {
+      "qty": 700,
+      "unit": "ml",
+      "item": "vegetable stock",
+      "prep": null
+    },
+    {
+      "qty": 100,
+      "unit": "g",
+      "item": "frozen peas",
+      "prep": null
+    },
+    {
+      "qty": 1,
+      "unit": "piece",
+      "item": "lemon",
+      "prep": "cut into wedges"
+    },
+    {
+      "qty": null,
+      "unit": "to_taste",
+      "item": "parsley",
+      "prep": "a handful"
+    },
+    {
+      "qty": 1,
+      "unit": "pinch",
+      "item": "salt",
+      "prep": null
+    },
+    {
+      "qty": 1,
+      "unit": "pinch",
+      "item": "black pepper",
+      "prep": null
+    },
+    {
+      "qty": null,
+      "unit": "to_taste",
+      "item": "olive oil",
+      "prep": "a glug for the tray, a glug for the pan"
+    }
+  ],
+  "steps": [
+    "Put the fennel, aubergines, pepper and courgette in a roasting tray, add a glug of olive oil, season and toss to coat.",
+    "Roast for 20 minutes, turning a couple of times, until nearly cooked through and turning golden.",
+    "Meanwhile, heat a glug of olive oil in a paella pan or large frying pan over low-medium heat and saute the onion for 8-10 minutes until soft.",
+    "Turn the heat to medium, stir in the rice, paprika and saffron and toast for about 1 minute.",
+    "Add the white wine and reduce it by about half.",
+    "Stir in two-thirds of the stock and simmer without a lid for 10 minutes, stirring a couple of times.",
+    "Stir in the peas, season, and gently mix in the roasted vegetables.",
+    "Pour over the rest of the stock, arrange the lemon wedges on top, cover with a lid or foil and cook for 10 minutes more.",
+    "Turn the heat to high until you hear a slight crackle, for the toasted layer of rice at the bottom.",
+    "Take the pan off the heat, rest it for 5 minutes, sprinkle with parsley and serve."
+  ],
+  "equipment": [
+    "roasting tray",
+    "paella pan or large frying pan",
+    "foil"
+  ],
+  "tips": [],
+  "substitutions": []
+}

@@ -1,0 +1,404 @@
+{
+  "date": "2026-11-30 13:47",
+  "machine": {
+    "os": "Windows-10-10.0.26300-SP0",
+    "python": "3.11.9"
+  },
+  "packages": {
+    "llama-index-core": "0.14.26",
+    "llama-index-vector-stores-chroma": "0.7.0",
+    "chromadb": "1.5.9",
+    "sentence-transformers": "6.3.0",
+    "torch": "2.15.0"
+  },
+  "recipes": [
+    "r011",
+    "r012",
+    "r015"
+  ],
+  "allergen_source": "curator tag only",
+  "embedder": "BAAI/bge-small-en-v1.5",
+  "top_k": 5,
+  "embedder_load_ms": 12391.5,
+  "strategies": {
+    "c2": {
+      "nodes": 13,
+      "build_ms": 1981.5,
+      "embedder_tokens_per_node": {
+        "min": 23,
+        "mean": 62,
+        "max": 113
+      },
+      "hit@1": 4,
+      "hit@3": 5,
+      "queries": 5,
+      "median_query_ms": 46.1,
+      "rows": [
+        {
+          "q": "How much flour goes into the thin pancakes?",
+          "gold": "r011:ingredients",
+          "top": [
+            {
+              "id": "r011:ingredients",
+              "score": 0.8
+            },
+            {
+              "id": "r011:tips",
+              "score": 0.794
+            },
+            {
+              "id": "r011:overview",
+              "score": 0.791
+            },
+            {
+              "id": "r011:steps_1",
+              "score": 0.791
+            },
+            {
+              "id": "r011:steps_6",
+              "score": 0.783
+            }
+          ],
+          "hit@1": true,
+          "hit@3": true,
+          "recipe_hit@1": true
+        },
+        {
+          "q": "pancakes without flour that are gluten-free",
+          "gold": "r012:overview",
+          "top": [
+            {
+              "id": "r011:overview",
+              "score": 0.782
+            },
+            {
+              "id": "r011:ingredients",
+              "score": 0.766
+            },
+            {
+              "id": "r012:overview",
+              "score": 0.761
+            },
+            {
+              "id": "r011:steps_1",
+              "score": 0.731
+            },
+            {
+              "id": "r012:ingredients",
+              "score": 0.73
+            }
+          ],
+          "hit@1": false,
+          "hit@3": true,
+          "recipe_hit@1": false
+        },
+        {
+          "q": "what do I need for banana pancakes",
+          "gold": "r012:ingredients",
+          "top": [
+            {
+              "id": "r012:ingredients",
+              "score": 0.854
+            },
+            {
+              "id": "r012:overview",
+              "score": 0.834
+            },
+            {
+              "id": "r012:steps_1",
+              "score": 0.834
+            },
+            {
+              "id": "r012:steps_6",
+              "score": 0.8
+            },
+            {
+              "id": "r011:ingredients",
+              "score": 0.771
+            }
+          ],
+          "hit@1": true,
+          "hit@3": true,
+          "recipe_hit@1": true
+        },
+        {
+          "q": "How long do the peanut butter cookies bake?",
+          "gold": "r015:steps",
+          "top": [
+            {
+              "id": "r015:steps_1",
+              "score": 0.85
+            },
+            {
+              "id": "r015:steps_6",
+              "score": 0.807
+            },
+            {
+              "id": "r015:overview",
+              "score": 0.79
+            },
+            {
+              "id": "r015:ingredients",
+              "score": 0.776
+            },
+            {
+              "id": "r011:tips",
+              "score": 0.701
+            }
+          ],
+          "hit@1": true,
+          "hit@3": true,
+          "recipe_hit@1": true
+        },
+        {
+          "q": "What can I serve the thin pancakes with?",
+          "gold": "r011:steps",
+          "top": [
+            {
+              "id": "r011:steps_6",
+              "score": 0.814
+            },
+            {
+              "id": "r011:ingredients",
+              "score": 0.802
+            },
+            {
+              "id": "r011:overview",
+              "score": 0.787
+            },
+            {
+              "id": "r011:steps_1",
+              "score": 0.77
+            },
+            {
+              "id": "r011:tips",
+              "score": 0.746
+            }
+          ],
+          "hit@1": true,
+          "hit@3": true,
+          "recipe_hit@1": true
+        }
+      ]
+    },
+    "c1_256": {
+      "nodes": 4,
+      "build_ms": 450.1,
+      "embedder_tokens_per_node": {
+        "min": 77,
+        "mean": 188,
+        "max": 238
+      },
+      "hit@1": 4,
+      "hit@3": 5,
+      "queries": 5,
+      "median_query_ms": 47.2,
+      "rows": [
+        {
+          "q": "How much flour goes into the thin pancakes?",
+          "gold": "r011:ingredients",
+          "top": [
+            {
+              "id": "r011:c1_256_0",
+              "score": 0.786
+            },
+            {
+              "id": "r011:c1_256_1",
+              "score": 0.769
+            },
+            {
+              "id": "r012:c1_256_0",
+              "score": 0.735
+            },
+            {
+              "id": "r015:c1_256_0",
+              "score": 0.675
+            }
+          ],
+          "hit@1": true,
+          "hit@3": true,
+          "recipe_hit@1": true
+        },
+        {
+          "q": "pancakes without flour that are gluten-free",
+          "gold": "r012:overview",
+          "top": [
+            {
+              "id": "r011:c1_256_0",
+              "score": 0.765
+            },
+            {
+              "id": "r012:c1_256_0",
+              "score": 0.751
+            },
+            {
+              "id": "r011:c1_256_1",
+              "score": 0.719
+            },
+            {
+              "id": "r015:c1_256_0",
+              "score": 0.672
+            }
+          ],
+          "hit@1": false,
+          "hit@3": true,
+          "recipe_hit@1": false
+        },
+        {
+          "q": "what do I need for banana pancakes",
+          "gold": "r012:ingredients",
+          "top": [
+            {
+              "id": "r012:c1_256_0",
+              "score": 0.857
+            },
+            {
+              "id": "r011:c1_256_0",
+              "score": 0.748
+            },
+            {
+              "id": "r011:c1_256_1",
+              "score": 0.744
+            },
+            {
+              "id": "r015:c1_256_0",
+              "score": 0.68
+            }
+          ],
+          "hit@1": true,
+          "hit@3": true,
+          "recipe_hit@1": true
+        },
+        {
+          "q": "How long do the peanut butter cookies bake?",
+          "gold": "r015:steps",
+          "top": [
+            {
+              "id": "r015:c1_256_0",
+              "score": 0.824
+            },
+            {
+              "id": "r011:c1_256_1",
+              "score": 0.708
+            },
+            {
+              "id": "r011:c1_256_0",
+              "score": 0.666
+            },
+            {
+              "id": "r012:c1_256_0",
+              "score": 0.654
+            }
+          ],
+          "hit@1": true,
+          "hit@3": true,
+          "recipe_hit@1": true
+        },
+        {
+          "q": "What can I serve the thin pancakes with?",
+          "gold": "r011:steps",
+          "top": [
+            {
+              "id": "r011:c1_256_0",
+              "score": 0.781
+            },
+            {
+              "id": "r011:c1_256_1",
+              "score": 0.756
+            },
+            {
+              "id": "r012:c1_256_0",
+              "score": 0.725
+            },
+            {
+              "id": "r015:c1_256_0",
+              "score": 0.664
+            }
+          ],
+          "hit@1": true,
+          "hit@3": true,
+          "recipe_hit@1": true
+        }
+      ]
+    }
+  },
+  "c2_example_node": {
+    "id": "r011:ingredients",
+    "text": "Easy thin pancakes: ingredients\n- 100 g plain flour\n- 2 eggs, large\n- 300 ml milk\n- 1 tbsp sunflower oil, for the batter\n- sunflower oil, for wiping the pan, to taste\n- 1 pinch salt\n- sugar, to serve, to taste\n- raspberries, to serve, to taste\n- blueberries, to serve, to taste\n- lemon, wedges, to serve, to taste",
+    "metadata": {
+      "recipe_id": "r011",
+      "title": "Easy thin pancakes",
+      "cuisine": "British",
+      "course": "breakfast",
+      "total_min": 25,
+      "diet_vegetarian": 1,
+      "diet_vegan": 0,
+      "diet_gluten_free": 0,
+      "diet_dairy_free": 0,
+      "diet_nut_free": 1,
+      "allergen_gluten": 1,
+      "allergen_crustaceans": 0,
+      "allergen_eggs": 1,
+      "allergen_fish": 0,
+      "allergen_peanuts": 0,
+      "allergen_soybeans": 0,
+      "allergen_milk": 1,
+      "allergen_tree_nuts": 0,
+      "allergen_celery": 0,
+      "allergen_mustard": 0,
+      "allergen_sesame": 0,
+      "allergen_sulphites": 0,
+      "allergen_lupin": 0,
+      "allergen_molluscs": 0,
+      "section": "ingredients"
+    }
+  },
+  "filters": [
+    {
+      "profile": {
+        "allergens": [
+          "peanuts"
+        ]
+      },
+      "q": "cookies",
+      "recipes_returned": [
+        "r011",
+        "r012"
+      ]
+    },
+    {
+      "profile": {
+        "allergens": [
+          "milk"
+        ]
+      },
+      "q": "pancakes",
+      "recipes_returned": [
+        "r012",
+        "r015"
+      ]
+    },
+    {
+      "profile": {
+        "allergens": [
+          "eggs"
+        ]
+      },
+      "q": "pancakes",
+      "recipes_returned": []
+    },
+    {
+      "profile": {
+        "diet": [
+          "gluten_free"
+        ]
+      },
+      "q": "pancakes",
+      "recipes_returned": [
+        "r012",
+        "r015"
+      ]
+    }
+  ],
+  "persisted_same_top3": true
+}

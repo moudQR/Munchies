@@ -42,9 +42,26 @@ personas:
   catchphrases: true
   gus_catchphrase_every: 5
 
+corpus:  # DATA_SPEC §1; checked by python -m psychef.validate --quotas
+  target_recipes: 40
+  min_cuisines: 6
+  min_vegetarian: 10
+  min_vegan: 6
+  min_gluten_free: 6
+  min_baking: 5
+  min_quick: 8
+  quick_max_min: 20
+  min_long: 5
+  long_min_min: 90
+  min_us_units: 10
+  min_near_duplicate_pairs: 3
+  min_using_pantry: 15
+
 retrieval:
   embedder: BAAI/bge-small-en-v1.5
   chunking: c2  # c1_128 | c1_256 | c1_512 | c2 | c3 | c4 (E1)
+  c1_overlap: 20
+  c2_steps_per_node: 5
   top_k: 5  # E2: 3 | 5 | 8
   min_score: null  # set from the E1 baseline
   reranker: false  # E6
@@ -53,6 +70,7 @@ retrieval:
 mcp:
   kitchen_lab_url: http://127.0.0.1:8001/mcp
   pantry_url: http://127.0.0.1:8002/mcp
+  round_decimals: 1
 
 voice:
   stt_model: large-v3-turbo  # CPU-only laptops: small (config.local.yaml)
@@ -92,6 +110,10 @@ telemetry:
 
 paths:
   data: data
+  recipes: data/recipes
+  allergens: data/allergens.csv
+  pantry: data/pantry.json
+  densities: data/densities.csv
   storage: storage
   chroma: storage/chroma
   checkpoints: storage/checkpoints.db

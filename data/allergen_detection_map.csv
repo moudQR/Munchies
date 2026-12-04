@@ -1,0 +1,15 @@
+allergen_id,allergen,patterns,n_patterns
+1,gluten,"[""wheat"", ""rye"", ""barley"", ""oat"", ""spelt"", ""kamut"", ""durum"", ""semolina"", ""couscous"", ""farro"", ""einkorn"", ""bulgur"", ""seitan"", ""bran"", ""triticale"", ""wheat starch""]",16
+2,crustaceans,"[""crab"", ""lobster"", ""shrimp"", ""prawn"", ""langoustine"", ""crayfish"", ""crawfish"", ""krill"", ""scampi"", ""norway lobster""]",10
+3,eggs,"[""egg"", ""albumin"", ""albumen"", ""ovomucin"", ""ovomucoid"", ""lysozyme"", ""meringue"", ""mayonnaise"", ""egg white"", ""egg yolk"", ""dried egg"", ""pasteurised egg""]",12
+4,fish,"[""fish"", ""anchovy"", ""anchovies"", ""caviar"", ""roe"", ""surimi"", ""fish sauce"", ""nam pla"", ""pissala"", ""worcestershire sauce"", ""katsuobushi"", ""bonito""]",12
+5,peanuts,"[""peanut"", ""groundnut"", ""arachis"", ""monkey nut"", ""peanut oil"", ""groundnut oil"", ""satay"", ""goober""]",8
+6,soya,"[""soy"", ""soya"", ""soybean"", ""soya bean"", ""edamame"", ""tofu"", ""tempeh"", ""miso"", ""tamari"", ""shoyu"", ""natto"", ""soy lecithin"", ""soy protein"", ""textured vegetable protein"", ""tvp""]",15
+7,milk,"[""milk"", ""cream"", ""butter"", ""buttermilk"", ""ghee"", ""casein"", ""caseinate"", ""whey"", ""lactose"", ""lactoglobulin"", ""curd"", ""yoghurt"", ""fromage frais"", ""cheese"", ""milk powder"", ""evaporated milk"", ""condensed milk""]",17
+8,nuts,"[""almond"", ""hazelnut"", ""filbert"", ""cobnut"", ""walnut"", ""pecan"", ""cashew"", ""brazil nut"", ""paranut"", ""pistachio"", ""macadamia"", ""queensland nut"", ""pine nut"", ""pinon""]",14
+9,celery,"[""celery"", ""celeriac"", ""celery seed"", ""celery salt"", ""celery stalk"", ""celery root"", ""celery leaves""]",7
+10,mustard,"[""mustard"", ""mustard seed"", ""mustard oil"", ""mustard flour"", ""mustard powder"", ""dijon"", ""english mustard"", ""yellow mustard"", ""brown mustard""]",9
+11,sesame,"[""sesame"", ""sesame seed"", ""sesame oil"", ""tahini"", ""tahina"", ""gomasio"", ""halva"", ""sesame paste"", ""benne seed"", ""gingelly oil""]",10
+12,sulphites,"[""sulphite"", ""sulfite"", ""sulphur dioxide"", ""sulfur dioxide"", ""e220"", ""e221"", ""e222"", ""e223"", ""e224"", ""e225"", ""e226"", ""e227"", ""e228"", ""sulphited"", ""sulfited"", ""metabisulphite"", ""metabisulfite""]",17
+13,lupin,"[""lupin"", ""lupine"", ""lupin bean"", ""lupin flour"", ""lupin seed"", ""lupini""]",6
+14,molluscs,"[""mussel"", ""oyster"", ""clam"", ""cockle"", ""scallop"", ""squid"", ""calamari"", ""octopus"", ""cuttlefish"", ""abalone"", ""snail"", ""escargot"", ""periwinkle"", ""whelk"", ""quahog"", ""vongole""]",16
