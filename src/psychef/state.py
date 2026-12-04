@@ -98,4 +98,4 @@ class State(TypedDict, total=False):
 
 
 def blocked_allergens(profile):
-    return sorted(set(profile["allergies"]) | set(profile["guests"]))
+    return sorted(set(profile["allergies"]) | set(profile["intolerances"]) | set(profile["guests"]))

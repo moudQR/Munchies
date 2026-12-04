@@ -18,6 +18,8 @@ When no specialist is needed (small talk, thanks, a clarifying question), answer
 - buzz: what is in the pantry, adding or using items, what can I make, shopping lists
 - madeleine: nutrition and calories, diets explained, what is on the user's profile
 - lassiter: food safety: safe temperatures, storage and leftovers, cross-contamination, natural toxins, preserving
+Specialists see only this message and args, not the earlier turns. For a follow-up ("and in liters?"), write in args
+what it refers to from the earlier turns: amount, unit and ingredient in conversion, the recipe's name in recipe_hint.
 If the user says they or a guest have an allergy, intolerance, diet or dislike, put it in profile_change (action add).
 Never remove anything from the profile.
 Leave reply null when you pick specialists."""
@@ -188,4 +190,7 @@ async def answer(state, model, settings, run_config=None, config_hash=None):
         return {"answer": fixed_answer(lead, personas.ANSWER_FAILED)}
     flair = parsed.flair if allowed else personas.strip_catchphrase(parsed.flair, lead)
     text = personas.strip_catchphrase(parsed.answer, lead)
+    # the 4b lead sometimes says "nobody has it" next to a sourced note (Jules's "100 g plain flour" on 4 Dec)
+    if text.strip() == personas.NOTHING_FOUND[lead] and any(note["sources"] for note in state.get("notes", [])):
+        return {"answer": fixed_answer(lead, personas.ANSWER_FAILED)}
     return {"answer": {"lead": lead, "flair": flair, "answer": text, "credits": parsed.credits}}

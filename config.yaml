@@ -37,6 +37,18 @@ routing:
   max_specialists: 4
   max_tool_rounds: 2
 
+specialists:  # AGENT_SPEC §4-5: own collection only; recipes -> recipes_<chunking>; tools only from the named server
+  jules: {collection: recipes, server: null, tools: [], resources: []}
+  despereaux:
+    collection: kb_baking
+    server: kitchen_lab
+    tools: [convert, substitute, bakers_percent, formula_from_percent, yeast_convert, pan_scale, oven_convert]
+    resources: []
+  henry: {collection: kb_henry, server: kitchen_lab, tools: [convert, oven_convert], resources: []}
+  woody: {collection: kb_lab, server: kitchen_lab, tools: [convert, scale_recipe, substitute, brine_calc], resources: []}
+  buzz: {collection: null, server: pantry, tools: [can_make, shopping_list], resources: ["pantry://items", "pantry://expiring"]}
+  madeleine: {collection: kb_nutrition, server: kitchen_lab, tools: [nutrition_lookup, recipe_nutrition], resources: []}
+
 personas:
   cards: true  # E4 persona tax
   catchphrases: true

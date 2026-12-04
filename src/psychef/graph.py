@@ -1,6 +1,8 @@
+import asyncio
 import uuid
 from contextlib import asynccontextmanager
 
+import aiosqlite
 from langchain_core.messages import AIMessage, HumanMessage
 from langgraph.checkpoint.sqlite.aio import AsyncSqliteSaver
 from langgraph.graph import END, START, StateGraph
@@ -10,6 +12,10 @@ from psychef import leads, specialists, stubs
 from psychef.config import ROOT, config_hash, load_config
 from psychef.llm import make_models
 from psychef.state import SPECIALISTS, State
+
+_shared = {}
+_shared_lock = asyncio.Lock()
+_thread_locks = {}
 
 NEEDS_RECIPE = ("woody", "despereaux", "madeleine")
 
@@ -35,9 +41,10 @@ def add_handoffs(queue, done, notes, limit):
     return queue + [extra] if extra else queue
 
 
-def build_graph(settings=None, models=None, checkpointer=None, user_id="local"):
+def build_graph(settings=None, models=None, checkpointer=None, user_id="local", mcp_client=None):
     settings = settings or load_config()
     models = models or make_models(settings)
+    mcp_client = mcp_client or specialists.make_mcp_client(settings)
     settings_hash = config_hash(settings)
     limit = settings["routing"]["max_specialists"]
 
@@ -101,7 +108,11 @@ def build_graph(settings=None, models=None, checkpointer=None, user_id="local"):
     builder.add_node("lead_route", lead_route)
     builder.add_node("dispatch", dispatch)
     for name in SPECIALISTS:
-        builder.add_node(name, specialists.NODES[name])
+        if name == "lassiter":
+            node = stubs.lassiter
+        else:
+            node = specialists.make_node(name, models, settings, mcp_client, settings_hash)
+        builder.add_node(name, node)
         builder.add_edge(name, "dispatch")
     builder.add_node("lead_answer", lead_answer)
     builder.add_node("final_gate", stubs.final_gate)
@@ -127,9 +138,42 @@ async def open_graph(settings=None, models=None):
         yield build_graph(settings, models, saver)
 
 
-async def run_turn(graph, text, thread_id, input_mode="text", lead=None, callbacks=None):
+async def run_graph(graph, text, thread_id, input_mode="text", lead=None, callbacks=None, run_id=None):
     payload = {"messages": [HumanMessage(text)], "input_mode": input_mode}
     if lead:
         payload["lead"] = lead
-    run_config = {"configurable": {"thread_id": thread_id}, "callbacks": callbacks or []}
+    run_config = {
+        "configurable": {"thread_id": thread_id},
+        "callbacks": callbacks or [],
+        "metadata": {"thread_id": thread_id, "run_id": run_id},
+    }
     return await graph.ainvoke(payload, config=run_config)
+
+
+async def shared_graph():
+    async with _shared_lock:
+        if "graph" not in _shared:
+            settings = load_config()
+            path = ROOT / settings["paths"]["checkpoints"]
+            path.parent.mkdir(parents=True, exist_ok=True)
+            _shared["connection"] = await aiosqlite.connect(str(path))
+            _shared["graph"] = build_graph(settings, checkpointer=AsyncSqliteSaver(_shared["connection"]))
+    return _shared["graph"]
+
+
+async def close_shared_graph():
+    global _shared_lock
+    async with _shared_lock:
+        if "connection" in _shared:
+            await _shared.pop("connection").close()
+        _shared.pop("graph", None)
+    # a lock is tied to the event loop that first waited on it, so the next asyncio.run needs new ones
+    _shared_lock = asyncio.Lock()
+    _thread_locks.clear()
+
+
+async def run_turn(text, thread_id, input_mode="text", lead=None, callbacks=None, run_id=None):
+    graph = await shared_graph()
+    # two turns on one thread would both read the same checkpoint and one would be lost
+    async with _thread_locks.setdefault(thread_id, asyncio.Lock()):
+        return await run_graph(graph, text, thread_id, input_mode, lead, callbacks, run_id)

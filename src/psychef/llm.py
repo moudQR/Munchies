@@ -5,12 +5,15 @@ import httpx
 from dotenv import load_dotenv
 from langchain_core.messages import HumanMessage
 from langchain_ollama import ChatOllama
+from ollama import ResponseError
 from pydantic import ValidationError
 
 from psychef.config import ROOT
 
 CODE_FENCE = re.compile(r"^```(?:json)?\s*|\s*```$")
 OPENROUTER_URL = "https://openrouter.ai/api/v1"
+RUNTIME_ERRORS = (httpx.ConnectError, ConnectionError, ResponseError)
+EMPTY_STREAM = "No data received from Ollama stream."
 
 
 class RuntimeDown(RuntimeError):
@@ -67,6 +70,18 @@ def validation_summary(error):
     return "; ".join(problems[:3])
 
 
+async def call_model(model, messages, run_config=None, **kwargs):
+    try:
+        return await model.ainvoke(messages, config=run_config, **kwargs)
+    except RUNTIME_ERRORS as error:
+        raise RuntimeDown(str(error)) from error
+    except ValueError as error:
+        # langchain-ollama's only sign that the runner died mid-answer (seen on 4 Dec after a std::bad_alloc)
+        if str(error) != EMPTY_STREAM:
+            raise
+        raise RuntimeDown(str(error)) from error
+
+
 async def ask_json(model, messages, schema, run_config=None, retries=1, max_tokens=None):
     kwargs = {}
     if isinstance(model, ChatOllama):
@@ -76,10 +91,7 @@ async def ask_json(model, messages, schema, run_config=None, retries=1, max_toke
     attempt = list(messages)
     reply = None
     for number in range(1, retries + 2):
-        try:
-            reply = await model.ainvoke(attempt, config=run_config, **kwargs)
-        except (httpx.ConnectError, ConnectionError) as error:
-            raise RuntimeDown(str(error)) from error
+        reply = await call_model(model, attempt, run_config, **kwargs)
         text = CODE_FENCE.sub("", str(reply.content).strip())
         try:
             return schema.model_validate_json(text), reply, number

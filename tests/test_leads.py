@@ -1,7 +1,7 @@
 import json
 
 import pytest
-from fakes import DownModel, ScriptedModel
+from fakes import BuggyModel, CrashedRunnerModel, DownModel, OutOfMemoryModel, ScriptedModel
 from langchain_core.messages import AIMessage, HumanMessage
 from pydantic import ValidationError
 
@@ -105,6 +105,21 @@ async def test_runtime_down_gives_the_fixed_error_line():
     assert update["answer"]["answer"] == personas.RUNTIME_DOWN
 
 
+async def test_model_that_cannot_load_gives_the_fixed_error_line():
+    update = await leads.route(turn("hello?"), OutOfMemoryModel(responses=["unused"]), SETTINGS)
+    assert update["answer"]["answer"] == personas.RUNTIME_DOWN
+
+
+async def test_runner_that_dies_mid_answer_gives_the_fixed_error_line():
+    update = await leads.route(turn("hello?"), CrashedRunnerModel(responses=["unused"]), SETTINGS)
+    assert update["answer"]["answer"] == personas.RUNTIME_DOWN
+
+
+async def test_other_value_errors_are_not_hidden_as_runtime_down():
+    with pytest.raises(ValueError, match="a real bug"):
+        await leads.route(turn("hello?"), BuggyModel(responses=["unused"]), SETTINGS)
+
+
 async def test_catchphrase_is_removed_by_code_when_not_allowed():
     leaked = json.dumps(
         {"flair": "I've heard it both ways.", "answer": "I've heard it both ways. 250 g.", "credits": []}
@@ -113,6 +128,30 @@ async def test_catchphrase_is_removed_by_code_when_not_allowed():
     update = await leads.answer(state, ScriptedModel(responses=[leaked]), SETTINGS)
     assert update["answer"]["flair"] == ""
     assert update["answer"]["answer"] == "250 g."
+
+
+def lead_says(answer):
+    return json.dumps({"flair": "A vision.", "answer": answer, "credits": []})
+
+
+def jules_note(answer, sources):
+    return {"agent": "jules", "flair": "", "answer": answer, "sources": sources, "handoff": []}
+
+
+async def test_nothing_found_next_to_a_sourced_note_points_at_the_notes():
+    notes = [jules_note("100 g plain flour.", ["r011:ingredients"])]
+    state = {**turn("How much flour in the thin pancakes?"), "notes": notes, "evidence": []}
+    model = ScriptedModel(responses=[lead_says(personas.NOTHING_FOUND["shawn"])])
+    update = await leads.answer(state, model, SETTINGS)
+    assert update["answer"]["answer"] == personas.ANSWER_FAILED
+
+
+async def test_nothing_found_stays_when_no_note_has_a_source():
+    notes = [jules_note(personas.NOTHING_FOUND["jules"], [])]
+    state = {**turn("Which cookies can I bake?"), "notes": notes, "evidence": []}
+    model = ScriptedModel(responses=[lead_says(personas.NOTHING_FOUND["shawn"])])
+    update = await leads.answer(state, model, SETTINGS)
+    assert update["answer"]["answer"] == personas.NOTHING_FOUND["shawn"]
 
 
 def test_catchphrase_only_reaches_the_prompt_when_allowed():

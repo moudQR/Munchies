@@ -33,6 +33,8 @@ Owner **Aarya** (R2). Written 2026-11-29, updated as work lands. Rubric: **Agent
 
 Update 29 Nov evening: everything caught up, recipes included. The S1 headline for the group: valid JSON 20/20, routing exact 11/20 (Lassiter never picked), ~42 tok/s, ~0.4 GB VRAM left with the model loaded.
 
+Update 4 Dec: `main` merged in (merge not committed yet). All six specialist nodes are real (`specialists.py`, one skeleton, tools and servers per specialist in `config.yaml`), on `stub_retrieve.py` until Mohammed's `retrieve.py` exists; `run_turn(text, thread_id, ...)` runs one shared graph with the SQLite checkpointer and a lock per thread; telemetry metadata goes on every model call. Codex review in three rounds (see GENAI_LOG for what was fixed and what was rejected). 113 tests. **Tue 1 done:** the live 3-specialist turn ran end to end on `qwen3.5:4b` with evidence, tool events and telemetry rows (`num_ctx` 4096 on my 6 GB laptop). Specialists now see only the current turn (as in AGENT_SPEC §5); the router writes follow-ups into args. Open answer-quality problems for the eval: Woody rounds tool numbers himself (0.4732 l became "0.5 liters"), the router invents args (`diet: vegan` for cookies, no `servings`), and Henry and Despereaux make tool calls that aren't needed. Not built yet: the pantry MCP server (Buzz answers "server not answering"), the knowledge collections (specialists say "not indexed"), the Sat 5 `run_specialist(name, question, profile, args)` wrapper for Azaam.
+
 ---
 
 ## 3. Interfaces I publish (the first PR, `state.py`, so everyone codes against the same shapes)
