@@ -35,20 +35,19 @@ flowchart LR
 
 ## 3. Inside a specialist (`run_specialist`)
 
-1. **Allergens** = saved allergies + intolerances + guests, plus an allergy said this turn (mapped to an EU-14 key; only the UI click saves it).
+1. **Allergens** = saved allergies + intolerances + guests, plus an allergy said this turn (only the UI click saves it). Each is mapped to an EU-14 key; one that maps to none (kiwi) excludes every recipe with that word in its title or ingredients.
 2. **Retrieve** from its own collection with the diet and allergen filters (and `area` for Henry); drop chunks under `retrieval.min_score`. Buzz has no collection: the pantry server's resources are his evidence.
 3. **Tools** (Woody, Despereaux, Henry, Buzz, Madeleine): Buzz only gets the tools for the routed `pantry_action`. Up to `routing.max_tool_rounds`. Code fills in `allergens`, refuses a `recipe_ids` that isn't a recipe found this turn, and turns `add_item`/`use_item` into a **proposal** instead of running it.
-4. **Fixed lines from code**, no model call: a proposal ("Click Confirm and I'll ..."), an add/use with no proposal, a shopping list (built from the tool's JSON), server down, nothing found, collection not indexed.
+4. **Fixed lines from code**, no model call: a proposal ("Click Confirm and I'll ..."), an add/use with no proposal, a shopping list or a "what can I make" list (built from the tool's JSON, filtered by diet), server down, nothing found, collection not indexed.
 5. Otherwise **one JSON call** (`flair, answer, sources, handoff`). A number not in the question, evidence, tool results or earlier notes gets one correction, then the fixed "numbers didn't match" line. Sources the model invents are dropped; a used tool it forgot to cite is cited for it.
 6. **Jules** sets `active_recipe_id`: by title when the user named a dish, otherwise from his first cited recipe.
 
 ## 4. The lead's answer (`leads.answer`)
 
 The lead rewrites the notes in its own voice, then code checks it. The user gets the notes as they are (`Name: note`) instead when:
-- the turn has a pantry proposal or an add/use that made none (the lead isn't even called);
+- the turn has a pantry proposal, an add/use that made none, or a list built by code (the lead isn't even called);
 - the lead says "nobody has it" next to a sourced note;
 - the answer has a number the notes and question don't hold;
-- a list built by code lost a quantity;
 - it names a specialist who didn't work this turn.
 
 Credits list only specialists with a sourced note.
@@ -61,7 +60,7 @@ Credits list only specialists with a sourced note.
 | pantry writes run only from Confirm, for the proposal the user saw | how a specialist phrases its note |
 | numbers in notes and answers come from tools, evidence or the question (by value, not unit) | which specialist the router picks (E3 measures it) |
 | recipe ids only from this turn's search | staying inside a coverage map |
-| a hosted model never gets a voice transcript | |
+| a voice transcript only goes to Ollama on 127.0.0.1 | |
 
 Never call it jailbreak-proof: quote Mr. Yang's measured attack success rate when it exists.
 

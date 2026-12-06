@@ -14,7 +14,7 @@ One entry per failed query, diagnosed with the tree in `docs/EVAL_SPEC.md` §6. 
 
 ## Live-check autopsies, 6 Dec (before `eval-v1`)
 
-These come from running the demo questions on the real graph (`qwen3.5:4b`, `num_ctx` 4096, Aarya's RTX 4050), not from a frozen-suite run, so they carry no Ragas scores. Each fix was re-tested on the same question; the closing runs are `eval/runs/20261206_1956_demo_check` (typed) and `eval/runs/20261206_1958_voice_check_offline` (spoken, network blocked). A1 to A3 and A5 to A8 are fixed, A4 is partly open, A9 and A10 are open.
+These come from running the demo questions on the real graph (`qwen3.5:4b`, `num_ctx` 4096, Aarya's RTX 4050), not from a frozen-suite run, so they carry no Ragas scores. Each fix was re-tested on the same question; the closing runs are `eval/runs/20261206_2017_demo_check` (typed) and `eval/runs/20261206_2019_voice_check_offline` (spoken, network blocked in-process). A1 to A3, A5 to A8 and A11 are fixed, A4 is partly open, A9 and A10 are open.
 
 ### A1: "Make me a shopping list for the egg drop soup for 4 people" (live check 6 Dec, morning)
 - Symptom: Buzz listed pancake ingredients.
@@ -47,7 +47,7 @@ These come from running the demo questions on the real graph (`qwen3.5:4b`, `num
 - Cause of death: LLM REASONING (answered a teammate's part; a line break in the prompt flipped the behaviour at temperature 0).
 - Hypothesis: Jules reads `servings=4` in the CASE; and the recipe id should not depend on his wording.
 - Fix and re-test: each desk sees only its own CASE fields (`case_args` in `config.yaml`); a `recipe_hint` that matches exactly one title among Jules's evidence sets the recipe in code (`named_recipe`). Re-test: Buzz gets `r017` every time.
-- Still open: spoken as "for four people", Jules again adds "I can't make a shopping list for four people" (voice run); Buzz's list is right and reaches the user whole, so it's a confusing line, not a wrong number.
+- Still open: Jules again adds "I can't make a shopping list for 4 people because our files only show this recipe serves 2", typed and spoken. Since list turns show the notes as they are (no lead rewrite), the line is now visible next to Buzz's list; the list itself is right and whole, so it's a confusing line, not a wrong number.
 
 ### A5: "Convert 2 cups of milk to ml"
 - Symptom: right number (473.2 ml) but the lead credited Jules.
@@ -90,3 +90,11 @@ These come from running the demo questions on the real graph (`qwen3.5:4b`, `num
 - Symptom: right answer (Jules, `r005`), but the router added Buzz since the `pantry_action` line, and Buzz answered "The pantry doesn't list that. Want me to add it?"
 - Cause of death: ROUTING.
 - Next: check against the routing suite; a pantry question names the pantry, this one doesn't.
+
+### A11: "What can I make with what's in my pantry right now?"
+- Symptom: Buzz listed egg drop soup, banana pancakes and Syrian green beans as "can make right now", then said each needs something (white pepper, pecans, green beans).
+- Evidence seen: `can_make` returns `have` and `missing` per recipe; three had something missing.
+- Gold chunk rank: n/a (tool result complete).
+- Cause of death: LLM REASONING (lost the ready / short split of a structured result). Found by the Codex review of the saved run, not by us: our check only looked at the answer's facts, not its claim.
+- Hypothesis: like the shopping list, a list the tool already made doesn't need the model.
+- Fix and re-test: the `can_make` note is built in code ("Ready to make ...", "A few things short ..."), filtered by the asked diet and any ingredient allergy, and shown without a lead rewrite. Re-test: two ready, three short with what's missing; 3.5 s, was 13 s. On the vegan question (A10's extra route) Buzz now lists only the vegan recipe.

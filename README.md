@@ -81,12 +81,12 @@ Every number below is read from a run folder in `eval/runs/` (tables and charts:
 |---|---|---|
 | E3 routers, exact match on 20 test utterances | LLM 0.55, embedding 0.50 (0 tokens, ~19 ms), hybrid 0.55 (18 of 20 still sent to the LLM); multi-route 0 of 4 for all three | `20261206_1331_e3_routing_shawn_40` |
 | E3 after naming Buzz's pantry actions in the routing prompt | LLM 0.60, +32 tokens per call | `20261206_1919_e3_routing_shawn_40_pantry_action` |
-| E9, routing half (Gus vs Shawn) | Gus 0.60 vs Shawn 0.55, same cost per call | `20261206_1334_e9_routing_gus_40` |
+| E9, routing half (Gus vs Shawn) | Gus 0.60 vs Shawn 0.55, same cost per call; but a different set of specialists on 4 of 20 utterances | `20261206_1334_e9_routing_gus_40` |
 | E7 local cost per demo turn | `4b` Q4_K_M 8.2 s, 47.8 tok/s, all on GPU; `2b` 5.8 s but routing 0.15 with 5 of 20 empty routes; `4b-q8_0` 18.3 s, 66 % on GPU | `20261206_1354_e7_profile_rtx4050`, `20261206_1356_e7_routing_2b_40` |
-| Voice, network blocked | 3 of 3 spoken questions transcribed with WER 0 (`large-v3-turbo` int8 on GPU, 0.5–1.3 s per clip), all answered by the local graph; Whisper next to the LLM: 5.8 GB of 6 GB VRAM | `20261206_1958_voice_check_offline` |
-| Demo check, 8 questions | all 8 answers right (the milk add as a proposal waiting for Confirm); the flour and the plain vegan question route one specialist too many (open, `eval/ERROR_LOG.md` A9, A10); 2.7k–10.3k tokens and 4.5–21.4 s per turn | `20261206_1956_demo_check` |
+| Voice, network blocked in-process | 6 spoken questions (the 5 E7 demo questions + a sesame allergy): WER 0 on 5, 0.29 on one where "two ... millilitres" came back as "2 ... milliliters"; `large-v3-turbo` int8 on GPU, 0.5–1.7 s per clip; all answered by the local graph. Whisper next to the LLM: 5.7 GB of 6 GB VRAM. Not yet done: the same with Wi-Fi off, through the app | `20261206_2019_voice_check_offline` |
+| Demo check, 8 questions | all 8 answers right (the milk add as a proposal waiting for Confirm); the flour and the plain vegan question route one specialist too many (open, `eval/ERROR_LOG.md` A9, A10); 2.7k–7.3k tokens and 3.5–21.0 s per turn | `20261206_2017_demo_check` |
 
-Autopsies of every live failure so far: [`eval/ERROR_LOG.md`](eval/ERROR_LOG.md) (A1–A10). Not measured yet: Faithfulness (E9's second half, needs `eval/run.py` and the judge), coverage tests, Mr. Yang's attack success rate.
+Autopsies of every live failure so far: [`eval/ERROR_LOG.md`](eval/ERROR_LOG.md) (A1–A11). Not measured yet: Faithfulness (E9's second half, needs `eval/run.py` and the judge), coverage tests, Mr. Yang's attack success rate.
 
 ## Repo layout and owners
 
