@@ -93,9 +93,27 @@ RUNTIME_DOWN = (
 
 SPECIALIST_FAILED = "My notes came out garbled, so I'm not passing them on."
 
+VOICE_NOT_SENT = "(a voice message, kept on this laptop and not sent)"
+
+HOSTED_VOICE = (
+    "Voice messages only go to the local model, and this laptop is set to a hosted one, so nothing was sent. "
+    "Type the message instead, or switch runtime.provider back to ollama."
+)
+
 SERVER_DOWN = "The {server} server isn't answering, so I can't check that right now."
 
 NOT_INDEXED = "My files ({collection}) aren't indexed yet, so there's nothing from this desk."
+
+# a server or collection name is one token, so model text around a failure line can't pass as one
+FILLED_FAILURES = [
+    re.compile(r"[\w-]+".join(re.escape(part) for part in SERVER_DOWN.split("{server}"))),
+    re.compile(r"[\w-]+".join(re.escape(part) for part in NOT_INDEXED.split("{collection}"))),
+]
+
+
+def is_failure_line(text):
+    return text in (RUNTIME_DOWN, SPECIALIST_FAILED) or any(line.fullmatch(text) for line in FILLED_FAILURES)
+
 
 DISPLAY = {
     "shawn": {"name": "Shawn", "color": "#E69F00", "voice": "am_puck"},

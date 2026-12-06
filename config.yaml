@@ -145,7 +145,7 @@ ui:
   host: 127.0.0.1  # never change: nothing listens on the LAN
   port: 7860
   voice_reply: true
-  use_stub_graph: true  # until Aarya's run_turn() lands (Thu 3 Dec)
+  use_stub_graph: false  # the real graph since 6 Dec; true only to work on the UI without Ollama
 
 telemetry:
   enabled: true

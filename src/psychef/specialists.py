@@ -10,7 +10,7 @@ from langchain_mcp_adapters.resources import load_mcp_resources
 from langchain_mcp_adapters.tools import load_mcp_tools
 from pydantic import BaseModel
 
-from psychef import personas, stub_retrieve
+from psychef import personas, retrieve
 from psychef.ingest import DIET_KEYS
 from psychef.leads import user_block, with_metadata
 from psychef.llm import RuntimeDown, ask_json, call_model
@@ -46,6 +46,10 @@ def make_mcp_client(settings):
             "pantry": {"url": mcp["pantry_url"], "transport": "streamable_http"},
         }
     )
+
+
+def recipe_key(text):
+    return (text or "").strip().lower() or None
 
 
 def collection_name(spec, settings):
@@ -98,20 +102,49 @@ async def open_server(client, spec):
         yield tools, [resource_evidence(spec["server"], blob) for blob in blobs]
 
 
-async def call_tool(tool, call, allergens, server):
+def cited_recipe_ids(evidence, sources):
+    # a source is a chunk id (C4: a node id) or the recipe id itself; the evidence knows which recipe it belongs to
+    cited = set(sources)
+    ids = [item["recipe_id"] for item in evidence if item.get("recipe_id") and {item["id"], item["recipe_id"]} & cited]
+    return list(dict.fromkeys(ids))
+
+
+def known_recipe_ids(state):
+    jules_notes = [note for note in state.get("notes", []) if note["agent"] == "jules"]
+    # when Jules searched this turn, only what he found counts, so a failed search can't fall back to last turn's
+    if jules_notes:
+        sources = [source for note in jules_notes for source in note["sources"]]
+        return set(cited_recipe_ids(state.get("evidence", []), sources))
+    return {state["active_recipe_id"]} if state.get("active_recipe_id") else set()
+
+
+def refused(server, call, args, text):
+    message = ToolMessage(text, tool_call_id=call["id"], status="error")
+    return message, tool_event(server, call["name"], args, text, 0.0, False)
+
+
+async def call_tool(tool, call, allergens, server, recipes=frozenset()):
     args = dict(call["args"])
     if tool is None:
-        message = ToolMessage(f"There is no tool called {call['name']}.", tool_call_id=call["id"], status="error")
-        return message, tool_event(server, call["name"], args, message.content, 0.0, False)
+        return refused(server, call, args, f"There is no tool called {call['name']}.")
     if "allergens" in tool.args:
         args["allergens"] = list(allergens)
+    # only recipes Jules found this turn (or the one we're on) may be used; the 4b model guessed r011 for a soup
+    if "recipe_ids" in tool.args:
+        wanted = args.get("recipe_ids")
+        found = ", ".join(sorted(recipes)) or "none"
+        if not isinstance(wanted, list) or not wanted or not all(isinstance(recipe, str) for recipe in wanted):
+            return refused(server, call, args, f"recipe_ids must be a list of recipe ids. Found this turn: {found}.")
+        unknown = [recipe for recipe in wanted if recipe not in recipes]
+        if unknown:
+            return refused(server, call, args, f"Not a recipe found this turn: {unknown}. Found this turn: {found}.")
     start = time.perf_counter()
     message = await tool.ainvoke({"type": "tool_call", "id": call["id"], "name": tool.name, "args": args})
     ms = round((time.perf_counter() - start) * 1000, 1)
     return message, tool_event(server, tool.name, args, text_of(message), ms, message.status != "error")
 
 
-async def use_tools(model, messages, tools, allergens, server, rounds, run_config):
+async def use_tools(model, messages, tools, allergens, server, rounds, run_config, recipes=frozenset()):
     bound = model.bind_tools(tools)
     by_name = {tool.name: tool for tool in tools}
     events = []
@@ -128,7 +161,7 @@ async def use_tools(model, messages, tools, allergens, server, rounds, run_confi
                 earlier = done[key]
                 messages.append(ToolMessage(earlier.content, tool_call_id=call["id"], status=earlier.status))
                 continue
-            message, event = await call_tool(by_name.get(call["name"]), call, allergens, server)
+            message, event = await call_tool(by_name.get(call["name"]), call, allergens, server, recipes)
             done[key] = message
             messages.append(message)
             events.append(event)
@@ -178,7 +211,7 @@ async def find_evidence(spec, state, args, allergens, settings):
     query = " ".join(part for part in (args.get("recipe_hint"), state["question"]) if part)
     saved_diets = [diet for diet in state["profile"]["diets"] if diet in DIET_KEYS]
     return await asyncio.to_thread(
-        stub_retrieve.retrieve,
+        retrieve.retrieve,
         collection_name(spec, settings),
         query,
         settings["retrieval"]["top_k"],
@@ -192,7 +225,7 @@ async def find_evidence(spec, state, args, allergens, settings):
 def keep_strong(evidence, min_score):
     if min_score is None:
         return evidence
-    return [item for item in evidence if item["score"] >= min_score]
+    return [item for item in evidence if item["score"] is not None and item["score"] >= min_score]
 
 
 async def run_specialist(name, spec, state, model, settings, client, run_config=None):
@@ -204,7 +237,7 @@ async def run_specialist(name, spec, state, model, settings, client, run_config=
         evidence = keep_strong(
             await find_evidence(spec, state, args, allergens, settings), settings["retrieval"]["min_score"]
         )
-    except stub_retrieve.CollectionMissing as error:
+    except retrieve.CollectionMissing as error:
         evidence, missing = [], str(error)
 
     tool_events, down = [], False
@@ -216,7 +249,10 @@ async def run_specialist(name, spec, state, model, settings, client, run_config=
                     blocks = [evidence_block(evidence), team_notes_block(earlier)]
                     messages = specialist_messages(name, TOOL_TASK, state, args, settings, blocks)
                     rounds = settings["routing"]["max_tool_rounds"]
-                    tool_events = await use_tools(model, messages, tools, allergens, spec["server"], rounds, run_config)
+                    recipes = known_recipe_ids(state)
+                    tool_events = await use_tools(
+                        model, messages, tools, allergens, spec["server"], rounds, run_config, recipes
+                    )
         except Exception as error:
             leaves = leaf_errors(error)
             if not all(isinstance(leaf, (RuntimeDown, *CONNECTION_ERRORS)) for leaf in leaves):
@@ -254,13 +290,10 @@ async def run_specialist(name, spec, state, model, settings, client, run_config=
     handoff = [other for other in dict.fromkeys(parsed.handoff) if other != name]
     update["notes"] = [note(name, parsed.answer, parsed.flair, sources, handoff)]
     if name == "jules":
-        cited = [
-            item["recipe_id"]
-            for item in evidence
-            if item["recipe_id"] and {item["id"], item["recipe_id"]} & set(sources)
-        ]
+        cited = cited_recipe_ids(evidence, sources)
         if cited:
             update["active_recipe_id"] = cited[0]
+            update["active_recipe_hint"] = recipe_key(args.get("recipe_hint"))
     return update
 
 

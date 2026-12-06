@@ -7,7 +7,8 @@ from fakes import CrashedRunnerModel, DownModel, ScriptedModel
 from langchain_core.messages import AIMessage, HumanMessage
 from langchain_core.tools import StructuredTool
 
-from psychef import personas, specialists, stub_retrieve
+from psychef import personas, specialists
+from psychef import retrieve as retrieve_module
 from psychef.config import load_config
 
 SETTINGS = load_config()
@@ -23,7 +24,7 @@ CHUNK = {
 }
 
 
-def state_for(question, args=None, notes=()):
+def state_for(question, args=None, notes=(), evidence=(), active_recipe_id=None):
     case = {"specialists": [], "args": args or {}, "reply": None, "profile_change": None, "attempts": 1}
     return {
         "messages": [HumanMessage(question)],
@@ -32,7 +33,17 @@ def state_for(question, args=None, notes=()):
         "profile": PROFILE,
         "case": case,
         "notes": list(notes),
+        "evidence": list(evidence),
+        "active_recipe_id": active_recipe_id,
     }
+
+
+def jules_note(*sources):
+    return {"agent": "jules", "flair": "", "answer": "Found it.", "sources": list(sources), "handoff": []}
+
+
+def chunk(node_id, recipe_id):
+    return {"id": node_id, "recipe_id": recipe_id, "text": "", "score": 0.8, "collection": "recipes_c4"}
 
 
 def reply_json(answer, sources=(), handoff=()):
@@ -61,7 +72,7 @@ def retrieval_returns(monkeypatch, evidence, seen=None):
             seen.update(collection=collection, query=query, allergens=allergens, diet=diet, area=area)
         return list(evidence)
 
-    monkeypatch.setattr(stub_retrieve, "retrieve", retrieve)
+    monkeypatch.setattr(retrieve_module, "retrieve", retrieve)
 
 
 async def run(name, state, model):
@@ -93,9 +104,9 @@ async def test_no_evidence_means_the_fixed_line_and_no_model_call(monkeypatch):
 
 async def test_a_missing_collection_is_said_honestly(monkeypatch):
     def retrieve(*args, **kwargs):
-        raise stub_retrieve.CollectionMissing("kb_henry")
+        raise retrieve_module.CollectionMissing("kb_henry")
 
-    monkeypatch.setattr(stub_retrieve, "retrieve", retrieve)
+    monkeypatch.setattr(retrieve_module, "retrieve", retrieve)
     monkeypatch.setattr(specialists, "open_server", server_with())
     update = await run(
         "henry", state_for("How do I fillet a mackerel?", {"area": "fishing"}), ScriptedModel(responses=[])
@@ -127,6 +138,70 @@ async def test_tool_round_forces_the_profile_allergens_into_the_tool(monkeypatch
     assert "excluded_for" in event["result"]
     assert update["notes"][0]["sources"] == ["pantry/can_make"]
     assert model.calls == 3
+
+
+async def test_buzz_can_only_list_a_recipe_jules_found_this_turn(monkeypatch):
+    ran = []
+
+    async def shopping_list(recipe_ids: list[str], allergens: list[str]) -> str:
+        ran.append(recipe_ids)
+        return json.dumps({"items": [{"item": "white pepper"}], "refused": []})
+
+    tool = StructuredTool.from_function(coroutine=shopping_list, name="shopping_list", description="Shopping list.")
+    monkeypatch.setattr(specialists, "open_server", server_with([tool]))
+    guess = AIMessage("", tool_calls=[{"name": "shopping_list", "args": {"recipe_ids": ["r011"]}, "id": "c1"}])
+    retry = AIMessage("", tool_calls=[{"name": "shopping_list", "args": {"recipe_ids": ["r017"]}, "id": "c2"}])
+    state = state_for(
+        "Shopping list for the egg drop soup",
+        notes=[jules_note("r017:ingredients")],
+        evidence=[chunk("r017:ingredients", "r017")],
+        active_recipe_id="r011",
+    )
+    model = ScriptedModel(responses=[guess, retry, reply_json("Buy white pepper.", ["pantry/shopping_list"])])
+    update = await run("buzz", state, model)
+    assert ran == [["r017"]]
+    assert [event["ok"] for event in update["tool_events"]] == [False, True]
+    assert "Found this turn: r017" in update["tool_events"][0]["result"]
+
+
+def test_c4_node_ids_map_back_to_their_recipes():
+    evidence = [chunk("a3f9-node", "r004"), chunk("77b1-node", "r010"), chunk("0c2e-node", "r001")]
+    state = state_for("list for both", notes=[jules_note("a3f9-node", "77b1-node")], evidence=evidence)
+    assert specialists.known_recipe_ids(state) == {"r004", "r010"}
+
+
+def test_a_failed_search_this_turn_does_not_fall_back_to_last_turns_recipe():
+    state = state_for("a different dinner and what I need", notes=[jules_note()], active_recipe_id="r011")
+    assert specialists.known_recipe_ids(state) == set()
+
+
+def test_a_follow_up_without_jules_keeps_the_active_recipe():
+    assert specialists.known_recipe_ids(state_for("list for that one", active_recipe_id="r011")) == {"r011"}
+
+
+@pytest.mark.parametrize("recipe_ids", [11, "r011", [{"id": "r011"}], [], None])
+async def test_malformed_recipe_ids_come_back_as_a_tool_error(recipe_ids):
+    async def shopping_list(recipe_ids: list[str], allergens: list[str]) -> str:
+        raise AssertionError("the tool must not run")
+
+    tool = StructuredTool.from_function(coroutine=shopping_list, name="shopping_list", description="Shopping list.")
+    call = {"name": "shopping_list", "args": {"recipe_ids": recipe_ids}, "id": "c1"}
+    message, event = await specialists.call_tool(tool, call, [], "pantry", {"r011"})
+    assert event["ok"] is False
+    assert message.status == "error"
+
+
+async def test_without_a_recipe_found_this_turn_no_shopping_list_runs(monkeypatch):
+    async def shopping_list(recipe_ids: list[str], allergens: list[str]) -> str:
+        raise AssertionError("the tool must not run")
+
+    tool = StructuredTool.from_function(coroutine=shopping_list, name="shopping_list", description="Shopping list.")
+    monkeypatch.setattr(specialists, "open_server", server_with([tool]))
+    guess = AIMessage("", tool_calls=[{"name": "shopping_list", "args": {"recipe_ids": ["r011"]}, "id": "c1"}])
+    model = ScriptedModel(responses=[guess, "done"])
+    update = await run("buzz", state_for("Shopping list for the beef wellington"), model)
+    assert update["tool_events"][0]["ok"] is False
+    assert update["notes"][0]["answer"] == personas.NOTHING_FOUND["buzz"]
 
 
 async def test_saved_diets_filter_retrieval_even_when_the_router_leaves_them_out(monkeypatch):
@@ -168,23 +243,30 @@ def test_the_index_cache_does_not_mix_up_chroma_folders(monkeypatch):
             return [type("Collection", (), {"name": "recipes_c2"})()]
 
     opened = []
-    monkeypatch.setattr(stub_retrieve.chromadb, "PersistentClient", FakeClient)
-    monkeypatch.setattr(stub_retrieve, "embedder", lambda settings: None)
-    monkeypatch.setattr(stub_retrieve, "open_index", lambda name, chroma, embed: opened.append(chroma) or object())
-    monkeypatch.setattr(stub_retrieve, "_indexes", {})
+    monkeypatch.setattr(retrieve_module.chromadb, "PersistentClient", FakeClient)
+    monkeypatch.setattr(retrieve_module, "embedder", lambda settings: None)
+    monkeypatch.setattr(retrieve_module, "open_index", lambda name, chroma, embed: opened.append(chroma) or object())
+    monkeypatch.setattr(retrieve_module, "_indexes", {})
     first = {**SETTINGS, "paths": {**SETTINGS["paths"], "chroma": "storage/chroma_a"}}
     second = {**SETTINGS, "paths": {**SETTINGS["paths"], "chroma": "storage/chroma_b"}}
-    assert stub_retrieve.index_for("recipes_c2", first) is stub_retrieve.index_for("recipes_c2", first)
-    assert stub_retrieve.index_for("recipes_c2", second) is not stub_retrieve.index_for("recipes_c2", first)
+    assert retrieve_module.index_for("recipes_c2", first) is retrieve_module.index_for("recipes_c2", first)
+    assert retrieve_module.index_for("recipes_c2", second) is not retrieve_module.index_for("recipes_c2", first)
     assert [path.name for path in opened] == ["chroma_a", "chroma_b"]
 
 
 def test_allergen_and_diet_filters_only_touch_recipes_and_area_only_henry():
-    recipes = stub_retrieve.build_filters("recipes_c2", ["vegan"], ["peanuts"], "grilling")
+    recipes = retrieve_module.build_filters("recipes_c2", ["vegan"], ["peanuts"], "grilling")
     assert [f.key for f in recipes.filters] == ["allergen_peanuts", "diet_vegan"]
-    henry = stub_retrieve.build_filters("kb_henry", ["vegan"], ["peanuts"], "grilling")
+    henry = retrieve_module.build_filters("kb_henry", ["vegan"], ["peanuts"], "grilling")
     assert [(f.key, f.value) for f in henry.filters] == [("area", "grilling")]
-    assert stub_retrieve.build_filters("kb_baking", ["vegan"], ["peanuts"], "grilling") is None
+    assert retrieve_module.build_filters("kb_baking", ["vegan"], ["peanuts"], "grilling") is None
+
+
+async def test_jules_remembers_which_recipe_name_he_resolved(monkeypatch):
+    retrieval_returns(monkeypatch, [CHUNK])
+    model = ScriptedModel(responses=[reply_json("100 g plain flour.", ["r011:ingredients"])])
+    update = await run("jules", state_for("Flour in the pancakes?", {"recipe_hint": " Thin Pancakes "}), model)
+    assert (update["active_recipe_id"], update["active_recipe_hint"]) == ("r011", "thin pancakes")
 
 
 async def test_citing_the_recipe_instead_of_the_chunk_still_counts(monkeypatch):

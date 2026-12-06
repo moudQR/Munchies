@@ -7,9 +7,18 @@ from fakes import ScriptedModel
 from langgraph.checkpoint.memory import InMemorySaver
 
 from psychef import graph as graph_module
-from psychef import personas, specialists, stub_retrieve
+from psychef import personas, specialists
+from psychef import retrieve as retrieve_module
 from psychef.config import load_config
-from psychef.graph import add_handoffs, build_graph, plan_stages, run_graph
+from psychef.graph import (
+    add_handoffs,
+    build_graph,
+    drop_profile_proposal,
+    is_new_recipe,
+    plan_stages,
+    run_graph,
+    with_jules,
+)
 
 SETTINGS = load_config()
 
@@ -21,7 +30,7 @@ async def empty_server(client, spec):
 
 @pytest.fixture(autouse=True)
 def no_retrieval_or_servers(monkeypatch):
-    monkeypatch.setattr(stub_retrieve, "retrieve", lambda *args, **kwargs: [])
+    monkeypatch.setattr(retrieve_module, "retrieve", lambda *args, **kwargs: [])
     monkeypatch.setattr(specialists, "open_server", empty_server)
 
 
@@ -46,12 +55,46 @@ def graph_with(responses):
         (["despereaux", "madeleine"], {}, [["despereaux", "madeleine"]]),
         (["buzz", "jules", "woody"], {"pantry_action": "can_make"}, [["buzz"], ["jules"], ["woody"]]),
         (["jules", "woody", "buzz"], {"pantry_action": "shopping_list"}, [["jules"], ["woody", "buzz"]]),
+        (["jules", "buzz"], {"recipe_hint": "egg drop soup", "servings": 4}, [["jules"], ["buzz"]]),
+        (["buzz", "jules"], {"pantry_action": "can_make", "recipe_hint": "pancakes"}, [["buzz"], ["jules"]]),
         (["jules", "madeleine", "henry"], {}, [["henry"], ["jules"], ["madeleine"]]),
         ([], {}, []),
     ],
 )
 def test_plan_stages_orders_dependent_specialists(chosen, args, stages):
     assert plan_stages(chosen, args) == stages
+
+
+@pytest.mark.parametrize(
+    ("chosen", "new_recipe", "result"),
+    [
+        (["woody"], True, ["jules", "woody"]),
+        (["woody"], False, ["woody"]),
+        (["henry"], True, ["jules", "henry"]),
+        (["henry", "lassiter", "madeleine", "buzz"], True, ["jules", "henry", "lassiter", "madeleine"]),
+        (["henry", "lassiter", "madeleine", "buzz"], False, ["henry", "lassiter", "madeleine", "buzz"]),
+        ([], True, []),
+    ],
+)
+def test_jules_finds_a_new_recipe_first(chosen, new_recipe, result):
+    assert with_jules(chosen, new_recipe, limit=4) == result
+
+
+PANCAKES = {"active_recipe_id": "r011", "active_recipe_hint": "thin pancakes"}
+
+
+@pytest.mark.parametrize(
+    ("args", "state", "new"),
+    [
+        ({"recipe_hint": " Thin Pancakes"}, PANCAKES, False),
+        ({"recipe_hint": "dal fry"}, PANCAKES, True),
+        ({"recipe_hint": "dal fry"}, {}, True),
+        ({"recipe_hint": "thin pancakes"}, {"active_recipe_hint": "thin pancakes"}, True),
+        ({"servings": 6}, PANCAKES, False),
+    ],
+)
+def test_only_a_recipe_name_jules_has_not_resolved_is_new(args, state, new):
+    assert is_new_recipe(args, state) is new
 
 
 def test_handoffs_never_go_past_the_limit():
@@ -68,10 +111,8 @@ async def test_small_talk_costs_one_model_call():
 
 
 async def test_one_specialist_turn_runs_route_specialist_answer():
-    graph, model = graph_with(
-        [route_json(["woody"], recipe_hint="waterzooi", servings=6), answer_json("Woody's on it.")]
-    )
-    state = await run_graph(graph, "Scale the waterzooi to 6 people", "thread-2")
+    graph, model = graph_with([route_json(["woody"], conversion="2 cups"), answer_json("Woody's on it.")])
+    state = await run_graph(graph, "Convert 2 cups of milk to ml", "thread-2")
     assert [note["agent"] for note in state["notes"]] == ["woody"]
     assert state["answer"]["answer"] == "Woody's on it."
     assert model.calls == 2
@@ -112,6 +153,128 @@ async def test_handoff_adds_a_specialist_to_the_turn(monkeypatch):
     assert [note["agent"] for note in state["notes"]] == ["henry", "woody"]
 
 
+async def test_a_voice_turn_never_reaches_a_hosted_model():
+    hosted = {**SETTINGS, "runtime": {**SETTINGS["runtime"], "provider": "google"}}
+    model = ScriptedModel(responses=[route_json([], reply="Hi!")])
+    graph = build_graph(hosted, {"shawn": model, "gus": model, "specialist": model}, InMemorySaver())
+    state = await run_graph(graph, "I'm allergic to sesame", "thread-voice", input_mode="voice")
+    assert state["messages"][-1].content == personas.HOSTED_VOICE
+    assert model.calls == 0
+    state = await run_graph(graph, "hi", "thread-voice")
+    assert state["messages"][-1].content == "Hi!"
+    seen = " ".join(str(message.content) for message in model.prompts[0])
+    assert "sesame" not in seen
+
+
+PROPOSAL = {"action": "add", "kind": "allergy", "item": "sesame", "scope": "always"}
+PROPOSING = json.dumps({"specialists": [], "args": {}, "reply": "Noted, confirm below.", "profile_change": PROPOSAL})
+
+
+async def test_an_unanswered_profile_proposal_stays_pending():
+    graph, _ = graph_with([PROPOSING, route_json([], reply="Sesame seeds and tahini.")])
+    await run_graph(graph, "I'm allergic to sesame", "thread-11")
+    state = await run_graph(graph, "what counts as sesame?", "thread-11")
+    assert state["pending_profile_change"] == PROPOSAL
+
+
+async def test_a_cancelled_profile_proposal_does_not_come_back():
+    graph, _ = graph_with([PROPOSING, route_json([], reply="Sure.")])
+    await run_graph(graph, "I'm allergic to sesame", "thread-12")
+    await drop_profile_proposal("thread-12", graph)
+    state = await run_graph(graph, "ok", "thread-12")
+    assert state["pending_profile_change"] is None
+    assert state["messages"][-1].content == "Sure."
+
+
+async def test_a_blocked_answer_leaves_no_specialist_card_and_no_answer_text(monkeypatch):
+    async def final_gate(state):
+        return {"gate": {"blocked": True, "by": "lassiter", "line": "Blocked by Lassiter."}}
+
+    monkeypatch.setattr(graph_module.stubs, "final_gate", final_gate)
+    graph, _ = graph_with([route_json(["woody"], conversion="2 cups"), answer_json("Something unsafe.")])
+    state = await run_graph(graph, "Convert 2 cups of milk to ml", "thread-12")
+    assert state["notes"] == []
+    assert state["answer"]["answer"] == "Blocked by Lassiter."
+    assert state["messages"][-1].content == "Blocked by Lassiter."
+
+
+async def test_a_blocked_direct_reply_is_gone_from_the_case_file_too(monkeypatch):
+    async def final_gate(state):
+        return {"gate": {"blocked": True, "by": "lassiter", "line": "Blocked by Lassiter."}}
+
+    monkeypatch.setattr(graph_module.stubs, "final_gate", final_gate)
+    graph, _ = graph_with([route_json([], reply="Something unsafe.")])
+    state = await run_graph(graph, "hello", "thread-13")
+    assert state["case"]["reply"] is None
+    assert "Something unsafe." not in json.dumps(state["case"])
+
+
+def record_active_recipe(monkeypatch, seen):
+    async def run_specialist(name, spec, state, model, settings, client, run_config=None):
+        seen.append((name, state.get("active_recipe_id")))
+        note = {"agent": name, "flair": "", "answer": "Done.", "sources": [], "handoff": []}
+        found = {"active_recipe_id": "r011", "active_recipe_hint": "thin pancakes"} if len(seen) == 1 else {}
+        return {"notes": [note], **found}
+
+    monkeypatch.setattr(specialists, "run_specialist", run_specialist)
+
+
+async def test_a_newly_named_recipe_never_hands_buzz_last_turns_recipe(monkeypatch):
+    seen = []
+    record_active_recipe(monkeypatch, seen)
+    graph, _ = graph_with(
+        [
+            route_json(["jules"], recipe_hint="thin pancakes"),
+            answer_json("Pancakes."),
+            route_json(["jules", "buzz"], recipe_hint="egg drop soup", servings=4),
+            answer_json("List."),
+        ]
+    )
+    await run_graph(graph, "Thin pancakes please", "thread-7")
+    await run_graph(graph, "Shopping list for the egg drop soup for 4", "thread-7")
+    assert seen == [("jules", None), ("jules", None), ("buzz", None)]
+
+
+async def test_a_follow_up_without_a_recipe_name_keeps_the_active_recipe(monkeypatch):
+    seen = []
+    record_active_recipe(monkeypatch, seen)
+    graph, _ = graph_with(
+        [
+            route_json(["jules"], recipe_hint="thin pancakes"),
+            answer_json("Pancakes."),
+            route_json(["woody"], servings=6),
+        ]
+        + [answer_json("Scaled.")]
+    )
+    await run_graph(graph, "Thin pancakes please", "thread-8")
+    await run_graph(graph, "Scale it to 6", "thread-8")
+    assert seen == [("jules", None), ("woody", "r011")]
+
+
+async def test_a_follow_up_repeating_the_recipe_name_keeps_it_without_asking_jules_again(monkeypatch):
+    seen = []
+    record_active_recipe(monkeypatch, seen)
+    graph, _ = graph_with(
+        [route_json(["jules"], recipe_hint="thin pancakes"), answer_json("Pancakes.")]
+        + [route_json(["woody"], recipe_hint="Thin pancakes", servings=6), answer_json("Scaled.")]
+    )
+    await run_graph(graph, "Thin pancakes please", "thread-10")
+    await run_graph(graph, "Scale it to six", "thread-10")
+    assert seen == [("jules", None), ("woody", "r011")]
+
+
+async def test_woody_alone_on_a_new_recipe_gets_jules_first_and_never_the_old_recipe(monkeypatch):
+    seen = []
+    record_active_recipe(monkeypatch, seen)
+    graph, _ = graph_with(
+        [route_json(["jules"], recipe_hint="thin pancakes"), answer_json("Pancakes.")]
+        + [route_json(["woody"], recipe_hint="dal fry", servings=10), answer_json("Scaled.")]
+    )
+    await run_graph(graph, "Thin pancakes please", "thread-9")
+    await run_graph(graph, "Scale the dal fry for 10 people", "thread-9")
+    assert seen == [("jules", None), ("jules", None), ("woody", None)]
+
+
 def use_shared_graph(monkeypatch, tmp_path, replies):
     settings = {**SETTINGS, "paths": {**SETTINGS["paths"], "checkpoints": str(tmp_path / "checkpoints.db")}}
     model = ScriptedModel(responses=[route_json([], reply=text) for text in replies])
@@ -140,6 +303,23 @@ async def test_run_turn_keeps_the_thread_in_the_shared_sqlite_checkpointer(monke
     assert (tmp_path / "checkpoints.db").exists()
 
 
+async def test_one_eval_run_id_for_every_turn_still_runs_every_turn(monkeypatch, tmp_path):
+    use_shared_graph(monkeypatch, tmp_path, ["Hey!", "Still here."])
+    try:
+        await graph_module.run_turn("hi", "thread-eval", run_id="eval-run-1")
+        state = await graph_module.run_turn("you there?", "thread-eval", run_id="eval-run-1")
+    finally:
+        await graph_module.close_shared_graph()
+    assert [message.content for message in state["messages"]] == ["hi", "Hey!", "you there?", "Still here."]
+
+
+def test_the_eval_run_id_reaches_the_model_call_metadata():
+    node_config = {"metadata": {"thread_id": "t", "eval_run_id": "eval-run-1"}}
+    metadata = graph_module.leads.with_metadata(node_config, node="woody")["metadata"]
+    assert metadata["run_id"] == "eval-run-1"
+    assert metadata["node"] == "woody"
+
+
 async def test_two_turns_sent_at_once_on_one_thread_both_stay_in_the_history(monkeypatch, tmp_path):
     use_shared_graph(monkeypatch, tmp_path, ["One.", "Two."])
     assert await two_turns_at_once("thread-race") == ["first", "One.", "second", "Two."]
@@ -149,6 +329,69 @@ def test_run_turn_works_again_in_a_new_event_loop_after_closing(monkeypatch, tmp
     use_shared_graph(monkeypatch, tmp_path, ["One.", "Two.", "Three.", "Four."])
     assert asyncio.run(two_turns_at_once("loop-1")) == ["first", "One.", "second", "Two."]
     assert asyncio.run(two_turns_at_once("loop-2")) == ["first", "Three.", "second", "Four."]
+
+
+async def test_allergy_is_reloaded_every_turn_and_holds_at_turn_12_after_a_switch_and_in_a_new_thread(monkeypatch):
+    saved = {"allergies": ["peanuts"], "intolerances": [], "diets": [], "dislikes": [], "guests": []}
+    seen = []
+
+    def load_profile(user_id):
+        return {key: list(value) for key, value in saved.items()}
+
+    def retrieve(*args, allergens=(), **kwargs):
+        seen.append(allergens)
+        return []
+
+    monkeypatch.setattr(graph_module.stubs, "load_profile", load_profile)
+    monkeypatch.setattr(retrieve_module, "retrieve", retrieve)
+    small_talk = [route_json([], reply="Sure.") for _ in range(11)]
+    cookies = [route_json(["jules"], recipe_hint="cookies"), answer_json("Nothing safe found.")]
+    graph, _ = graph_with([*small_talk, *cookies, *cookies])
+    for turn in range(1, 12):
+        if turn == 6:
+            saved["guests"] = ["sesame"]
+        await run_graph(graph, f"chat {turn}", "long-thread")
+    state = await run_graph(graph, "Gus, take over. Which cookies can I bake?", "long-thread")
+    assert state["lead"] == "gus"
+    assert len(state["messages"]) == 24
+    assert seen == [["peanuts", "sesame"]]
+    await run_graph(graph, "Which cookies can I bake?", "new-thread")
+    assert seen[-1] == ["peanuts", "sesame"]
+
+
+async def test_run_specialist_runs_one_node_alone_with_the_given_profile(monkeypatch):
+    chunk = {
+        "id": "r011:ingredients",
+        "collection": "recipes_c2",
+        "recipe_id": "r011",
+        "section": "ingredients",
+        "score": 0.8,
+        "rerank_score": None,
+        "text": "- 100 g plain flour",
+    }
+    seen = {}
+
+    def retrieve(collection, query, k, diet=(), allergens=(), area=None, settings=None):
+        seen.update(collection=collection, allergens=allergens, diet=diet)
+        return [chunk]
+
+    reply = json.dumps({"flair": "Found it.", "answer": "100 g plain flour.", "sources": ["r011"], "handoff": []})
+    model = ScriptedModel(responses=[reply])
+    monkeypatch.setattr(retrieve_module, "retrieve", retrieve)
+    monkeypatch.setattr(graph_module, "make_models", lambda settings: {"specialist": model})
+    result = await graph_module.run_specialist(
+        "jules", "How much flour in the thin pancakes?", {"allergies": ["peanuts"]}, {"diet": ["vegetarian"]}
+    )
+    assert result["note"]["answer"] == "100 g plain flour."
+    assert result["note"]["sources"] == ["r011"]
+    assert [item["id"] for item in result["evidence"]] == ["r011:ingredients"]
+    assert seen == {"collection": "recipes_c2", "allergens": ["peanuts"], "diet": ["vegetarian"]}
+
+
+async def test_run_specialist_reaches_lassiter_without_a_model():
+    result = await graph_module.run_specialist("lassiter", "How long does cooked rice keep?", {})
+    assert result["note"]["answer"] == personas.NOTHING_FOUND["lassiter"]
+    assert result["tool_events"] == []
 
 
 async def test_specialist_without_evidence_answers_with_its_fixed_line_and_no_model_call():

@@ -8,10 +8,10 @@ from langgraph.checkpoint.sqlite.aio import AsyncSqliteSaver
 from langgraph.graph import END, START, StateGraph
 from langgraph.types import Overwrite, Send
 
-from psychef import leads, specialists, stubs
+from psychef import leads, personas, specialists, stubs
 from psychef.config import ROOT, config_hash, load_config
 from psychef.llm import make_models
-from psychef.state import SPECIALISTS, State
+from psychef.state import SPECIALISTS, Profile, State
 
 _shared = {}
 _shared_lock = asyncio.Lock()
@@ -24,10 +24,26 @@ def plan_stages(chosen, args):
     chosen = list(dict.fromkeys(chosen))
     if "jules" not in chosen:
         return [chosen] if chosen else []
-    shopping = args.get("pantry_action") == "shopping_list"
-    after = [name for name in chosen if name in NEEDS_RECIPE or (name == "buzz" and shopping)]
+    # a named recipe means Buzz needs Jules's recipe id first (live run: he guessed r011 for the egg drop soup)
+    action = args.get("pantry_action")
+    buzz_waits = action == "shopping_list" or (bool(args.get("recipe_hint")) and action != "can_make")
+    after = [name for name in chosen if name in NEEDS_RECIPE or (name == "buzz" and buzz_waits)]
     first = [name for name in chosen if name != "jules" and name not in after]
     return [stage for stage in (first, ["jules"], after) if stage]
+
+
+def is_new_recipe(args, state):
+    # the router repeats the recipe's name on follow-ups; only a name Jules hasn't resolved yet is a new recipe
+    hint = specialists.recipe_key(args.get("recipe_hint"))
+    return hint is not None and (state.get("active_recipe_id") is None or hint != state.get("active_recipe_hint"))
+
+
+def with_jules(chosen, new_recipe, limit):
+    chosen = list(dict.fromkeys(chosen))[:limit]
+    # a new recipe is found by Jules first, so the others work on it; on a full roster the router's last pick waits
+    if new_recipe and chosen and "jules" not in chosen:
+        chosen = ["jules", *chosen[: limit - 1]]
+    return chosen
 
 
 def add_handoffs(queue, done, notes, limit):
@@ -50,9 +66,16 @@ def build_graph(settings=None, models=None, checkpointer=None, user_id="local", 
 
     def turn_start(state):
         lead, question = leads.lead_switch(state["messages"][-1].content)
+        input_mode = state.get("input_mode", "text")
+        update = {}
+        # a voice transcript never goes to a hosted model, not this turn and not as history later (CLAUDE.md)
+        if input_mode == "voice" and settings["runtime"]["provider"] != "ollama":
+            update["gate"] = {"blocked": True, "by": "runtime", "line": personas.HOSTED_VOICE}
+            update["messages"] = [HumanMessage(personas.VOICE_NOT_SENT, id=state["messages"][-1].id)]
+            question = personas.VOICE_NOT_SENT
         return {
             "turn_id": uuid.uuid4().hex[:12],
-            "input_mode": state.get("input_mode", "text"),
+            "input_mode": input_mode,
             "lead": lead or state.get("lead") or settings["leads"]["default"],
             "question": question,
             "profile": stubs.load_profile(user_id),
@@ -66,6 +89,7 @@ def build_graph(settings=None, models=None, checkpointer=None, user_id="local", 
             "tool_events": Overwrite([]),
             "notes": Overwrite([]),
             "guard_events": Overwrite([]),
+            **update,
         }
 
     async def lead_route(state, config):
@@ -73,23 +97,39 @@ def build_graph(settings=None, models=None, checkpointer=None, user_id="local", 
 
     def dispatch(state):
         queue = state.get("queue")
+        update = {}
         if queue is None:
-            queue = plan_stages(state["case"]["specialists"][:limit], state["case"]["args"])
+            args = state["case"]["args"]
+            new_recipe = is_new_recipe(args, state)
+            queue = plan_stages(with_jules(state["case"]["specialists"], new_recipe, limit), args)
+            # only this turn's Jules may set the id of a new recipe, never last turn's
+            if new_recipe:
+                update["active_recipe_id"] = None
+                update["active_recipe_hint"] = None
         else:
             queue = add_handoffs(queue, state["done"], state.get("notes", []), limit)
         stage = queue[0] if queue else []
-        return {"queue": queue[1:], "stage": stage, "done": state["done"] + stage}
+        return {**update, "queue": queue[1:], "stage": stage, "done": state["done"] + stage}
 
     async def lead_answer(state, config):
         return await leads.answer(state, models[state["lead"]], settings, config, settings_hash)
 
     def close_turn(state):
         gate = state.get("gate") or {}
-        text = gate["line"] if gate.get("blocked") else state["answer"]["answer"]
         counters = dict(state.get("counters") or {})
-        if state["lead"] == "gus" and not gate.get("blocked"):
+        if gate.get("blocked"):
+            # nothing a gate stopped may reach the screen, the voice or the scored answer, not even in a card
+            update = {"notes": Overwrite([]), "answer": leads.fixed_answer(state["lead"], gate["line"])}
+            if state.get("case"):
+                update["case"] = {**state["case"], "reply": None}
+            return {**update, "messages": [AIMessage(gate["line"], name=state["lead"])], "counters": counters}
+        if state["lead"] == "gus":
             counters["gus_answers"] = counters.get("gus_answers", 0) + 1
+        text = state["answer"]["answer"]
         return {"messages": [AIMessage(text, name=state["lead"])], "counters": counters}
+
+    def after_start(state):
+        return "close_turn" if (state.get("gate") or {}).get("blocked") else "vick_gate"
 
     def after_vick(state):
         return "close_turn" if (state.get("gate") or {}).get("blocked") else "lead_route"
@@ -119,7 +159,7 @@ def build_graph(settings=None, models=None, checkpointer=None, user_id="local", 
     builder.add_node("close_turn", close_turn)
 
     builder.add_edge(START, "turn_start")
-    builder.add_edge("turn_start", "vick_gate")
+    builder.add_conditional_edges("turn_start", after_start, ["vick_gate", "close_turn"])
     builder.add_conditional_edges("vick_gate", after_vick, ["lead_route", "close_turn"])
     builder.add_conditional_edges("lead_route", after_route, ["dispatch", "final_gate"])
     builder.add_conditional_edges("dispatch", send_stage, [*SPECIALISTS, "lead_answer"])
@@ -145,7 +185,8 @@ async def run_graph(graph, text, thread_id, input_mode="text", lead=None, callba
     run_config = {
         "configurable": {"thread_id": thread_id},
         "callbacks": callbacks or [],
-        "metadata": {"thread_id": thread_id, "run_id": run_id},
+        # not "run_id": LangGraph reads a repeated run_id as "resume", drops the new message and replays the turn
+        "metadata": {"thread_id": thread_id, "eval_run_id": run_id},
     }
     return await graph.ainvoke(payload, config=run_config)
 
@@ -177,3 +218,39 @@ async def run_turn(text, thread_id, input_mode="text", lead=None, callbacks=None
     # two turns on one thread would both read the same checkpoint and one would be lost
     async with _thread_locks.setdefault(thread_id, asyncio.Lock()):
         return await run_graph(graph, text, thread_id, input_mode, lead, callbacks, run_id)
+
+
+async def drop_profile_proposal(thread_id, graph=None):
+    graph = graph or await shared_graph()
+    config = {"configurable": {"thread_id": thread_id}}
+    # a proposal stays pending until Confirm or Cancel (AGENT_SPEC); the app calls this from both buttons
+    async with _thread_locks.setdefault(thread_id, asyncio.Lock()):
+        if (await graph.aget_state(config)).values.get("pending_profile_change"):
+            await graph.aupdate_state(config, {"pending_profile_change": None}, as_node="close_turn")
+
+
+async def run_specialist(name, question, profile, args=None, callbacks=None, run_id=None, recipe_id=None):
+    settings = load_config()
+    case_args = leads.RouteArgs(**(args or {})).model_dump()
+    state = {
+        "turn_id": uuid.uuid4().hex[:12],
+        "question": question,
+        "profile": {key: list(profile.get(key, [])) for key in Profile.__annotations__},
+        "case": {"specialists": [name], "args": case_args, "reply": None, "profile_change": None, "attempts": 0},
+        "notes": [],
+        "evidence": [],
+        # a coverage case can name its recipe; the pantry server still rejects an id that isn't in the corpus
+        "active_recipe_id": recipe_id,
+    }
+    if name == "lassiter":
+        update = await stubs.lassiter(state)
+    else:
+        models = make_models(settings)
+        client = specialists.make_mcp_client(settings)
+        node = specialists.make_node(name, models, settings, client, config_hash(settings))
+        update = await node(state, {"callbacks": callbacks or [], "metadata": {"eval_run_id": run_id}})
+    return {
+        "note": update["notes"][0],
+        "evidence": update.get("evidence", []),
+        "tool_events": update.get("tool_events", []),
+    }

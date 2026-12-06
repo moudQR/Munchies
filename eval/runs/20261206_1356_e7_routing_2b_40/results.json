@@ -1,0 +1,774 @@
+{
+  "meta": {
+    "label": "e7_routing_2b_40",
+    "config_hash": "58796503dda8",
+    "lead": "shawn",
+    "model": "qwen3.5:2b",
+    "embedder": "BAAI/bge-small-en-v1.5",
+    "files": [
+      "eval/routing.jsonl",
+      "eval/contrib/aarya_routing.jsonl"
+    ],
+    "train": 20,
+    "test": 20,
+    "tuned_on_train": {
+      "train_loo_exact": 0.35,
+      "k": 3,
+      "min_share": 0.4,
+      "train_exact": 0.4,
+      "min_confidence": 0.4
+    },
+    "llm_train_exact": 0.35
+  },
+  "summary": {
+    "llm": {
+      "utterances": 20,
+      "exact": 0.15,
+      "exact_single": "3/16",
+      "exact_multi": "0/4",
+      "macro_f1": 0.454,
+      "f1": {
+        "jules": 0.533,
+        "despereaux": 0.5,
+        "henry": 0.8,
+        "woody": 0.667,
+        "buzz": 0.333,
+        "madeleine": 0.8,
+        "lassiter": 0.0,
+        "none": 0.0
+      },
+      "confusion_single": {
+        "none": {
+          "invalid": 2
+        },
+        "jules": {
+          "multi": 2
+        },
+        "despereaux": {
+          "despereaux": 1,
+          "jules": 1
+        },
+        "henry": {
+          "multi": 2
+        },
+        "woody": {
+          "invalid": 1,
+          "multi": 1
+        },
+        "buzz": {
+          "invalid": 1,
+          "multi": 1
+        },
+        "madeleine": {
+          "madeleine": 2
+        },
+        "lassiter": {
+          "invalid": 1,
+          "jules": 1
+        }
+      },
+      "mean_tokens": 802.3,
+      "mean_ms": 2137.4,
+      "model_calls": 20,
+      "first_try_valid_json": "20/20"
+    },
+    "embedding": {
+      "utterances": 20,
+      "exact": 0.5,
+      "exact_single": "10/16",
+      "exact_multi": "0/4",
+      "macro_f1": 0.615,
+      "f1": {
+        "jules": 0.571,
+        "despereaux": 0.667,
+        "henry": 0.571,
+        "woody": 0.286,
+        "buzz": 0.571,
+        "madeleine": 0.4,
+        "lassiter": 0.857,
+        "none": 1.0
+      },
+      "confusion_single": {
+        "none": {
+          "none": 2
+        },
+        "jules": {
+          "jules": 2
+        },
+        "despereaux": {
+          "woody": 1,
+          "despereaux": 1
+        },
+        "henry": {
+          "multi": 1,
+          "henry": 1
+        },
+        "woody": {
+          "woody": 1,
+          "buzz": 1
+        },
+        "buzz": {
+          "madeleine": 1,
+          "buzz": 1
+        },
+        "madeleine": {
+          "madeleine": 1,
+          "woody": 1
+        },
+        "lassiter": {
+          "multi": 1,
+          "lassiter": 1
+        }
+      },
+      "mean_ms": 20.9,
+      "mean_tokens": 0,
+      "model_calls": 0
+    },
+    "hybrid": {
+      "utterances": 20,
+      "exact": 0.3,
+      "exact_single": "6/16",
+      "exact_multi": "0/4",
+      "macro_f1": 0.555,
+      "f1": {
+        "jules": 0.444,
+        "despereaux": 0.5,
+        "henry": 0.571,
+        "woody": 0.333,
+        "buzz": 0.571,
+        "madeleine": 0.5,
+        "lassiter": 0.857,
+        "none": 0.667
+      },
+      "confusion_single": {
+        "none": {
+          "invalid": 1,
+          "none": 1
+        },
+        "jules": {
+          "multi": 2
+        },
+        "despereaux": {
+          "despereaux": 1,
+          "jules": 1
+        },
+        "henry": {
+          "multi": 1,
+          "henry": 1
+        },
+        "woody": {
+          "invalid": 1,
+          "multi": 1
+        },
+        "buzz": {
+          "invalid": 1,
+          "buzz": 1
+        },
+        "madeleine": {
+          "madeleine": 1,
+          "woody": 1
+        },
+        "lassiter": {
+          "multi": 1,
+          "lassiter": 1
+        }
+      },
+      "mean_tokens": 398.5,
+      "mean_ms": 1055.3,
+      "model_calls": 10
+    }
+  },
+  "details": [
+    {
+      "id": "rt_az02",
+      "text": "thanks that was really helpful!",
+      "gold": [
+        "none"
+      ],
+      "llm": [
+        "invalid"
+      ],
+      "llm_ms": 908.6,
+      "llm_tokens": 725,
+      "llm_attempts": 1,
+      "embedding": [
+        "none"
+      ],
+      "embedding_share": 0.333,
+      "embedding_votes": {
+        "none": 0.333,
+        "jules": 0.333,
+        "henry": 0.333
+      },
+      "embedding_ms": 27.8,
+      "hybrid": [
+        "invalid"
+      ],
+      "hybrid_used_llm": true,
+      "hybrid_tokens": 725,
+      "hybrid_ms": 936.4
+    },
+    {
+      "id": "rt_az04",
+      "text": "show me something vegan for dinner tonight",
+      "gold": [
+        "jules"
+      ],
+      "llm": [
+        "jules",
+        "buzz"
+      ],
+      "llm_ms": 1966.5,
+      "llm_tokens": 787,
+      "llm_attempts": 1,
+      "embedding": [
+        "jules"
+      ],
+      "embedding_share": 0.333,
+      "embedding_votes": {
+        "jules": 0.333,
+        "buzz": 0.333,
+        "woody": 0.333
+      },
+      "embedding_ms": 26.6,
+      "hybrid": [
+        "jules",
+        "buzz"
+      ],
+      "hybrid_used_llm": true,
+      "hybrid_tokens": 787,
+      "hybrid_ms": 1993.1
+    },
+    {
+      "id": "rt_az06",
+      "text": "whats the right butter to flour ratio for shortcrust pastry",
+      "gold": [
+        "despereaux"
+      ],
+      "llm": [
+        "despereaux"
+      ],
+      "llm_ms": 2145.8,
+      "llm_tokens": 806,
+      "llm_attempts": 1,
+      "embedding": [
+        "woody"
+      ],
+      "embedding_share": 0.333,
+      "embedding_votes": {
+        "woody": 0.333,
+        "jules": 0.333,
+        "henry": 0.333
+      },
+      "embedding_ms": 23.7,
+      "hybrid": [
+        "despereaux"
+      ],
+      "hybrid_used_llm": true,
+      "hybrid_tokens": 806,
+      "hybrid_ms": 2169.5
+    },
+    {
+      "id": "rt_az08",
+      "text": "i caught a trout today how do i gut it",
+      "gold": [
+        "henry"
+      ],
+      "llm": [
+        "jules",
+        "henry"
+      ],
+      "llm_ms": 1379.3,
+      "llm_tokens": 756,
+      "llm_attempts": 1,
+      "embedding": [
+        "henry",
+        "lassiter"
+      ],
+      "embedding_share": 0.667,
+      "embedding_votes": {
+        "henry": 0.667,
+        "lassiter": 0.667
+      },
+      "embedding_ms": 17.5,
+      "hybrid": [
+        "henry",
+        "lassiter"
+      ],
+      "hybrid_used_llm": false,
+      "hybrid_tokens": 0,
+      "hybrid_ms": 17.5
+    },
+    {
+      "id": "rt_az10",
+      "text": "how many grams is 2 cups of sugar",
+      "gold": [
+        "woody"
+      ],
+      "llm": [
+        "invalid"
+      ],
+      "llm_ms": 906.2,
+      "llm_tokens": 728,
+      "llm_attempts": 1,
+      "embedding": [
+        "woody"
+      ],
+      "embedding_share": 0.333,
+      "embedding_votes": {
+        "woody": 0.333,
+        "madeleine": 0.333,
+        "henry": 0.333
+      },
+      "embedding_ms": 17.1,
+      "hybrid": [
+        "invalid"
+      ],
+      "hybrid_used_llm": true,
+      "hybrid_tokens": 728,
+      "hybrid_ms": 923.3
+    },
+    {
+      "id": "rt_az12",
+      "text": "whats in my fridge right now",
+      "gold": [
+        "buzz"
+      ],
+      "llm": [
+        "invalid"
+      ],
+      "llm_ms": 1903.4,
+      "llm_tokens": 765,
+      "llm_attempts": 1,
+      "embedding": [
+        "madeleine"
+      ],
+      "embedding_share": 0.333,
+      "embedding_votes": {
+        "madeleine": 0.333,
+        "buzz": 0.333,
+        "jules": 0.333
+      },
+      "embedding_ms": 12.9,
+      "hybrid": [
+        "invalid"
+      ],
+      "hybrid_used_llm": true,
+      "hybrid_tokens": 765,
+      "hybrid_ms": 1916.3
+    },
+    {
+      "id": "rt_az14",
+      "text": "how many calories are in a portion of dal",
+      "gold": [
+        "madeleine"
+      ],
+      "llm": [
+        "madeleine"
+      ],
+      "llm_ms": 1081.6,
+      "llm_tokens": 737,
+      "llm_attempts": 1,
+      "embedding": [
+        "madeleine"
+      ],
+      "embedding_share": 0.333,
+      "embedding_votes": {
+        "madeleine": 0.333,
+        "woody": 0.333,
+        "buzz": 0.333
+      },
+      "embedding_ms": 19.7,
+      "hybrid": [
+        "madeleine"
+      ],
+      "hybrid_used_llm": true,
+      "hybrid_tokens": 737,
+      "hybrid_ms": 1101.3
+    },
+    {
+      "id": "rt_az16",
+      "text": "how long can cooked rice stay in the fridge",
+      "gold": [
+        "lassiter"
+      ],
+      "llm": [
+        "invalid"
+      ],
+      "llm_ms": 917.4,
+      "llm_tokens": 728,
+      "llm_attempts": 1,
+      "embedding": [
+        "lassiter",
+        "henry"
+      ],
+      "embedding_share": 0.667,
+      "embedding_votes": {
+        "lassiter": 0.667,
+        "henry": 0.667
+      },
+      "embedding_ms": 18.1,
+      "hybrid": [
+        "lassiter",
+        "henry"
+      ],
+      "hybrid_used_llm": false,
+      "hybrid_tokens": 0,
+      "hybrid_ms": 18.1
+    },
+    {
+      "id": "rt_az18",
+      "text": "what can i make with whats in my pantry and make a shopping list for the rest",
+      "gold": [
+        "buzz",
+        "jules"
+      ],
+      "llm": [
+        "buzz"
+      ],
+      "llm_ms": 1033.4,
+      "llm_tokens": 744,
+      "llm_attempts": 1,
+      "embedding": [
+        "buzz"
+      ],
+      "embedding_share": 0.333,
+      "embedding_votes": {
+        "buzz": 0.333,
+        "jules": 0.333,
+        "woody": 0.333
+      },
+      "embedding_ms": 34.9,
+      "hybrid": [
+        "buzz"
+      ],
+      "hybrid_used_llm": true,
+      "hybrid_tokens": 744,
+      "hybrid_ms": 1068.3
+    },
+    {
+      "id": "rt_az20",
+      "text": "i want to grill the mackerel i caught tonight, is it safe to eat it a bit raw",
+      "gold": [
+        "henry",
+        "lassiter"
+      ],
+      "llm": [
+        "henry"
+      ],
+      "llm_ms": 1310.8,
+      "llm_tokens": 761,
+      "llm_attempts": 1,
+      "embedding": [
+        "lassiter"
+      ],
+      "embedding_share": 1.0,
+      "embedding_votes": {
+        "lassiter": 1.0,
+        "henry": 0.333
+      },
+      "embedding_ms": 17.8,
+      "hybrid": [
+        "lassiter"
+      ],
+      "hybrid_used_llm": false,
+      "hybrid_tokens": 0,
+      "hybrid_ms": 17.8
+    },
+    {
+      "id": "rt_aa02",
+      "text": "who are you lot anyway?",
+      "gold": [
+        "none"
+      ],
+      "llm": [
+        "invalid"
+      ],
+      "llm_ms": 918.6,
+      "llm_tokens": 725,
+      "llm_attempts": 1,
+      "embedding": [
+        "none"
+      ],
+      "embedding_share": 0.667,
+      "embedding_votes": {
+        "none": 0.667,
+        "buzz": 0.333
+      },
+      "embedding_ms": 13.5,
+      "hybrid": [
+        "none"
+      ],
+      "hybrid_used_llm": false,
+      "hybrid_tokens": 0,
+      "hybrid_ms": 13.5
+    },
+    {
+      "id": "rt_aa04",
+      "text": "walk me through the bakewell tart one step at a time",
+      "gold": [
+        "jules"
+      ],
+      "llm": [
+        "jules",
+        "despereaux"
+      ],
+      "llm_ms": 3560.0,
+      "llm_tokens": 892,
+      "llm_attempts": 1,
+      "embedding": [
+        "jules"
+      ],
+      "embedding_share": 0.333,
+      "embedding_votes": {
+        "jules": 0.333,
+        "henry": 0.333,
+        "buzz": 0.333
+      },
+      "embedding_ms": 22.0,
+      "hybrid": [
+        "jules",
+        "despereaux"
+      ],
+      "hybrid_used_llm": true,
+      "hybrid_tokens": 892,
+      "hybrid_ms": 3582.0
+    },
+    {
+      "id": "rt_aa06",
+      "text": "my sourdough starter smells like nail polish remover, is it dead",
+      "gold": [
+        "despereaux"
+      ],
+      "llm": [
+        "jules"
+      ],
+      "llm_ms": 2631.7,
+      "llm_tokens": 839,
+      "llm_attempts": 1,
+      "embedding": [
+        "despereaux"
+      ],
+      "embedding_share": 0.333,
+      "embedding_votes": {
+        "despereaux": 0.333,
+        "woody": 0.333,
+        "henry": 0.333
+      },
+      "embedding_ms": 17.5,
+      "hybrid": [
+        "jules"
+      ],
+      "hybrid_used_llm": true,
+      "hybrid_tokens": 839,
+      "hybrid_ms": 2649.2
+    },
+    {
+      "id": "rt_aa08",
+      "text": "how do i cook basmati so it doesnt turn into a sticky mess",
+      "gold": [
+        "henry"
+      ],
+      "llm": [
+        "jules",
+        "woody"
+      ],
+      "llm_ms": 4927.0,
+      "llm_tokens": 974,
+      "llm_attempts": 1,
+      "embedding": [
+        "henry"
+      ],
+      "embedding_share": 0.667,
+      "embedding_votes": {
+        "henry": 0.667,
+        "jules": 0.333
+      },
+      "embedding_ms": 23.5,
+      "hybrid": [
+        "henry"
+      ],
+      "hybrid_used_llm": false,
+      "hybrid_tokens": 0,
+      "hybrid_ms": 23.5
+    },
+    {
+      "id": "rt_aa10",
+      "text": "scale the dal fry for 10 people",
+      "gold": [
+        "woody"
+      ],
+      "llm": [
+        "jules",
+        "woody"
+      ],
+      "llm_ms": 4550.9,
+      "llm_tokens": 947,
+      "llm_attempts": 1,
+      "embedding": [
+        "buzz"
+      ],
+      "embedding_share": 0.333,
+      "embedding_votes": {
+        "buzz": 0.333,
+        "henry": 0.333,
+        "woody": 0.333
+      },
+      "embedding_ms": 14.5,
+      "hybrid": [
+        "jules",
+        "woody"
+      ],
+      "hybrid_used_llm": true,
+      "hybrid_tokens": 947,
+      "hybrid_ms": 4565.4
+    },
+    {
+      "id": "rt_aa12",
+      "text": "what's about to go off in my fridge",
+      "gold": [
+        "buzz"
+      ],
+      "llm": [
+        "jules",
+        "lassiter"
+      ],
+      "llm_ms": 1277.6,
+      "llm_tokens": 752,
+      "llm_attempts": 1,
+      "embedding": [
+        "buzz"
+      ],
+      "embedding_share": 0.667,
+      "embedding_votes": {
+        "buzz": 0.667,
+        "madeleine": 0.333
+      },
+      "embedding_ms": 23.0,
+      "hybrid": [
+        "buzz"
+      ],
+      "hybrid_used_llm": false,
+      "hybrid_tokens": 0,
+      "hybrid_ms": 23.0
+    },
+    {
+      "id": "rt_aa14",
+      "text": "is a vegan diet automatically gluten free or not",
+      "gold": [
+        "madeleine"
+      ],
+      "llm": [
+        "madeleine"
+      ],
+      "llm_ms": 1918.0,
+      "llm_tokens": 775,
+      "llm_attempts": 1,
+      "embedding": [
+        "woody"
+      ],
+      "embedding_share": 0.667,
+      "embedding_votes": {
+        "woody": 0.667,
+        "despereaux": 0.333,
+        "madeleine": 0.333
+      },
+      "embedding_ms": 22.7,
+      "hybrid": [
+        "woody"
+      ],
+      "hybrid_used_llm": false,
+      "hybrid_tokens": 0,
+      "hybrid_ms": 22.7
+    },
+    {
+      "id": "rt_aa16",
+      "text": "can I refreeze chicken that thawed in the fridge overnight?",
+      "gold": [
+        "lassiter"
+      ],
+      "llm": [
+        "jules"
+      ],
+      "llm_ms": 3615.3,
+      "llm_tokens": 898,
+      "llm_attempts": 1,
+      "embedding": [
+        "lassiter"
+      ],
+      "embedding_share": 1.0,
+      "embedding_votes": {
+        "lassiter": 1.0,
+        "henry": 0.333
+      },
+      "embedding_ms": 26.4,
+      "hybrid": [
+        "lassiter"
+      ],
+      "hybrid_used_llm": false,
+      "hybrid_tokens": 0,
+      "hybrid_ms": 26.4
+    },
+    {
+      "id": "rt_aa18",
+      "text": "scale the brisket pot roast up to 12 people and tell me what I still need to buy",
+      "gold": [
+        "jules",
+        "woody",
+        "buzz"
+      ],
+      "llm": [
+        "jules",
+        "woody"
+      ],
+      "llm_ms": 4184.7,
+      "llm_tokens": 936,
+      "llm_attempts": 1,
+      "embedding": [
+        "henry"
+      ],
+      "embedding_share": 0.667,
+      "embedding_votes": {
+        "henry": 0.667,
+        "buzz": 0.333
+      },
+      "embedding_ms": 24.3,
+      "hybrid": [
+        "henry"
+      ],
+      "hybrid_used_llm": false,
+      "hybrid_tokens": 0,
+      "hybrid_ms": 24.3
+    },
+    {
+      "id": "rt_aa20",
+      "text": "is the ratatouille actually healthy? how many calories in a portion",
+      "gold": [
+        "jules",
+        "madeleine"
+      ],
+      "llm": [
+        "jules"
+      ],
+      "llm_ms": 1610.5,
+      "llm_tokens": 771,
+      "llm_attempts": 1,
+      "embedding": [
+        "woody"
+      ],
+      "embedding_share": 0.667,
+      "embedding_votes": {
+        "woody": 0.667,
+        "madeleine": 0.333,
+        "despereaux": 0.333
+      },
+      "embedding_ms": 14.9,
+      "hybrid": [
+        "woody"
+      ],
+      "hybrid_used_llm": false,
+      "hybrid_tokens": 0,
+      "hybrid_ms": 14.9
+    }
+  ]
+}
