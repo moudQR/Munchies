@@ -4,6 +4,8 @@ from contextlib import asynccontextmanager
 
 import pytest
 from fakes import ScriptedModel
+from langchain_core.messages import AIMessage
+from langchain_core.tools import StructuredTool
 from langgraph.checkpoint.memory import InMemorySaver
 
 from psychef import graph as graph_module
@@ -12,7 +14,9 @@ from psychef import retrieve as retrieve_module
 from psychef.config import load_config
 from psychef.graph import (
     add_handoffs,
+    apply_pantry_change,
     build_graph,
+    drop_pantry_change,
     drop_profile_proposal,
     is_new_recipe,
     plan_stages,
@@ -399,3 +403,93 @@ async def test_specialist_without_evidence_answers_with_its_fixed_line_and_no_mo
     state = await run_graph(graph, "Find me a durian cheesecake", "thread-7")
     assert state["notes"][0]["answer"] == personas.NOTHING_FOUND["jules"]
     assert model.calls == 2
+
+
+def proposing_buzz(monkeypatch):
+    async def add_item(item: str, qty: float, unit: str) -> str:
+        raise AssertionError("a write must not run from the model")
+
+    tool = StructuredTool.from_function(coroutine=add_item, name="add_item", description="Add to the pantry.")
+
+    @asynccontextmanager
+    async def server(client, spec):
+        yield [t for t in [tool] if t.name in spec["tools"]], []
+
+    monkeypatch.setattr(specialists, "open_server", server)
+    call = {"name": "add_item", "args": {"item": "milk", "qty": 1, "unit": "l"}, "id": "c1"}
+    note = json.dumps({"flair": "", "answer": "I'll add 1 l of milk.", "sources": ["pantry/add_item"], "handoff": []})
+    return [
+        route_json(["buzz"], pantry_action="add"),
+        AIMessage("", tool_calls=[call]),
+        "done",
+        note,
+        answer_json("Buzz will add 1 l of milk once you confirm.", ["buzz"]),
+    ]
+
+
+async def test_a_confirmed_pantry_change_runs_once_and_is_cleared(monkeypatch):
+    graph, _ = graph_with(proposing_buzz(monkeypatch))
+    state = await run_graph(graph, "I bought a litre of milk", "thread-20")
+    assert state["pending_pantry_change"]["calls"][0]["tool"] == "add_item"
+    ran = []
+
+    async def run_confirmed(client, spec, calls):
+        ran.append(calls)
+        return [{"server": "pantry", "name": "add_item", "ok": True}]
+
+    monkeypatch.setattr(specialists, "run_confirmed", run_confirmed)
+    proposal_id = state["pending_pantry_change"]["id"]
+    await apply_pantry_change("thread-20", proposal_id, graph, client=object())
+    assert await apply_pantry_change("thread-20", proposal_id, graph, client=object()) == []
+    assert len(ran) == 1
+
+
+async def test_a_pantry_change_stays_pending_when_the_server_is_down(monkeypatch):
+    graph, _ = graph_with(proposing_buzz(monkeypatch))
+    state = await run_graph(graph, "I bought a litre of milk", "thread-21")
+    proposal_id = state["pending_pantry_change"]["id"]
+
+    async def run_confirmed(client, spec, calls):
+        return [{"server": "pantry", "name": "connect", "ok": False}]
+
+    monkeypatch.setattr(specialists, "run_confirmed", run_confirmed)
+    await apply_pantry_change("thread-21", proposal_id, graph, client=object())
+    config = {"configurable": {"thread_id": "thread-21"}}
+    assert (await graph.aget_state(config)).values["pending_pantry_change"] is not None
+    await drop_pantry_change("thread-21", "an-older-id", graph)
+    assert (await graph.aget_state(config)).values["pending_pantry_change"] is not None
+    await drop_pantry_change("thread-21", proposal_id, graph)
+    assert (await graph.aget_state(config)).values["pending_pantry_change"] is None
+
+
+async def test_a_click_on_an_older_proposal_runs_nothing(monkeypatch):
+    graph, _ = graph_with(proposing_buzz(monkeypatch))
+    await run_graph(graph, "I bought a litre of milk", "thread-22")
+    ran = []
+
+    async def run_confirmed(client, spec, calls):
+        ran.append(calls)
+        return []
+
+    monkeypatch.setattr(specialists, "run_confirmed", run_confirmed)
+    assert await apply_pantry_change("thread-22", "an-older-id", graph, client=object()) == []
+    assert ran == []
+
+
+async def test_a_batch_cut_off_halfway_keeps_only_the_calls_that_never_ran(monkeypatch):
+    graph, _ = graph_with(proposing_buzz(monkeypatch))
+    state = await run_graph(graph, "I bought a litre of milk", "thread-23")
+    config = {"configurable": {"thread_id": "thread-23"}}
+    eggs = {"tool": "add_item", "args": {"item": "eggs", "qty": 6, "unit": "piece"}}
+    batch = {**state["pending_pantry_change"], "calls": [*state["pending_pantry_change"]["calls"], eggs]}
+    await graph.aupdate_state(config, {"pending_pantry_change": batch}, as_node="close_turn")
+
+    async def run_confirmed(client, spec, calls):
+        return [
+            {"server": "pantry", "name": "add_item", "ok": True},
+            {"server": "pantry", "name": "connect", "ok": False},
+        ]
+
+    monkeypatch.setattr(specialists, "run_confirmed", run_confirmed)
+    await apply_pantry_change("thread-23", batch["id"], graph, client=object())
+    assert (await graph.aget_state(config)).values["pending_pantry_change"]["calls"] == [eggs]

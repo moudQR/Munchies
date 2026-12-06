@@ -220,13 +220,55 @@ async def run_turn(text, thread_id, input_mode="text", lead=None, callbacks=None
         return await run_graph(graph, text, thread_id, input_mode, lead, callbacks, run_id)
 
 
+async def take_pending(graph, thread_id, key):
+    config = {"configurable": {"thread_id": thread_id}}
+    pending = (await graph.aget_state(config)).values.get(key)
+    if pending:
+        await graph.aupdate_state(config, {key: None}, as_node="close_turn")
+    return pending
+
+
 async def drop_profile_proposal(thread_id, graph=None):
     graph = graph or await shared_graph()
-    config = {"configurable": {"thread_id": thread_id}}
     # a proposal stays pending until Confirm or Cancel (AGENT_SPEC); the app calls this from both buttons
     async with _thread_locks.setdefault(thread_id, asyncio.Lock()):
-        if (await graph.aget_state(config)).values.get("pending_profile_change"):
-            await graph.aupdate_state(config, {"pending_profile_change": None}, as_node="close_turn")
+        await take_pending(graph, thread_id, "pending_profile_change")
+
+
+async def shown_pantry_change(graph, thread_id, proposal_id):
+    pending = (await graph.aget_state({"configurable": {"thread_id": thread_id}})).values.get("pending_pantry_change")
+    # a click acts only on the proposal the user saw; a newer turn may have replaced it
+    return pending if pending and pending.get("id") == proposal_id else None
+
+
+async def drop_pantry_change(thread_id, proposal_id, graph=None):
+    graph = graph or await shared_graph()
+    async with _thread_locks.setdefault(thread_id, asyncio.Lock()):
+        if await shown_pantry_change(graph, thread_id, proposal_id):
+            await take_pending(graph, thread_id, "pending_pantry_change")
+
+
+async def apply_pantry_change(thread_id, proposal_id, graph=None, client=None):
+    graph = graph or await shared_graph()
+    settings = load_config()
+    config = {"configurable": {"thread_id": thread_id}}
+    # the app's Confirm button: run exactly the calls Buzz proposed and the user saw, then clear them
+    async with _thread_locks.setdefault(thread_id, asyncio.Lock()):
+        pending = await shown_pantry_change(graph, thread_id, proposal_id)
+        if not pending:
+            return []
+        client = client or specialists.make_mcp_client(settings)
+        events = await specialists.run_confirmed(client, settings["specialists"]["buzz"], pending["calls"])
+        ran = [event for event in events if event["name"] != "connect"]
+        left = pending["calls"][len(ran) :]
+        # what ran is done, a refused call too; only calls a dropped server never got stay for another click
+        if left:
+            await graph.aupdate_state(
+                config, {"pending_pantry_change": {**pending, "calls": left}}, as_node="close_turn"
+            )
+        else:
+            await take_pending(graph, thread_id, "pending_pantry_change")
+        return events
 
 
 async def run_specialist(name, question, profile, args=None, callbacks=None, run_id=None, recipe_id=None):

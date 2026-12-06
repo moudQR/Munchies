@@ -6,6 +6,7 @@ from pydantic import BaseModel, Field
 
 from psychef import personas
 from psychef.llm import RuntimeDown, ask_json
+from psychef.numbers import numbers_in, ungrounded
 from psychef.state import Specialist
 
 ROUTING_TASK = """ROUTING: decide who works this case.
@@ -16,6 +17,7 @@ When no specialist is needed (small talk, thanks, a clarifying question), answer
 - henry: savoury cooking technique, grilling and BBQ, fishing from catch to plate (set args.area)
 - woody: convert units, scale a recipe, substitute an ingredient, brines, cures and pickling ratios
 - buzz: what is in the pantry, adding or using items, what can I make, shopping lists
+  (set args.pantry_action: list, expiring, can_make, shopping_list, add or use)
 - madeleine: nutrition and calories, diets explained, what is on the user's profile
 - lassiter: food safety: safe temperatures, storage and leftovers, cross-contamination, natural toxins, preserving
 Specialists see only this message and args, not the earlier turns. For a follow-up ("and in liters?"), write in args
@@ -25,7 +27,9 @@ Never remove anything from the profile.
 Leave reply null when you pick specialists."""
 
 ANSWER_TASK = """ANSWER: write the main answer for the user from your team's NOTES only.
-Put the point first and keep it short: a few sentences or a short numbered list.
+Put the point first and keep it short: a few sentences or a short numbered list. When a note holds a list
+(a shopping list, steps, recipes), copy the whole list with its numbers as written; never shorten it to
+"the team has a list".
 Credit who found what by name. If the notes found nothing, say so with your nothing-found line: "{nothing_found}"."""
 
 SWITCH = {
@@ -175,12 +179,26 @@ async def route(state, model, settings, run_config=None, config_hash=None):
     if case["profile_change"]:
         update["pending_profile_change"] = case["profile_change"]
     if not chosen:
-        update["answer"] = fixed_answer(lead, case["reply"])
+        reply = case["reply"] or ""
+        # PERSONAS rule 3 holds for a direct reply too: no tool ran, so no number can come from one
+        if ungrounded(reply, state["question"]):
+            reply = case["reply"] = personas.NOTHING_FOUND[lead]
+        update["answer"] = fixed_answer(lead, reply)
     return update
+
+
+def notes_answer(lead, passed, sourced):
+    text = "\n".join(f"{personas.DISPLAY[note['agent']]['name']}: {line}" for note, line in passed)
+    return {"answer": {"lead": lead, "flair": "", "answer": text or personas.NOTHING_FOUND[lead], "credits": sourced}}
 
 
 async def answer(state, model, settings, run_config=None, config_hash=None):
     lead = state["lead"]
+    passed = [(note, passed_on(note)) for note in state.get("notes", [])]
+    sourced = [note["agent"] for note, _ in passed if note["sources"]]
+    # a pantry change is told in fixed text, with no lead call: the lead said "added, now live" before any click
+    if any(personas.is_proposal(line) or line == personas.PANTRY_NO_CHANGE for _, line in passed):
+        return notes_answer(lead, passed, sourced)
     run_config = with_metadata(
         run_config, node="lead_answer", persona=lead, turn_id=state["turn_id"], config_hash=config_hash
     )
@@ -200,12 +218,24 @@ async def answer(state, model, settings, run_config=None, config_hash=None):
         return {"answer": fixed_answer(lead, personas.ANSWER_FAILED)}
     flair = parsed.flair if allowed else personas.strip_catchphrase(parsed.flair, lead)
     text = personas.strip_catchphrase(parsed.answer, lead)
-    passed = [(note, passed_on(note)) for note in state.get("notes", [])]
-    # the 4b lead sometimes says "nobody has it" next to a sourced note (Jules's "100 g plain flour" on 4 Dec)
-    if text.strip() == personas.NOTHING_FOUND[lead] and any(
+    ran = {note["agent"] for note, _ in passed}
+    # the 4b lead says "nobody has it" next to a sourced note, often reworded, so match the opening (4 and 6 Dec)
+    opening = personas.NOTHING_FOUND[lead].split(". ")[0]
+    missed = text.strip().startswith(opening) and any(
         line != personas.NOTHING_FOUND[note["agent"]] for note, line in passed
-    ):
-        text = "\n".join(f"{personas.DISPLAY[note['agent']]['name']}: {line}" for note, line in passed)
-        credits = [note["agent"] for note, _ in passed if note["sources"]]
-        return {"answer": {"lead": lead, "flair": "", "answer": text, "credits": credits}}
-    return {"answer": {"lead": lead, "flair": flair, "answer": text, "credits": parsed.credits}}
+    )
+    # PERSONAS rule 3: a number the notes don't hold is the lead's own arithmetic (3.6 cups for 1.8, 6 Dec)
+    invented = ungrounded(text, state["question"], *(line for _, line in passed))
+    # every quantity of a list built by code must reach the user, not "Buzz has a list"
+    dropped = any(numbers_in(line) - numbers_in(text) for _, line in passed if personas.is_shopping_list(line))
+    # naming a teammate who didn't work this turn is a false credit ("Jules found that 2 cups is 473.2 ml")
+    strangers = [
+        name
+        for name in settings["specialists"]
+        if name not in ran and re.search(rf"\b{personas.DISPLAY[name]['name']}\b", f"{text} {flair}")
+    ]
+    if missed or invented or dropped or strangers:
+        return notes_answer(lead, passed, sourced)
+    # credit only who brought something with a source (the lead credited Jules for Woody's conversion, 6 Dec)
+    credits = [name for name in dict.fromkeys(parsed.credits) if name in sourced] or sourced
+    return {"answer": {"lead": lead, "flair": flair, "answer": text, "credits": credits}}

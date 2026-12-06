@@ -264,14 +264,14 @@ def test_allergen_and_diet_filters_only_touch_recipes_and_area_only_henry():
 
 async def test_jules_remembers_which_recipe_name_he_resolved(monkeypatch):
     retrieval_returns(monkeypatch, [CHUNK])
-    model = ScriptedModel(responses=[reply_json("100 g plain flour.", ["r011:ingredients"])])
+    model = ScriptedModel(responses=[reply_json("125 g plain flour.", ["r011:ingredients"])])
     update = await run("jules", state_for("Flour in the pancakes?", {"recipe_hint": " Thin Pancakes "}), model)
     assert (update["active_recipe_id"], update["active_recipe_hint"]) == ("r011", "thin pancakes")
 
 
 async def test_citing_the_recipe_instead_of_the_chunk_still_counts(monkeypatch):
     retrieval_returns(monkeypatch, [CHUNK])
-    model = ScriptedModel(responses=[reply_json("100 g plain flour.", ["r011", "r011:ingredients", "r999"])])
+    model = ScriptedModel(responses=[reply_json("125 g plain flour.", ["r011", "r011:ingredients", "r999"])])
     update = await run("jules", state_for("How much flour in the thin pancakes?"), model)
     assert update["notes"][0]["sources"] == ["r011", "r011:ingredients"]
     assert update["active_recipe_id"] == "r011"
@@ -424,3 +424,326 @@ async def test_runtime_down_during_the_tool_round_gives_the_fixed_line(monkeypat
     monkeypatch.setattr(specialists, "open_server", server_with([tool]))
     update = await run(name, state_for("2 cups to ml"), DownModel(responses=[]))
     assert update["notes"][0]["answer"] == personas.RUNTIME_DOWN
+
+
+def filtering_server(tools, resources=()):
+    @asynccontextmanager
+    async def open_server(client, spec):
+        yield [tool for tool in tools if tool.name in spec["tools"]], list(resources)
+
+    return open_server
+
+
+def pantry_tools(ran, shopping='{"items": [], "refused": []}'):
+    async def can_make(allergens: list[str]) -> str:
+        ran.append("can_make")
+        return '[{"recipe_id": "r011", "title": "Easy thin pancakes", "missing": []}]'
+
+    async def shopping_list(recipe_ids: list[str], allergens: list[str], servings: int | None = None) -> str:
+        ran.append("shopping_list")
+        return shopping
+
+    async def add_item(item: str, qty: float, unit: str) -> str:
+        ran.append("add_item")
+        return "added"
+
+    functions = (can_make, shopping_list, add_item)
+    return [StructuredTool.from_function(coroutine=f, name=f.__name__, description=f.__name__) for f in functions]
+
+
+EXPIRING = {"id": "pantry://expiring", "recipe_id": None, "score": 1.0, "text": "milk 1000 ml, expires 2026-12-08"}
+
+
+async def test_an_expiring_question_is_answered_from_the_resource_without_tools(monkeypatch):
+    ran = []
+    monkeypatch.setattr(specialists, "open_server", filtering_server(pantry_tools(ran), [EXPIRING]))
+    model = ScriptedModel(responses=[reply_json("Milk, 1000 ml, expires on 2026-12-08.", ["pantry://expiring"])])
+    update = await run("buzz", state_for("What expires soon?", {"pantry_action": "expiring"}), model)
+    assert ran == []
+    assert model.calls == 1
+    assert update["notes"][0]["sources"] == ["pantry://expiring"]
+
+
+async def test_an_add_becomes_a_proposal_and_never_runs(monkeypatch):
+    ran = []
+    monkeypatch.setattr(specialists, "open_server", filtering_server(pantry_tools(ran)))
+    call = {"name": "add_item", "args": {"item": "milk", "qty": 1, "unit": "l"}, "id": "c1"}
+    model = ScriptedModel(responses=[AIMessage("", tool_calls=[call]), "done"])
+    update = await run("buzz", state_for("I bought a litre of milk", {"pantry_action": "add"}), model)
+    assert ran == []
+    assert model.calls == 2
+    assert update["notes"][0]["answer"] == personas.PANTRY_PROPOSED.format(change="add 1 l milk")
+    assert update["notes"][0]["sources"] == ["pantry/add_item"]
+    assert update["tool_events"][0]["kind"] == "proposal"
+    assert update["pending_pantry_change"] == {
+        "id": update["pending_pantry_change"]["id"],
+        "server": "pantry",
+        "calls": [{"tool": "add_item", "args": {"item": "milk", "qty": 1, "unit": "l"}}],
+    }
+
+
+def soup_state(action="shopping_list"):
+    return state_for(
+        "Shopping list for the egg drop soup for 4",
+        {"pantry_action": action, "servings": 4},
+        notes=[jules_note("r017:ingredients")],
+        evidence=[chunk("r017:ingredients", "r017")],
+    )
+
+
+SOUP_LIST = '{"items": [{"item": "chicken stock", "qty": 1.8, "unit": "cup"}], "refused": []}'
+SOUP_CALL = {"name": "shopping_list", "args": {"recipe_ids": ["r017"], "servings": 4}, "id": "c1"}
+
+
+async def test_a_rescaled_number_gets_one_correction(monkeypatch):
+    retrieval_returns(monkeypatch, [CHUNK])
+    wrong = reply_json("Use 375 g plain flour.", ["r011:ingredients"])
+    right = reply_json("Use 125 g plain flour.", ["r011:ingredients"])
+    model = ScriptedModel(responses=[wrong, right])
+    update = await run("jules", state_for("How much flour for thin pancakes?"), model)
+    assert update["notes"][0]["answer"] == "Use 125 g plain flour."
+    assert "375" in str(model.prompts[-1][-1].content)
+
+
+async def test_a_number_still_wrong_after_the_correction_is_not_passed_on(monkeypatch):
+    retrieval_returns(monkeypatch, [CHUNK])
+    wrong = reply_json("Use 375 g plain flour.", ["r011:ingredients"])
+    model = ScriptedModel(responses=[wrong, wrong])
+    update = await run("jules", state_for("How much flour for thin pancakes?"), model)
+    assert update["notes"][0]["answer"] == personas.NUMBERS_FAILED
+
+
+async def test_a_tool_the_model_forgot_to_cite_is_cited_for_it(monkeypatch):
+    monkeypatch.setattr(specialists, "open_server", filtering_server(pantry_tools([])))
+    call = {"name": "can_make", "args": {}, "id": "c1"}
+    model = ScriptedModel(responses=[AIMessage("", tool_calls=[call]), "done", reply_json("Easy thin pancakes.")])
+    update = await run("buzz", state_for("What can I make?", {"pantry_action": "can_make"}), model)
+    assert update["notes"][0]["sources"] == ["pantry/can_make"]
+
+
+async def test_jules_sees_only_his_own_case_fields(monkeypatch):
+    retrieval_returns(monkeypatch, [CHUNK])
+    model = ScriptedModel(responses=[reply_json("125 g plain flour.", ["r011:ingredients"])])
+    args = {"recipe_hint": "thin pancakes", "servings": 4, "pantry_action": "shopping_list"}
+    await run("jules", state_for("Shopping list for the pancakes for 4", args), model)
+    case = [line for line in str(model.prompts[0][-1].content).splitlines() if line.startswith("CASE:")]
+    assert case == ["CASE: recipe_hint=thin pancakes"]
+
+
+async def test_quoting_an_evidence_id_is_not_an_invented_number(monkeypatch):
+    retrieval_returns(monkeypatch, [CHUNK])
+    model = ScriptedModel(responses=[reply_json("Thin pancakes (r011): 125 g plain flour.", ["r011:ingredients"])])
+    update = await run("jules", state_for("Flour in the pancakes?"), model)
+    assert update["notes"][0]["answer"] == "Thin pancakes (r011): 125 g plain flour."
+    assert model.calls == 1
+
+
+FULL_SOUP_LIST = json.dumps(
+    {
+        "items": [
+            {"item": "chicken stock", "qty": 1.8, "unit": "cup", "note": None},
+            {"item": "cornstarch", "qty": 2.0, "unit": "tbsp", "note": "pantry has 250 g: check by hand"},
+            {"item": "white pepper", "qty": 2.0, "unit": "pinch", "note": None},
+        ],
+        "refused": [],
+    }
+)
+
+
+async def test_a_shopping_list_is_copied_by_code_with_every_item(monkeypatch):
+    monkeypatch.setattr(specialists, "open_server", filtering_server(pantry_tools([], FULL_SOUP_LIST)))
+    model = ScriptedModel(responses=[AIMessage("", tool_calls=[SOUP_CALL]), "done"])
+    update = await run("buzz", soup_state(), model)
+    answer = update["notes"][0]["answer"]
+    assert answer.splitlines() == [
+        personas.SHOPPING_FOR.format(servings=4),
+        personas.SHOPPING_BUY.format(items="1.8 cup chicken stock; 2 pinch white pepper"),
+        personas.SHOPPING_CHECK.format(items="2 tbsp cornstarch (pantry has 250 g: check by hand)"),
+    ]
+    assert update["notes"][0]["sources"] == ["pantry/shopping_list"]
+    assert model.calls == 2
+
+
+def test_an_unreadable_list_falls_back_to_the_model():
+    event = {"name": "shopping_list", "args": {}, "result": "not json", "ok": True}
+    assert specialists.shopping_text(event) is None
+    assert specialists.shopping_text({**event, "result": '{"items": [{"item": "egg"}], "refused": []}'}) is None
+
+
+def test_refused_recipes_and_an_empty_list_are_said():
+    data = {"items": [], "refused": [{"recipe_id": "r009", "title": "Satay", "allergens": ["peanuts"]}]}
+    args = {"servings": None, "recipe_ids": ["r009", "r011"]}
+    event = {"name": "shopping_list", "args": args, "result": json.dumps(data), "ok": True}
+    assert specialists.shopping_text(event).splitlines() == [
+        personas.SHOPPING_OWN,
+        personas.SHOPPING_NOTHING,
+        personas.SHOPPING_REFUSED.format(recipes="Satay (peanuts)"),
+    ]
+
+
+TITLES = {"r011": "Easy thin pancakes", "r012": "Banana pancakes", "r017": "Egg drop soup"}
+PANCAKE_AND_SOUP = [chunk("r011:overview", "r011"), chunk("r012:overview", "r012"), chunk("r017:overview", "r017")]
+
+
+@pytest.mark.parametrize(
+    ("hint", "recipe"),
+    [
+        ("Egg Drop Soup", "r017"),
+        ("thin pancakes", "r011"),
+        ("pancakes", None),
+        ("beef wellington", None),
+        (None, None),
+    ],
+)
+def test_a_named_recipe_is_found_by_its_title_among_the_evidence(hint, recipe):
+    assert specialists.named_recipe(hint, PANCAKE_AND_SOUP, TITLES) == recipe
+
+
+def test_a_title_outside_the_evidence_is_not_named():
+    assert specialists.named_recipe("egg drop soup", [chunk("r011:overview", "r011")], TITLES) is None
+
+
+async def test_jules_resolves_the_named_recipe_even_when_his_note_cites_nothing(monkeypatch):
+    soup = {**CHUNK, "id": "r017:ingredients", "recipe_id": "r017", "text": "Egg drop soup: ingredients"}
+    retrieval_returns(monkeypatch, [soup])
+    model = ScriptedModel(responses=[reply_json("Woody, please scale it.", [], ["woody"])])
+    update = await run(
+        "jules", state_for("Shopping list for the egg drop soup", {"recipe_hint": "egg drop soup"}), model
+    )
+    assert (update["active_recipe_id"], update["active_recipe_hint"]) == ("r017", "egg drop soup")
+    buzz_state = {
+        **state_for("Shopping list for the egg drop soup", {"recipe_hint": "egg drop soup"}),
+        **{key: update[key] for key in ("active_recipe_id", "active_recipe_hint")},
+        "notes": update["notes"],
+        "evidence": update["evidence"],
+    }
+    assert specialists.known_recipe_ids(buzz_state) == {"r017"}
+
+
+def said(question, change):
+    state = state_for(question)
+    state["case"] = {**state["case"], "profile_change": change}
+    state["profile"] = {**PROFILE, "allergies": ["peanuts"], "guests": []}
+    return state
+
+
+@pytest.mark.parametrize(
+    ("change", "allergens"),
+    [
+        (None, ["peanuts"]),
+        ({"action": "add", "kind": "allergy", "item": "sesame", "scope": "always"}, ["peanuts", "sesame"]),
+        ({"action": "add", "kind": "intolerance", "item": "milk", "scope": "always"}, ["milk", "peanuts"]),
+        ({"action": "add", "kind": "dislike", "item": "sesame", "scope": "always"}, ["peanuts"]),
+        ({"action": "add", "kind": "allergy", "item": "Sesame seeds", "scope": "always"}, ["peanuts", "sesame"]),
+        ({"action": "remove", "kind": "allergy", "item": "sesame", "scope": "always"}, ["peanuts"]),
+    ],
+)
+def test_an_allergy_said_this_turn_filters_before_the_click(change, allergens):
+    state = said("Any quick vegan dinner?", change)
+    assert specialists.turn_allergens(state, SETTINGS) == allergens
+    assert state["profile"]["allergies"] == ["peanuts"]
+
+
+def test_a_proposal_left_pending_from_an_earlier_turn_does_not_filter():
+    pending = {"action": "add", "kind": "allergy", "item": "sesame", "scope": "always"}
+    state = {**said("Any quick vegan dinner?", None), "pending_profile_change": pending}
+    assert specialists.turn_allergens(state, SETTINGS) == ["peanuts"]
+
+
+async def test_jules_searches_without_the_allergen_just_mentioned(monkeypatch):
+    seen = {}
+    retrieval_returns(monkeypatch, [CHUNK], seen)
+    change = {"action": "add", "kind": "allergy", "item": "sesame", "scope": "always"}
+    state = said("I'm allergic to sesame. Any quick vegan dinner?", change)
+    await run("jules", state, ScriptedModel(responses=[reply_json("125 g plain flour.", ["r011:ingredients"])]))
+    assert "sesame" in seen["allergens"]
+
+
+def test_a_list_where_every_recipe_was_refused_says_only_that():
+    data = {"items": [], "refused": [{"recipe_id": "r009", "title": "Satay", "allergens": ["peanuts"]}]}
+    event = {"name": "shopping_list", "args": {"recipe_ids": ["r009"]}, "result": json.dumps(data), "ok": True}
+    assert specialists.shopping_text(event) == personas.SHOPPING_REFUSED.format(recipes="Satay (peanuts)")
+
+
+def test_a_list_with_only_checks_does_not_say_the_pantry_covers_it():
+    data = {"items": [{"item": "cornstarch", "qty": 2, "unit": "tbsp", "note": "check by hand"}], "refused": []}
+    event = {"name": "shopping_list", "args": {"recipe_ids": ["r017"]}, "result": json.dumps(data), "ok": True}
+    assert personas.SHOPPING_NOTHING not in specialists.shopping_text(event)
+
+
+def test_the_proposal_shows_place_and_expiry():
+    call = {
+        "tool": "add_item",
+        "args": {"item": "milk", "qty": 1, "unit": "l", "place": "fridge", "expires_in_days": 5},
+    }
+    assert specialists.describe(call) == "add 1 l milk to the fridge (expires in 5 days)"
+
+
+def test_a_named_recipe_outside_this_turns_search_is_not_used():
+    state = state_for("list for the soup", {"recipe_hint": "egg drop soup"}, notes=[jules_note()])
+    state.update(active_recipe_id="r017", active_recipe_hint="egg drop soup")
+    assert specialists.known_recipe_ids(state) == set()
+
+
+def test_a_named_recipe_is_the_only_one_used():
+    soup, pancakes = chunk("r017:overview", "r017"), chunk("r011:overview", "r011")
+    notes = [jules_note("r017:overview", "r011:overview")]
+    state = state_for("list for the soup", {"recipe_hint": "egg drop soup"}, notes=notes, evidence=[soup, pancakes])
+    state.update(active_recipe_id="r017", active_recipe_hint="egg drop soup")
+    assert specialists.known_recipe_ids(state) == {"r017"}
+
+
+async def test_an_add_without_a_proposal_gets_a_fixed_line(monkeypatch):
+    monkeypatch.setattr(specialists, "open_server", filtering_server(pantry_tools([]), [EXPIRING]))
+    model = ScriptedModel(responses=["Milk added."])
+    update = await run("buzz", state_for("I bought a litre of milk", {"pantry_action": "add"}), model)
+    assert update["notes"][0]["answer"] == personas.PANTRY_NO_CHANGE
+    assert "pending_pantry_change" not in update
+
+
+async def test_a_write_is_a_proposal_even_when_the_config_forgets_it(monkeypatch):
+    ran = []
+    monkeypatch.setattr(specialists, "open_server", filtering_server(pantry_tools(ran)))
+    call = {"name": "add_item", "args": {"item": "milk", "qty": 1, "unit": "l"}, "id": "c1"}
+    model = ScriptedModel(responses=[AIMessage("", tool_calls=[call]), "done"])
+    spec = {**SETTINGS["specialists"]["buzz"], "confirm": []}
+    state = state_for("I bought a litre of milk", {"pantry_action": "add"})
+    update = await specialists.run_specialist("buzz", spec, state, model, SETTINGS, None)
+    assert ran == []
+    assert update["pending_pantry_change"]["calls"][0]["tool"] == "add_item"
+
+
+def test_a_named_dish_that_was_not_found_authorises_nothing():
+    pancakes = chunk("r011:overview", "r011")
+    state = state_for("list for the soup", {"recipe_hint": "egg drop soup"}, notes=[jules_note("r011:overview")])
+    state.update(evidence=[pancakes], active_recipe_id="r011", active_recipe_hint=None)
+    assert specialists.known_recipe_ids(state) == set()
+
+
+async def test_an_add_routed_with_another_desk_leaves_that_desk_alone(monkeypatch):
+    retrieval_returns(monkeypatch, [CHUNK])
+    model = ScriptedModel(responses=[reply_json("Use 125 g plain flour.", ["r011:ingredients"])])
+    update = await run("jules", state_for("Add milk, and how much flour?", {"pantry_action": "add"}), model)
+    assert update["notes"][0]["answer"] == "Use 125 g plain flour."
+
+
+async def test_a_write_cut_off_mid_call_is_not_retried(monkeypatch):
+    async def add_item(item: str, qty: float, unit: str) -> str:
+        if item == "eggs":
+            raise httpx.ConnectError("dropped")
+        return "added"
+
+    tool = StructuredTool.from_function(coroutine=add_item, name="add_item", description="add")
+    monkeypatch.setattr(specialists, "open_server", filtering_server([tool]))
+    calls = [
+        {"tool": "add_item", "args": {"item": "milk", "qty": 1, "unit": "l"}},
+        {"tool": "add_item", "args": {"item": "eggs", "qty": 6, "unit": "piece"}},
+        {"tool": "add_item", "args": {"item": "rice", "qty": 1, "unit": "kg"}},
+    ]
+    events = await specialists.run_confirmed(None, SETTINGS["specialists"]["buzz"], calls)
+    assert [(event["name"], event["ok"]) for event in events] == [
+        ("add_item", True),
+        ("add_item", False),
+        ("connect", False),
+    ]
+    assert events[1]["result"] == specialists.UNSURE_WRITE

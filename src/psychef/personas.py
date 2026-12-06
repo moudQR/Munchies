@@ -93,6 +93,21 @@ RUNTIME_DOWN = (
 
 SPECIALIST_FAILED = "My notes came out garbled, so I'm not passing them on."
 
+SHOPPING_FOR = "Shopping list for {servings} servings, straight from the pantry check:"
+SHOPPING_OWN = "Shopping list for the recipe's own servings, straight from the pantry check:"
+SHOPPING_BUY = "To buy: {items}."
+SHOPPING_NOTHING = "Nothing to buy: the pantry covers it."
+SHOPPING_CHECK = "Check by hand: {items}."
+SHOPPING_REFUSED = "Left out because of your allergies: {recipes}."
+
+PANTRY_PROPOSED = "Click Confirm and I'll {change}. Nothing in the pantry changes until you do."
+PANTRY_NO_CHANGE = (
+    "I couldn't turn that into a pantry change. Tell me the item, how much and the unit, "
+    "and I'll set it up for you to confirm."
+)
+
+NUMBERS_FAILED = "My numbers didn't match my sources, so I'm not passing them on."
+
 VOICE_NOT_SENT = "(a voice message, kept on this laptop and not sent)"
 
 HOSTED_VOICE = (
@@ -111,8 +126,20 @@ FILLED_FAILURES = [
 ]
 
 
+def is_shopping_list(text):
+    openings = (SHOPPING_FOR.split("{")[0], SHOPPING_OWN, SHOPPING_REFUSED.split("{")[0])
+    return text.startswith(openings)
+
+
+def is_proposal(text):
+    opening, closing = PANTRY_PROPOSED.split("{change}")
+    return text.startswith(opening) and text.endswith(closing)
+
+
 def is_failure_line(text):
-    return text in (RUNTIME_DOWN, SPECIALIST_FAILED) or any(line.fullmatch(text) for line in FILLED_FAILURES)
+    return text in (RUNTIME_DOWN, SPECIALIST_FAILED, NUMBERS_FAILED, PANTRY_NO_CHANGE) or any(
+        line.fullmatch(text) for line in FILLED_FAILURES
+    )
 
 
 DISPLAY = {

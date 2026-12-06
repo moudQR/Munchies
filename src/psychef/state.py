@@ -95,6 +95,7 @@ class State(TypedDict, total=False):
     gate: Gate | None
     answer: LeadAnswer | None
     pending_profile_change: dict | None
+    pending_pantry_change: dict | None
     counters: dict
 
 
