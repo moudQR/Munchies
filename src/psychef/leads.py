@@ -180,8 +180,8 @@ async def route(state, model, settings, run_config=None, config_hash=None):
         update["pending_profile_change"] = case["profile_change"]
     if not chosen:
         reply = case["reply"] or ""
-        # PERSONAS rule 3 holds for a direct reply too: no tool ran, so no number can come from one
-        if ungrounded(reply, state["question"]):
+        # PERSONAS rule 3 holds for a direct reply too: no tool ran, so it carries no number, not even the user's
+        if numbers_in(reply):
             reply = case["reply"] = personas.NOTHING_FOUND[lead]
         update["answer"] = fixed_answer(lead, reply)
     return update
@@ -196,8 +196,11 @@ async def answer(state, model, settings, run_config=None, config_hash=None):
     lead = state["lead"]
     passed = [(note, passed_on(note)) for note in state.get("notes", [])]
     sourced = [note["agent"] for note, _ in passed if note["sources"]]
-    # a pantry change is told in fixed text, with no lead call: the lead said "added, now live" before any click
-    if any(personas.is_proposal(line) or line == personas.PANTRY_NO_CHANGE for _, line in passed):
+    # pantry changes and lists built by code reach the user as they are, with no lead call ("added, now live", 6 Dec)
+    if any(
+        personas.is_proposal(line) or line == personas.PANTRY_NO_CHANGE or personas.is_built_list(line)
+        for _, line in passed
+    ):
         return notes_answer(lead, passed, sourced)
     run_config = with_metadata(
         run_config, node="lead_answer", persona=lead, turn_id=state["turn_id"], config_hash=config_hash
@@ -226,15 +229,13 @@ async def answer(state, model, settings, run_config=None, config_hash=None):
     )
     # PERSONAS rule 3: a number the notes don't hold is the lead's own arithmetic (3.6 cups for 1.8, 6 Dec)
     invented = ungrounded(text, state["question"], *(line for _, line in passed))
-    # every quantity of a list built by code must reach the user, not "Buzz has a list"
-    dropped = any(numbers_in(line) - numbers_in(text) for _, line in passed if personas.is_shopping_list(line))
     # naming a teammate who didn't work this turn is a false credit ("Jules found that 2 cups is 473.2 ml")
     strangers = [
         name
         for name in settings["specialists"]
         if name not in ran and re.search(rf"\b{personas.DISPLAY[name]['name']}\b", f"{text} {flair}")
     ]
-    if missed or invented or dropped or strangers:
+    if missed or invented or strangers:
         return notes_answer(lead, passed, sourced)
     # credit only who brought something with a source (the lead credited Jules for Woody's conversion, 6 Dec)
     credits = [name for name in dict.fromkeys(parsed.credits) if name in sourced] or sourced

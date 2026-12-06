@@ -1,5 +1,6 @@
 import os
 import re
+from urllib.parse import urlparse
 
 import httpx
 from dotenv import load_dotenv
@@ -101,3 +102,13 @@ async def ask_json(model, messages, schema, run_config=None, retries=1, max_toke
             )
             attempt = list(messages) + [reply, HumanMessage(fix)]
     return None, reply, retries + 1
+
+
+def is_local(settings):
+    runtime = settings["runtime"]
+    # "ollama" alone isn't enough: ollama_url could point at another machine
+    return runtime["provider"] == "ollama" and urlparse(runtime["ollama_url"]).hostname in (
+        "127.0.0.1",
+        "localhost",
+        "::1",
+    )

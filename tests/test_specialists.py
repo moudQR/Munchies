@@ -6,10 +6,13 @@ import pytest
 from fakes import CrashedRunnerModel, DownModel, ScriptedModel
 from langchain_core.messages import AIMessage, HumanMessage
 from langchain_core.tools import StructuredTool
+from mcp.shared.exceptions import McpError
+from mcp.types import CONNECTION_CLOSED, ErrorData
 
 from psychef import personas, specialists
 from psychef import retrieve as retrieve_module
 from psychef.config import load_config
+from psychef.numbers import ungrounded
 
 SETTINGS = load_config()
 PROFILE = {"allergies": ["peanuts"], "intolerances": [], "diets": [], "dislikes": [], "guests": ["sesame"]}
@@ -640,14 +643,14 @@ def said(question, change):
 )
 def test_an_allergy_said_this_turn_filters_before_the_click(change, allergens):
     state = said("Any quick vegan dinner?", change)
-    assert specialists.turn_allergens(state, SETTINGS) == allergens
+    assert specialists.turn_exclusions(state, SETTINGS) == (allergens, [])
     assert state["profile"]["allergies"] == ["peanuts"]
 
 
 def test_a_proposal_left_pending_from_an_earlier_turn_does_not_filter():
     pending = {"action": "add", "kind": "allergy", "item": "sesame", "scope": "always"}
     state = {**said("Any quick vegan dinner?", None), "pending_profile_change": pending}
-    assert specialists.turn_allergens(state, SETTINGS) == ["peanuts"]
+    assert specialists.turn_exclusions(state, SETTINGS) == (["peanuts"], [])
 
 
 async def test_jules_searches_without_the_allergen_just_mentioned(monkeypatch):
@@ -747,3 +750,94 @@ async def test_a_write_cut_off_mid_call_is_not_retried(monkeypatch):
         ("connect", False),
     ]
     assert events[1]["result"] == specialists.UNSURE_WRITE
+
+
+def test_an_ingredient_outside_the_eu14_is_kept_as_an_exclusion():
+    state = said("Any pancakes?", {"action": "add", "kind": "allergy", "item": "Banana", "scope": "always"})
+    assert specialists.turn_exclusions(state, SETTINGS) == (["peanuts"], ["banana"])
+    excluded = specialists.excluded_recipes(["banana"], SETTINGS)
+    assert "r012" in excluded
+    assert "r011" not in excluded
+
+
+async def test_jules_never_sees_a_recipe_with_an_ingredient_allergy(monkeypatch):
+    seen = {}
+    banana = {**CHUNK, "id": "r012:overview", "recipe_id": "r012", "text": "Banana pancakes: overview"}
+    retrieval_returns(monkeypatch, [banana, CHUNK], seen)
+    state = state_for("Any pancakes?")
+    state["profile"] = {**PROFILE, "allergies": ["peanuts", "banana"], "guests": []}
+    update = await run(
+        "jules", state, ScriptedModel(responses=[reply_json("125 g plain flour.", ["r011:ingredients"])])
+    )
+    assert [item["id"] for item in update["evidence"]] == ["r011:ingredients"]
+    assert list(seen["allergens"]) == ["peanuts"]
+
+
+def test_can_make_is_split_into_ready_and_short_by_code():
+    result = [
+        {"recipe_id": "r011", "title": "Easy thin pancakes", "missing": []},
+        {"recipe_id": "r017", "title": "Egg drop soup", "missing": ["white pepper"]},
+        {"recipe_id": "r012", "title": "Banana pancakes", "missing": []},
+    ]
+    event = {"name": "can_make", "args": {}, "result": json.dumps(result), "ok": True}
+    assert specialists.can_make_text(event, {"r012"}).splitlines() == [
+        personas.CAN_MAKE_READY.format(recipes="Easy thin pancakes"),
+        personas.CAN_MAKE_SHORT.format(recipes="Egg drop soup (missing white pepper)"),
+    ]
+    assert specialists.can_make_text({**event, "result": "[]"}, set()) == personas.CAN_MAKE_NONE
+
+
+async def test_an_uncited_answer_is_cited_only_when_it_uses_the_tool_result(monkeypatch):
+    retrieval_returns(monkeypatch, [])
+    monkeypatch.setattr(specialists, "open_server", server_with([convert_tool()]))
+    args = {"quantity": 2, "from_unit": "cup", "to_unit": "ml"}
+    call = AIMessage("", tool_calls=[{"name": "convert", "args": args, "id": "c1"}])
+    used = ScriptedModel(responses=[call, "done", reply_json("2 cups is 473.2 ml.")])
+    update = await run("woody", state_for("Convert 2 cups of milk to ml"), used)
+    assert update["notes"][0]["sources"] == ["kitchen_lab/convert"]
+    unrelated = ScriptedModel(responses=[call, "done", reply_json("Milk is great in pancakes.")])
+    update = await run("woody", state_for("Convert 2 cups of milk to ml"), unrelated)
+    assert update["notes"][0]["sources"] == []
+
+
+def test_a_failed_call_cannot_vouch_for_a_number():
+    failed = {"server": "kitchen_lab", "name": "convert", "args": {"quantity": 375}, "result": "error", "ok": False}
+    sources = specialists.number_sources(state_for("How much flour?"), {}, [CHUNK], [failed], [])
+    assert ungrounded("Use 375 g plain flour.", *sources) == ["375"]
+
+
+async def test_a_named_dish_without_a_title_match_sets_no_recipe(monkeypatch):
+    retrieval_returns(monkeypatch, [CHUNK])
+    model = ScriptedModel(responses=[reply_json("Pancakes need 125 g plain flour.", ["r011:ingredients"])])
+    update = await run("jules", state_for("Beef Wellington please", {"recipe_hint": "beef wellington"}), model)
+    assert "active_recipe_id" not in update
+
+
+async def test_a_dropped_mcp_session_mid_batch_is_not_retried(monkeypatch):
+    async def add_item(item: str, qty: float, unit: str) -> str:
+        if item == "eggs":
+            raise McpError(ErrorData(code=CONNECTION_CLOSED, message="Connection closed"))
+        return "added"
+
+    tool = StructuredTool.from_function(coroutine=add_item, name="add_item", description="add")
+    monkeypatch.setattr(specialists, "open_server", filtering_server([tool]))
+    calls = [
+        {"tool": "add_item", "args": {"item": "milk", "qty": 1, "unit": "l"}},
+        {"tool": "add_item", "args": {"item": "eggs", "qty": 6, "unit": "piece"}},
+    ]
+    spec = {**SETTINGS["specialists"]["buzz"], "confirm": []}
+    events = await specialists.run_confirmed(None, spec, calls)
+    assert [(event["name"], event["ok"]) for event in events] == [
+        ("add_item", True),
+        ("add_item", False),
+        ("connect", False),
+    ]
+
+
+async def test_can_make_keeps_only_recipes_for_the_asked_diet(monkeypatch):
+    monkeypatch.setattr(specialists, "open_server", filtering_server(pantry_tools([])))
+    call = {"name": "can_make", "args": {}, "id": "c1"}
+    model = ScriptedModel(responses=[AIMessage("", tool_calls=[call]), "done"])
+    state = state_for("Anything vegan I can make?", {"pantry_action": "can_make", "diet": ["vegan"]})
+    update = await run("buzz", state, model)
+    assert update["notes"][0]["answer"] == personas.CAN_MAKE_NONE

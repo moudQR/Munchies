@@ -493,3 +493,12 @@ async def test_a_batch_cut_off_halfway_keeps_only_the_calls_that_never_ran(monke
     monkeypatch.setattr(specialists, "run_confirmed", run_confirmed)
     await apply_pantry_change("thread-23", batch["id"], graph, client=object())
     assert (await graph.aget_state(config)).values["pending_pantry_change"]["calls"] == [eggs]
+
+
+async def test_a_voice_turn_never_reaches_an_ollama_on_another_machine():
+    remote = {**SETTINGS, "runtime": {**SETTINGS["runtime"], "ollama_url": "http://10.0.0.5:11434"}}
+    model = ScriptedModel(responses=[route_json([], reply="Hi!")])
+    graph = build_graph(remote, {"shawn": model, "gus": model, "specialist": model}, InMemorySaver())
+    state = await run_graph(graph, "I'm allergic to sesame", "thread-remote", input_mode="voice")
+    assert state["messages"][-1].content == personas.HOSTED_VOICE
+    assert model.calls == 0

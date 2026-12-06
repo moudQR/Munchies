@@ -21,3 +21,16 @@ def test_numbers_copied_from_any_source_pass():
 def test_digits_inside_an_id_are_not_quantities():
     assert numbers_in("Egg drop soup (r017:overview), run by qwen3.5") == set()
     assert ungrounded("Egg drop soup (r017) needs 17 eggs.", "Egg drop soup (r017)") == ["17"]
+
+
+def test_signs_fractions_and_leading_decimals_keep_their_value():
+    assert numbers_in("Freeze at -18 C for 1/2 day, then .75 cup and 1½ cups; 20-25 cm") == {
+        "-18",
+        "0.5",
+        "0.75",
+        "1.5",
+        "20",
+        "25",
+    }
+    assert ungrounded("+18 C", "-18 C") == ["18"]
+    assert ungrounded("2 cups", "1/2 cup") == ["2"]

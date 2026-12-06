@@ -22,7 +22,7 @@ class Evidence(TypedDict):
 
 class ToolEvent(TypedDict):
     server: str
-    kind: Literal["tool", "resource"]
+    kind: Literal["tool", "resource", "proposal"]
     name: str
     args: dict
     result: str

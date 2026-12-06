@@ -9,6 +9,7 @@ from langgraph.checkpoint.memory import InMemorySaver
 
 from psychef.config import ROOT, config_hash, load_config
 from psychef.graph import build_graph, run_graph
+from psychef.llm import is_local
 
 # the demo questions plus the cases the 6 Dec live check got wrong; a smoke check, not a frozen eval suite
 QUESTIONS = [
@@ -68,11 +69,17 @@ async def main():
     parser = argparse.ArgumentParser(description="Run the demo questions through the real graph.")
     parser.add_argument("--label", default="demo_check")
     args = parser.parse_args()
-    if settings["runtime"]["provider"] != "ollama":
-        raise SystemExit("The demo check runs the local models: set runtime.provider to ollama in config.local.yaml")
+    if not is_local(settings):
+        raise SystemExit("The demo check runs the local models: use ollama on 127.0.0.1 in config.local.yaml")
     graph = build_graph(settings, checkpointer=InMemorySaver())
     rows = [await ask(graph, text) for text in QUESTIONS]
-    meta = {"label": args.label, "config_hash": config_hash(settings), "model": settings["models"]["lead_shawn"]}
+    lead = settings["leads"]["default"]
+    meta = {
+        "label": args.label,
+        "config_hash": config_hash(settings),
+        "lead": lead,
+        "model": settings["models"][f"lead_{lead}"],
+    }
     run = ROOT / settings["paths"]["eval_runs"] / f"{time.strftime('%Y%m%d_%H%M')}_{args.label}"
     # a second run in the same minute gets _2, _3, ... instead of overwriting the first
     base, number = run, 1

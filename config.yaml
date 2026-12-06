@@ -56,7 +56,8 @@ specialists:  # AGENT_SPEC §4-5: own collection only; recipes -> recipes_<chunk
     server: pantry
     tools: [can_make, shopping_list]  # when the router leaves pantry_action empty
     resources: ["pantry://items", "pantry://expiring"]
-    by_action: {list: [], expiring: [], can_make: [can_make], shopping_list: [shopping_list], add: [add_item], use: [use_item]}
+    # add and use get both writes, so "bought milk, used two eggs" is one proposal; every write is shown before Confirm
+    by_action: {list: [], expiring: [], can_make: [can_make], shopping_list: [shopping_list], add: [add_item, use_item], use: [add_item, use_item]}
     confirm: [add_item, use_item]  # proposals until the user clicks Confirm; never run by the model
     case_args: [pantry_action, recipe_hint, servings, diet]
   madeleine: {collection: kb_nutrition, server: kitchen_lab, tools: [nutrition_lookup, recipe_nutrition], resources: []}

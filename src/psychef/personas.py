@@ -101,6 +101,9 @@ SHOPPING_CHECK = "Check by hand: {items}."
 SHOPPING_REFUSED = "Left out because of your allergies: {recipes}."
 
 PANTRY_PROPOSED = "Click Confirm and I'll {change}. Nothing in the pantry changes until you do."
+CAN_MAKE_READY = "Ready to make with what's in the pantry: {recipes}."
+CAN_MAKE_SHORT = "A few things short: {recipes}."
+CAN_MAKE_NONE = "Nothing in our recipe files can be made from the pantry right now."
 PANTRY_NO_CHANGE = (
     "I couldn't turn that into a pantry change. Tell me the item, how much and the unit, "
     "and I'll set it up for you to confirm."
@@ -126,8 +129,9 @@ FILLED_FAILURES = [
 ]
 
 
-def is_shopping_list(text):
+def is_built_list(text):
     openings = (SHOPPING_FOR.split("{")[0], SHOPPING_OWN, SHOPPING_REFUSED.split("{")[0])
+    openings += (CAN_MAKE_READY.split("{")[0], CAN_MAKE_SHORT.split("{")[0], CAN_MAKE_NONE)
     return text.startswith(openings)
 
 

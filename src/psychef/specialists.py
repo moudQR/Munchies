@@ -11,6 +11,8 @@ from langchain_core.messages import HumanMessage, SystemMessage, ToolMessage
 from langchain_mcp_adapters.client import MultiServerMCPClient
 from langchain_mcp_adapters.resources import load_mcp_resources
 from langchain_mcp_adapters.tools import load_mcp_tools
+from mcp.shared.exceptions import McpError
+from mcp.types import CONNECTION_CLOSED
 from pydantic import BaseModel
 
 from psychef import pantry, personas, retrieve, validate
@@ -18,7 +20,7 @@ from psychef.config import ROOT
 from psychef.ingest import DIET_KEYS
 from psychef.leads import user_block, with_metadata
 from psychef.llm import RuntimeDown, ask_json, call_model
-from psychef.numbers import ungrounded
+from psychef.numbers import numbers_in, ungrounded
 from psychef.recipe import EU14
 from psychef.state import Specialist, blocked_allergens
 
@@ -71,6 +73,29 @@ def recipe_key(text):
 @functools.lru_cache
 def allergen_terms(path):
     return validate.load_allergen_terms(ROOT / path)
+
+
+@functools.lru_cache
+def recipe_words(folder):
+    recipes, _ = validate.load_recipes(ROOT / folder)
+    return {recipe.id: " ".join([recipe.title, *(i.item for i in recipe.ingredients)]).lower() for recipe in recipes}
+
+
+@functools.lru_cache
+def recipe_diets(folder):
+    recipes, _ = validate.load_recipes(ROOT / folder)
+    return {recipe.id: {key for key in DIET_KEYS if getattr(recipe.diet, key)} for recipe in recipes}
+
+
+def turn_diets(state, args):
+    saved = [diet for diet in state["profile"]["diets"] if diet in DIET_KEYS]
+    return sorted(set(args.get("diet") or ()) | set(saved))
+
+
+def transport_lost(error):
+    if isinstance(error, McpError):
+        return error.error.code in (CONNECTION_CLOSED, httpx.codes.REQUEST_TIMEOUT)
+    return isinstance(error, CONNECTION_ERRORS)
 
 
 @functools.lru_cache
@@ -151,16 +176,28 @@ def cited_recipe_ids(evidence, sources):
     return list(dict.fromkeys(ids))
 
 
-def turn_allergens(state, settings):
-    allergens = set(blocked_allergens(state["profile"]))
+def turn_exclusions(state, settings):
+    items = set(blocked_allergens(state["profile"]))
     # this turn's routing only: a proposal left pending or cancelled in the UI must not keep filtering
     change = (state.get("case") or {}).get("profile_change") or {}
     # an allergy said in chat filters at once; only the click saves it ("allergic to sesame" put r006 first, 6 Dec)
     if change.get("action") == "add" and change.get("kind") in ("allergy", "intolerance") and change.get("item"):
-        item = change["item"].strip().lower()
-        terms = allergen_terms(settings["paths"]["allergens"])
-        allergens |= {item} if item in EU14 else pantry.item_allergens(item, terms)
-    return sorted(allergens)
+        items.add(change["item"])
+    terms = allergen_terms(settings["paths"]["allergens"])
+    keys, ingredients = set(), set()
+    for item in (item.strip().lower() for item in items):
+        mapped = {item} if item in EU14 else pantry.item_allergens(item, terms)
+        keys |= mapped
+        # an ingredient outside the EU 14 (kiwi, banana) has no metadata filter, so recipes are checked by name
+        if not mapped:
+            ingredients.add(item)
+    return sorted(keys), sorted(ingredients)
+
+
+def excluded_recipes(ingredients, settings):
+    words = recipe_words(settings["paths"]["recipes"])
+    patterns = [re.compile(rf"\b{re.escape(word)}(e?s)?\b") for word in ingredients]
+    return {recipe for recipe, text in words.items() if any(pattern.search(text) for pattern in patterns)}
 
 
 def known_recipe_ids(state):
@@ -236,7 +273,8 @@ async def use_tools(model, messages, tools, allergens, server, rounds, run_confi
 async def run_confirmed(client, spec, calls):
     events, current = [], None
     try:
-        async with open_server(client, {**spec, "tools": spec["confirm"], "resources": []}) as (tools, _):
+        writes = sorted(set(spec.get("confirm") or ()) | PANTRY_WRITES)
+        async with open_server(client, {**spec, "tools": writes, "resources": []}) as (tools, _):
             by_name = {tool.name: tool for tool in tools}
             for number, call in enumerate(calls):
                 current = call
@@ -253,7 +291,7 @@ async def run_confirmed(client, spec, calls):
                 )
                 current = None
     except Exception as error:
-        if not all(isinstance(leaf, CONNECTION_ERRORS) for leaf in leaf_errors(error)):
+        if not all(transport_lost(leaf) for leaf in leaf_errors(error)):
             raise
         # a write cut off mid-call may have run, so it is never retried by itself
         if current:
@@ -308,13 +346,12 @@ async def find_evidence(spec, state, args, allergens, settings):
     if not spec["collection"]:
         return []
     query = " ".join(part for part in (args.get("recipe_hint"), state["question"]) if part)
-    saved_diets = [diet for diet in state["profile"]["diets"] if diet in DIET_KEYS]
     return await asyncio.to_thread(
         retrieve.retrieve,
         collection_name(spec, settings),
         query,
         settings["retrieval"]["top_k"],
-        diet=sorted(set(args.get("diet") or ()) | set(saved_diets)),
+        diet=turn_diets(state, args),
         allergens=allergens,
         area=args.get("area"),
         settings=settings,
@@ -373,6 +410,31 @@ def shopping_lines(data, servings, requested):
     return "\n".join(lines)
 
 
+def can_make_text(event, excluded):
+    try:
+        result = json.loads(event["result"])
+        result = result["result"] if isinstance(result, dict) else result
+        recipes = [recipe for recipe in result if recipe["recipe_id"] not in excluded]
+        ready = [recipe["title"] for recipe in recipes if not recipe["missing"]]
+        short = [
+            f"{recipe['title']} (missing {', '.join(recipe['missing'])})" for recipe in recipes if recipe["missing"]
+        ]
+    except (ValueError, TypeError, KeyError):
+        return None
+    lines = [personas.CAN_MAKE_READY.format(recipes="; ".join(ready))] if ready else []
+    if short:
+        lines.append(personas.CAN_MAKE_SHORT.format(recipes="; ".join(short)))
+    return "\n".join(lines) or personas.CAN_MAKE_NONE
+
+
+def built_text(event, excluded):
+    if event["name"] == "shopping_list":
+        return shopping_text(event)
+    if event["name"] == "can_make":
+        return can_make_text(event, excluded)
+    return None
+
+
 def proposal(events):
     calls = [{"tool": event["name"], "args": event["args"]} for event in events if event["kind"] == "proposal"]
     # the id lets Confirm check it runs the proposal the user saw, not a newer one
@@ -382,7 +444,8 @@ def proposal(events):
 def number_sources(state, args, evidence, tool_events, earlier):
     texts = [state["question"], case_line(args, state)]
     texts += [item["text"] for item in evidence]
-    texts += [json.dumps(event["args"]) + " " + str(event["result"]) for event in tool_events]
+    # a failed call proves nothing, so its arguments can't vouch for a number
+    texts += [json.dumps(event["args"]) + " " + str(event["result"]) for event in tool_events if event["ok"]]
     return texts + [item["answer"] for item in earlier]
 
 
@@ -393,14 +456,18 @@ def keep_strong(evidence, min_score):
 
 
 async def run_specialist(name, spec, state, model, settings, client, run_config=None):
-    allergens = turn_allergens(state, settings)
+    allergens, ingredients = turn_exclusions(state, settings)
+    excluded = excluded_recipes(ingredients, settings) if ingredients else set()
     args = (state.get("case") or {}).get("args") or {}
     earlier = state.get("notes", [])
     missing = None
     try:
-        evidence = keep_strong(
-            await find_evidence(spec, state, args, allergens, settings), settings["retrieval"]["min_score"]
-        )
+        found = await find_evidence(spec, state, args, allergens, settings)
+        evidence = [
+            item
+            for item in keep_strong(found, settings["retrieval"]["min_score"])
+            if item.get("recipe_id") not in excluded
+        ]
     except retrieve.CollectionMissing as error:
         evidence, missing = [], str(error)
 
@@ -413,14 +480,14 @@ async def run_specialist(name, spec, state, model, settings, client, run_config=
                     blocks = [evidence_block(evidence), team_notes_block(earlier)]
                     messages = specialist_messages(name, TOOL_TASK, state, args, settings, blocks)
                     rounds = settings["routing"]["max_tool_rounds"]
-                    recipes = known_recipe_ids(state)
+                    recipes = known_recipe_ids(state) - excluded
                     confirm = set(spec.get("confirm") or ()) | PANTRY_WRITES
                     tool_events = await use_tools(
                         model, messages, tools, allergens, spec["server"], rounds, run_config, recipes, confirm
                     )
         except Exception as error:
             leaves = leaf_errors(error)
-            if not all(isinstance(leaf, (RuntimeDown, *CONNECTION_ERRORS)) for leaf in leaves):
+            if not all(isinstance(leaf, RuntimeDown) or transport_lost(leaf) for leaf in leaves):
                 raise
             if any(isinstance(leaf, RuntimeDown) for leaf in leaves):
                 return {"notes": [note(name, personas.RUNTIME_DOWN)]}
@@ -445,11 +512,14 @@ async def run_specialist(name, spec, state, model, settings, client, run_config=
         line = personas.SERVER_DOWN.format(server=spec["server"]) if down else personas.PANTRY_NO_CHANGE
         return {**update, "notes": [note(name, line)]}
     worked = [event for event in tool_events if event["ok"]]
-    lists = [event for event in worked if event["name"] == "shopping_list"]
-    texts = [shopping_text(event) for event in lists]
-    # a list is copied by code: the 4b model kept 1 of 6 items of the egg drop soup list (6 Dec)
-    if lists and len(lists) == len(worked) and all(texts):
-        return {**update, "notes": [note(name, "\n".join(texts), sources=[f"{spec['server']}/shopping_list"])]}
+    diets = set(turn_diets(state, args))
+    # the pantry tool doesn't know diets, so "a quick vegan dinner" listed the pancakes as ready (6 Dec)
+    off_diet = {recipe for recipe, tags in recipe_diets(settings["paths"]["recipes"]).items() if not diets <= tags}
+    built = [built_text(event, excluded | off_diet) for event in worked]
+    # lists are copied by code: the 4b model kept 1 of 6 soup items and called recipes short of items ready (6 Dec)
+    if worked and all(built):
+        sources = list(dict.fromkeys(f"{spec['server']}/{event['name']}" for event in worked))
+        return {**update, "notes": [note(name, "\n".join(built), sources=sources)]}
     if not evidence and (down or not worked):
         if down:
             line = personas.SERVER_DOWN.format(server=spec["server"])
@@ -482,12 +552,14 @@ async def run_specialist(name, spec, state, model, settings, client, run_config=
     known = {item["id"] for item in evidence} | {item["recipe_id"] for item in evidence if item["recipe_id"]}
     known |= {f"{event['server']}/{event['name']}" for event in worked}
     sources = list(dict.fromkeys(source.strip("[]") for source in parsed.sources if source.strip("[]") in known))
-    # the 4b model often forgets to cite the tool it just used (Buzz's can_make, 6 Dec); the result is its evidence
-    if not sources and worked and parsed.answer.strip() != personas.NOTHING_FOUND[name]:
+    tool_numbers = set().union(*(numbers_in(str(event["result"])) for event in worked))
+    # the 4b model forgets to cite the tool it used; a number from the result in the answer shows it used it
+    if not sources and numbers_in(parsed.answer) & tool_numbers:
         sources = list(dict.fromkeys(f"{event['server']}/{event['name']}" for event in worked))
     handoff = [other for other in dict.fromkeys(parsed.handoff) if other != name]
     update["notes"] = [note(name, parsed.answer, parsed.flair, sources, handoff)]
-    if name == "jules" and not named:
+    # a dish the user named but no title matched stays unresolved, so an unrelated citation can't stand in for it
+    if name == "jules" and not named and not args.get("recipe_hint"):
         cited = cited_recipe_ids(evidence, sources)
         if cited:
             update["active_recipe_id"] = cited[0]

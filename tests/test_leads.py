@@ -253,6 +253,12 @@ async def test_naming_a_teammate_who_did_not_work_falls_back_to_the_notes():
     assert update["answer"]["answer"] == f"Woody: {line}"
 
 
+async def test_a_direct_reply_cannot_endorse_the_users_own_number():
+    model = ScriptedModel(responses=[route_json([], reply="Yes, 12 minutes is enough.")])
+    update = await leads.route(turn("Is 12 minutes enough for this dish?"), model, SETTINGS)
+    assert update["answer"]["answer"] == personas.NOTHING_FOUND["shawn"]
+
+
 async def test_a_direct_reply_with_a_number_is_not_passed_on():
     model = ScriptedModel(responses=[route_json([], reply="Cook chicken to 74 C and you're fine.")])
     update = await leads.route(turn("is my chicken done?"), model, SETTINGS)
@@ -285,3 +291,12 @@ async def test_a_rejected_direct_reply_leaves_no_trace_in_the_case():
     model = ScriptedModel(responses=[route_json([], reply="Cook chicken to 74 C.")])
     update = await leads.route(turn("is my chicken done?"), model, SETTINGS)
     assert "74" not in str(update["case"])
+
+
+async def test_a_list_built_by_code_skips_the_lead():
+    line = personas.CAN_MAKE_READY.format(recipes="Easy thin pancakes")
+    state = {**turn("What can I make?"), "notes": [sourced_note("buzz", line, ["pantry/can_make"])]}
+    model = ScriptedModel(responses=[])
+    update = await leads.answer({**state, "evidence": []}, model, SETTINGS)
+    assert update["answer"]["answer"] == f"Buzz: {line}"
+    assert model.calls == 0

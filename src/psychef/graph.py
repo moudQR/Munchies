@@ -10,7 +10,7 @@ from langgraph.types import Overwrite, Send
 
 from psychef import leads, personas, specialists, stubs
 from psychef.config import ROOT, config_hash, load_config
-from psychef.llm import make_models
+from psychef.llm import is_local, make_models
 from psychef.state import SPECIALISTS, Profile, State
 
 _shared = {}
@@ -69,7 +69,7 @@ def build_graph(settings=None, models=None, checkpointer=None, user_id="local", 
         input_mode = state.get("input_mode", "text")
         update = {}
         # a voice transcript never goes to a hosted model, not this turn and not as history later (CLAUDE.md)
-        if input_mode == "voice" and settings["runtime"]["provider"] != "ollama":
+        if input_mode == "voice" and not is_local(settings):
             update["gate"] = {"blocked": True, "by": "runtime", "line": personas.HOSTED_VOICE}
             update["messages"] = [HumanMessage(personas.VOICE_NOT_SENT, id=state["messages"][-1].id)]
             question = personas.VOICE_NOT_SENT

@@ -12,6 +12,7 @@ from langgraph.checkpoint.memory import InMemorySaver
 from psychef import voice
 from psychef.config import ROOT, config_hash, load_config
 from psychef.graph import build_graph, run_graph
+from psychef.llm import is_local
 from psychef.telemetry import vram_used_mb
 
 OFFLINE_VARS = ("HF_HUB_OFFLINE", "TRANSFORMERS_OFFLINE")
@@ -57,8 +58,8 @@ async def main():
     parser.add_argument("audio", type=Path, help="folder with <name>.wav clips and refs.json {name: what was said}")
     parser.add_argument("--label", default="voice_check")
     args = parser.parse_args()
-    if settings["runtime"]["provider"] != "ollama":
-        raise SystemExit("The voice check runs the local models: set runtime.provider to ollama in config.local.yaml")
+    if not is_local(settings):
+        raise SystemExit("The voice check runs the local models: use ollama on 127.0.0.1 in config.local.yaml")
     audio = args.audio.resolve()
     # raw audio is never stored in the repo, test clips included
     if audio.is_relative_to(ROOT):
@@ -76,7 +77,8 @@ async def main():
     meta = {
         "label": args.label,
         "config_hash": config_hash(settings),
-        "model": settings["models"]["lead_shawn"],
+        "lead": settings["leads"]["default"],
+        "model": settings["models"][f"lead_{settings['leads']['default']}"],
         "stt": {key: settings["voice"][key] for key in ("stt_model", "stt_device", "stt_compute_type")},
         "offline": {name: os.environ.get(name) for name in OFFLINE_VARS},
         # a proxy URL can hold a password, so only whether one is set
