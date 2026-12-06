@@ -6,7 +6,7 @@ from pydantic import BaseModel, Field
 
 from psychef import personas
 from psychef.llm import RuntimeDown, ask_json
-from psychef.numbers import numbers_in, ungrounded
+from psychef.numbers import numbers_in, spelled_quantities, ungrounded
 from psychef.state import Specialist
 
 ROUTING_TASK = """ROUTING: decide who works this case.
@@ -36,6 +36,16 @@ SWITCH = {
     "gus": re.compile(r"^\W*(gus|burton)\W+(take over|you'?re up|your turn)\b\W*", re.IGNORECASE),
     "shawn": re.compile(r"^\W*shawn\W+(take over|you'?re up|your turn)\b\W*", re.IGNORECASE),
 }
+
+
+def turn_profile(state):
+    # an allergy said this turn already filters (specialists.turn_exclusions), so prompts show it too; nothing is saved
+    profile = state["profile"]
+    change = (state.get("case") or {}).get("profile_change") or {}
+    kind = {"allergy": "allergies", "intolerance": "intolerances"}.get(change.get("kind"))
+    if change.get("action") != "add" or not kind or not change.get("item"):
+        return profile
+    return {**profile, kind: [*profile[kind], change["item"]]}
 
 
 class RouteArgs(BaseModel):
@@ -134,7 +144,7 @@ def routing_messages(state, settings):
 def answer_messages(state, settings, allowed):
     task = ANSWER_TASK.format(nothing_found=personas.NOTHING_FOUND[state["lead"]])
     system = personas.system_prompt(
-        state["lead"], task, allowed, state["profile"], use_card=settings["personas"]["cards"]
+        state["lead"], task, allowed, turn_profile(state), use_card=settings["personas"]["cards"]
     )
     past = history(state["messages"], settings["leads"]["history_turns"])
     content = notes_block(state.get("notes", [])) + "\n\n" + user_block(state["question"])
@@ -181,7 +191,7 @@ async def route(state, model, settings, run_config=None, config_hash=None):
     if not chosen:
         reply = case["reply"] or ""
         # PERSONAS rule 3 holds for a direct reply too: no tool ran, so it carries no number, not even the user's
-        if numbers_in(reply):
+        if numbers_in(reply) or spelled_quantities(reply):
             reply = case["reply"] = personas.NOTHING_FOUND[lead]
         update["answer"] = fixed_answer(lead, reply)
     return update

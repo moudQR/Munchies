@@ -798,6 +798,8 @@ async def test_an_uncited_answer_is_cited_only_when_it_uses_the_tool_result(monk
     unrelated = ScriptedModel(responses=[call, "done", reply_json("Milk is great in pancakes.")])
     update = await run("woody", state_for("Convert 2 cups of milk to ml"), unrelated)
     assert update["notes"][0]["sources"] == []
+    assert update["notes"][0]["answer"] == personas.NOTHING_FOUND["woody"]
+    assert update["notes"][0]["flair"] == ""
 
 
 def test_a_failed_call_cannot_vouch_for_a_number():
@@ -840,4 +842,103 @@ async def test_can_make_keeps_only_recipes_for_the_asked_diet(monkeypatch):
     model = ScriptedModel(responses=[AIMessage("", tool_calls=[call]), "done"])
     state = state_for("Anything vegan I can make?", {"pantry_action": "can_make", "diet": ["vegan"]})
     update = await run("buzz", state, model)
-    assert update["notes"][0]["answer"] == personas.CAN_MAKE_NONE
+    assert update["notes"][0]["answer"] == personas.CAN_MAKE_FILTERED
+
+
+def test_plurals_match_both_ways():
+    assert "r012" in specialists.excluded_recipes(["bananas"], SETTINGS)
+    assert {"r009", "r011", "r012", "r020"} <= specialists.excluded_recipes(["raspberry"], SETTINGS)
+    assert specialists.stems("cookies chillies tomatoes") == specialists.stems("cookie chilli tomato")
+
+
+def test_a_known_allergen_does_not_hide_a_second_one_in_the_same_item():
+    change = {"action": "add", "kind": "allergy", "item": "sesame and banana", "scope": "always"}
+    assert specialists.turn_exclusions(said("Any pancakes?", change), SETTINGS) == (["peanuts", "sesame"], ["banana"])
+
+
+def test_a_list_that_swaps_in_an_excluded_ingredient_is_not_handed_out():
+    patterns = specialists.ingredient_patterns(["cherry tomato"])
+    item = {"item": "tomatoes", "qty": 4, "unit": "piece", "note": "pantry has 400 g cherry tomatoes: check by hand"}
+    shopping = {
+        "name": "shopping_list",
+        "args": {"recipe_ids": ["r013"]},
+        "result": json.dumps({"items": [item], "refused": []}),
+    }
+    assert specialists.shopping_text(shopping, patterns) == personas.SHOPPING_EXCLUDED
+    ready = [{"recipe_id": "r013", "title": "Ratatouille", "missing": [], "have": ["cherry tomatoes"]}]
+    can_make = {"name": "can_make", "result": json.dumps(ready)}
+    assert specialists.can_make_text(can_make, set(), patterns) == personas.CAN_MAKE_FILTERED
+
+
+def test_an_expired_mcp_session_counts_as_a_lost_connection():
+    assert specialists.transport_lost(McpError(ErrorData(code=32600, message="Session terminated")))
+    assert not specialists.transport_lost(McpError(ErrorData(code=32600, message="Invalid request")))
+
+
+async def test_a_session_that_expires_mid_batch_keeps_the_writes_that_ran(monkeypatch):
+    async def add_item(item: str, qty: float, unit: str) -> str:
+        if item == "eggs":
+            raise McpError(ErrorData(code=32600, message="Session terminated"))
+        return "added"
+
+    tool = StructuredTool.from_function(coroutine=add_item, name="add_item", description="add")
+    monkeypatch.setattr(specialists, "open_server", filtering_server([tool]))
+    calls = [
+        {"tool": "add_item", "args": {"item": "milk", "qty": 1, "unit": "l"}},
+        {"tool": "add_item", "args": {"item": "eggs", "qty": 6, "unit": "piece"}},
+    ]
+    events = await specialists.run_confirmed(None, SETTINGS["specialists"]["buzz"], calls)
+    assert [(event["name"], event["ok"]) for event in events] == [
+        ("add_item", True),
+        ("add_item", False),
+        ("connect", False),
+    ]
+
+
+async def test_a_vegan_list_for_a_recipe_with_milk_is_refused_without_a_call(monkeypatch):
+    ran = []
+    monkeypatch.setattr(specialists, "open_server", filtering_server(pantry_tools(ran)))
+    args = {"pantry_action": "shopping_list", "diet": ["vegan"]}
+    state = state_for("Make that a vegan shopping list", args, active_recipe_id="r011")
+    update = await run("buzz", state, ScriptedModel(responses=[]))
+    assert update["notes"][0]["answer"] == personas.SHOPPING_NOT_ALLOWED
+    assert ran == []
+
+
+async def test_a_number_the_tool_was_given_does_not_earn_a_citation(monkeypatch):
+    retrieval_returns(monkeypatch, [])
+    result = '{"quantity": 2, "from_unit": "cup", "to_unit": "ml", "result": 473.2}'
+    echo = StructuredTool.from_function(
+        func=lambda quantity, from_unit, to_unit: result, name="convert", description="Convert."
+    )
+    monkeypatch.setattr(specialists, "open_server", server_with([echo]))
+    args = {"quantity": 2, "from_unit": "cup", "to_unit": "ml"}
+    call = AIMessage("", tool_calls=[{"name": "convert", "args": args, "id": "c1"}])
+    model = ScriptedModel(responses=[call, "done", reply_json("This makes 2 servings.")])
+    update = await run("woody", state_for("Convert 2 cups of milk to ml"), model)
+    assert update["notes"][0]["sources"] == []
+    assert update["notes"][0]["answer"] == personas.NOTHING_FOUND["woody"]
+
+
+def test_quick_means_the_corpus_quick_limit_but_not_quick_question():
+    slow = specialists.slow_recipes(state_for("Any quick vegan dinner?"), SETTINGS)
+    assert "r005" in slow
+    assert not {"r006", "r007"} & slow
+    assert specialists.slow_recipes(state_for("Quick question: is the chilli vegan?"), SETTINGS) == set()
+
+
+async def test_a_quick_search_fetches_more_and_keeps_only_quick_recipes(monkeypatch):
+    asked = []
+
+    def retrieve(collection, query, k, diet=(), allergens=(), area=None, settings=None):
+        asked.append(k)
+        return [chunk("r005:ingredients", "r005"), chunk("r006:ingredients", "r006")]
+
+    monkeypatch.setattr(retrieve_module, "retrieve", retrieve)
+    model = ScriptedModel(responses=[reply_json("Try the tofu.", ["r006:ingredients"])])
+    update = await run("jules", state_for("Any quick vegan dinner?", {"diet": ["vegan"]}), model)
+    assert asked == [SETTINGS["retrieval"]["quick_top_k"]]
+    assert [item["recipe_id"] for item in update["evidence"]] == ["r006"]
+    prompt = " ".join(str(message.content) for message in model.prompts[-1])
+    assert "Code already removed every recipe that contains peanuts or sesame" in prompt
+    assert "isn't vegan, or that takes more than 20 minutes in total" in prompt

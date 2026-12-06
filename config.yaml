@@ -94,6 +94,7 @@ retrieval:
   c4_chunk_sizes: [512, 256, 128]  # parent -> child -> leaf; only leaves are embedded
   collection_prefix: recipes_
   top_k: 5  # E2: 3 | 5 | 8
+  quick_top_k: 20  # a "quick" recipe search fetches this many, drops the slow ones, keeps top_k
   min_score: null  # set from the E1 baseline
   reranker: false  # E6
   reranker_model: BAAI/bge-reranker-base

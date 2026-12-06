@@ -7,7 +7,23 @@ THOUSANDS = re.compile(r"(?<=\d),(?=\d{3}\b)")
 NUMBER = re.compile(
     r"(?<![\w.])(?P<sign>[-−])?(?:(?P<whole>\d+)\s+(?=\d+\s*/\s*\d))?(?P<num>\d*\.?\d+)(?:\s*/\s*(?P<den>\d+))?"
 )
-FRACTIONS = {"½": " 1/2", "¼": " 1/4", "¾": " 3/4"}
+FRACTIONS = {"½": "1/2", "¼": "1/4", "¾": "3/4", "⅓": "1/3", "⅔": "2/3", "⅛": "1/8", "⅜": "3/8", "⅝": "5/8", "⅞": "7/8"}
+# "1½" is 1 1/2, "-½" keeps its sign, and a lone "½" gets a space so a word in front can't swallow it
+VULGAR = re.compile(r"([-−]|\d)?([" + "".join(FRACTIONS) + "])")
+WORDS = "one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|fifty|sixty|ninety"
+UNITS = (
+    r"minutes?|mins?|hours?|seconds?|degrees?|grams?|kilos?|kilograms?|cups?|tablespoons?|teaspoons?"
+    r"|millilit(?:re|er)s?|lit(?:re|er)s?|ounces?|pounds?|servings?|portions?"
+)
+# a spoken answer writes numbers out ("twelve minutes", "half an hour"); only a word with a unit after it counts
+SPELLED = re.compile(rf"\b(?:(?:{WORDS}|half|quarter|hundred)[- ]?)+\s*(?:an?\s+)?(?:{UNITS})\b", re.IGNORECASE)
+
+
+def fraction(match):
+    written = FRACTIONS[match[2]]
+    if not match[1]:
+        return " " + written
+    return f"{match[1]} {written}" if match[1].isdigit() else match[1] + written
 
 
 def value(match):
@@ -18,9 +34,12 @@ def value(match):
 
 def numbers_in(text):
     text = THOUSANDS.sub("", LIST_MARKER.sub(" ", text or ""))
-    for symbol, written in FRACTIONS.items():
-        text = text.replace(symbol, written)
+    text = VULGAR.sub(fraction, text.replace("⁄", "/"))
     return {format(value(match), "g") for match in NUMBER.finditer(text)}
+
+
+def spelled_quantities(text):
+    return [match.group(0).strip() for match in SPELLED.finditer(text or "")]
 
 
 def ungrounded(text, *sources):

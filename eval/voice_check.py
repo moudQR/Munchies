@@ -36,6 +36,9 @@ async def ask(graph, settings, wav, reference):
         "stt_ms": heard["ms"],
         "graph_seconds": round(time.perf_counter() - start, 1),
         "input_mode": state.get("input_mode"),
+        # "Gus, take over" in a clip switches the lead, so each row says who answered
+        "lead": state.get("lead"),
+        "model": settings["models"].get(f"lead_{state.get('lead')}"),
         "route": (state.get("case") or {}).get("specialists"),
         "answer": (state.get("answer") or {}).get("answer"),
         "pending_profile_change": state.get("pending_profile_change"),
@@ -77,8 +80,8 @@ async def main():
     meta = {
         "label": args.label,
         "config_hash": config_hash(settings),
-        "lead": settings["leads"]["default"],
-        "model": settings["models"][f"lead_{settings['leads']['default']}"],
+        "default_lead": settings["leads"]["default"],
+        "default_model": settings["models"][f"lead_{settings['leads']['default']}"],
         "stt": {key: settings["voice"][key] for key in ("stt_model", "stt_device", "stt_compute_type")},
         "offline": {name: os.environ.get(name) for name in OFFLINE_VARS},
         # a proxy URL can hold a password, so only whether one is set

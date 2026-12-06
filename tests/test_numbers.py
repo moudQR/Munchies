@@ -1,4 +1,4 @@
-from psychef.numbers import numbers_in, ungrounded
+from psychef.numbers import numbers_in, spelled_quantities, ungrounded
 
 
 def test_numbers_are_compared_by_value():
@@ -34,3 +34,18 @@ def test_signs_fractions_and_leading_decimals_keep_their_value():
     }
     assert ungrounded("+18 C", "-18 C") == ["18"]
     assert ungrounded("2 cups", "1/2 cup") == ["2"]
+
+
+def test_unicode_fractions_keep_their_sign_and_value():
+    assert numbers_in("-½ C") == {"-0.5"}
+    assert numbers_in("⅓ cup") != numbers_in("⅔ cup")
+    assert numbers_in("1½ cups, 10½ g, 1⁄4 tsp, add½") == {"1.5", "10.5", "0.25", "0.5"}
+
+
+def test_numbers_written_out_count_only_with_a_unit():
+    assert spelled_quantities("Yes, twelve minutes is enough, half an hour at most.") == [
+        "twelve minutes",
+        "half an hour",
+    ]
+    assert spelled_quantities("Rest it twenty-five minutes.") == ["twenty-five minutes"]
+    assert spelled_quantities("Gus and I are the two of us.") == []

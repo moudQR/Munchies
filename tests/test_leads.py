@@ -300,3 +300,18 @@ async def test_a_list_built_by_code_skips_the_lead():
     update = await leads.answer({**state, "evidence": []}, model, SETTINGS)
     assert update["answer"]["answer"] == f"Buzz: {line}"
     assert model.calls == 0
+
+
+async def test_a_direct_reply_cannot_endorse_a_number_written_out():
+    model = ScriptedModel(responses=[route_json([], reply="Yes, twelve minutes is enough.")])
+    update = await leads.route(turn("Is twelve minutes enough for this dish?"), model, SETTINGS)
+    assert update["answer"]["answer"] == personas.NOTHING_FOUND["shawn"]
+
+
+def test_an_allergy_said_this_turn_shows_in_the_prompt_but_is_not_saved():
+    state = turn("I'm allergic to sesame. Any quick vegan dinner?")
+    state["case"] = {"profile_change": {"action": "add", "kind": "allergy", "item": "sesame", "scope": "always"}}
+    assert leads.turn_profile(state)["allergies"] == ["sesame"]
+    assert state["profile"]["allergies"] == []
+    state["case"]["profile_change"]["action"] = "remove"
+    assert leads.turn_profile(state) is state["profile"]

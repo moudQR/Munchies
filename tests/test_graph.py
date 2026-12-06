@@ -4,7 +4,7 @@ from contextlib import asynccontextmanager
 
 import pytest
 from fakes import ScriptedModel
-from langchain_core.messages import AIMessage
+from langchain_core.messages import AIMessage, HumanMessage
 from langchain_core.tools import StructuredTool
 from langgraph.checkpoint.memory import InMemorySaver
 
@@ -23,6 +23,7 @@ from psychef.graph import (
     run_graph,
     with_jules,
 )
+from psychef.llm import is_local, make_models
 
 SETTINGS = load_config()
 
@@ -502,3 +503,43 @@ async def test_a_voice_turn_never_reaches_an_ollama_on_another_machine():
     state = await run_graph(graph, "I'm allergic to sesame", "thread-remote", input_mode="voice")
     assert state["messages"][-1].content == personas.HOSTED_VOICE
     assert model.calls == 0
+
+
+async def test_a_thread_with_a_spoken_turn_stays_off_a_hosted_model():
+    saver = InMemorySaver()
+    model = ScriptedModel(responses=[route_json([], reply="Noted.")])
+    local = build_graph(SETTINGS, {"shawn": model, "gus": model, "specialist": model}, saver)
+    await run_graph(local, "I'm allergic to sesame", "thread-mixed", input_mode="voice")
+    hosted_settings = {**SETTINGS, "runtime": {**SETTINGS["runtime"], "provider": "google"}}
+    hosted_model = ScriptedModel(responses=[route_json([], reply="Hi!")])
+    hosted = build_graph(
+        hosted_settings, {"shawn": hosted_model, "gus": hosted_model, "specialist": hosted_model}, saver
+    )
+    state = await run_graph(hosted, "hi", "thread-mixed")
+    assert state["messages"][-1].content == personas.HOSTED_VOICE_HISTORY
+    assert hosted_model.calls == 0
+
+
+async def test_a_message_saved_before_tagging_counts_as_spoken():
+    hosted = {**SETTINGS, "runtime": {**SETTINGS["runtime"], "provider": "google"}}
+    model = ScriptedModel(responses=[route_json([], reply="Hi!")])
+    graph = build_graph(hosted, {"shawn": model, "gus": model, "specialist": model}, InMemorySaver())
+    config = {"configurable": {"thread_id": "thread-old"}}
+    await graph.ainvoke({"messages": [HumanMessage("saved before tagging")], "input_mode": "text"}, config=config)
+    state = await run_graph(graph, "hi", "thread-old")
+    assert state["messages"][-1].content == personas.HOSTED_VOICE_HISTORY
+    assert model.calls == 1
+
+
+def test_a_cloud_model_behind_the_local_ollama_is_not_local():
+    assert is_local(SETTINGS)
+    cloud = {**SETTINGS, "models": {**SETTINGS["models"], "specialists": "gpt-oss:120b-cloud"}}
+    assert not is_local(cloud)
+
+
+def test_the_local_model_ignores_proxy_settings(monkeypatch):
+    monkeypatch.setenv("HTTPS_PROXY", "http://proxy.example:8080")
+    monkeypatch.setenv("HTTP_PROXY", "http://proxy.example:8080")
+    client = make_models(SETTINGS)["shawn"]._async_client._client
+    assert not client.trust_env
+    assert not client._mounts

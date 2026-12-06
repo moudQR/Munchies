@@ -68,11 +68,19 @@ def build_graph(settings=None, models=None, checkpointer=None, user_id="local", 
         lead, question = leads.lead_switch(state["messages"][-1].content)
         input_mode = state.get("input_mode", "text")
         update = {}
+        earlier = [message for message in state["messages"][:-1] if isinstance(message, HumanMessage)]
+        # a message saved before turns were tagged counts as spoken, so an old thread can't leak one either
+        spoken_before = any(message.additional_kwargs.get("input_mode", "voice") == "voice" for message in earlier)
         # a voice transcript never goes to a hosted model, not this turn and not as history later (CLAUDE.md)
         if input_mode == "voice" and not is_local(settings):
             update["gate"] = {"blocked": True, "by": "runtime", "line": personas.HOSTED_VOICE}
-            update["messages"] = [HumanMessage(personas.VOICE_NOT_SENT, id=state["messages"][-1].id)]
+            removed = {"input_mode": "removed"}
+            update["messages"] = [
+                HumanMessage(personas.VOICE_NOT_SENT, id=state["messages"][-1].id, additional_kwargs=removed)
+            ]
             question = personas.VOICE_NOT_SENT
+        elif spoken_before and not is_local(settings):
+            update["gate"] = {"blocked": True, "by": "runtime", "line": personas.HOSTED_VOICE_HISTORY}
         return {
             "turn_id": uuid.uuid4().hex[:12],
             "input_mode": input_mode,
@@ -179,7 +187,8 @@ async def open_graph(settings=None, models=None):
 
 
 async def run_graph(graph, text, thread_id, input_mode="text", lead=None, callbacks=None, run_id=None):
-    payload = {"messages": [HumanMessage(text)], "input_mode": input_mode}
+    message = HumanMessage(text, additional_kwargs={"input_mode": input_mode})
+    payload = {"messages": [message], "input_mode": input_mode}
     if lead:
         payload["lead"] = lead
     run_config = {

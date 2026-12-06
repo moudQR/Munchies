@@ -101,9 +101,18 @@ SHOPPING_CHECK = "Check by hand: {items}."
 SHOPPING_REFUSED = "Left out because of your allergies: {recipes}."
 
 PANTRY_PROPOSED = "Click Confirm and I'll {change}. Nothing in the pantry changes until you do."
-CAN_MAKE_READY = "Ready to make with what's in the pantry: {recipes}."
+CAN_MAKE_READY = "Every ingredient is in the pantry, amounts not checked: {recipes}."
 CAN_MAKE_SHORT = "A few things short: {recipes}."
 CAN_MAKE_NONE = "Nothing in our recipe files can be made from the pantry right now."
+CAN_MAKE_FILTERED = (
+    "The pantry's closest matches don't fit what you asked for or your allergy list. "
+    "Name a recipe and I'll check that one."
+)
+SHOPPING_EXCLUDED = "That list would use something on your allergy list, so I'm not handing it out."
+SHOPPING_NOT_ALLOWED = (
+    "That recipe doesn't fit your diet or your allergy list, so I won't make a shopping list for it. "
+    "Ask Jules for one that does."
+)
 PANTRY_NO_CHANGE = (
     "I couldn't turn that into a pantry change. Tell me the item, how much and the unit, "
     "and I'll set it up for you to confirm."
@@ -116,6 +125,11 @@ VOICE_NOT_SENT = "(a voice message, kept on this laptop and not sent)"
 HOSTED_VOICE = (
     "Voice messages only go to the local model, and this laptop is set to a hosted one, so nothing was sent. "
     "Type the message instead, or switch runtime.provider back to ollama."
+)
+
+HOSTED_VOICE_HISTORY = (
+    "This chat has voice messages in it, and this laptop is set to a hosted model, so nothing was sent. "
+    "Start a new chat, or switch runtime.provider back to ollama."
 )
 
 SERVER_DOWN = "The {server} server isn't answering, so I can't check that right now."
@@ -131,7 +145,8 @@ FILLED_FAILURES = [
 
 def is_built_list(text):
     openings = (SHOPPING_FOR.split("{")[0], SHOPPING_OWN, SHOPPING_REFUSED.split("{")[0])
-    openings += (CAN_MAKE_READY.split("{")[0], CAN_MAKE_SHORT.split("{")[0], CAN_MAKE_NONE)
+    openings += (CAN_MAKE_READY.split("{")[0], CAN_MAKE_SHORT.split("{")[0], CAN_MAKE_NONE, CAN_MAKE_FILTERED)
+    openings += (SHOPPING_EXCLUDED,)
     return text.startswith(openings)
 
 
@@ -141,7 +156,7 @@ def is_proposal(text):
 
 
 def is_failure_line(text):
-    return text in (RUNTIME_DOWN, SPECIALIST_FAILED, NUMBERS_FAILED, PANTRY_NO_CHANGE) or any(
+    return text in (RUNTIME_DOWN, SPECIALIST_FAILED, NUMBERS_FAILED, PANTRY_NO_CHANGE, SHOPPING_NOT_ALLOWED) or any(
         line.fullmatch(text) for line in FILLED_FAILURES
     )
 

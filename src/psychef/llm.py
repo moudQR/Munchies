@@ -33,6 +33,8 @@ def make_model(model_name, settings):
             keep_alive=runtime["keep_alive"],
             seed=runtime["seed"],
             reasoning=runtime["thinking"],
+            # local means local: an HTTP_PROXY set for the rest of the laptop would otherwise see every prompt
+            client_kwargs={"trust_env": False},
         )
     load_dotenv(ROOT / ".env")
     if provider == "google":
@@ -106,9 +108,7 @@ async def ask_json(model, messages, schema, run_config=None, retries=1, max_toke
 
 def is_local(settings):
     runtime = settings["runtime"]
-    # "ollama" alone isn't enough: ollama_url could point at another machine
-    return runtime["provider"] == "ollama" and urlparse(runtime["ollama_url"]).hostname in (
-        "127.0.0.1",
-        "localhost",
-        "::1",
-    )
+    loopback = urlparse(runtime["ollama_url"]).hostname in ("127.0.0.1", "localhost", "::1")
+    names = [str(settings["models"][role]) for role in ("lead_shawn", "lead_gus", "specialists")]
+    # "ollama" alone isn't enough: the URL could be another machine, and a "-cloud" tag runs on Ollama Cloud
+    return runtime["provider"] == "ollama" and loopback and not any(re.search(r"[-:]cloud$", n) for n in names)

@@ -34,6 +34,7 @@ async def ask(graph, text):
         "question": text,
         "seconds": round(time.perf_counter() - start, 1),
         "tokens": sum(u["input_tokens"] + u["output_tokens"] for u in usage.usage_metadata.values()),
+        "lead": state.get("lead"),
         "route": (state.get("case") or {}).get("specialists"),
         "args": (state.get("case") or {}).get("args"),
         "answer": answer.get("answer"),
@@ -77,8 +78,8 @@ async def main():
     meta = {
         "label": args.label,
         "config_hash": config_hash(settings),
-        "lead": lead,
-        "model": settings["models"][f"lead_{lead}"],
+        "default_lead": lead,
+        "default_model": settings["models"][f"lead_{lead}"],
     }
     run = ROOT / settings["paths"]["eval_runs"] / f"{time.strftime('%Y%m%d_%H%M')}_{args.label}"
     # a second run in the same minute gets _2, _3, ... instead of overwriting the first

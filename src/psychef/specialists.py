@@ -18,7 +18,7 @@ from pydantic import BaseModel
 from psychef import pantry, personas, retrieve, validate
 from psychef.config import ROOT
 from psychef.ingest import DIET_KEYS
-from psychef.leads import user_block, with_metadata
+from psychef.leads import passed_on, turn_profile, user_block, with_metadata
 from psychef.llm import RuntimeDown, ask_json, call_model
 from psychef.numbers import numbers_in, ungrounded
 from psychef.recipe import EU14
@@ -75,10 +75,56 @@ def allergen_terms(path):
     return validate.load_allergen_terms(ROOT / path)
 
 
+# "quick question" isn't a request for a quick recipe
+QUICK = re.compile(r"\b(?:quick(?!\s+question)|quickly|fast|speedy|hurry)\b", re.IGNORECASE)
+
+
+def filtered_block(blocked, diets, slow, settings):
+    rules = []
+    if blocked:
+        rules.append("contains " + " or ".join(item.replace("_", " ") for item in blocked))
+    if diets:
+        rules.append("isn't " + " and ".join(diet.replace("_", "-") for diet in sorted(diets)))
+    if slow:
+        rules.append(f"takes more than {settings['corpus']['quick_max_min']} minutes in total")
+    if not rules:
+        return None
+    removed = ", or that ".join(rules)
+    line = f"Code already removed every recipe that {removed}. Every recipe in EVIDENCE fits all of that."
+    return f"FILTERED:\n<<<\n{line}\n>>>"
+
+
+def stems(text):
+    words = []
+    for word in re.findall(r"[a-z]+", text.lower()):
+        # one form for singular and plural: raspberry/raspberries -> raspberri, banana/bananas -> banana
+        if word.endswith("ies") and len(word) > 4:
+            word = word[:-3] + "i"
+        elif word.endswith("ie"):
+            word = word[:-1]
+        elif word.endswith("y") and len(word) > 2 and word[-2] not in "aeiou":
+            word = word[:-1] + "i"
+        elif word.endswith(("oes", "ches", "shes", "xes", "sses")):
+            word = word[:-2]
+        elif word.endswith("s") and not word.endswith(("ss", "us", "is")) and len(word) > 3:
+            word = word[:-1]
+        words.append(word)
+    return " ".join(words)
+
+
 @functools.lru_cache
 def recipe_words(folder):
     recipes, _ = validate.load_recipes(ROOT / folder)
-    return {recipe.id: " ".join([recipe.title, *(i.item for i in recipe.ingredients)]).lower() for recipe in recipes}
+    return {
+        recipe.id: " | ".join(stems(text) for text in [recipe.title, *(i.item for i in recipe.ingredients)])
+        for recipe in recipes
+    }
+
+
+@functools.lru_cache
+def recipe_minutes(folder):
+    recipes, _ = validate.load_recipes(ROOT / folder)
+    return {recipe.id: recipe.time.total_min for recipe in recipes}
 
 
 @functools.lru_cache
@@ -94,7 +140,9 @@ def turn_diets(state, args):
 
 def transport_lost(error):
     if isinstance(error, McpError):
-        return error.error.code in (CONNECTION_CLOSED, httpx.codes.REQUEST_TIMEOUT)
+        # MCP 1.30's HTTP client reports an expired session (a 404) as code 32600 "Session terminated"
+        expired = error.error.code == 32600 and "terminated" in error.error.message.lower()
+        return expired or error.error.code in (CONNECTION_CLOSED, httpx.codes.REQUEST_TIMEOUT)
     return isinstance(error, CONNECTION_ERRORS)
 
 
@@ -186,18 +234,37 @@ def turn_exclusions(state, settings):
     terms = allergen_terms(settings["paths"]["allergens"])
     keys, ingredients = set(), set()
     for item in (item.strip().lower() for item in items):
-        mapped = {item} if item in EU14 else pantry.item_allergens(item, terms)
-        keys |= mapped
-        # an ingredient outside the EU 14 (kiwi, banana) has no metadata filter, so recipes are checked by name
-        if not mapped:
-            ingredients.add(item)
+        keys |= {item} if item in EU14 else pantry.item_allergens(item, terms)
+        # one item can name several ("sesame and banana"): a known allergen mustn't hide the other one
+        for part in (part.strip() for part in re.split(r",|&|/|\band\b|\bor\b", item)):
+            mapped = {part} if part in EU14 else pantry.item_allergens(part, terms)
+            keys |= mapped
+            # an ingredient outside the EU 14 (kiwi, banana) has no metadata filter, so recipes are checked by name
+            if part and not mapped:
+                ingredients.add(part)
     return sorted(keys), sorted(ingredients)
+
+
+def ingredient_patterns(ingredients):
+    return [re.compile(rf"\b{re.escape(stems(word))}\b") for word in ingredients if stems(word)]
+
+
+def mentions(data, patterns):
+    text = stems(json.dumps(data))
+    return any(pattern.search(text) for pattern in patterns)
 
 
 def excluded_recipes(ingredients, settings):
     words = recipe_words(settings["paths"]["recipes"])
-    patterns = [re.compile(rf"\b{re.escape(word)}(e?s)?\b") for word in ingredients]
+    patterns = ingredient_patterns(ingredients)
     return {recipe for recipe, text in words.items() if any(pattern.search(text) for pattern in patterns)}
+
+
+def slow_recipes(state, settings):
+    if not QUICK.search(state["question"]):
+        return set()
+    limit = settings["corpus"]["quick_max_min"]
+    return {recipe for recipe, minutes in recipe_minutes(settings["paths"]["recipes"]).items() if minutes > limit}
 
 
 def known_recipe_ids(state):
@@ -335,14 +402,14 @@ def case_line(args, state, keys=None):
 
 # no past turns: with them the 4b model copied the lead's earlier "nothing found" answers or re-ran old requests
 def specialist_messages(name, task, state, args, settings, blocks):
-    system = personas.system_prompt(name, task, False, state["profile"], use_card=settings["personas"]["cards"])
+    system = personas.system_prompt(name, task, False, turn_profile(state), use_card=settings["personas"]["cards"])
     # each desk sees only its own case fields: Jules read servings=4 and refused the soup "because it serves 2"
     keys = settings["specialists"][name].get("case_args")
     content = "\n\n".join([*blocks, case_line(args, state, keys), user_block(state["question"])])
     return [SystemMessage(system), HumanMessage(content)]
 
 
-async def find_evidence(spec, state, args, allergens, settings):
+async def find_evidence(spec, state, args, allergens, settings, k=None):
     if not spec["collection"]:
         return []
     query = " ".join(part for part in (args.get("recipe_hint"), state["question"]) if part)
@@ -350,7 +417,7 @@ async def find_evidence(spec, state, args, allergens, settings):
         retrieve.retrieve,
         collection_name(spec, settings),
         query,
-        settings["retrieval"]["top_k"],
+        k or settings["retrieval"]["top_k"],
         diet=turn_diets(state, args),
         allergens=allergens,
         area=args.get("area"),
@@ -377,10 +444,13 @@ def describe(call):
     return " ".join(str(part) for part in parts if part not in (None, ""))
 
 
-def shopping_text(event):
+def shopping_text(event, patterns=()):
     # anything unexpected in the result falls back to the model's own answer
     try:
         data, args = json.loads(event["result"]), event["args"]
+        # the pantry may fill "tomatoes" from stock "cherry tomatoes", so the list itself is checked too
+        if mentions(data["items"], patterns):
+            return personas.SHOPPING_EXCLUDED
         return shopping_lines(data, args.get("servings"), len(args["recipe_ids"]))
     except (ValueError, TypeError, KeyError):
         return None
@@ -410,11 +480,11 @@ def shopping_lines(data, servings, requested):
     return "\n".join(lines)
 
 
-def can_make_text(event, excluded):
+def can_make_text(event, excluded, patterns=()):
     try:
         result = json.loads(event["result"])
         result = result["result"] if isinstance(result, dict) else result
-        recipes = [recipe for recipe in result if recipe["recipe_id"] not in excluded]
+        recipes = [r for r in result if r["recipe_id"] not in excluded and not mentions(r, patterns)]
         ready = [recipe["title"] for recipe in recipes if not recipe["missing"]]
         short = [
             f"{recipe['title']} (missing {', '.join(recipe['missing'])})" for recipe in recipes if recipe["missing"]
@@ -424,14 +494,17 @@ def can_make_text(event, excluded):
     lines = [personas.CAN_MAKE_READY.format(recipes="; ".join(ready))] if ready else []
     if short:
         lines.append(personas.CAN_MAKE_SHORT.format(recipes="; ".join(short)))
+    # the server sends only its closest few, so when the filter removed them all, others may still fit
+    if not lines and result:
+        return personas.CAN_MAKE_FILTERED
     return "\n".join(lines) or personas.CAN_MAKE_NONE
 
 
-def built_text(event, excluded):
+def built_text(event, excluded, patterns=()):
     if event["name"] == "shopping_list":
-        return shopping_text(event)
+        return shopping_text(event, patterns)
     if event["name"] == "can_make":
-        return can_make_text(event, excluded)
+        return can_make_text(event, excluded, patterns)
     return None
 
 
@@ -458,18 +531,39 @@ def keep_strong(evidence, min_score):
 async def run_specialist(name, spec, state, model, settings, client, run_config=None):
     allergens, ingredients = turn_exclusions(state, settings)
     excluded = excluded_recipes(ingredients, settings) if ingredients else set()
+    patterns = ingredient_patterns(ingredients)
     args = (state.get("case") or {}).get("args") or {}
+    diets = set(turn_diets(state, args))
+    # the pantry tool doesn't know diets, so "a quick vegan dinner" listed the pancakes as ready (6 Dec)
+    off_diet = {recipe for recipe, tags in recipe_diets(settings["paths"]["recipes"]).items() if not diets <= tags}
+    # "quick" is DATA_SPEC's 20 minutes; it only narrows a search, never a recipe the user named
+    searching = name in ("jules", "buzz") and not args.get("recipe_hint")
+    slow = slow_recipes(state, settings) if searching else set()
     earlier = state.get("notes", [])
     missing = None
     try:
-        found = await find_evidence(spec, state, args, allergens, settings)
+        top_k = settings["retrieval"]["top_k"]
+        # a quick search fetches more, so the slow recipes it drops don't leave the quick ones out
+        found = await find_evidence(
+            spec, state, args, allergens, settings, settings["retrieval"]["quick_top_k"] if slow else top_k
+        )
         evidence = [
             item
             for item in keep_strong(found, settings["retrieval"]["min_score"])
-            if item.get("recipe_id") not in excluded
-        ]
+            if item.get("recipe_id") not in excluded | slow
+        ][:top_k]
     except retrieve.CollectionMissing as error:
         evidence, missing = [], str(error)
+
+    turn_recipes = known_recipe_ids(state)
+    # the active recipe no longer fits ("make that a vegan list" after the pancakes): no list, a fixed line
+    if (
+        name == "buzz"
+        and args.get("pantry_action") == "shopping_list"
+        and turn_recipes
+        and not turn_recipes - excluded - off_diet
+    ):
+        return {"evidence": evidence, "tool_events": [], "notes": [note(name, personas.SHOPPING_NOT_ALLOWED)]}
 
     tool_events, down = [], False
     if spec["server"]:
@@ -480,7 +574,7 @@ async def run_specialist(name, spec, state, model, settings, client, run_config=
                     blocks = [evidence_block(evidence), team_notes_block(earlier)]
                     messages = specialist_messages(name, TOOL_TASK, state, args, settings, blocks)
                     rounds = settings["routing"]["max_tool_rounds"]
-                    recipes = known_recipe_ids(state) - excluded
+                    recipes = turn_recipes - excluded - off_diet
                     confirm = set(spec.get("confirm") or ()) | PANTRY_WRITES
                     tool_events = await use_tools(
                         model, messages, tools, allergens, spec["server"], rounds, run_config, recipes, confirm
@@ -512,10 +606,7 @@ async def run_specialist(name, spec, state, model, settings, client, run_config=
         line = personas.SERVER_DOWN.format(server=spec["server"]) if down else personas.PANTRY_NO_CHANGE
         return {**update, "notes": [note(name, line)]}
     worked = [event for event in tool_events if event["ok"]]
-    diets = set(turn_diets(state, args))
-    # the pantry tool doesn't know diets, so "a quick vegan dinner" listed the pancakes as ready (6 Dec)
-    off_diet = {recipe for recipe, tags in recipe_diets(settings["paths"]["recipes"]).items() if not diets <= tags}
-    built = [built_text(event, excluded | off_diet) for event in worked]
+    built = [built_text(event, excluded | off_diet | slow, patterns) for event in worked]
     # lists are copied by code: the 4b model kept 1 of 6 soup items and called recipes short of items ready (6 Dec)
     if worked and all(built):
         sources = list(dict.fromkeys(f"{spec['server']}/{event['name']}" for event in worked))
@@ -531,6 +622,10 @@ async def run_specialist(name, spec, state, model, settings, client, run_config=
 
     task = SPECIALIST_TASK.format(nothing_found=personas.NOTHING_FOUND[name])
     blocks = [evidence_block(evidence), tool_block(tool_events), team_notes_block(earlier)]
+    # the filters ran in code; unsaid, the 4b model refused r007 for an allergy said only in chat (6 Dec)
+    filtered = filtered_block([*allergens, *ingredients], diets, slow, settings)
+    if spec["collection"] == "recipes" and filtered:
+        blocks.append(filtered)
     messages = specialist_messages(name, task, state, args, settings, blocks)
     retries = settings["leads"]["json_retries"]
     try:
@@ -552,12 +647,15 @@ async def run_specialist(name, spec, state, model, settings, client, run_config=
     known = {item["id"] for item in evidence} | {item["recipe_id"] for item in evidence if item["recipe_id"]}
     known |= {f"{event['server']}/{event['name']}" for event in worked}
     sources = list(dict.fromkeys(source.strip("[]") for source in parsed.sources if source.strip("[]") in known))
-    tool_numbers = set().union(*(numbers_in(str(event["result"])) for event in worked))
-    # the 4b model forgets to cite the tool it used; a number from the result in the answer shows it used it
-    if not sources and numbers_in(parsed.answer) & tool_numbers:
-        sources = list(dict.fromkeys(f"{event['server']}/{event['name']}" for event in worked))
+    # the 4b model forgets to cite the tool it used; a number the tool worked out (not one it was given) shows it did
+    if not sources:
+        said = numbers_in(parsed.answer)
+        computed = [e for e in worked if said & (numbers_in(str(e["result"])) - numbers_in(json.dumps(e["args"])))]
+        sources = list(dict.fromkeys(f"{event['server']}/{event['name']}" for event in computed))
     handoff = [other for other in dict.fromkeys(parsed.handoff) if other != name]
-    update["notes"] = [note(name, parsed.answer, parsed.flair, sources, handoff)]
+    # an answer without a valid source is never published: card, lead and teammates all get the fixed line
+    answer = passed_on({"agent": name, "answer": parsed.answer, "sources": sources})
+    update["notes"] = [note(name, answer, parsed.flair if answer == parsed.answer else "", sources, handoff)]
     # a dish the user named but no title matched stays unresolved, so an unrelated citation can't stand in for it
     if name == "jules" and not named and not args.get("recipe_hint"):
         cited = cited_recipe_ids(evidence, sources)
