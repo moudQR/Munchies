@@ -155,6 +155,7 @@ paths:
   data: data
   recipes: data/recipes
   allergens: data/allergens.csv
+  allergen_advisories: data/allergen_advisories.csv  # "may contain" notes shown to the user; never used to filter
   pantry: data/pantry.json
   pantry_state: storage/pantry_state.json  # live copy; reset to the seed before each eval query
   densities: data/densities.csv

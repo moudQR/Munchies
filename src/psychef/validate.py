@@ -183,6 +183,34 @@ def recipe_allergens(recipe, terms):
     return found
 
 
+def load_advisories(path):
+    path = Path(path)
+    if not path.exists():
+        return {}
+    advisories = {}
+    with open(path, encoding="utf-8", newline="") as f:
+        for line_no, row in enumerate(csv.DictReader(f), start=2):
+            # an empty may_contain marks a safe look-alike ("wine vinegar" has no gluten note)
+            may_contain = [key.strip() for key in row["may_contain"].split(";") if key.strip()]
+            unknown = set(may_contain) - set(EU14)
+            if unknown:
+                raise ValueError(f"{path.name} line {line_no}: {sorted(unknown)} not in the EU 14 keys")
+            advisories[row["term"].strip().lower()] = {"may_contain": may_contain, "message": row["message"].strip()}
+    return advisories
+
+
+def recipe_advisories(recipe, terms, advisories):
+    notes = {}
+    # advisory words compete with the allergen terms, so "red wine vinegar" eats the text before "vinegar" can match
+    combined = {**{term: None for term in advisories}, **(terms or {})}
+    for ingredient in recipe.ingredients:
+        for term in match_terms(f"{ingredient.item} {ingredient.prep or ''}", combined):
+            if term in advisories and advisories[term]["may_contain"] and term not in (terms or {}):
+                note = notes.setdefault(term, {**advisories[term], "term": term, "items": []})
+                note["items"].append(ingredient.item)
+    return list(notes.values())
+
+
 def diet_conflicts(recipe, computed=None):
     allergens = set(recipe.allergens) | set(computed or {})
     problems = []
@@ -375,6 +403,7 @@ def main(argv=None):
     parser.add_argument("folder", nargs="?", default=ROOT / config["paths"]["recipes"])
     parser.add_argument("--allergens", default=ROOT / config["paths"]["allergens"])
     parser.add_argument("--pantry", default=ROOT / config["paths"]["pantry"])
+    parser.add_argument("--advisories", default=ROOT / config["paths"]["allergen_advisories"])
     parser.add_argument("--quotas", action="store_true", help="also print the diversity quotas")
     args = parser.parse_args(argv)
 
@@ -394,13 +423,17 @@ def main(argv=None):
         if recipe_warnings:
             warnings[f"{recipe.id}.json"] = recipe_warnings
     corpus_errors = duplicate_titles(recipes)
+    advisories = load_advisories(args.advisories)
+    notes = {f"{r.id}.json": recipe_advisories(r, terms, advisories) for r in recipes}
 
-    for name in sorted(set(errors) | set(warnings)):
+    for name in sorted(set(errors) | set(warnings) | {n for n, v in notes.items() if v}):
         print(f"\n{name}")
         for message in errors.get(name, []):
             print(f"  ERROR   {message}")
         for message in warnings.get(name, []):
             print(f"  warning {message}")
+        for note in notes.get(name, []):
+            print(f"  note    may contain {', '.join(note['may_contain'])} ({', '.join(note['items'])})")
     for message in corpus_errors:
         print(f"\nERROR   {message}")
 

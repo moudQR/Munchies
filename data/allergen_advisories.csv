@@ -1,0 +1,16 @@
+term,may_contain,message
+vinegar,gluten,"Malt vinegar contains gluten; wine, cider and spirit vinegar do not. Check the label if you avoid gluten."
+baking powder,gluten,"Some baking powders use wheat starch. Check the label if you avoid gluten."
+stock,celery;gluten,"Stock and stock cubes often contain celery and sometimes wheat. Check the label."
+stock cube,celery;gluten,"Stock cubes often contain celery and sometimes wheat. Check the label."
+bouillon,celery;gluten,"Bouillon often contains celery and sometimes wheat. Check the label."
+dark chocolate,milk;soybeans,"Dark chocolate can contain milk and soy lecithin, or traces of them. Check the label."
+chocolate chips,milk;soybeans,"Chocolate chips can contain milk and soy lecithin. Check the label."
+curry powder,mustard;celery,"Curry powder blends can contain mustard and celery. Check the label."
+curry paste,crustaceans;fish;mustard;celery,"Curry pastes can contain shrimp paste, fish sauce, mustard or celery. Check the label."
+garam masala,mustard,"Some garam masala blends contain mustard seed. Check the label."
+wine vinegar,,look-alike: no gluten note (sulphites come from allergens.csv)
+cider vinegar,,look-alike: no gluten note
+spirit vinegar,,look-alike: no gluten note
+rice vinegar,,look-alike: no gluten note
+balsamic vinegar,,look-alike: no gluten note

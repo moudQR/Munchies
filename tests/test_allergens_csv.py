@@ -1,9 +1,10 @@
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
 from psychef.recipe import EU14
-from psychef.validate import load_allergen_terms, match_terms
+from psychef.validate import load_advisories, load_allergen_terms, match_terms, recipe_advisories
 
 CSV = Path(__file__).parents[1] / "data" / "allergens.csv"
 TERMS = load_allergen_terms(CSV)
@@ -32,12 +33,38 @@ def test_every_eu14_allergen_has_terms():
         ("soy sauce", {"soybeans", "gluten"}),
         ("greek yogurt", {"milk"}),
         ("mixed nuts", {"tree_nuts"}),
+        ("soy cream", {"soybeans"}),
+        ("gnocchi", {"gluten"}),
+        ("pastries", {"gluten"}),
+        ("raisins", {"sulphites"}),
     ],
 )
 def test_known_gaps_are_covered(text, expected):
     assert allergens_in(text) == expected
 
 
-@pytest.mark.parametrize("text", ["rice flour", "coconut milk", "cocoa butter", "butter beans", "nutmeg"])
+@pytest.mark.parametrize(
+    "text", ["rice flour", "coconut milk", "cocoa butter", "butter beans", "nutmeg", "corn tortilla"]
+)
 def test_look_alikes_are_safe(text):
     assert allergens_in(text) == set()
+
+
+ADVISORIES = load_advisories(Path(__file__).parents[1] / "data" / "allergen_advisories.csv")
+
+
+def notes_for(*items):
+    recipe = SimpleNamespace(ingredients=[SimpleNamespace(item=item, prep=None) for item in items])
+    return {note["term"]: note["may_contain"] for note in recipe_advisories(recipe, TERMS, ADVISORIES)}
+
+
+def test_advisories_add_notes_without_touching_the_flags():
+    assert notes_for("vinegar", "baking powder") == {"vinegar": ["gluten"], "baking powder": ["gluten"]}
+    # malt vinegar is a hard gluten flag and wine vinegar a sulphite flag: no extra note
+    assert notes_for("malt vinegar", "red wine vinegar", "apple cider vinegar") == {}
+    assert allergens_in("vinegar") == set()
+
+
+def test_every_advisory_key_is_an_eu14_key():
+    for advisory in ADVISORIES.values():
+        assert set(advisory["may_contain"]) <= set(EU14)
