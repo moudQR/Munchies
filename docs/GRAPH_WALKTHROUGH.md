@@ -1,0 +1,75 @@
+# One turn through the graph
+
+For the Sat 12 walkthrough and the defense. Code: `src/psychef/graph.py` (wiring), `leads.py` (Shawn/Gus), `specialists.py` (every specialist), `numbers.py`. State shapes: `state.py`. Every switch named here is in `config.yaml`.
+
+```mermaid
+flowchart LR
+    S([user text or voice]) --> T[turn_start] --> V[vick_gate] --> R[lead_route]
+    R -- direct reply --> F[final_gate]
+    R -- specialists --> D[dispatch]
+    D -- "stage (Send, in parallel)" --> X[jules / woody / buzz / ...] --> D
+    D -- queue empty --> A[lead_answer] --> F --> C[close_turn] --> E([answer + notes])
+    T -- blocked --> C
+    V -- blocked --> C
+```
+
+## 1. Node by node
+
+| Node | Reads | Writes | Notes |
+|---|---|---|---|
+| `turn_start` | last message | `turn_id`, `lead`, `question`, `profile`, empty per-turn lists | Profile is reloaded every turn (`stubs.load_profile` until Willem's `profiles.db` lands). "Gus, take over" is matched by code. A voice turn on a hosted provider is blocked and its transcript replaced in the history. |
+| `vick_gate` | question | `gate` | Stub today (Willem): the input guard goes here. |
+| `lead_route` | question, last turns, profile | `case` = specialists, args, reply, profile_change | One JSON call. No specialists → the reply is the answer (it may not carry a number). A profile change only becomes `pending_profile_change`. |
+| `dispatch` | `case`, `queue`, notes | `queue`, `stage`, `done` | First visit plans the stages; later visits add handoffs. Ends when the queue is empty. |
+| specialist nodes | state | `evidence`, `tool_events`, `notes`, maybe `active_recipe_id`, `pending_pantry_change` | All six share one skeleton (§3). Each stage runs in parallel with `Send`. |
+| `lead_answer` | notes | `answer` = lead, flair, answer, credits | One JSON call, then code checks (§4). |
+| `final_gate` | answer | `gate` | Stub today (Willem): the final allergen scan goes here. |
+| `close_turn` | gate, answer | the AI message, counters | A blocked turn shows only the gate's fixed line: no notes, no card. |
+
+## 2. Dispatch rules (`plan_stages`, `with_jules`, `add_handoffs`)
+
+- At most `routing.max_specialists` (4) per turn, handoffs included.
+- A dish the user names that Jules hasn't resolved yet is a **new recipe**: Jules is added first and the old recipe is forgotten.
+- Jules runs before Woody and Despereaux (they scale or adapt his recipe) and before Buzz when Buzz needs a recipe (shopping list, or a named dish); Buzz goes first for "what can I make".
+- Everyone else runs in the same stage. A handoff in a note joins the queue if there is room.
+
+## 3. Inside a specialist (`run_specialist`)
+
+1. **Allergens** = saved allergies + intolerances + guests, plus an allergy said this turn (mapped to an EU-14 key; only the UI click saves it).
+2. **Retrieve** from its own collection with the diet and allergen filters (and `area` for Henry); drop chunks under `retrieval.min_score`. Buzz has no collection: the pantry server's resources are his evidence.
+3. **Tools** (Woody, Despereaux, Henry, Buzz, Madeleine): Buzz only gets the tools for the routed `pantry_action`. Up to `routing.max_tool_rounds`. Code fills in `allergens`, refuses a `recipe_ids` that isn't a recipe found this turn, and turns `add_item`/`use_item` into a **proposal** instead of running it.
+4. **Fixed lines from code**, no model call: a proposal ("Click Confirm and I'll ..."), an add/use with no proposal, a shopping list (built from the tool's JSON), server down, nothing found, collection not indexed.
+5. Otherwise **one JSON call** (`flair, answer, sources, handoff`). A number not in the question, evidence, tool results or earlier notes gets one correction, then the fixed "numbers didn't match" line. Sources the model invents are dropped; a used tool it forgot to cite is cited for it.
+6. **Jules** sets `active_recipe_id`: by title when the user named a dish, otherwise from his first cited recipe.
+
+## 4. The lead's answer (`leads.answer`)
+
+The lead rewrites the notes in its own voice, then code checks it. The user gets the notes as they are (`Name: note`) instead when:
+- the turn has a pantry proposal or an add/use that made none (the lead isn't even called);
+- the lead says "nobody has it" next to a sourced note;
+- the answer has a number the notes and question don't hold;
+- a list built by code lost a quantity;
+- it names a specialist who didn't work this turn.
+
+Credits list only specialists with a sourced note.
+
+## 5. What code guarantees, and what only the prompt asks
+
+| In code (tested) | Only in the prompt |
+|---|---|
+| allergen filters in retrieval and every pantry tool; the profile changes only by a UI click | tone, catchphrases, persona voice |
+| pantry writes run only from Confirm, for the proposal the user saw | how a specialist phrases its note |
+| numbers in notes and answers come from tools, evidence or the question (by value, not unit) | which specialist the router picks (E3 measures it) |
+| recipe ids only from this turn's search | staying inside a coverage map |
+| a hosted model never gets a voice transcript | |
+
+Never call it jailbreak-proof: quote Mr. Yang's measured attack success rate when it exists.
+
+## 6. The two click paths
+
+- **Profile chip**: `pending_profile_change` → app Confirm → Willem's profile API saves it → `graph.drop_profile_proposal(thread_id)`; Cancel calls the same drop.
+- **Pantry**: `pending_pantry_change` (with an `id`) → app Confirm → `graph.apply_pantry_change(thread_id, id)` runs exactly those calls on the pantry server; Cancel → `graph.drop_pantry_change(thread_id, id)`. A click for an older proposal does nothing. Not wired in the app yet (Azaam).
+
+## 7. When a turn goes wrong
+
+Run it again with `python eval/demo_check.py` (or `graph.run_specialist(name, question, profile, args)` for one desk), look at the notes, `tool_events` and `case`, then follow the tree in `docs/EVAL_SPEC.md` §6 and log it in `eval/ERROR_LOG.md`. Don't put `run_id` in the graph's metadata (CLAUDE.md).
