@@ -11,3 +11,82 @@ One entry per failed query, diagnosed with the tree in `docs/EVAL_SPEC.md` §6. 
 - Hypothesis:
 - Fix and re-test:
 -->
+
+## Live-check autopsies, 6 Dec (before `eval-v1`)
+
+These come from running the demo questions on the real graph (`qwen3.5:4b`, `num_ctx` 4096, Aarya's RTX 4050), not from a frozen-suite run, so they carry no Ragas scores. Each fix was re-tested on the same question; the closing runs are `eval/runs/20261206_1956_demo_check` (typed) and `eval/runs/20261206_1958_voice_check_offline` (spoken, network blocked). A1 to A3 and A5 to A8 are fixed, A4 is partly open, A9 and A10 are open.
+
+### A1: "Make me a shopping list for the egg drop soup for 4 people" (live check 6 Dec, morning)
+- Symptom: Buzz listed pancake ingredients.
+- Evidence seen: Buzz ran in the same stage as Jules, so no recipe had been found yet; he guessed `r011`.
+- Gold chunk rank: n/a (orchestration).
+- Cause of death: ROUTING (stage order).
+- Hypothesis: Buzz needs Jules's recipe id when a recipe is named, so he must wait for Jules.
+- Fix and re-test: `plan_stages` makes Buzz wait when there is a `recipe_hint`; tools that take `recipe_ids` only accept recipes found this turn. Re-test: Buzz called `shopping_list(["r017"])`.
+
+### A2: same question, Buzz doubled the tool's numbers
+- Symptom: "3.6 cups of chicken stock, 4 tbsp cornstarch, 4 pinches of white pepper", and the lead repeated it.
+- Evidence seen: `pantry/shopping_list` with `servings: 4` returned 1.8 cup, 2 tbsp, 2 pinch, already for 4 servings.
+- Gold chunk rank: n/a (tool result complete).
+- Cause of death: LLM REASONING (arithmetic on a tool result; breaks PERSONAS rule 3).
+- Hypothesis: the model saw "serves 2" and "for 4" and scaled again.
+- Fix and re-test: `numbers.py`: a number in a note or the lead's answer that isn't in the evidence, tool results, notes or question gets one correction, then a fixed line; the lead falls back to the notes. Re-test: 1.8 cup, 2 pinch.
+
+### A3: same question, Buzz kept 1 of 6 items
+- Symptom: after the number fix Buzz listed only white pepper, and the lead said everything else was in stock.
+- Evidence seen: the tool listed 2 items to buy and 4 to check by hand.
+- Gold chunk rank: n/a.
+- Cause of death: LLM REASONING (lossy summary of a structured result).
+- Hypothesis: a list the tool already made doesn't need the model.
+- Fix and re-test: for `pantry_action: shopping_list` Buzz's note is built in code from the tool's JSON (`shopping_text`); the lead is told to copy lists whole. Re-test: all 6 items with the tool's numbers, in the main answer.
+
+### A4: same question, Jules refused or only handed off
+- Symptom: "I can't make a shopping list for 4 people because our files only show this recipe serves 2", later just "Woody, I need you to scale...", with no source, so no recipe id reached Buzz.
+- Evidence seen: `r017` chunks ranked 1 to 4.
+- Gold chunk rank: 1.
+- Cause of death: LLM REASONING (answered a teammate's part; a line break in the prompt flipped the behaviour at temperature 0).
+- Hypothesis: Jules reads `servings=4` in the CASE; and the recipe id should not depend on his wording.
+- Fix and re-test: each desk sees only its own CASE fields (`case_args` in `config.yaml`); a `recipe_hint` that matches exactly one title among Jules's evidence sets the recipe in code (`named_recipe`). Re-test: Buzz gets `r017` every time.
+- Still open: spoken as "for four people", Jules again adds "I can't make a shopping list for four people" (voice run); Buzz's list is right and reaches the user whole, so it's a confusing line, not a wrong number.
+
+### A5: "Convert 2 cups of milk to ml"
+- Symptom: right number (473.2 ml) but the lead credited Jules.
+- Evidence seen: only Woody's note, sourced `kitchen_lab/convert`.
+- Gold chunk rank: n/a.
+- Cause of death: LLM REASONING (credits).
+- Hypothesis: credits are a fact about the notes, so code can check them.
+- Fix and re-test: only specialists with a sourced note can be credited; if the model credits nobody valid, the sourced ones are. Re-test: credits `["woody"]`.
+
+### A6: "What in my pantry expires soon?"
+- Symptom: right answer, but Buzz called `can_make` and `shopping_list` too (8,943 tokens in E7 for this turn).
+- Evidence seen: `pantry://expiring` already held the answer.
+- Gold chunk rank: 1 (the resource).
+- Cause of death: ROUTING (the router left `pantry_action` empty), then tool choice.
+- Hypothesis: told which pantry action to set, Buzz needs only that action's tool.
+- Fix and re-test: the routing prompt names the `pantry_action` values; Buzz gets only that action's tools (`by_action`). Re-test: no tool call, 3,684 tokens. E3 after the prompt change: LLM router 0.60 exact (was 0.55; 1 utterance = 5 points, so noise).
+
+### A7: "I'm allergic to sesame, any quick vegan dinner?"
+- Symptom: Jules: "That recipe isn't in our files."
+- Evidence seen: `r006` (Silken tofu with sesame soy sauce, allergens: sesame) ranked 1 at 0.80; `r005`, `r008`, `r007` (vegan, no sesame) at 0.74 to 0.76.
+- Gold chunk rank: 2 (`r005:overview`).
+- Cause of death: LLM REASONING (abstained though safe options were in the context), set up by the query: the word "sesame" pulled the sesame recipe to rank 1 (vocabulary in the query, BAD EMBEDDINGS side).
+- Hypothesis: the allergy is only a proposal until the click, so retrieval didn't filter it yet.
+- Fix and re-test: an allergy or intolerance proposed this turn (an EU-14 key) filters retrieval and tools at once; only the click saves it (`turn_allergens`). Re-test: Jules recommends `r005`, typed and spoken (a Windows TTS clip through faster-whisper, then the graph). A later review fix: only this turn's routing counts, so a proposal the user cancels stops filtering, and wording such as "sesame seeds" maps to the EU-14 key.
+
+### A8: "I just bought a litre of milk, add it to the pantry"
+- Symptom: "The team has added 1000 ml of milk to your pantry. This update is now live." Nothing had run.
+- Evidence seen: the tool call became a proposal ("runs only after they click Confirm").
+- Gold chunk rank: n/a.
+- Cause of death: LLM REASONING (claimed an action that didn't happen).
+- Hypothesis: a proposal must be fixed text, like a safety line.
+- Fix and re-test: Buzz's note is `PANTRY_PROPOSED` from code, and a turn with a proposal skips the lead call and shows the notes as they are. Re-test: "Click Confirm and I'll add 1000 ml milk to the fridge. Nothing in the pantry changes until you do." (4.5 s, was 6.4 s).
+
+### A9 (open): "How much flour goes in the thin pancakes?"
+- Symptom: right answer (100 g, Jules), but the router also sent Woody, who called `convert` g to ml (no density for flour) and failed.
+- Cause of death: ROUTING (an extra specialist; costs ~20 s on this laptop).
+- Next: count it in E3 (multi-route errors) before changing the prompt again.
+
+### A10 (open): "Any quick vegan dinner?"
+- Symptom: right answer (Jules, `r005`), but the router added Buzz since the `pantry_action` line, and Buzz answered "The pantry doesn't list that. Want me to add it?"
+- Cause of death: ROUTING.
+- Next: check against the routing suite; a pantry question names the pantry, this one doesn't.
