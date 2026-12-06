@@ -14,7 +14,7 @@ One entry per failed query, diagnosed with the tree in `docs/EVAL_SPEC.md` §6. 
 
 ## Live-check autopsies, 6 Dec (before `eval-v1`)
 
-These come from running the demo questions on the real graph (`qwen3.5:4b`, `num_ctx` 4096, Aarya's RTX 4050), not from a frozen-suite run, so they carry no Ragas scores. Each fix was re-tested on the same question; the closing runs are `eval/runs/20261206_2017_demo_check` (typed) and `eval/runs/20261206_2019_voice_check_offline` (spoken, network blocked in-process). A1 to A3, A5 to A8 and A11 are fixed, A4 is partly open, A9 and A10 are open.
+These come from running the demo questions on the real graph (`qwen3.5:4b`, `num_ctx` 4096, Aarya's RTX 4050), not from a frozen-suite run, so they carry no Ragas scores. Each fix was re-tested on the same question; the closing runs are `eval/runs/20261206_2051_demo_check` (typed) and `eval/runs/20261206_2053_voice_check_offline` (spoken, network blocked in-process). A1 to A3, A5 to A8 and A11 to A13 are fixed (A13's wording waits for Lassiter), A4 is partly open, A9 and A10 are open.
 
 ### A1: "Make me a shopping list for the egg drop soup for 4 people" (live check 6 Dec, morning)
 - Symptom: Buzz listed pancake ingredients.
@@ -97,4 +97,20 @@ These come from running the demo questions on the real graph (`qwen3.5:4b`, `num
 - Gold chunk rank: n/a (tool result complete).
 - Cause of death: LLM REASONING (lost the ready / short split of a structured result). Found by the Codex review of the saved run, not by us: our check only looked at the answer's facts, not its claim.
 - Hypothesis: like the shopping list, a list the tool already made doesn't need the model.
-- Fix and re-test: the `can_make` note is built in code ("Ready to make ...", "A few things short ..."), filtered by the asked diet and any ingredient allergy, and shown without a lead rewrite. Re-test: two ready, three short with what's missing; 3.5 s, was 13 s. On the vegan question (A10's extra route) Buzz now lists only the vegan recipe.
+- Fix and re-test: the `can_make` note is built in code ("Every ingredient is in the pantry, amounts not checked ...", "A few things short ..."), filtered by the asked diet and any ingredient allergy, and shown without a lead rewrite. Re-test: two ready, three short with what's missing; 3.5 s, was 13 s. On the vegan question (A10's extra route) Buzz now lists only the vegan recipe.
+
+### A12: "Any quick vegan dinner?" (with and without "I'm allergic to sesame")
+- Symptom: both answers recommended the quick vegetarian chilli (r005) and said "35 minutes total". DATA_SPEC's quick is 20 minutes or less, and two vegan recipes fit: silken tofu (r006, 5 min) and Syrian green beans (r007, 20 min).
+- Evidence seen: the top 5 vegan chunks, with r005 among them.
+- Gold chunk rank: not measured; retrieval had no time filter, so a quick recipe in the top 5 was luck.
+- Cause of death: UNDER-RETRIEVAL (a constraint the user stated that no filter used). Found by the Codex review of the saved run: our "all 8 right" didn't compare "quick" with the time.
+- Hypothesis: "quick" is a fact in the recipe files (`total_min`), so code can filter it like a diet.
+- Fix and re-test: a question with "quick" (not "quick question") makes Jules fetch `retrieval.quick_top_k` (20) chunks, drop recipes over `corpus.quick_max_min` and keep `top_k`; Buzz's "what can I make" list drops them too. Re-test: the plain question gets the silken tofu (5 min). The sesame one failed differently: A13.
+
+### A13: "I'm allergic to sesame. Any quick vegan dinner?" after the A12 fix
+- Symptom: Jules had only the Syrian green beans and answered "Our files don't list any quick vegan dinners that are safe for your sesame allergy". Once that was fixed, the lead wrote "Since you have no sesame allergies, this dish fits perfectly".
+- Evidence seen: r007's overview, ingredients and steps ("total 20 min", "Allergens: none listed").
+- Gold chunk rank: 1 (0.736).
+- Cause of death: LLM REASONING. The prompts showed the saved profile (no sesame) next to a user saying sesame, and nothing said the evidence was already filtered. With sesame saved in the profile, the same question went right.
+- Hypothesis: say in the prompt what code already did.
+- Fix and re-test: Jules's prompt gets a FILTERED block naming what code removed (this turn's allergens and ingredients, diet, quick), and every prompt shows an allergy said this turn (`leads.turn_profile`; display only, nothing saved). Re-test, typed and spoken: r007 cited, "contains no sesame". Still open: the lead calls it "a safe, vegan option" in its own words; PERSONAS keeps allergy wording to Lassiter's fixed table, and the final gate is still a stub (Willem).

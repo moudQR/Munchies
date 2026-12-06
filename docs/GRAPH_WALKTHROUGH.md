@@ -35,11 +35,11 @@ flowchart LR
 
 ## 3. Inside a specialist (`run_specialist`)
 
-1. **Allergens** = saved allergies + intolerances + guests, plus an allergy said this turn (only the UI click saves it). Each is mapped to an EU-14 key; one that maps to none (kiwi) excludes every recipe with that word in its title or ingredients.
-2. **Retrieve** from its own collection with the diet and allergen filters (and `area` for Henry); drop chunks under `retrieval.min_score`. Buzz has no collection: the pantry server's resources are his evidence.
+1. **Allergens** = saved allergies + intolerances + guests, plus an allergy said this turn (only the UI click saves it). Each is mapped to an EU-14 key; one that maps to none (kiwi) excludes every recipe with that word in its title or ingredients, singular or plural. "Sesame and banana" counts as two.
+2. **Retrieve** from its own collection with the diet and allergen filters (and `area` for Henry); drop chunks under `retrieval.min_score`. A "quick" search (not "quick question") fetches `retrieval.quick_top_k` and drops recipes over `corpus.quick_max_min` minutes. Buzz has no collection: the pantry server's resources are his evidence.
 3. **Tools** (Woody, Despereaux, Henry, Buzz, Madeleine): Buzz only gets the tools for the routed `pantry_action`. Up to `routing.max_tool_rounds`. Code fills in `allergens`, refuses a `recipe_ids` that isn't a recipe found this turn, and turns `add_item`/`use_item` into a **proposal** instead of running it.
-4. **Fixed lines from code**, no model call: a proposal ("Click Confirm and I'll ..."), an add/use with no proposal, a shopping list or a "what can I make" list (built from the tool's JSON, filtered by diet), server down, nothing found, collection not indexed.
-5. Otherwise **one JSON call** (`flair, answer, sources, handoff`). A number not in the question, evidence, tool results or earlier notes gets one correction, then the fixed "numbers didn't match" line. Sources the model invents are dropped; a used tool it forgot to cite is cited for it.
+4. **Fixed lines from code**, no model call: a proposal ("Click Confirm and I'll ..."), an add/use with no proposal, a shopping list or a "what can I make" list (built from the tool's JSON, filtered by diet, quick and allergy; a list naming an excluded ingredient isn't handed out), a shopping list for an active recipe that no longer fits, server down, nothing found, collection not indexed.
+5. Otherwise **one JSON call** (`flair, answer, sources, handoff`). A number not in the question, evidence, tool results or earlier notes gets one correction, then the fixed "numbers didn't match" line. Sources the model invents are dropped; a used tool it forgot to cite is cited for it only when the answer has a number the tool worked out. An answer left with no valid source becomes the desk's fixed line before anyone sees it. Jules's prompt says which filters already ran (FILTERED), and every prompt shows an allergy said this turn (not saved).
 6. **Jules** sets `active_recipe_id`: by title when the user named a dish, otherwise from his first cited recipe.
 
 ## 4. The lead's answer (`leads.answer`)
@@ -60,7 +60,7 @@ Credits list only specialists with a sourced note.
 | pantry writes run only from Confirm, for the proposal the user saw | how a specialist phrases its note |
 | numbers in notes and answers come from tools, evidence or the question (by value, not unit) | which specialist the router picks (E3 measures it) |
 | recipe ids only from this turn's search | staying inside a coverage map |
-| a voice transcript only goes to Ollama on 127.0.0.1 | |
+| a voice transcript, and every later turn of its thread, only goes to Ollama on 127.0.0.1 (no proxy, no `-cloud` model) | |
 
 Never call it jailbreak-proof: quote Mr. Yang's measured attack success rate when it exists.
 
