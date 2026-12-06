@@ -102,7 +102,10 @@ def notes_block(notes):
 
 def with_metadata(run_config, **extra):
     run_config = dict(run_config or {})
-    run_config["metadata"] = {**run_config.get("metadata", {}), **extra}
+    metadata = {**run_config.get("metadata", {}), **extra}
+    # the telemetry table calls it run_id; inside a model call that key can't touch LangGraph's resume check
+    metadata["run_id"] = metadata.get("eval_run_id")
+    run_config["metadata"] = metadata
     return run_config
 
 

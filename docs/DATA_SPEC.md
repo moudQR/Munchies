@@ -84,7 +84,7 @@ The brief asks for 30–50 diverse recipes with ingredients, instructions, cooki
 
 | File | Columns | Used by | Owner |
 |---|---|---|---|
-| `data/pantry.json` | `item, qty, unit, expires` (~25 items) | `pantry` MCP server | R4 |
+| `data/pantry.json` | `item, qty, unit, place (fridge/freezer/cupboard), expires_in_days` (~25 items; days, not dates, so every eval run sees the same pantry; the server turns them into dates in `storage/pantry_state.json` at reset) | `pantry` MCP server | R4 |
 | `data/densities.csv` | `ingredient, g_per_cup, source` (~30 rows: flour, sugar, butter, rice, oats...) | `convert` (volume ↔ mass) | R4 |
 | `data/substitutions.csv` | `ingredient, substitute, ratio, diet_ok, allergens, why, source` (~50 rows, incl. egg, milk, gluten and nut replacements) | `substitute` | R4 |
 | `data/allergens.csv` | `allergen (EU 14), term, language, note` | recipe allergen check, retriever filter, Lassiter's output scan | R2 |

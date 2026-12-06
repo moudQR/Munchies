@@ -1,0 +1,308 @@
+{
+  "meta": {
+    "label": "e7_profile_rtx4050",
+    "machine": "RTX 4050 Laptop 6 GB, 16 GB RAM, Windows 11, num_ctx 4096, other apps open",
+    "config_hash": "58796503dda8",
+    "num_ctx": 4096,
+    "thinking": false,
+    "prompt": "In about 120 words, explain how to keep a roast chicken juicy.",
+    "retrieval_warmup_ms": 12556.3,
+    "turns": [
+      "How much flour goes in the thin pancakes?",
+      "Convert 2 cups of milk to ml",
+      "What in my pantry expires soon?",
+      "how do i get a good crust on a steak in a pan",
+      "thanks, that was helpful!"
+    ]
+  },
+  "results": [
+    {
+      "model": "qwen3.5:2b",
+      "quantization": "Q8_0",
+      "parameters": "1.9B",
+      "size_mb": 2255,
+      "on_gpu_share": 1.0,
+      "vram_before_mb": 1390,
+      "vram_loaded_mb": 4383,
+      "vram_after_turns_mb": 4458,
+      "cold_load_ms": 6628.8,
+      "cold_wall_ms": 9051.0,
+      "warm_tokens_per_s": 60.4,
+      "warm_prompt_tokens_per_s": 719.6,
+      "warm_ttft_ms": 52.8,
+      "seconds_per_turn": 5.8,
+      "tokens_per_turn": 3698,
+      "cold": {
+        "load_ms": 6628.8,
+        "ttft_ms": 6820.4,
+        "wall_ms": 9051.0,
+        "completion_tokens": 136,
+        "tokens_per_s": 61.0,
+        "prompt_tokens_per_s": 175.8
+      },
+      "warm": [
+        {
+          "load_ms": 6.9,
+          "ttft_ms": 62.8,
+          "wall_ms": 2233.6,
+          "completion_tokens": 136,
+          "tokens_per_s": 62.7,
+          "prompt_tokens_per_s": 719.6
+        },
+        {
+          "load_ms": 2.1,
+          "ttft_ms": 44.6,
+          "wall_ms": 2316.1,
+          "completion_tokens": 136,
+          "tokens_per_s": 59.9,
+          "prompt_tokens_per_s": 751.3
+        },
+        {
+          "load_ms": 4.0,
+          "ttft_ms": 52.8,
+          "wall_ms": 2305.5,
+          "completion_tokens": 136,
+          "tokens_per_s": 60.4,
+          "prompt_tokens_per_s": 641.6
+        }
+      ],
+      "turns": [
+        {
+          "question": "How much flour goes in the thin pancakes?",
+          "seconds": 4.8,
+          "tokens": 2332,
+          "route": [
+            "jules"
+          ],
+          "answer": "None of the available notes contain information about pancake recipes or quantities for them."
+        },
+        {
+          "question": "Convert 2 cups of milk to ml",
+          "seconds": 4.3,
+          "tokens": 2336,
+          "route": [
+            "woody"
+          ],
+          "answer": "None of the available notes contain information about converting cups to milliliters. The team has no data in their files for this conversion."
+        },
+        {
+          "question": "What in my pantry expires soon?",
+          "seconds": 9.5,
+          "tokens": 9096,
+          "route": [
+            "buzz"
+          ],
+          "answer": "Here are the items expiring soon:\n* Milk: 1000 ml\n* Mushrooms: 250 g\n* Feta: 200 g\n* Coriander: 1 bunch\n* Banana: 3 piece"
+        },
+        {
+          "question": "how do i get a good crust on a steak in a pan",
+          "seconds": 9.5,
+          "tokens": 3829,
+          "route": [
+            "despereaux",
+            "henry"
+          ],
+          "answer": "None of the available notes contain information about cooking techniques for achieving a good crust on steaks. The team has no data in their files regarding this specific culinary method."
+        },
+        {
+          "question": "thanks, that was helpful!",
+          "seconds": 0.9,
+          "tokens": 897,
+          "route": null,
+          "answer": "The vision's blurry on that one. Can you say it another way?"
+        }
+      ]
+    },
+    {
+      "model": "qwen3.5:4b",
+      "quantization": "Q4_K_M",
+      "parameters": "4.2B",
+      "size_mb": 2995,
+      "on_gpu_share": 1.0,
+      "vram_before_mb": 1462,
+      "vram_loaded_mb": 5138,
+      "vram_after_turns_mb": 5120,
+      "cold_load_ms": 5733.6,
+      "cold_wall_ms": 9019.6,
+      "warm_tokens_per_s": 47.8,
+      "warm_prompt_tokens_per_s": 404.5,
+      "warm_ttft_ms": 80.2,
+      "seconds_per_turn": 8.2,
+      "tokens_per_turn": 4528,
+      "cold": {
+        "load_ms": 5733.6,
+        "ttft_ms": 6139.3,
+        "wall_ms": 9019.6,
+        "completion_tokens": 137,
+        "tokens_per_s": 47.6,
+        "prompt_tokens_per_s": 73.2
+      },
+      "warm": [
+        {
+          "load_ms": 7.5,
+          "ttft_ms": 110.0,
+          "wall_ms": 2978.4,
+          "completion_tokens": 137,
+          "tokens_per_s": 47.8,
+          "prompt_tokens_per_s": 416.1
+        },
+        {
+          "load_ms": 3.1,
+          "ttft_ms": 80.2,
+          "wall_ms": 2966.6,
+          "completion_tokens": 137,
+          "tokens_per_s": 47.5,
+          "prompt_tokens_per_s": 394.0
+        },
+        {
+          "load_ms": 4.3,
+          "ttft_ms": 80.0,
+          "wall_ms": 2949.3,
+          "completion_tokens": 137,
+          "tokens_per_s": 47.8,
+          "prompt_tokens_per_s": 404.5
+        }
+      ],
+      "turns": [
+        {
+          "question": "How much flour goes in the thin pancakes?",
+          "seconds": 10.5,
+          "tokens": 4410,
+          "route": [
+            "jules",
+            "woody"
+          ],
+          "answer": "Jules found that 100 g of plain flour is needed for the thin pancakes."
+        },
+        {
+          "question": "Convert 2 cups of milk to ml",
+          "seconds": 9.2,
+          "tokens": 4174,
+          "route": [
+            "woody"
+          ],
+          "answer": "Jules found that 2 cups of milk equals exactly 473.2 ml."
+        },
+        {
+          "question": "What in my pantry expires soon?",
+          "seconds": 11.8,
+          "tokens": 8943,
+          "route": [
+            "buzz"
+          ],
+          "answer": "The spirits are quiet on this one. Nobody on the team has it in their files."
+        },
+        {
+          "question": "how do i get a good crust on a steak in a pan",
+          "seconds": 8.0,
+          "tokens": 4254,
+          "route": [
+            "henry"
+          ],
+          "answer": "The spirits are quiet on this one. Nobody on the team has it in their files."
+        },
+        {
+          "question": "thanks, that was helpful!",
+          "seconds": 1.7,
+          "tokens": 861,
+          "route": [],
+          "answer": "You're very welcome! If you need anything else from the Psy-Chef team, just let us know."
+        }
+      ]
+    },
+    {
+      "model": "qwen3.5:4b-q8_0",
+      "quantization": "Q8_0",
+      "parameters": "4.2B",
+      "size_mb": 5462,
+      "on_gpu_share": 0.66,
+      "vram_before_mb": 1377,
+      "vram_loaded_mb": 5696,
+      "vram_after_turns_mb": 5658,
+      "cold_load_ms": 11635.5,
+      "cold_wall_ms": 22720.6,
+      "warm_tokens_per_s": 14.7,
+      "warm_prompt_tokens_per_s": 164.5,
+      "warm_ttft_ms": 202.9,
+      "seconds_per_turn": 18.3,
+      "tokens_per_turn": 3831,
+      "cold": {
+        "load_ms": 11635.5,
+        "ttft_ms": 12449.6,
+        "wall_ms": 22720.6,
+        "completion_tokens": 148,
+        "tokens_per_s": 14.4,
+        "prompt_tokens_per_s": 36.2
+      },
+      "warm": [
+        {
+          "load_ms": 9.4,
+          "ttft_ms": 220.6,
+          "wall_ms": 10099.7,
+          "completion_tokens": 148,
+          "tokens_per_s": 15.0,
+          "prompt_tokens_per_s": 180.5
+        },
+        {
+          "load_ms": 9.9,
+          "ttft_ms": 202.9,
+          "wall_ms": 10296.9,
+          "completion_tokens": 148,
+          "tokens_per_s": 14.7,
+          "prompt_tokens_per_s": 155.6
+        },
+        {
+          "load_ms": 5.1,
+          "ttft_ms": 189.0,
+          "wall_ms": 10325.2,
+          "completion_tokens": 148,
+          "tokens_per_s": 14.6,
+          "prompt_tokens_per_s": 164.5
+        }
+      ],
+      "turns": [
+        {
+          "question": "How much flour goes in the thin pancakes?",
+          "seconds": 5.7,
+          "tokens": 762,
+          "route": [],
+          "answer": "I don't have the recipe for those thin pancakes in our files yet. I'll need to find that first before we can tell you how much flour goes in them."
+        },
+        {
+          "question": "Convert 2 cups of milk to ml",
+          "seconds": 25.9,
+          "tokens": 4207,
+          "route": [
+            "woody"
+          ],
+          "answer": "According to Woody's conversion, 2 cups of milk equals 473.2 ml."
+        },
+        {
+          "question": "What in my pantry expires soon?",
+          "seconds": 32.5,
+          "tokens": 8949,
+          "route": [
+            "buzz"
+          ],
+          "answer": "The team has identified five items expiring soon: milk (1000 ml), mushrooms (250 g), feta (200 g), coriander (1 bunch), and banana (3 piece). This was found by the inventory tracker."
+        },
+        {
+          "question": "how do i get a good crust on a steak in a pan",
+          "seconds": 22.8,
+          "tokens": 4337,
+          "route": [
+            "henry"
+          ],
+          "answer": "The spirits are quiet on this one. Nobody on the team has it in their files."
+        },
+        {
+          "question": "thanks, that was helpful!",
+          "seconds": 4.5,
+          "tokens": 898,
+          "route": [],
+          "answer": "You're very welcome! If you need anything else from the Psy-Chef team, just let us know."
+        }
+      ]
+    }
+  ]
+}

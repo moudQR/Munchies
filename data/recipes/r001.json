@@ -1,0 +1,134 @@
+{
+  "id": "r001",
+  "title": "Flemish hutsepot",
+  "source": {
+    "type": "themealdb",
+    "url": "https://www.themealdb.com/meal/53464",
+    "note": "From TheMealDB (API, test key, educational use). Steps retyped in our own words with Claude Code; diet tags and allergens set by hand; servings and times estimated by the curator because TheMealDB has neither. Original source (https://junedarville.com/hutsepot.html). Near-duplicate of r002 on purpose: both Belgian sausage-and-mash dishes; r001 has mustard and stock, r002 beer and milk. Sausages are not gluten-free by default (rusk); check the label."
+  },
+  "curated_by": "Mohammed",
+  "checked_by": null,
+  "cuisine": "Belgian",
+  "course": "main",
+  "servings": 4,
+  "time": {
+    "prep_min": 15,
+    "cook_min": 35,
+    "total_min": 50
+  },
+  "diet": {
+    "vegetarian": false,
+    "vegan": false,
+    "gluten_free": false,
+    "dairy_free": false,
+    "nut_free": true
+  },
+  "allergens": [
+    "gluten",
+    "milk",
+    "mustard",
+    "sulphites"
+  ],
+  "ingredients": [
+    {
+      "qty": 600,
+      "unit": "g",
+      "item": "floury potatoes",
+      "prep": "peeled and chopped"
+    },
+    {
+      "qty": 200,
+      "unit": "g",
+      "item": "carrots",
+      "prep": "sliced"
+    },
+    {
+      "qty": 200,
+      "unit": "g",
+      "item": "turnips",
+      "prep": "diced"
+    },
+    {
+      "qty": 250,
+      "unit": "g",
+      "item": "leek",
+      "prep": "halved lengthwise and sliced"
+    },
+    {
+      "qty": 4,
+      "unit": "piece",
+      "item": "sausages",
+      "prep": null
+    },
+    {
+      "qty": 1,
+      "unit": "piece",
+      "item": "onion",
+      "prep": "small, chopped"
+    },
+    {
+      "qty": 3,
+      "unit": "clove",
+      "item": "garlic",
+      "prep": "chopped"
+    },
+    {
+      "qty": 2,
+      "unit": "piece",
+      "item": "bay leaves",
+      "prep": null
+    },
+    {
+      "qty": 4,
+      "unit": "piece",
+      "item": "thyme sprigs",
+      "prep": null
+    },
+    {
+      "qty": 600,
+      "unit": "ml",
+      "item": "chicken stock",
+      "prep": null
+    },
+    {
+      "qty": 1,
+      "unit": "tbsp",
+      "item": "mustard",
+      "prep": null
+    },
+    {
+      "qty": 1,
+      "unit": "tbsp",
+      "item": "unsalted butter",
+      "prep": null
+    },
+    {
+      "qty": 1,
+      "unit": "pinch",
+      "item": "salt",
+      "prep": null
+    },
+    {
+      "qty": 1,
+      "unit": "pinch",
+      "item": "black pepper",
+      "prep": null
+    }
+  ],
+  "steps": [
+    "Soften the onion and garlic in the butter in a large pan over medium heat for 5 minutes.",
+    "Add the potatoes, bay leaves and thyme, stir and cook for another 5 minutes.",
+    "Add the carrots, turnip and leek, then the mustard and chicken stock, and season with salt and pepper.",
+    "Cover and simmer for 20-25 minutes, stirring now and then, until the potatoes and vegetables are tender; add a splash of water if it gets dry.",
+    "Meanwhile fry the sausages in a little oil or butter until golden and cooked through, and keep them warm.",
+    "When the potatoes start to fall apart, stir everything into a chunky mash, check the seasoning and serve topped with the sausages and extra mustard."
+  ],
+  "equipment": [
+    "large pan with lid",
+    "frying pan"
+  ],
+  "tips": [
+    "Rinse the halved leek well: sand hides between the layers."
+  ],
+  "substitutions": []
+}

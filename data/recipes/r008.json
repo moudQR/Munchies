@@ -1,0 +1,121 @@
+{
+  "id": "r008",
+  "title": "Vegan lentil lasagne",
+  "source": {
+    "type": "themealdb",
+    "url": "https://www.themealdb.com/meal/52775",
+    "note": "From TheMealDB (API, test key, educational use). Steps retyped in our own words with Claude Code; diet tags and allergens set by hand; servings and times estimated by the curator because TheMealDB has neither. Original source (TheMealDB lists no original source). The optional stock cube in the source's steps is left out (it often contains celery). Green or red lentils both work."
+  },
+  "curated_by": "Mohammed",
+  "checked_by": null,
+  "cuisine": "Italian",
+  "course": "main",
+  "servings": 4,
+  "time": {
+    "prep_min": 20,
+    "cook_min": 55,
+    "total_min": 75
+  },
+  "diet": {
+    "vegetarian": true,
+    "vegan": true,
+    "gluten_free": false,
+    "dairy_free": true,
+    "nut_free": true
+  },
+  "allergens": [
+    "gluten",
+    "mustard",
+    "soybeans"
+  ],
+  "ingredients": [
+    {
+      "qty": 1,
+      "unit": "cup",
+      "item": "red lentils",
+      "prep": null
+    },
+    {
+      "qty": 1,
+      "unit": "piece",
+      "item": "carrot",
+      "prep": "chopped"
+    },
+    {
+      "qty": 1,
+      "unit": "piece",
+      "item": "onion",
+      "prep": "chopped"
+    },
+    {
+      "qty": 1,
+      "unit": "piece",
+      "item": "courgette",
+      "prep": "small, chopped"
+    },
+    {
+      "qty": 150,
+      "unit": "g",
+      "item": "spinach",
+      "prep": null
+    },
+    {
+      "qty": 10,
+      "unit": "piece",
+      "item": "lasagne sheets",
+      "prep": null
+    },
+    {
+      "qty": 35,
+      "unit": "g",
+      "item": "vegan butter",
+      "prep": null
+    },
+    {
+      "qty": 4,
+      "unit": "tbsp",
+      "item": "plain flour",
+      "prep": null
+    },
+    {
+      "qty": 300,
+      "unit": "ml",
+      "item": "soya milk",
+      "prep": null
+    },
+    {
+      "qty": 1.5,
+      "unit": "tsp",
+      "item": "mustard",
+      "prep": null
+    },
+    {
+      "qty": 1,
+      "unit": "tsp",
+      "item": "vinegar",
+      "prep": null
+    },
+    {
+      "qty": null,
+      "unit": "to_taste",
+      "item": "coriander",
+      "prep": "a sprinkling"
+    }
+  ],
+  "steps": [
+    "Heat the oven to 180°C.",
+    "Boil the carrot, onion and courgette for 5-7 minutes until soft.",
+    "Add the lentils and simmer gently, stirring, for about 20 minutes until they are soft.",
+    "Blanch the spinach for a few minutes, then lift it out and set it aside.",
+    "Top up the pan with water, cook the lasagne sheets, drain and set aside.",
+    "For the sauce, melt the vegan butter, stir in the flour, then gradually whisk in the soya milk with the mustard and vinegar and cook, stirring, until smooth.",
+    "Layer the lentils, spinach, lasagne sheets and sauce in a baking dish, scatter over the coriander and bake for about 25 minutes."
+  ],
+  "equipment": [
+    "2 saucepans",
+    "baking dish",
+    "whisk"
+  ],
+  "tips": [],
+  "substitutions": []
+}

@@ -86,6 +86,7 @@ class State(TypedDict, total=False):
     stage: list[str]
     done: list[str]
     active_recipe_id: str | None
+    active_recipe_hint: str | None
     current_step: int | None
     evidence: Annotated[list[Evidence], operator.add]
     tool_events: Annotated[list[ToolEvent], operator.add]

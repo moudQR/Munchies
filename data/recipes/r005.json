@@ -1,0 +1,79 @@
+{
+  "id": "r005",
+  "title": "Quick vegetarian chilli",
+  "source": {
+    "type": "themealdb",
+    "url": "https://www.themealdb.com/meal/52867",
+    "note": "From TheMealDB (API, test key, educational use). Steps retyped in our own words with Claude Code; diet tags and allergens set by hand; servings and times estimated by the curator because TheMealDB has neither. Original source (https://www.bbcgoodfood.com/recipes/veggie-chilli). Near-duplicate of r004 on purpose: the quick shop-bought version. Ready-cooked mixed grain pouches usually contain spelt or wheat: tagged gluten."
+  },
+  "curated_by": "Mohammed",
+  "checked_by": null,
+  "cuisine": "British",
+  "course": "main",
+  "servings": 4,
+  "time": {
+    "prep_min": 5,
+    "cook_min": 30,
+    "total_min": 35
+  },
+  "diet": {
+    "vegetarian": true,
+    "vegan": true,
+    "gluten_free": false,
+    "dairy_free": true,
+    "nut_free": true
+  },
+  "allergens": [
+    "gluten"
+  ],
+  "ingredients": [
+    {
+      "qty": 400,
+      "unit": "g",
+      "item": "roasted vegetables",
+      "prep": "frozen or ready-roasted"
+    },
+    {
+      "qty": 1,
+      "unit": "can",
+      "item": "kidney beans",
+      "prep": "drained"
+    },
+    {
+      "qty": 1,
+      "unit": "can",
+      "item": "chopped tomatoes",
+      "prep": null
+    },
+    {
+      "qty": 1,
+      "unit": "piece",
+      "item": "mixed grain pouch",
+      "prep": "ready-cooked, about 250 g"
+    },
+    {
+      "qty": null,
+      "unit": "to_taste",
+      "item": "salt",
+      "prep": null
+    },
+    {
+      "qty": null,
+      "unit": "to_taste",
+      "item": "black pepper",
+      "prep": null
+    }
+  ],
+  "steps": [
+    "Heat the oven to 200°C (180°C fan).",
+    "Roast the vegetables in a casserole dish for 15 minutes.",
+    "Add the kidney beans and tomatoes, season and cook for another 10-15 minutes until piping hot.",
+    "Heat the grain pouch in the microwave on high for 1 minute and serve it with the chilli."
+  ],
+  "equipment": [
+    "casserole dish",
+    "microwave"
+  ],
+  "tips": [],
+  "substitutions": []
+}
