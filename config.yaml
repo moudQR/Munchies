@@ -96,6 +96,10 @@ mcp:
   expiring_days: 3  # pantry://expiring
   can_make_limit: 5
   staples: [salt, black pepper, water, oil, olive oil, sugar]  # assumed at home, never on a shopping list
+  # recipe item -> pantry items that may stand in for it; anything else must match the exact name
+  pantry_aliases:
+    oil: [olive oil, sunflower oil, vegetable oil, rapeseed oil]
+    tomato: [cherry tomato]
 
 voice:
   stt_model: large-v3-turbo  # CPU-only laptops: small (config.local.yaml)

@@ -120,34 +120,43 @@ def unsafe_for(recipe, allergens, terms):
     return sorted(present & set(allergens))
 
 
-def pantry_match(ingredient_name, items):
-    # a generic recipe item ("oil") is covered by a specific pantry item ("olive oil"), never the other way round
+def pantry_match(ingredient_name, items, aliases=None, allergens=(), terms=None):
+    # exact name or an explicit alias only: substrings let "peanut butter" cover "butter"
     wanted = normalise(ingredient_name)
-    for item in items:
-        if normalise(item["item"]) == wanted or match_terms(normalise(item["item"]), [wanted]):
-            return item
+    accepted = [wanted] + [normalise(a) for a in (aliases or {}).get(wanted, [])]
+    for name in accepted:
+        for item in items:
+            if normalise(item["item"]) == name and not item_allergens(item["item"], terms) & set(allergens):
+                return item
     return None
+
+
+def item_allergens(name, terms):
+    if not terms:
+        return set()
+    return {allergen for term in match_terms(name, terms) for allergen in terms[term]}
 
 
 def is_staple(ingredient, staples):
     return ingredient.unit == "to_taste" or normalise(ingredient.item) in {normalise(s) for s in staples}
 
 
-def can_make(recipes, items, allergens, terms, staples, limit):
+def can_make(recipes, items, allergens, terms, staples, limit, aliases=None):
     check_allergens(allergens)
     ranked = []
     for recipe in recipes:
         if unsafe_for(recipe, allergens, terms):
             continue
         needed = [i for i in recipe.ingredients if not is_staple(i, staples)]
-        missing = sorted({i.item for i in needed if not pantry_match(i.item, items)})
-        have = sorted({i.item for i in needed if pantry_match(i.item, items)})
+        found = {i.item: pantry_match(i.item, items, aliases, allergens, terms) for i in needed}
+        missing = sorted(item for item, stock in found.items() if not stock)
+        have = sorted(item for item, stock in found.items() if stock)
         ranked.append({"recipe_id": recipe.id, "title": recipe.title, "missing": missing, "have": have})
     ranked.sort(key=lambda r: (len(r["missing"]), -len(r["have"]), r["recipe_id"]))
     return ranked[:limit]
 
 
-def shopping_list(recipes_by_id, recipe_ids, servings, items, allergens, terms, staples):
+def shopping_list(recipes_by_id, recipe_ids, servings, items, allergens, terms, staples, aliases=None):
     check_allergens(allergens)
     needed, refused = {}, []
     for recipe_id in recipe_ids:
@@ -167,7 +176,7 @@ def shopping_list(recipes_by_id, recipe_ids, servings, items, allergens, terms, 
             entry["qty"] += ingredient.qty * factor
     to_buy = []
     for entry in needed.values():
-        stock = pantry_match(entry["item"], items)
+        stock = pantry_match(entry["item"], items, aliases, allergens, terms)
         have = amount_in(stock["qty"], stock["unit"], entry["unit"]) if stock else 0
         if have is None:
             to_buy.append(

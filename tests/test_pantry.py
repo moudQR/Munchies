@@ -55,9 +55,34 @@ def test_can_make_never_returns_an_unsafe_recipe(stock, allergens, removed):
         assert not set(allergens) & set(BY_ID[recipe_id].allergens)
 
 
-def test_generic_recipe_item_is_covered_by_a_specific_pantry_item(stock):
-    assert pantry.pantry_match("oil", stock) is not None
-    assert pantry.pantry_match("paella rice", stock) is None
+ALIASES = CONFIG["mcp"]["pantry_aliases"]
+
+
+def test_generic_recipe_item_is_covered_only_through_an_alias(stock):
+    assert pantry.pantry_match("oil", stock, ALIASES)["item"] == "olive oil"
+    assert pantry.pantry_match("paella rice", stock, ALIASES) is None
+    assert pantry.pantry_match("onion", stock, ALIASES)["item"] == "onions"
+
+
+def test_a_longer_name_never_covers_a_shorter_one(stock):
+    stock[:] = [i for i in stock if i["item"] not in ("butter", "onions")]
+    assert pantry.pantry_match("butter", stock, ALIASES) is None
+    assert pantry.pantry_match("onion", stock, ALIASES) is None
+
+
+def test_a_stock_item_with_the_users_allergen_never_covers_an_ingredient(stock):
+    stock[:] = [i for i in stock if i["item"] not in ("olive oil", "sunflower oil")]
+    stock.append({"item": "sesame oil", "qty": 150, "unit": "ml", "place": "cupboard", "expires": None})
+    aliases = {"oil": ["sesame oil"]}
+    assert pantry.pantry_match("oil", stock, aliases)["item"] == "sesame oil"
+    assert pantry.pantry_match("oil", stock, aliases, ["sesame"], TERMS) is None
+
+
+def test_peanut_butter_does_not_hide_butter_from_the_shopping_list(stock):
+    stock[:] = [i for i in stock if i["item"] != "butter"]
+    result = pantry.shopping_list(BY_ID, ["r010"], None, stock, ["peanuts"], TERMS, STAPLES, ALIASES)
+    needs_butter = any(i.item == "butter" for i in BY_ID["r010"].ingredients)
+    assert needs_butter and "butter" in {i["item"] for i in result["items"]}
 
 
 def test_shopping_list_subtracts_what_the_pantry_has(stock):
