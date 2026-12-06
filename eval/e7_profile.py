@@ -70,7 +70,10 @@ async def timed_call(model):
 def service_failures(state):
     lines = [note["answer"] for note in state.get("notes", [])] + [(state.get("answer") or {}).get("answer") or ""]
     server_down = personas.FILLED_FAILURES[0]
-    return [line for line in lines if line == personas.RUNTIME_DOWN or server_down.fullmatch(line)]
+    failures = [line for line in lines if line == personas.RUNTIME_DOWN or server_down.fullmatch(line)]
+    # with evidence in hand a specialist still answers, so a down server only shows as a failed connect
+    failed = [event for event in state.get("tool_events", []) if event["name"] == "connect" and not event["ok"]]
+    return failures + [f"{event['server']} server not answering" for event in failed]
 
 
 async def demo_turns(settings):
