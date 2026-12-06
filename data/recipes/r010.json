@@ -1,0 +1,98 @@
+{
+  "id": "r010",
+  "title": "Key lime pie",
+  "source": {
+    "type": "themealdb",
+    "url": "https://www.themealdb.com/meal/52859",
+    "note": "From TheMealDB (API, test key, educational use). Steps retyped in our own words with Claude Code; diet tags and allergens set by hand; servings and times estimated by the curator because TheMealDB has neither. Original source (https://www.bbcgoodfood.com/recipes/2155644/key-lime-pie). Total time includes at least 3 hours of chilling."
+  },
+  "curated_by": "Mohammed",
+  "checked_by": null,
+  "cuisine": "American",
+  "course": "dessert",
+  "servings": 8,
+  "time": {
+    "prep_min": 25,
+    "cook_min": 25,
+    "total_min": 230
+  },
+  "diet": {
+    "vegetarian": true,
+    "vegan": false,
+    "gluten_free": false,
+    "dairy_free": false,
+    "nut_free": true
+  },
+  "allergens": [
+    "eggs",
+    "gluten",
+    "milk"
+  ],
+  "ingredients": [
+    {
+      "qty": 300,
+      "unit": "g",
+      "item": "digestive biscuits",
+      "prep": null
+    },
+    {
+      "qty": 150,
+      "unit": "g",
+      "item": "butter",
+      "prep": "melted"
+    },
+    {
+      "qty": 400,
+      "unit": "g",
+      "item": "condensed milk",
+      "prep": null
+    },
+    {
+      "qty": 3,
+      "unit": "piece",
+      "item": "egg yolks",
+      "prep": null
+    },
+    {
+      "qty": 4,
+      "unit": "piece",
+      "item": "limes",
+      "prep": "zest and juice"
+    },
+    {
+      "qty": 300,
+      "unit": "ml",
+      "item": "double cream",
+      "prep": null
+    },
+    {
+      "qty": 1,
+      "unit": "tbsp",
+      "item": "icing sugar",
+      "prep": null
+    },
+    {
+      "qty": 1,
+      "unit": "piece",
+      "item": "lime",
+      "prep": "zest, to serve"
+    }
+  ],
+  "steps": [
+    "Heat the oven to 160°C (140°C fan).",
+    "Crush the biscuits to crumbs in a food processor, or in a strong bag with a rolling pin.",
+    "Mix the crumbs with the melted butter and press them over the base and up the sides of a 22 cm loose-based tart tin.",
+    "Bake for 10 minutes, then take it out and let it cool.",
+    "Whisk the egg yolks for a minute with an electric whisk, add the condensed milk and whisk for 3 minutes, then add the lime zest and juice and whisk for 3 minutes more.",
+    "Pour the filling into the cooled base and bake for 15 minutes.",
+    "Let it cool, then chill for at least 3 hours, or overnight.",
+    "To serve, take the pie out of the tin, softly whip the cream with the icing sugar, spread or pipe it on top and finish with extra lime zest."
+  ],
+  "equipment": [
+    "food processor",
+    "22 cm loose-based tart tin",
+    "electric whisk"
+  ],
+  "tips": [],
+  "substitutions": []
+}

@@ -1,0 +1,121 @@
+{
+  "id": "r002",
+  "title": "Belgian stoemp with sausages",
+  "source": {
+    "type": "themealdb",
+    "url": "https://www.themealdb.com/meal/53468",
+    "note": "From TheMealDB (API, test key, educational use). Steps retyped in our own words with Claude Code; diet tags and allergens set by hand; servings and times estimated by the curator because TheMealDB has neither. Original source (https://junedarville.com/stoemp.html). Near-duplicate of r001 on purpose (see there). Bacon, mentioned as optional in the source, left out."
+  },
+  "curated_by": "Mohammed",
+  "checked_by": null,
+  "cuisine": "Belgian",
+  "course": "main",
+  "servings": 2,
+  "time": {
+    "prep_min": 15,
+    "cook_min": 35,
+    "total_min": 50
+  },
+  "diet": {
+    "vegetarian": false,
+    "vegan": false,
+    "gluten_free": false,
+    "dairy_free": false,
+    "nut_free": true
+  },
+  "allergens": [
+    "gluten",
+    "milk",
+    "sulphites"
+  ],
+  "ingredients": [
+    {
+      "qty": 2,
+      "unit": "piece",
+      "item": "sausages",
+      "prep": null
+    },
+    {
+      "qty": 450,
+      "unit": "g",
+      "item": "potatoes",
+      "prep": "chopped"
+    },
+    {
+      "qty": 200,
+      "unit": "g",
+      "item": "savoy cabbage",
+      "prep": "finely sliced"
+    },
+    {
+      "qty": 3,
+      "unit": "clove",
+      "item": "garlic",
+      "prep": null
+    },
+    {
+      "qty": 1,
+      "unit": "bunch",
+      "item": "parsley",
+      "prep": "a handful, chopped"
+    },
+    {
+      "qty": 1,
+      "unit": "piece",
+      "item": "onion",
+      "prep": "small, finely diced"
+    },
+    {
+      "qty": 3,
+      "unit": "tbsp",
+      "item": "unsalted butter",
+      "prep": null
+    },
+    {
+      "qty": 1,
+      "unit": "cup",
+      "item": "beer",
+      "prep": null
+    },
+    {
+      "qty": 60,
+      "unit": "ml",
+      "item": "whole milk",
+      "prep": null
+    },
+    {
+      "qty": 1,
+      "unit": "pinch",
+      "item": "nutmeg",
+      "prep": null
+    },
+    {
+      "qty": 1,
+      "unit": "pinch",
+      "item": "black pepper",
+      "prep": null
+    },
+    {
+      "qty": 1,
+      "unit": "pinch",
+      "item": "salt",
+      "prep": null
+    }
+  ],
+  "steps": [
+    "Cover the potatoes and garlic with salted water and boil until tender.",
+    "Meanwhile stir-fry the cabbage in 1 tbsp butter over medium-high heat with a pinch of salt and pepper for 15-20 minutes, until soft.",
+    "Fry the sausages in another pan until golden and cooked through, then set them aside, covered.",
+    "In the same pan, soften the onion in a little more butter over medium heat for 10 minutes.",
+    "Pour in the beer, turn up the heat and let it reduce to a beer and onion sauce, then put the sausages back in to keep warm.",
+    "Drain the potatoes and garlic, add the cabbage, parsley, nutmeg, milk and the rest of the butter, and mash it coarsely.",
+    "Serve the stoemp topped with the sausages and the beer and onion sauce."
+  ],
+  "equipment": [
+    "saucepan",
+    "2 frying pans",
+    "potato masher"
+  ],
+  "tips": [],
+  "substitutions": []
+}

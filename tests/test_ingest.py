@@ -2,6 +2,8 @@ import copy
 import json
 from pathlib import Path
 
+import pytest
+
 from psychef.ingest import c1_nodes, c2_nodes, ingredient_line, profile_filters, recipe_metadata
 from psychef.recipe import Recipe
 from psychef.validate import load_allergen_terms
@@ -68,3 +70,9 @@ def test_profile_filters_exclude_allergens_and_require_diets():
     pairs = [(f.key, f.value) for f in filters.filters]
     assert pairs == [("allergen_peanuts", 0), ("allergen_milk", 0), ("diet_vegan", 1)]
     assert profile_filters() is None
+
+
+@pytest.mark.parametrize("allergens, diet", [(["nuts"], []), (["soya"], []), ([], ["keto"])])
+def test_profile_filters_refuse_unknown_keys(allergens, diet):
+    with pytest.raises(ValueError, match="unknown"):
+        profile_filters(allergens, diet)

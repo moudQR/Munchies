@@ -1,0 +1,173 @@
+{
+  "id": "r004",
+  "title": "Smoky lentil chili with squash",
+  "source": {
+    "type": "themealdb",
+    "url": "https://www.themealdb.com/meal/52784",
+    "note": "From TheMealDB (API, test key, educational use). Steps retyped in our own words with Claude Code; diet tags and allergens set by hand; servings and times estimated by the curator because TheMealDB has neither. Original source (http://www.wholeheartedeats.com/2016/11/smoky-lentil-chili-squash/). Near-duplicate of r005 on purpose: both bean/lentil chillies; r004 is slow, smoky and has a cashew topping. NOT vegetarian: the source's steps add Worcestershire sauce (anchovies), which its ingredient list leaves out. The cashew sour cream is the source's topping, soaked with the quick boiling-water method."
+  },
+  "curated_by": "Mohammed",
+  "checked_by": null,
+  "cuisine": "British",
+  "course": "main",
+  "servings": 4,
+  "time": {
+    "prep_min": 30,
+    "cook_min": 60,
+    "total_min": 90
+  },
+  "diet": {
+    "vegetarian": false,
+    "vegan": false,
+    "gluten_free": false,
+    "dairy_free": true,
+    "nut_free": false
+  },
+  "allergens": [
+    "fish",
+    "gluten",
+    "sulphites",
+    "tree_nuts"
+  ],
+  "ingredients": [
+    {
+      "qty": 1,
+      "unit": "piece",
+      "item": "squash",
+      "prep": "small, in thin crescents"
+    },
+    {
+      "qty": 1,
+      "unit": "tbsp",
+      "item": "olive oil",
+      "prep": "plus a little for the squash"
+    },
+    {
+      "qty": 1,
+      "unit": "piece",
+      "item": "onion",
+      "prep": "chopped"
+    },
+    {
+      "qty": 1,
+      "unit": "piece",
+      "item": "leek",
+      "prep": "chopped"
+    },
+    {
+      "qty": 3,
+      "unit": "clove",
+      "item": "garlic",
+      "prep": null
+    },
+    {
+      "qty": 4,
+      "unit": "tsp",
+      "item": "ground cumin",
+      "prep": null
+    },
+    {
+      "qty": 2,
+      "unit": "tsp",
+      "item": "ground coriander",
+      "prep": null
+    },
+    {
+      "qty": 1,
+      "unit": "tsp",
+      "item": "smoked paprika",
+      "prep": null
+    },
+    {
+      "qty": 0.5,
+      "unit": "tsp",
+      "item": "cinnamon",
+      "prep": null
+    },
+    {
+      "qty": 1,
+      "unit": "tsp",
+      "item": "chili powder",
+      "prep": null
+    },
+    {
+      "qty": 1,
+      "unit": "tsp",
+      "item": "cocoa powder",
+      "prep": null
+    },
+    {
+      "qty": 0.5,
+      "unit": "tsp",
+      "item": "dried oregano",
+      "prep": null
+    },
+    {
+      "qty": null,
+      "unit": "to_taste",
+      "item": "worcestershire sauce",
+      "prep": null
+    },
+    {
+      "qty": 1,
+      "unit": "tsp",
+      "item": "sea salt",
+      "prep": null
+    },
+    {
+      "qty": 1,
+      "unit": "can",
+      "item": "diced tomatoes",
+      "prep": null
+    },
+    {
+      "qty": 3,
+      "unit": "cup",
+      "item": "water",
+      "prep": null
+    },
+    {
+      "qty": 3,
+      "unit": "piece",
+      "item": "carrots",
+      "prep": "chopped"
+    },
+    {
+      "qty": 1.5,
+      "unit": "cup",
+      "item": "brown lentils",
+      "prep": null
+    },
+    {
+      "qty": 1,
+      "unit": "cup",
+      "item": "cashews",
+      "prep": "raw, unsalted, for the topping"
+    },
+    {
+      "qty": 1,
+      "unit": "tsp",
+      "item": "apple cider vinegar",
+      "prep": "for the topping"
+    }
+  ],
+  "steps": [
+    "Cover the cashews with just-boiled water and leave them to soak.",
+    "Slice the squash into thin crescents, drizzle with a little oil, sprinkle with salt and roast at 205°C (400°F) for 20-30 minutes, turning halfway, until soft and golden; cool and cube.",
+    "Meanwhile rinse the lentils, cover with water, bring to the boil and simmer uncovered for 20-30 minutes until tender, then drain.",
+    "Soften the onion and leek in the oil on low heat in a pot for about 5 minutes, then add the garlic, cumin and coriander for a few minutes more.",
+    "Add the paprika, cinnamon, chili powder, cocoa, Worcestershire sauce, salt and oregano, then the tomatoes, water and carrots.",
+    "Cover and simmer for 20 minutes, stirring and topping up the liquid now and then, until the carrots are tender and the chili has thickened.",
+    "Add the lentils and squash and cook for 10 minutes more to heat through.",
+    "Drain the cashews and blend them, slowly adding about 1/2 cup fresh water, until creamy; season with a pinch of salt and the vinegar.",
+    "Serve the chili with the cashew sour cream."
+  ],
+  "equipment": [
+    "baking tray",
+    "large pot",
+    "saucepan",
+    "high-speed blender"
+  ],
+  "tips": [],
+  "substitutions": []
+}

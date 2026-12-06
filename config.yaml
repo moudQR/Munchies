@@ -20,9 +20,13 @@ fallback:
   openrouter_model: null  # exact Gemma 4 :free id from OpenRouter's model list
 
 judge:
-  provider: null  # spike S4: google | cerebras | ollama
-  model: null  # spike S4: gemma-4-31b-it | gpt-oss-120b | qwen3.6:27b
+  provider: google  # spike S4; only test queries go here, never voice or real profiles
+  model: gemma-4-26b-a4b-it  # spike S4; gemma-4-31b-it works too but is slower and more often overloaded
+  base_url: https://generativelanguage.googleapis.com/v1beta/openai/
   temperature: 0
+  max_tokens: 8192  # Gemma 4 reasons before answering; 1024 cut answers off
+  retries: 6
+  retry_wait_seconds: 20  # Google answers 503 when the free model is busy; waits grow 20, 40, 60 s ...
 
 leads:
   default: shawn  # shawn | gus
@@ -71,9 +75,15 @@ corpus:  # DATA_SPEC §1; checked by python -m psychef.validate --quotas
 
 retrieval:
   embedder: BAAI/bge-small-en-v1.5
+  embed_device: cpu
   chunking: c2  # c1_128 | c1_256 | c1_512 | c2 | c3 | c4 (E1)
+  c1_sizes: [128, 256, 512]
   c1_overlap: 20
   c2_steps_per_node: 5
+  c3_buffer_size: 1  # sentences grouped before comparing embeddings
+  c3_breakpoint_percentile: 95  # split where the similarity drop is in the top 5%
+  c4_chunk_sizes: [512, 256, 128]  # parent -> child -> leaf; only leaves are embedded
+  collection_prefix: recipes_
   top_k: 5  # E2: 3 | 5 | 8
   min_score: null  # set from the E1 baseline
   reranker: false  # E6
@@ -83,6 +93,9 @@ mcp:
   kitchen_lab_url: http://127.0.0.1:8001/mcp
   pantry_url: http://127.0.0.1:8002/mcp
   round_decimals: 1
+  expiring_days: 3  # pantry://expiring
+  can_make_limit: 5
+  staples: [salt, black pepper, water, oil, olive oil, sugar]  # assumed at home, never on a shopping list
 
 voice:
   stt_model: large-v3-turbo  # CPU-only laptops: small (config.local.yaml)
@@ -90,10 +103,27 @@ voice:
   stt_compute_type: int8_float16
   stt_language: en
   stt_vocabulary_prompt: true  # E10
+  stt_vocabulary_file: data/voice_vocabulary.txt
+  stt_beam_size: 5
   vad_filter: true
   max_voice_seconds: 60
   tts: true
-  tts_engine: kokoro  # kokoro | piper
+  tts_engine: kokoro_onnx  # S5: the torch kokoro package took ~15 s per sentence on CPU, ONNX ~2 s
+  tts_model: storage/kokoro/kokoro-v1.0.int8.onnx  # download: see docs/spikes/S5_voice.md
+  tts_voices_file: storage/kokoro/voices-v1.0.bin
+  tts_speed: 1.0
+  tts_voices:  # PERSONAS §8; am_/af_ = American English, bm_/bf_ = British English
+    shawn: am_puck
+    gus: am_michael
+    jules: af_bella
+    despereaux: bm_george
+    henry: am_eric
+    woody: am_fenrir
+    buzz: am_echo
+    madeleine: af_nicole
+    vick: af_sarah
+    lassiter: am_onyx
+    yang: af_kore
 
 guards:
   vick_rules: true  # L1
@@ -115,6 +145,7 @@ ui:
   host: 127.0.0.1  # never change: nothing listens on the LAN
   port: 7860
   voice_reply: true
+  use_stub_graph: false  # the real graph since 6 Dec; true only to work on the UI without Ollama
 
 telemetry:
   enabled: true
@@ -125,9 +156,11 @@ paths:
   recipes: data/recipes
   allergens: data/allergens.csv
   pantry: data/pantry.json
+  pantry_state: storage/pantry_state.json  # live copy; reset to the seed before each eval query
   densities: data/densities.csv
   storage: storage
   chroma: storage/chroma
+  docstores: storage/docstores  # C4 parent nodes for auto-merging
   checkpoints: storage/checkpoints.db
   telemetry: storage/telemetry.db
   profiles: storage/profiles.db

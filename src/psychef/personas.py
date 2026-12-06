@@ -93,6 +93,13 @@ RUNTIME_DOWN = (
 
 SPECIALIST_FAILED = "My notes came out garbled, so I'm not passing them on."
 
+VOICE_NOT_SENT = "(a voice message, kept on this laptop and not sent)"
+
+HOSTED_VOICE = (
+    "Voice messages only go to the local model, and this laptop is set to a hosted one, so nothing was sent. "
+    "Type the message instead, or switch runtime.provider back to ollama."
+)
+
 SERVER_DOWN = "The {server} server isn't answering, so I can't check that right now."
 
 NOT_INDEXED = "My files ({collection}) aren't indexed yet, so there's nothing from this desk."

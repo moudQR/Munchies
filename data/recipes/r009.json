@@ -1,0 +1,98 @@
+{
+  "id": "r009",
+  "title": "Chocolate raspberry brownies",
+  "source": {
+    "type": "themealdb",
+    "url": "https://www.themealdb.com/meal/52860",
+    "note": "From TheMealDB (API, test key, educational use). Steps retyped in our own words with Claude Code; diet tags and allergens set by hand; servings and times estimated by the curator because TheMealDB has neither. Original source (https://www.bbcgoodfood.com/recipes/2121648/bestever-chocolate-raspberry-brownies). Dark chocolate can contain milk; the milk chocolate already makes this recipe contain milk."
+  },
+  "curated_by": "Mohammed",
+  "checked_by": null,
+  "cuisine": "American",
+  "course": "dessert",
+  "servings": 15,
+  "time": {
+    "prep_min": 15,
+    "cook_min": 35,
+    "total_min": 50
+  },
+  "diet": {
+    "vegetarian": true,
+    "vegan": false,
+    "gluten_free": false,
+    "dairy_free": false,
+    "nut_free": true
+  },
+  "allergens": [
+    "eggs",
+    "gluten",
+    "milk"
+  ],
+  "ingredients": [
+    {
+      "qty": 200,
+      "unit": "g",
+      "item": "dark chocolate",
+      "prep": null
+    },
+    {
+      "qty": 100,
+      "unit": "g",
+      "item": "milk chocolate",
+      "prep": null
+    },
+    {
+      "qty": 250,
+      "unit": "g",
+      "item": "salted butter",
+      "prep": null
+    },
+    {
+      "qty": 400,
+      "unit": "g",
+      "item": "light brown soft sugar",
+      "prep": null
+    },
+    {
+      "qty": 4,
+      "unit": "piece",
+      "item": "eggs",
+      "prep": "large"
+    },
+    {
+      "qty": 140,
+      "unit": "g",
+      "item": "plain flour",
+      "prep": null
+    },
+    {
+      "qty": 50,
+      "unit": "g",
+      "item": "cocoa powder",
+      "prep": null
+    },
+    {
+      "qty": 200,
+      "unit": "g",
+      "item": "raspberries",
+      "prep": null
+    }
+  ],
+  "steps": [
+    "Heat the oven to 180°C (160°C fan) and line a 20 x 30 cm tin with baking parchment.",
+    "Melt both chocolates, the butter and the sugar gently in a pan, stirring now and then, then take it off the heat.",
+    "Stir in the eggs one at a time.",
+    "Sift over the flour and cocoa and stir them in.",
+    "Stir in half the raspberries, scrape the mix into the tin and scatter the rest on top.",
+    "Bake on the middle shelf for 30 minutes, or 35 for a firmer texture.",
+    "Let it cool before cutting it into squares."
+  ],
+  "equipment": [
+    "20 x 30 cm baking tin",
+    "saucepan",
+    "sieve",
+    "wooden spoon"
+  ],
+  "tips": [],
+  "substitutions": []
+}

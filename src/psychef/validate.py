@@ -77,6 +77,7 @@ NOT_ANIMAL = [
     "coconut cream",
     "oat milk",
     "soy milk",
+    "soya milk",
     "almond milk",
     "rice milk",
     "cream of tartar",
@@ -152,7 +153,12 @@ def load_allergen_terms(path):
         return None
     terms = {}
     with open(path, encoding="utf-8", newline="") as f:
-        for line_no, row in enumerate(csv.DictReader(f), start=2):
+        reader = csv.DictReader(f)
+        # a wrong header would otherwise load zero terms without a word
+        missing = {"allergen", "term"} - set(reader.fieldnames or [])
+        if missing:
+            raise ValueError(f"{path.name}: missing column(s) {sorted(missing)}; expected allergen,term,language,note")
+        for line_no, row in enumerate(reader, start=2):
             term = (row.get("term") or "").strip().lower()
             allergen = (row.get("allergen") or "").strip()
             if not term:

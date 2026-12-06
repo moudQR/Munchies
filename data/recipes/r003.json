@@ -1,0 +1,191 @@
+{
+  "id": "r003",
+  "title": "Beef stew with dumplings",
+  "source": {
+    "type": "themealdb",
+    "url": "https://www.themealdb.com/meal/52873",
+    "note": "From TheMealDB (API, test key, educational use). Steps retyped in our own words with Claude Code; diet tags and allergens set by hand; servings and times estimated by the curator because TheMealDB has neither. Original source (https://www.bbc.co.uk/food/recipes/beefstewwithdumpling_87333). Worcestershire sauce and balsamic vinegar are in the source's steps but not its ingredient list: added. Shredded suet is usually coated in wheat flour."
+  },
+  "curated_by": "Mohammed",
+  "checked_by": null,
+  "cuisine": "British",
+  "course": "main",
+  "servings": 4,
+  "time": {
+    "prep_min": 25,
+    "cook_min": 145,
+    "total_min": 170
+  },
+  "diet": {
+    "vegetarian": false,
+    "vegan": false,
+    "gluten_free": false,
+    "dairy_free": false,
+    "nut_free": true
+  },
+  "allergens": [
+    "celery",
+    "fish",
+    "gluten",
+    "milk",
+    "sulphites"
+  ],
+  "ingredients": [
+    {
+      "qty": 2,
+      "unit": "tbsp",
+      "item": "olive oil",
+      "prep": null
+    },
+    {
+      "qty": 25,
+      "unit": "g",
+      "item": "butter",
+      "prep": null
+    },
+    {
+      "qty": 750,
+      "unit": "g",
+      "item": "stewing beef",
+      "prep": "in chunks"
+    },
+    {
+      "qty": 2,
+      "unit": "tbsp",
+      "item": "plain flour",
+      "prep": "for the stew"
+    },
+    {
+      "qty": 2,
+      "unit": "clove",
+      "item": "garlic",
+      "prep": "minced"
+    },
+    {
+      "qty": 175,
+      "unit": "g",
+      "item": "onions",
+      "prep": "chopped"
+    },
+    {
+      "qty": 150,
+      "unit": "g",
+      "item": "celery",
+      "prep": "chopped"
+    },
+    {
+      "qty": 150,
+      "unit": "g",
+      "item": "carrots",
+      "prep": "chopped"
+    },
+    {
+      "qty": 2,
+      "unit": "piece",
+      "item": "leeks",
+      "prep": "chopped"
+    },
+    {
+      "qty": 200,
+      "unit": "g",
+      "item": "swede",
+      "prep": "chopped"
+    },
+    {
+      "qty": 150,
+      "unit": "ml",
+      "item": "red wine",
+      "prep": null
+    },
+    {
+      "qty": 500,
+      "unit": "ml",
+      "item": "beef stock",
+      "prep": null
+    },
+    {
+      "qty": 2,
+      "unit": "piece",
+      "item": "bay leaves",
+      "prep": null
+    },
+    {
+      "qty": 3,
+      "unit": "tbsp",
+      "item": "thyme",
+      "prep": "chopped"
+    },
+    {
+      "qty": 3,
+      "unit": "tbsp",
+      "item": "parsley",
+      "prep": "chopped"
+    },
+    {
+      "qty": null,
+      "unit": "to_taste",
+      "item": "worcestershire sauce",
+      "prep": null
+    },
+    {
+      "qty": null,
+      "unit": "to_taste",
+      "item": "balsamic vinegar",
+      "prep": null
+    },
+    {
+      "qty": null,
+      "unit": "to_taste",
+      "item": "salt",
+      "prep": null
+    },
+    {
+      "qty": null,
+      "unit": "to_taste",
+      "item": "black pepper",
+      "prep": null
+    },
+    {
+      "qty": 125,
+      "unit": "g",
+      "item": "plain flour",
+      "prep": "for the dumplings"
+    },
+    {
+      "qty": 1,
+      "unit": "tsp",
+      "item": "baking powder",
+      "prep": null
+    },
+    {
+      "qty": 60,
+      "unit": "g",
+      "item": "suet",
+      "prep": null
+    },
+    {
+      "qty": null,
+      "unit": "to_taste",
+      "item": "water",
+      "prep": "a splash, for the dumplings"
+    }
+  ],
+  "steps": [
+    "Heat the oven to 180°C (350°F).",
+    "Heat the oil and butter in an ovenproof casserole and brown the beef on all sides.",
+    "Sprinkle over the 2 tbsp flour and cook for 2-3 minutes more.",
+    "Add the garlic and all the vegetables and fry for 1-2 minutes.",
+    "Stir in the wine, stock and herbs, then season with Worcestershire sauce, balsamic vinegar, salt and pepper.",
+    "Cover, move the casserole to the oven and cook for about 2 hours, until the beef is tender.",
+    "For the dumplings, sift the flour, baking powder and a pinch of salt into a bowl, stir in the suet and add just enough water to make a thick dough.",
+    "With floured hands, roll the dough into small balls.",
+    "Take the lid off the stew, set the dumplings on top, cover again and cook for another 20 minutes until they have risen."
+  ],
+  "equipment": [
+    "ovenproof casserole with lid",
+    "mixing bowl",
+    "sieve"
+  ],
+  "tips": [],
+  "substitutions": []
+}

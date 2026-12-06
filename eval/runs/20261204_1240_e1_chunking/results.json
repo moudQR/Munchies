@@ -1,0 +1,2237 @@
+{
+  "meta": {
+    "label": "e1_chunking",
+    "config_hash": "b4c4bcb93b58",
+    "embedder": "BAAI/bge-small-en-v1.5",
+    "top_k": 5,
+    "query_files": [
+      "eval/contrib/mohammed_queries.jsonl",
+      "C:/Users/ALamiah/AppData/Local/Temp/claude/aa4f65c13b4a679f/815cc3a1-70ec-42ee-ad1d-f506d6d9ffef/scratchpad/azaam_queries.jsonl"
+    ],
+    "query_ids": [
+      "q_mo01",
+      "q_mo02",
+      "q_mo03",
+      "q_mo04",
+      "q_mo05",
+      "q_az01",
+      "q_az02",
+      "q_az03",
+      "q_az04",
+      "q_az05"
+    ]
+  },
+  "summary": {
+    "c1_128": {
+      "queries": 10,
+      "recipe_hit@1": 1.0,
+      "recipe_hit@3": 1.0,
+      "recipe_hit@5": 1.0,
+      "recipe_mrr": 1.0,
+      "section_hit@1": 0.4,
+      "section_hit@3": 0.7,
+      "section_hit@5": 0.8,
+      "section_mrr": 0.558,
+      "fragmentation_all_sections": "1/1",
+      "mean_context_tokens": 471.0,
+      "nodes": 79,
+      "seconds": 0.8
+    },
+    "c1_256": {
+      "queries": 10,
+      "recipe_hit@1": 1.0,
+      "recipe_hit@3": 1.0,
+      "recipe_hit@5": 1.0,
+      "recipe_mrr": 1.0,
+      "section_hit@1": 0.8,
+      "section_hit@3": 1.0,
+      "section_hit@5": 1.0,
+      "section_mrr": 0.9,
+      "fragmentation_all_sections": "1/1",
+      "mean_context_tokens": 885.1,
+      "nodes": 40,
+      "seconds": 0.6
+    },
+    "c1_512": {
+      "queries": 10,
+      "recipe_hit@1": 1.0,
+      "recipe_hit@3": 1.0,
+      "recipe_hit@5": 1.0,
+      "recipe_mrr": 1.0,
+      "section_hit@1": 1.0,
+      "section_hit@3": 1.0,
+      "section_hit@5": 1.0,
+      "section_mrr": 1.0,
+      "fragmentation_all_sections": "1/1",
+      "mean_context_tokens": 1697.2,
+      "nodes": 22,
+      "seconds": 0.6
+    },
+    "c2": {
+      "queries": 10,
+      "recipe_hit@1": 1.0,
+      "recipe_hit@3": 1.0,
+      "recipe_hit@5": 1.0,
+      "recipe_mrr": 1.0,
+      "section_hit@1": 0.9,
+      "section_hit@3": 1.0,
+      "section_hit@5": 1.0,
+      "section_mrr": 0.95,
+      "fragmentation_all_sections": "1/1",
+      "mean_context_tokens": 420.7,
+      "nodes": 85,
+      "seconds": 0.5
+    },
+    "c3": {
+      "queries": 10,
+      "recipe_hit@1": 1.0,
+      "recipe_hit@3": 1.0,
+      "recipe_hit@5": 1.0,
+      "recipe_mrr": 1.0,
+      "section_hit@1": 0.5,
+      "section_hit@3": 0.9,
+      "section_hit@5": 1.0,
+      "section_mrr": 0.708,
+      "fragmentation_all_sections": "1/1",
+      "mean_context_tokens": 1090.2,
+      "nodes": 48,
+      "seconds": 0.6
+    },
+    "c4": {
+      "queries": 10,
+      "recipe_hit@1": 1.0,
+      "recipe_hit@3": 1.0,
+      "recipe_hit@5": 1.0,
+      "recipe_mrr": 1.0,
+      "section_hit@1": 0.9,
+      "section_hit@3": 0.9,
+      "section_hit@5": 0.9,
+      "section_mrr": 0.9,
+      "fragmentation_all_sections": "1/1",
+      "mean_context_tokens": 470.5,
+      "nodes": 92,
+      "seconds": 0.6
+    }
+  },
+  "details": {
+    "c1_128": [
+      {
+        "id": "q_mo01",
+        "tags": [
+          "near_duplicate",
+          "us_units"
+        ],
+        "recipe_rank": 1,
+        "section_rank": 3,
+        "all_sections_in_top_k": true,
+        "context_tokens": 445,
+        "hits": [
+          [
+            "r002",
+            "mixed",
+            0.7808
+          ],
+          [
+            "r002",
+            "mixed",
+            0.7181
+          ],
+          [
+            "r002",
+            "mixed",
+            0.6844
+          ],
+          [
+            "r001",
+            "mixed",
+            0.6685
+          ],
+          [
+            "r019",
+            "mixed",
+            0.6613
+          ]
+        ]
+      },
+      {
+        "id": "q_mo02",
+        "tags": [
+          "alias"
+        ],
+        "recipe_rank": 1,
+        "section_rank": 4,
+        "all_sections_in_top_k": true,
+        "context_tokens": 447,
+        "hits": [
+          [
+            "r008",
+            "mixed",
+            0.751
+          ],
+          [
+            "r019",
+            "mixed",
+            0.7175
+          ],
+          [
+            "r008",
+            "mixed",
+            0.7121
+          ],
+          [
+            "r008",
+            "mixed",
+            0.694
+          ],
+          [
+            "r013",
+            "mixed",
+            0.6871
+          ]
+        ]
+      },
+      {
+        "id": "q_mo03",
+        "tags": [],
+        "recipe_rank": 1,
+        "section_rank": 2,
+        "all_sections_in_top_k": true,
+        "context_tokens": 460,
+        "hits": [
+          [
+            "r006",
+            "mixed",
+            0.8479
+          ],
+          [
+            "r006",
+            "mixed",
+            0.8192
+          ],
+          [
+            "r017",
+            "mixed",
+            0.7009
+          ],
+          [
+            "r008",
+            "mixed",
+            0.6953
+          ],
+          [
+            "r014",
+            "mixed",
+            0.6948
+          ]
+        ]
+      },
+      {
+        "id": "q_mo04",
+        "tags": [
+          "fragmentation"
+        ],
+        "recipe_rank": 1,
+        "section_rank": 1,
+        "all_sections_in_top_k": true,
+        "context_tokens": 477,
+        "hits": [
+          [
+            "r003",
+            "mixed",
+            0.852
+          ],
+          [
+            "r003",
+            "mixed",
+            0.8144
+          ],
+          [
+            "r003",
+            "mixed",
+            0.8005
+          ],
+          [
+            "r003",
+            "mixed",
+            0.7965
+          ],
+          [
+            "r003",
+            "mixed",
+            0.7475
+          ]
+        ]
+      },
+      {
+        "id": "q_mo05",
+        "tags": [
+          "near_duplicate"
+        ],
+        "recipe_rank": 1,
+        "section_rank": 1,
+        "all_sections_in_top_k": true,
+        "context_tokens": 386,
+        "hits": [
+          [
+            "r005",
+            "mixed",
+            0.7649
+          ],
+          [
+            "r008",
+            "mixed",
+            0.7049
+          ],
+          [
+            "r008",
+            "mixed",
+            0.6765
+          ],
+          [
+            "r004",
+            "mixed",
+            0.6733
+          ],
+          [
+            "r005",
+            "mixed",
+            0.667
+          ]
+        ]
+      },
+      {
+        "id": "q_az01",
+        "tags": [],
+        "recipe_rank": 1,
+        "section_rank": null,
+        "all_sections_in_top_k": false,
+        "context_tokens": 385,
+        "hits": [
+          [
+            "r011",
+            "mixed",
+            0.7856
+          ],
+          [
+            "r011",
+            "mixed",
+            0.7508
+          ],
+          [
+            "r011",
+            "mixed",
+            0.738
+          ],
+          [
+            "r012",
+            "mixed",
+            0.7358
+          ],
+          [
+            "r012",
+            "mixed",
+            0.7239
+          ]
+        ]
+      },
+      {
+        "id": "q_az02",
+        "tags": [
+          "alias"
+        ],
+        "recipe_rank": 1,
+        "section_rank": null,
+        "all_sections_in_top_k": false,
+        "context_tokens": 491,
+        "hits": [
+          [
+            "r013",
+            "mixed",
+            0.7536
+          ],
+          [
+            "r019",
+            "mixed",
+            0.6668
+          ],
+          [
+            "r017",
+            "mixed",
+            0.6576
+          ],
+          [
+            "r019",
+            "mixed",
+            0.6517
+          ],
+          [
+            "r018",
+            "mixed",
+            0.6511
+          ]
+        ]
+      },
+      {
+        "id": "q_az03",
+        "tags": [
+          "us_units"
+        ],
+        "recipe_rank": 1,
+        "section_rank": 2,
+        "all_sections_in_top_k": true,
+        "context_tokens": 526,
+        "hits": [
+          [
+            "r016",
+            "mixed",
+            0.8166
+          ],
+          [
+            "r016",
+            "mixed",
+            0.7941
+          ],
+          [
+            "r016",
+            "mixed",
+            0.7617
+          ],
+          [
+            "r016",
+            "mixed",
+            0.7601
+          ],
+          [
+            "r016",
+            "mixed",
+            0.7516
+          ]
+        ]
+      },
+      {
+        "id": "q_az04",
+        "tags": [
+          "alias"
+        ],
+        "recipe_rank": 1,
+        "section_rank": 1,
+        "all_sections_in_top_k": true,
+        "context_tokens": 551,
+        "hits": [
+          [
+            "r019",
+            "mixed",
+            0.7415
+          ],
+          [
+            "r019",
+            "mixed",
+            0.7064
+          ],
+          [
+            "r019",
+            "mixed",
+            0.685
+          ],
+          [
+            "r001",
+            "mixed",
+            0.6545
+          ],
+          [
+            "r017",
+            "mixed",
+            0.6509
+          ]
+        ]
+      },
+      {
+        "id": "q_az05",
+        "tags": [
+          "us_units"
+        ],
+        "recipe_rank": 1,
+        "section_rank": 1,
+        "all_sections_in_top_k": true,
+        "context_tokens": 542,
+        "hits": [
+          [
+            "r015",
+            "mixed",
+            0.8507
+          ],
+          [
+            "r015",
+            "mixed",
+            0.7724
+          ],
+          [
+            "r011",
+            "mixed",
+            0.7073
+          ],
+          [
+            "r020",
+            "mixed",
+            0.7053
+          ],
+          [
+            "r009",
+            "mixed",
+            0.7052
+          ]
+        ]
+      }
+    ],
+    "c1_256": [
+      {
+        "id": "q_mo01",
+        "tags": [
+          "near_duplicate",
+          "us_units"
+        ],
+        "recipe_rank": 1,
+        "section_rank": 2,
+        "all_sections_in_top_k": true,
+        "context_tokens": 717,
+        "hits": [
+          [
+            "r002",
+            "mixed",
+            0.7723
+          ],
+          [
+            "r002",
+            "mixed",
+            0.7309
+          ],
+          [
+            "r001",
+            "mixed",
+            0.6717
+          ],
+          [
+            "r010",
+            "mixed",
+            0.6474
+          ],
+          [
+            "r017",
+            "mixed",
+            0.6436
+          ]
+        ]
+      },
+      {
+        "id": "q_mo02",
+        "tags": [
+          "alias"
+        ],
+        "recipe_rank": 1,
+        "section_rank": 1,
+        "all_sections_in_top_k": true,
+        "context_tokens": 951,
+        "hits": [
+          [
+            "r008",
+            "mixed",
+            0.7471
+          ],
+          [
+            "r019",
+            "mixed",
+            0.7177
+          ],
+          [
+            "r013",
+            "mixed",
+            0.7173
+          ],
+          [
+            "r008",
+            "mixed",
+            0.7147
+          ],
+          [
+            "r005",
+            "mixed",
+            0.6785
+          ]
+        ]
+      },
+      {
+        "id": "q_mo03",
+        "tags": [],
+        "recipe_rank": 1,
+        "section_rank": 1,
+        "all_sections_in_top_k": true,
+        "context_tokens": 1004,
+        "hits": [
+          [
+            "r006",
+            "mixed",
+            0.8564
+          ],
+          [
+            "r017",
+            "mixed",
+            0.708
+          ],
+          [
+            "r008",
+            "mixed",
+            0.7049
+          ],
+          [
+            "r008",
+            "mixed",
+            0.6992
+          ],
+          [
+            "r020",
+            "mixed",
+            0.6961
+          ]
+        ]
+      },
+      {
+        "id": "q_mo04",
+        "tags": [
+          "fragmentation"
+        ],
+        "recipe_rank": 1,
+        "section_rank": 2,
+        "all_sections_in_top_k": true,
+        "context_tokens": 781,
+        "hits": [
+          [
+            "r003",
+            "mixed",
+            0.8603
+          ],
+          [
+            "r003",
+            "mixed",
+            0.8153
+          ],
+          [
+            "r003",
+            "mixed",
+            0.7954
+          ],
+          [
+            "r016",
+            "mixed",
+            0.7383
+          ],
+          [
+            "r004",
+            "mixed",
+            0.7314
+          ]
+        ]
+      },
+      {
+        "id": "q_mo05",
+        "tags": [
+          "near_duplicate"
+        ],
+        "recipe_rank": 1,
+        "section_rank": 1,
+        "all_sections_in_top_k": true,
+        "context_tokens": 663,
+        "hits": [
+          [
+            "r005",
+            "mixed",
+            0.727
+          ],
+          [
+            "r008",
+            "mixed",
+            0.691
+          ],
+          [
+            "r004",
+            "mixed",
+            0.6901
+          ],
+          [
+            "r008",
+            "mixed",
+            0.6558
+          ],
+          [
+            "r004",
+            "mixed",
+            0.6538
+          ]
+        ]
+      },
+      {
+        "id": "q_az01",
+        "tags": [],
+        "recipe_rank": 1,
+        "section_rank": 1,
+        "all_sections_in_top_k": true,
+        "context_tokens": 903,
+        "hits": [
+          [
+            "r011",
+            "mixed",
+            0.7842
+          ],
+          [
+            "r011",
+            "mixed",
+            0.7454
+          ],
+          [
+            "r012",
+            "mixed",
+            0.7287
+          ],
+          [
+            "r010",
+            "mixed",
+            0.71
+          ],
+          [
+            "r020",
+            "mixed",
+            0.6934
+          ]
+        ]
+      },
+      {
+        "id": "q_az02",
+        "tags": [
+          "alias"
+        ],
+        "recipe_rank": 1,
+        "section_rank": 1,
+        "all_sections_in_top_k": true,
+        "context_tokens": 731,
+        "hits": [
+          [
+            "r013",
+            "mixed",
+            0.7372
+          ],
+          [
+            "r017",
+            "mixed",
+            0.6811
+          ],
+          [
+            "r019",
+            "mixed",
+            0.6716
+          ],
+          [
+            "r018",
+            "mixed",
+            0.6673
+          ],
+          [
+            "r017",
+            "mixed",
+            0.6615
+          ]
+        ]
+      },
+      {
+        "id": "q_az03",
+        "tags": [
+          "us_units"
+        ],
+        "recipe_rank": 1,
+        "section_rank": 1,
+        "all_sections_in_top_k": true,
+        "context_tokens": 1033,
+        "hits": [
+          [
+            "r016",
+            "mixed",
+            0.8237
+          ],
+          [
+            "r016",
+            "mixed",
+            0.7652
+          ],
+          [
+            "r016",
+            "mixed",
+            0.7535
+          ],
+          [
+            "r003",
+            "mixed",
+            0.733
+          ],
+          [
+            "r003",
+            "mixed",
+            0.7327
+          ]
+        ]
+      },
+      {
+        "id": "q_az04",
+        "tags": [
+          "alias"
+        ],
+        "recipe_rank": 1,
+        "section_rank": 1,
+        "all_sections_in_top_k": true,
+        "context_tokens": 950,
+        "hits": [
+          [
+            "r019",
+            "mixed",
+            0.7576
+          ],
+          [
+            "r019",
+            "mixed",
+            0.7118
+          ],
+          [
+            "r018",
+            "mixed",
+            0.6531
+          ],
+          [
+            "r017",
+            "mixed",
+            0.6512
+          ],
+          [
+            "r018",
+            "mixed",
+            0.6467
+          ]
+        ]
+      },
+      {
+        "id": "q_az05",
+        "tags": [
+          "us_units"
+        ],
+        "recipe_rank": 1,
+        "section_rank": 1,
+        "all_sections_in_top_k": true,
+        "context_tokens": 1118,
+        "hits": [
+          [
+            "r015",
+            "mixed",
+            0.8599
+          ],
+          [
+            "r009",
+            "mixed",
+            0.7052
+          ],
+          [
+            "r020",
+            "mixed",
+            0.6945
+          ],
+          [
+            "r010",
+            "mixed",
+            0.694
+          ],
+          [
+            "r011",
+            "mixed",
+            0.6904
+          ]
+        ]
+      }
+    ],
+    "c1_512": [
+      {
+        "id": "q_mo01",
+        "tags": [
+          "near_duplicate",
+          "us_units"
+        ],
+        "recipe_rank": 1,
+        "section_rank": 1,
+        "all_sections_in_top_k": true,
+        "context_tokens": 1908,
+        "hits": [
+          [
+            "r002",
+            "mixed",
+            0.7488
+          ],
+          [
+            "r001",
+            "mixed",
+            0.6737
+          ],
+          [
+            "r016",
+            "mixed",
+            0.6488
+          ],
+          [
+            "r013",
+            "mixed",
+            0.6385
+          ],
+          [
+            "r011",
+            "mixed",
+            0.6339
+          ]
+        ]
+      },
+      {
+        "id": "q_mo02",
+        "tags": [
+          "alias"
+        ],
+        "recipe_rank": 1,
+        "section_rank": 1,
+        "all_sections_in_top_k": true,
+        "context_tokens": 1708,
+        "hits": [
+          [
+            "r008",
+            "mixed",
+            0.7483
+          ],
+          [
+            "r013",
+            "mixed",
+            0.7175
+          ],
+          [
+            "r019",
+            "mixed",
+            0.7118
+          ],
+          [
+            "r005",
+            "mixed",
+            0.6785
+          ],
+          [
+            "r009",
+            "mixed",
+            0.662
+          ]
+        ]
+      },
+      {
+        "id": "q_mo03",
+        "tags": [],
+        "recipe_rank": 1,
+        "section_rank": 1,
+        "all_sections_in_top_k": true,
+        "context_tokens": 1468,
+        "hits": [
+          [
+            "r006",
+            "mixed",
+            0.8564
+          ],
+          [
+            "r008",
+            "mixed",
+            0.7124
+          ],
+          [
+            "r017",
+            "mixed",
+            0.7077
+          ],
+          [
+            "r020",
+            "mixed",
+            0.6952
+          ],
+          [
+            "r018",
+            "mixed",
+            0.6926
+          ]
+        ]
+      },
+      {
+        "id": "q_mo04",
+        "tags": [
+          "fragmentation"
+        ],
+        "recipe_rank": 1,
+        "section_rank": 1,
+        "all_sections_in_top_k": true,
+        "context_tokens": 1601,
+        "hits": [
+          [
+            "r003",
+            "mixed",
+            0.8776
+          ],
+          [
+            "r016",
+            "mixed",
+            0.7564
+          ],
+          [
+            "r004",
+            "mixed",
+            0.7404
+          ],
+          [
+            "r004",
+            "mixed",
+            0.7254
+          ],
+          [
+            "r016",
+            "mixed",
+            0.7049
+          ]
+        ]
+      },
+      {
+        "id": "q_mo05",
+        "tags": [
+          "near_duplicate"
+        ],
+        "recipe_rank": 1,
+        "section_rank": 1,
+        "all_sections_in_top_k": true,
+        "context_tokens": 1501,
+        "hits": [
+          [
+            "r005",
+            "mixed",
+            0.727
+          ],
+          [
+            "r008",
+            "mixed",
+            0.6937
+          ],
+          [
+            "r004",
+            "mixed",
+            0.6773
+          ],
+          [
+            "r013",
+            "mixed",
+            0.6576
+          ],
+          [
+            "r004",
+            "mixed",
+            0.6538
+          ]
+        ]
+      },
+      {
+        "id": "q_az01",
+        "tags": [],
+        "recipe_rank": 1,
+        "section_rank": 1,
+        "all_sections_in_top_k": true,
+        "context_tokens": 1491,
+        "hits": [
+          [
+            "r011",
+            "mixed",
+            0.7897
+          ],
+          [
+            "r012",
+            "mixed",
+            0.7287
+          ],
+          [
+            "r020",
+            "mixed",
+            0.6965
+          ],
+          [
+            "r010",
+            "mixed",
+            0.6912
+          ],
+          [
+            "r015",
+            "mixed",
+            0.6905
+          ]
+        ]
+      },
+      {
+        "id": "q_az02",
+        "tags": [
+          "alias"
+        ],
+        "recipe_rank": 1,
+        "section_rank": 1,
+        "all_sections_in_top_k": true,
+        "context_tokens": 1960,
+        "hits": [
+          [
+            "r013",
+            "mixed",
+            0.7493
+          ],
+          [
+            "r019",
+            "mixed",
+            0.6676
+          ],
+          [
+            "r017",
+            "mixed",
+            0.6615
+          ],
+          [
+            "r008",
+            "mixed",
+            0.6489
+          ],
+          [
+            "r004",
+            "mixed",
+            0.639
+          ]
+        ]
+      },
+      {
+        "id": "q_az03",
+        "tags": [
+          "us_units"
+        ],
+        "recipe_rank": 1,
+        "section_rank": 1,
+        "all_sections_in_top_k": true,
+        "context_tokens": 1945,
+        "hits": [
+          [
+            "r016",
+            "mixed",
+            0.8375
+          ],
+          [
+            "r016",
+            "mixed",
+            0.7535
+          ],
+          [
+            "r003",
+            "mixed",
+            0.7414
+          ],
+          [
+            "r004",
+            "mixed",
+            0.6924
+          ],
+          [
+            "r020",
+            "mixed",
+            0.6802
+          ]
+        ]
+      },
+      {
+        "id": "q_az04",
+        "tags": [
+          "alias"
+        ],
+        "recipe_rank": 1,
+        "section_rank": 1,
+        "all_sections_in_top_k": true,
+        "context_tokens": 1900,
+        "hits": [
+          [
+            "r019",
+            "mixed",
+            0.7675
+          ],
+          [
+            "r018",
+            "mixed",
+            0.6528
+          ],
+          [
+            "r013",
+            "mixed",
+            0.6527
+          ],
+          [
+            "r017",
+            "mixed",
+            0.6509
+          ],
+          [
+            "r004",
+            "mixed",
+            0.6363
+          ]
+        ]
+      },
+      {
+        "id": "q_az05",
+        "tags": [
+          "us_units"
+        ],
+        "recipe_rank": 1,
+        "section_rank": 1,
+        "all_sections_in_top_k": true,
+        "context_tokens": 1490,
+        "hits": [
+          [
+            "r015",
+            "mixed",
+            0.8599
+          ],
+          [
+            "r009",
+            "mixed",
+            0.7002
+          ],
+          [
+            "r020",
+            "mixed",
+            0.6969
+          ],
+          [
+            "r010",
+            "mixed",
+            0.6966
+          ],
+          [
+            "r018",
+            "mixed",
+            0.6889
+          ]
+        ]
+      }
+    ],
+    "c2": [
+      {
+        "id": "q_mo01",
+        "tags": [
+          "near_duplicate",
+          "us_units"
+        ],
+        "recipe_rank": 1,
+        "section_rank": 1,
+        "all_sections_in_top_k": true,
+        "context_tokens": 457,
+        "hits": [
+          [
+            "r002",
+            "ingredients",
+            0.7655
+          ],
+          [
+            "r002",
+            "steps",
+            0.7629
+          ],
+          [
+            "r002",
+            "steps",
+            0.7334
+          ],
+          [
+            "r002",
+            "overview",
+            0.7186
+          ],
+          [
+            "r001",
+            "ingredients",
+            0.6767
+          ]
+        ]
+      },
+      {
+        "id": "q_mo02",
+        "tags": [
+          "alias"
+        ],
+        "recipe_rank": 1,
+        "section_rank": 1,
+        "all_sections_in_top_k": true,
+        "context_tokens": 479,
+        "hits": [
+          [
+            "r008",
+            "ingredients",
+            0.7565
+          ],
+          [
+            "r008",
+            "overview",
+            0.7504
+          ],
+          [
+            "r008",
+            "steps",
+            0.738
+          ],
+          [
+            "r008",
+            "steps",
+            0.7137
+          ],
+          [
+            "r019",
+            "ingredients",
+            0.7058
+          ]
+        ]
+      },
+      {
+        "id": "q_mo03",
+        "tags": [],
+        "recipe_rank": 1,
+        "section_rank": 1,
+        "all_sections_in_top_k": true,
+        "context_tokens": 271,
+        "hits": [
+          [
+            "r006",
+            "tips",
+            0.8842
+          ],
+          [
+            "r006",
+            "ingredients",
+            0.8294
+          ],
+          [
+            "r006",
+            "steps",
+            0.8239
+          ],
+          [
+            "r006",
+            "overview",
+            0.8221
+          ],
+          [
+            "r016",
+            "tips",
+            0.7071
+          ]
+        ]
+      },
+      {
+        "id": "q_mo04",
+        "tags": [
+          "fragmentation"
+        ],
+        "recipe_rank": 1,
+        "section_rank": 2,
+        "all_sections_in_top_k": true,
+        "context_tokens": 536,
+        "hits": [
+          [
+            "r003",
+            "overview",
+            0.8583
+          ],
+          [
+            "r003",
+            "steps",
+            0.8527
+          ],
+          [
+            "r003",
+            "ingredients",
+            0.845
+          ],
+          [
+            "r003",
+            "steps",
+            0.8314
+          ],
+          [
+            "r016",
+            "overview",
+            0.7353
+          ]
+        ]
+      },
+      {
+        "id": "q_mo05",
+        "tags": [
+          "near_duplicate"
+        ],
+        "recipe_rank": 1,
+        "section_rank": 1,
+        "all_sections_in_top_k": true,
+        "context_tokens": 363,
+        "hits": [
+          [
+            "r005",
+            "overview",
+            0.7667
+          ],
+          [
+            "r008",
+            "overview",
+            0.706
+          ],
+          [
+            "r005",
+            "steps",
+            0.7023
+          ],
+          [
+            "r005",
+            "ingredients",
+            0.7022
+          ],
+          [
+            "r008",
+            "steps",
+            0.692
+          ]
+        ]
+      },
+      {
+        "id": "q_az01",
+        "tags": [],
+        "recipe_rank": 1,
+        "section_rank": 1,
+        "all_sections_in_top_k": true,
+        "context_tokens": 323,
+        "hits": [
+          [
+            "r011",
+            "ingredients",
+            0.7985
+          ],
+          [
+            "r011",
+            "steps",
+            0.7931
+          ],
+          [
+            "r011",
+            "overview",
+            0.7846
+          ],
+          [
+            "r011",
+            "tips",
+            0.7556
+          ],
+          [
+            "r011",
+            "steps",
+            0.7527
+          ]
+        ]
+      },
+      {
+        "id": "q_az02",
+        "tags": [
+          "alias"
+        ],
+        "recipe_rank": 1,
+        "section_rank": 1,
+        "all_sections_in_top_k": true,
+        "context_tokens": 462,
+        "hits": [
+          [
+            "r013",
+            "ingredients",
+            0.7569
+          ],
+          [
+            "r013",
+            "overview",
+            0.755
+          ],
+          [
+            "r013",
+            "steps",
+            0.7346
+          ],
+          [
+            "r013",
+            "steps",
+            0.7203
+          ],
+          [
+            "r013",
+            "steps",
+            0.7128
+          ]
+        ]
+      },
+      {
+        "id": "q_az03",
+        "tags": [
+          "us_units"
+        ],
+        "recipe_rank": 1,
+        "section_rank": 1,
+        "all_sections_in_top_k": true,
+        "context_tokens": 472,
+        "hits": [
+          [
+            "r016",
+            "ingredients",
+            0.8414
+          ],
+          [
+            "r016",
+            "steps",
+            0.8379
+          ],
+          [
+            "r016",
+            "steps",
+            0.8147
+          ],
+          [
+            "r016",
+            "overview",
+            0.8143
+          ],
+          [
+            "r016",
+            "steps",
+            0.8076
+          ]
+        ]
+      },
+      {
+        "id": "q_az04",
+        "tags": [
+          "alias"
+        ],
+        "recipe_rank": 1,
+        "section_rank": 1,
+        "all_sections_in_top_k": true,
+        "context_tokens": 573,
+        "hits": [
+          [
+            "r019",
+            "ingredients",
+            0.765
+          ],
+          [
+            "r019",
+            "steps",
+            0.7366
+          ],
+          [
+            "r019",
+            "steps",
+            0.7353
+          ],
+          [
+            "r019",
+            "overview",
+            0.7328
+          ],
+          [
+            "r017",
+            "ingredients",
+            0.6581
+          ]
+        ]
+      },
+      {
+        "id": "q_az05",
+        "tags": [
+          "us_units"
+        ],
+        "recipe_rank": 1,
+        "section_rank": 1,
+        "all_sections_in_top_k": true,
+        "context_tokens": 271,
+        "hits": [
+          [
+            "r015",
+            "ingredients",
+            0.861
+          ],
+          [
+            "r015",
+            "overview",
+            0.8484
+          ],
+          [
+            "r015",
+            "steps",
+            0.8436
+          ],
+          [
+            "r015",
+            "steps",
+            0.8327
+          ],
+          [
+            "r012",
+            "ingredients",
+            0.7062
+          ]
+        ]
+      }
+    ],
+    "c3": [
+      {
+        "id": "q_mo01",
+        "tags": [
+          "near_duplicate",
+          "us_units"
+        ],
+        "recipe_rank": 1,
+        "section_rank": 1,
+        "all_sections_in_top_k": true,
+        "context_tokens": 1253,
+        "hits": [
+          [
+            "r002",
+            "mixed",
+            0.743
+          ],
+          [
+            "r002",
+            "mixed",
+            0.7039
+          ],
+          [
+            "r016",
+            "mixed",
+            0.6562
+          ],
+          [
+            "r001",
+            "mixed",
+            0.6449
+          ],
+          [
+            "r001",
+            "mixed",
+            0.6447
+          ]
+        ]
+      },
+      {
+        "id": "q_mo02",
+        "tags": [
+          "alias"
+        ],
+        "recipe_rank": 1,
+        "section_rank": 4,
+        "all_sections_in_top_k": true,
+        "context_tokens": 1095,
+        "hits": [
+          [
+            "r008",
+            "mixed",
+            0.7252
+          ],
+          [
+            "r013",
+            "mixed",
+            0.7205
+          ],
+          [
+            "r019",
+            "mixed",
+            0.712
+          ],
+          [
+            "r008",
+            "mixed",
+            0.7035
+          ],
+          [
+            "r005",
+            "mixed",
+            0.6782
+          ]
+        ]
+      },
+      {
+        "id": "q_mo03",
+        "tags": [],
+        "recipe_rank": 1,
+        "section_rank": 1,
+        "all_sections_in_top_k": true,
+        "context_tokens": 799,
+        "hits": [
+          [
+            "r006",
+            "mixed",
+            0.8351
+          ],
+          [
+            "r006",
+            "mixed",
+            0.7955
+          ],
+          [
+            "r016",
+            "mixed",
+            0.7208
+          ],
+          [
+            "r017",
+            "mixed",
+            0.7161
+          ],
+          [
+            "r008",
+            "mixed",
+            0.7087
+          ]
+        ]
+      },
+      {
+        "id": "q_mo04",
+        "tags": [
+          "fragmentation"
+        ],
+        "recipe_rank": 1,
+        "section_rank": 1,
+        "all_sections_in_top_k": true,
+        "context_tokens": 1500,
+        "hits": [
+          [
+            "r003",
+            "mixed",
+            0.8731
+          ],
+          [
+            "r003",
+            "mixed",
+            0.7904
+          ],
+          [
+            "r016",
+            "mixed",
+            0.7492
+          ],
+          [
+            "r004",
+            "mixed",
+            0.7148
+          ],
+          [
+            "r004",
+            "mixed",
+            0.7125
+          ]
+        ]
+      },
+      {
+        "id": "q_mo05",
+        "tags": [
+          "near_duplicate"
+        ],
+        "recipe_rank": 1,
+        "section_rank": 1,
+        "all_sections_in_top_k": true,
+        "context_tokens": 777,
+        "hits": [
+          [
+            "r005",
+            "mixed",
+            0.7357
+          ],
+          [
+            "r008",
+            "mixed",
+            0.6877
+          ],
+          [
+            "r018",
+            "mixed",
+            0.6686
+          ],
+          [
+            "r008",
+            "mixed",
+            0.6643
+          ],
+          [
+            "r005",
+            "mixed",
+            0.6545
+          ]
+        ]
+      },
+      {
+        "id": "q_az01",
+        "tags": [],
+        "recipe_rank": 1,
+        "section_rank": 2,
+        "all_sections_in_top_k": true,
+        "context_tokens": 1005,
+        "hits": [
+          [
+            "r011",
+            "mixed",
+            0.7365
+          ],
+          [
+            "r011",
+            "mixed",
+            0.7346
+          ],
+          [
+            "r012",
+            "mixed",
+            0.7174
+          ],
+          [
+            "r015",
+            "mixed",
+            0.6956
+          ],
+          [
+            "r010",
+            "mixed",
+            0.6878
+          ]
+        ]
+      },
+      {
+        "id": "q_az02",
+        "tags": [
+          "alias"
+        ],
+        "recipe_rank": 1,
+        "section_rank": 3,
+        "all_sections_in_top_k": true,
+        "context_tokens": 1141,
+        "hits": [
+          [
+            "r013",
+            "mixed",
+            0.7407
+          ],
+          [
+            "r019",
+            "mixed",
+            0.6745
+          ],
+          [
+            "r013",
+            "mixed",
+            0.6668
+          ],
+          [
+            "r008",
+            "mixed",
+            0.66
+          ],
+          [
+            "r017",
+            "mixed",
+            0.6592
+          ]
+        ]
+      },
+      {
+        "id": "q_az03",
+        "tags": [
+          "us_units"
+        ],
+        "recipe_rank": 1,
+        "section_rank": 1,
+        "all_sections_in_top_k": true,
+        "context_tokens": 1445,
+        "hits": [
+          [
+            "r016",
+            "mixed",
+            0.8091
+          ],
+          [
+            "r016",
+            "mixed",
+            0.8061
+          ],
+          [
+            "r003",
+            "mixed",
+            0.7405
+          ],
+          [
+            "r019",
+            "mixed",
+            0.6899
+          ],
+          [
+            "r017",
+            "mixed",
+            0.6774
+          ]
+        ]
+      },
+      {
+        "id": "q_az04",
+        "tags": [
+          "alias"
+        ],
+        "recipe_rank": 1,
+        "section_rank": 2,
+        "all_sections_in_top_k": true,
+        "context_tokens": 953,
+        "hits": [
+          [
+            "r019",
+            "mixed",
+            0.7523
+          ],
+          [
+            "r019",
+            "mixed",
+            0.7411
+          ],
+          [
+            "r019",
+            "mixed",
+            0.6705
+          ],
+          [
+            "r018",
+            "mixed",
+            0.6579
+          ],
+          [
+            "r017",
+            "mixed",
+            0.6565
+          ]
+        ]
+      },
+      {
+        "id": "q_az05",
+        "tags": [
+          "us_units"
+        ],
+        "recipe_rank": 1,
+        "section_rank": 2,
+        "all_sections_in_top_k": true,
+        "context_tokens": 934,
+        "hits": [
+          [
+            "r015",
+            "mixed",
+            0.8391
+          ],
+          [
+            "r015",
+            "mixed",
+            0.8087
+          ],
+          [
+            "r009",
+            "mixed",
+            0.701
+          ],
+          [
+            "r020",
+            "mixed",
+            0.6965
+          ],
+          [
+            "r017",
+            "mixed",
+            0.694
+          ]
+        ]
+      }
+    ],
+    "c4": [
+      {
+        "id": "q_mo01",
+        "tags": [
+          "near_duplicate",
+          "us_units"
+        ],
+        "recipe_rank": 1,
+        "section_rank": 1,
+        "all_sections_in_top_k": true,
+        "context_tokens": 400,
+        "hits": [
+          [
+            "r002",
+            "mixed",
+            0.7157
+          ],
+          [
+            "r001",
+            "mixed",
+            0.6685
+          ]
+        ]
+      },
+      {
+        "id": "q_mo02",
+        "tags": [
+          "alias"
+        ],
+        "recipe_rank": 1,
+        "section_rank": 1,
+        "all_sections_in_top_k": true,
+        "context_tokens": 546,
+        "hits": [
+          [
+            "r008",
+            "mixed",
+            0.7186
+          ],
+          [
+            "r019",
+            "mixed",
+            0.7175
+          ],
+          [
+            "r003",
+            "mixed",
+            0.6975
+          ]
+        ]
+      },
+      {
+        "id": "q_mo03",
+        "tags": [],
+        "recipe_rank": 1,
+        "section_rank": 1,
+        "all_sections_in_top_k": true,
+        "context_tokens": 445,
+        "hits": [
+          [
+            "r006",
+            "mixed",
+            0.8335
+          ],
+          [
+            "r016",
+            "mixed",
+            0.7232
+          ],
+          [
+            "r017",
+            "mixed",
+            0.7009
+          ],
+          [
+            "r008",
+            "mixed",
+            0.6992
+          ]
+        ]
+      },
+      {
+        "id": "q_mo04",
+        "tags": [
+          "fragmentation"
+        ],
+        "recipe_rank": 1,
+        "section_rank": 1,
+        "all_sections_in_top_k": true,
+        "context_tokens": 535,
+        "hits": [
+          [
+            "r003",
+            "mixed",
+            0.8153
+          ],
+          [
+            "r003",
+            "mixed",
+            0.8001
+          ]
+        ]
+      },
+      {
+        "id": "q_mo05",
+        "tags": [
+          "near_duplicate"
+        ],
+        "recipe_rank": 1,
+        "section_rank": 1,
+        "all_sections_in_top_k": true,
+        "context_tokens": 422,
+        "hits": [
+          [
+            "r005",
+            "mixed",
+            0.7159
+          ],
+          [
+            "r008",
+            "mixed",
+            0.7049
+          ],
+          [
+            "r004",
+            "mixed",
+            0.6901
+          ],
+          [
+            "r007",
+            "mixed",
+            0.6635
+          ]
+        ]
+      },
+      {
+        "id": "q_az01",
+        "tags": [],
+        "recipe_rank": 1,
+        "section_rank": 1,
+        "all_sections_in_top_k": true,
+        "context_tokens": 536,
+        "hits": [
+          [
+            "r011",
+            "mixed",
+            0.7473
+          ],
+          [
+            "r012",
+            "mixed",
+            0.7298
+          ]
+        ]
+      },
+      {
+        "id": "q_az02",
+        "tags": [
+          "alias"
+        ],
+        "recipe_rank": 1,
+        "section_rank": null,
+        "all_sections_in_top_k": false,
+        "context_tokens": 348,
+        "hits": [
+          [
+            "r013",
+            "mixed",
+            0.7536
+          ],
+          [
+            "r017",
+            "mixed",
+            0.6811
+          ],
+          [
+            "r018",
+            "mixed",
+            0.6673
+          ],
+          [
+            "r019",
+            "mixed",
+            0.6668
+          ],
+          [
+            "r017",
+            "mixed",
+            0.6565
+          ]
+        ]
+      },
+      {
+        "id": "q_az03",
+        "tags": [
+          "us_units"
+        ],
+        "recipe_rank": 1,
+        "section_rank": 1,
+        "all_sections_in_top_k": true,
+        "context_tokens": 461,
+        "hits": [
+          [
+            "r016",
+            "mixed",
+            0.7739
+          ]
+        ]
+      },
+      {
+        "id": "q_az04",
+        "tags": [
+          "alias"
+        ],
+        "recipe_rank": 1,
+        "section_rank": 1,
+        "all_sections_in_top_k": true,
+        "context_tokens": 487,
+        "hits": [
+          [
+            "r019",
+            "mixed",
+            0.7239
+          ],
+          [
+            "r019",
+            "mixed",
+            0.708
+          ],
+          [
+            "r001",
+            "mixed",
+            0.6545
+          ],
+          [
+            "r018",
+            "mixed",
+            0.6531
+          ]
+        ]
+      },
+      {
+        "id": "q_az05",
+        "tags": [
+          "us_units"
+        ],
+        "recipe_rank": 1,
+        "section_rank": 1,
+        "all_sections_in_top_k": true,
+        "context_tokens": 525,
+        "hits": [
+          [
+            "r015",
+            "mixed",
+            0.8116
+          ],
+          [
+            "r011",
+            "mixed",
+            0.7073
+          ],
+          [
+            "r020",
+            "mixed",
+            0.7053
+          ],
+          [
+            "r009",
+            "mixed",
+            0.7052
+          ]
+        ]
+      }
+    ]
+  }
+}

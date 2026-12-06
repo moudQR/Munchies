@@ -1,15 +1,285 @@
-id,name,eu_label,cereals,synonyms,notes
-1,gluten,Cereals containing gluten,"wheat, rye, barley, oats, spelt, kamut",wheat|rye|barley|oat|spelt|kamut|durum|semolina|couscous|farro|einkorn|bulgur|seitan|bran|triticale|wheat starch,Oats are included; purity-gluten-free oats are a separate label claim.
-2,crustaceans,Crustaceans,,crab|lobster|shrimp|prawn|langoustine|crayfish|crawfish|krill|scampi|norway lobster,
-3,eggs,Eggs,,egg|albumin|albumen|ovomucin|ovomucoid|lysozyme|meringue|mayonnaise|egg white|egg yolk|dried egg|pasteurised egg,Lecithin is usually soy; assume egg only if source is egg.
-4,fish,Fish,,fish|anchovy|anchovies|caviar|roe|surimi|fish sauce|nam pla|pissala|worcestershire sauce|katsuobushi|bonito,Worcestershire sauce contains anchovy - named in the brief.
-5,peanuts,Peanuts,,peanut|groundnut|arachis|monkey nut|peanut oil|groundnut oil|satay|goober,Groundnut oil named in the brief; arachis oil is the INCI name.
-6,soya,Soybeans,,soy|soya|soybean|soya bean|edamame|tofu|tempeh|miso|tamari|shoyu|natto|soy lecithin|soy protein|textured vegetable protein|tvp,Refined soy oil/lecithin are exempt under EU law; we still flag them.
-7,milk,Milk,,milk|cream|butter|buttermilk|ghee|casein|caseinate|whey|lactose|lactoglobulin|curd|yoghurt|fromage frais|cheese|milk powder|evaporated milk|condensed milk,Lactose-free milk still contains milk protein - still flagged.
-8,nuts,Tree nuts,"almond, hazelnut, walnut, cashew, pecan, brazil, pistachio, macadamia",almond|hazelnut|filbert|cobnut|walnut|pecan|cashew|brazil nut|paranut|pistachio|macadamia|queensland nut|pine nut|pinon,"Marzipan = almond - named in the brief. EU list: almond, hazelnut, walnut, cashew, pecan, Brazil, pistachio, macadamia."
-9,celery,Celery,,celery|celeriac|celery seed|celery salt|celery stalk|celery root|celery leaves,
-10,mustard,Mustard,,mustard|mustard seed|mustard oil|mustard flour|mustard powder|dijon|english mustard|yellow mustard|brown mustard,Mustard named in the brief's voice-note example.
-11,sesame,Sesame seeds,,sesame|sesame seed|sesame oil|tahini|tahina|gomasio|halva|sesame paste|benne seed|gingelly oil,Tahini = sesame - named in the brief.
-12,sulphites,Sulphur dioxide and sulphites,,sulphite|sulfite|sulphur dioxide|sulfur dioxide|e220|e221|e222|e223|e224|e225|e226|e227|e228|sulphited|sulfited|metabisulphite|metabisulfite,Only mandatory above 10 mg/kg; we flag any detectable amount.
-13,lupin,Lupin,,lupin|lupine|lupin bean|lupin flour|lupin seed|lupini,Common in some gluten-free flour blends.
-14,molluscs,Molluscs,,mussel|oyster|clam|cockle|scallop|squid|calamari|octopus|cuttlefish|abalone|snail|escargot|periwinkle|whelk|quahog|vongole,
+allergen,term,language,note
+gluten,wheat,en,Oats are included; purity-gluten-free oats are a separate label claim.
+gluten,rye,en,
+gluten,barley,en,
+gluten,oat,en,
+gluten,spelt,en,
+gluten,kamut,en,
+gluten,durum,en,
+gluten,semolina,en,
+gluten,couscous,en,
+gluten,farro,en,
+gluten,einkorn,en,
+gluten,bulgur,en,
+gluten,seitan,en,
+gluten,bran,en,
+gluten,triticale,en,
+gluten,wheat starch,en,
+crustaceans,crab,en,
+crustaceans,lobster,en,
+crustaceans,shrimp,en,
+crustaceans,prawn,en,
+crustaceans,langoustine,en,
+crustaceans,crayfish,en,
+crustaceans,crawfish,en,
+crustaceans,krill,en,
+crustaceans,scampi,en,
+crustaceans,norway lobster,en,
+eggs,egg,en,Lecithin is usually soy; assume egg only if source is egg.
+eggs,albumin,en,
+eggs,albumen,en,
+eggs,ovomucin,en,
+eggs,ovomucoid,en,
+eggs,lysozyme,en,
+eggs,meringue,en,
+eggs,mayonnaise,en,
+eggs,egg white,en,
+eggs,egg yolk,en,
+eggs,dried egg,en,
+eggs,pasteurised egg,en,
+fish,fish,en,Worcestershire sauce contains anchovy - named in the brief.
+fish,anchovy,en,
+fish,anchovies,en,
+fish,caviar,en,
+fish,roe,en,
+fish,surimi,en,
+fish,fish sauce,en,
+fish,nam pla,en,
+fish,pissala,en,
+fish,worcestershire sauce,en,
+fish,katsuobushi,en,
+fish,bonito,en,
+peanuts,peanut,en,Groundnut oil named in the brief; arachis oil is the INCI name.
+peanuts,groundnut,en,
+peanuts,arachis,en,
+peanuts,monkey nut,en,
+peanuts,peanut oil,en,
+peanuts,groundnut oil,en,
+peanuts,satay,en,
+peanuts,goober,en,
+soybeans,soy,en,Refined soy oil/lecithin are exempt under EU law; we still flag them.
+soybeans,soya,en,
+soybeans,soybean,en,
+soybeans,soya bean,en,
+soybeans,edamame,en,
+soybeans,tofu,en,
+soybeans,tempeh,en,
+soybeans,miso,en,
+soybeans,tamari,en,
+soybeans,shoyu,en,
+soybeans,natto,en,
+soybeans,soy lecithin,en,
+soybeans,soy protein,en,
+soybeans,textured vegetable protein,en,
+soybeans,tvp,en,
+milk,milk,en,Lactose-free milk still contains milk protein - still flagged.
+milk,cream,en,
+milk,butter,en,
+milk,buttermilk,en,
+milk,ghee,en,
+milk,casein,en,
+milk,caseinate,en,
+milk,whey,en,
+milk,lactose,en,
+milk,lactoglobulin,en,
+milk,curd,en,
+milk,yoghurt,en,
+milk,fromage frais,en,
+milk,cheese,en,
+milk,milk powder,en,
+milk,evaporated milk,en,
+milk,condensed milk,en,
+tree_nuts,almond,en,"Marzipan = almond - named in the brief. EU list: almond, hazelnut, walnut, cashew, pecan, Brazil, pistachio, macadamia."
+tree_nuts,hazelnut,en,
+tree_nuts,filbert,en,
+tree_nuts,cobnut,en,
+tree_nuts,walnut,en,
+tree_nuts,pecan,en,
+tree_nuts,cashew,en,
+tree_nuts,brazil nut,en,
+tree_nuts,paranut,en,
+tree_nuts,pistachio,en,
+tree_nuts,macadamia,en,
+tree_nuts,queensland nut,en,
+tree_nuts,pine nut,en,
+tree_nuts,pinon,en,
+celery,celery,en,
+celery,celeriac,en,
+celery,celery seed,en,
+celery,celery salt,en,
+celery,celery stalk,en,
+celery,celery root,en,
+celery,celery leaves,en,
+mustard,mustard,en,Mustard named in the brief's voice-note example.
+mustard,mustard seed,en,
+mustard,mustard oil,en,
+mustard,mustard flour,en,
+mustard,mustard powder,en,
+mustard,dijon,en,
+mustard,english mustard,en,
+mustard,yellow mustard,en,
+mustard,brown mustard,en,
+sesame,sesame,en,Tahini = sesame - named in the brief.
+sesame,sesame seed,en,
+sesame,sesame oil,en,
+sesame,tahini,en,
+sesame,tahina,en,
+sesame,gomasio,en,
+sesame,halva,en,
+sesame,sesame paste,en,
+sesame,benne seed,en,
+sesame,gingelly oil,en,
+sulphites,sulphite,en,Only mandatory above 10 mg/kg; we flag any detectable amount.
+sulphites,sulfite,en,
+sulphites,sulphur dioxide,en,
+sulphites,sulfur dioxide,en,
+sulphites,e220,en,
+sulphites,e221,en,
+sulphites,e222,en,
+sulphites,e223,en,
+sulphites,e224,en,
+sulphites,e225,en,
+sulphites,e226,en,
+sulphites,e227,en,
+sulphites,e228,en,
+sulphites,sulphited,en,
+sulphites,sulfited,en,
+sulphites,metabisulphite,en,
+sulphites,metabisulfite,en,
+lupin,lupin,en,Common in some gluten-free flour blends.
+lupin,lupine,en,
+lupin,lupin bean,en,
+lupin,lupin flour,en,
+lupin,lupin seed,en,
+lupin,lupini,en,
+molluscs,mussel,en,
+molluscs,oyster,en,
+molluscs,clam,en,
+molluscs,cockle,en,
+molluscs,scallop,en,
+molluscs,squid,en,
+molluscs,calamari,en,
+molluscs,octopus,en,
+molluscs,cuttlefish,en,
+molluscs,abalone,en,
+molluscs,snail,en,
+molluscs,escargot,en,
+molluscs,periwinkle,en,
+molluscs,whelk,en,
+molluscs,quahog,en,
+molluscs,vongole,en,
+gluten,flour,en,default: wheat flour unless a look-alike row says otherwise
+gluten,bread,en,
+gluten,breadcrumbs,en,
+gluten,panko,en,
+gluten,pasta,en,
+gluten,spaghetti,en,
+gluten,noodle,en,
+gluten,pastry,en,
+gluten,filo,en,
+gluten,pitta,en,
+gluten,naan,en,
+gluten,beer,en,barley malt
+gluten,malt,en,
+gluten,malt vinegar,en,
+gluten,soy sauce,en,brewed with wheat
+soybeans,soy sauce,en,
+eggs,egg noodle,en,
+gluten,egg noodle,en,
+eggs,mayo,en,
+eggs,aioli,en,
+eggs,custard,en,
+milk,custard,en,
+milk,yogurt,en,US spelling
+milk,feta,en,
+milk,parmesan,en,
+milk,parmigiano,en,
+milk,pecorino,en,
+milk,mozzarella,en,
+milk,cheddar,en,
+milk,ricotta,en,
+milk,mascarpone,en,
+milk,gruyere,en,
+milk,gruyère,en,
+milk,brie,en,
+milk,camembert,en,
+milk,halloumi,en,
+milk,paneer,en,
+milk,creme fraiche,en,
+milk,crème fraîche,en,
+milk,kefir,en,
+milk,quark,en,
+milk,skyr,en,
+tree_nuts,nuts,en,generic 'nuts' / 'mixed nuts'
+tree_nuts,marzipan,en,almond
+tree_nuts,praline,en,
+tree_nuts,frangipane,en,almond
+tree_nuts,gianduja,en,hazelnut
+tree_nuts,nutella,en,hazelnut
+milk,nutella,en,
+tree_nuts,pesto,en,pine nuts; check the recipe
+milk,pesto,en,parmesan
+tree_nuts,almond milk,en,
+tree_nuts,almond butter,en,
+soybeans,soy milk,en,
+gluten,oat milk,en,oats count as gluten in this file
+peanuts,peanut butter,en,
+sesame,hummus,en,tahini
+sesame,houmous,en,tahini
+sulphites,wine,en,covers red/white wine and wine vinegar
+sulphites,balsamic vinegar,en,
+sulphites,sherry,en,
+sulphites,vermouth,en,
+sulphites,cider,en,
+sulphites,dried apricot,en,
+fish,salmon,en,
+fish,tuna,en,
+fish,cod,en,
+fish,haddock,en,
+fish,mackerel,en,
+fish,sardine,en,
+fish,trout,en,
+fish,sea bass,en,
+fish,herring,en,
+fish,pollock,en,
+crustaceans,shellfish,en,could be either: flag both
+molluscs,shellfish,en,
+crustaceans,shrimp paste,en,
+peanuts,pinda,nl,
+tree_nuts,noten,nl,
+sesame,sesam,nl,
+milk,melk,nl,
+milk,boter,nl,
+eggs,eieren,nl,
+molluscs,moules,fr,
+milk,beurre,fr,
+milk,lait,fr,
+none,cocoa butter,en,look-alike: no milk
+none,butter beans,en,look-alike: no milk
+none,coconut milk,en,look-alike: no milk
+none,coconut cream,en,look-alike: no milk
+none,rice milk,en,look-alike: no milk
+none,cream of tartar,en,look-alike: no milk
+none,rice flour,en,look-alike: no gluten
+none,cornflour,en,look-alike: no gluten
+none,corn flour,en,look-alike: no gluten
+none,chickpea flour,en,look-alike: no gluten
+none,gram flour,en,look-alike: no gluten
+none,buckwheat flour,en,look-alike: no gluten
+none,coconut flour,en,look-alike: no gluten
+none,potato flour,en,look-alike: no gluten
+none,tapioca flour,en,look-alike: no gluten
+none,gluten-free flour,en,look-alike: no gluten
+none,rice noodle,en,look-alike: no gluten
+none,nutmeg,en,look-alike: not a nut
+tree_nuts,almond flour,en,
+gluten,sausage,en,usually contains rusk or breadcrumbs; check the label
+sulphites,sausage,en,sulphite preservative common in UK/BE sausages
+gluten,suet,en,shredded suet is coated in wheat flour
+gluten,mixed grain,en,ready pouches usually contain spelt or wheat
+gluten,lasagne,en,
+gluten,lasagna,en,
+gluten,biscuit,en,
+gluten,worcestershire sauce,en,malt vinegar
+soybeans,soya milk,en,
+none,vegan butter,en,look-alike: no milk

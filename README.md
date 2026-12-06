@@ -48,13 +48,23 @@ py -3.11 -m venv .venv-garak
 ## Run
 
 ```
-python -m psychef.ingest --all
+python -m psychef.ingest --strategy all  # recipe collections C1-C4 (~2 min on CPU); knowledge packs not yet
 python mcp_servers/kitchen_lab.py        # http://127.0.0.1:8001/mcp
 python mcp_servers/pantry.py             # http://127.0.0.1:8002/mcp
 python app/gradio_app.py                 # http://127.0.0.1:7860
-python -m eval.run --suite main --tag baseline
+python -m eval.run --suite main --tag baseline   # not written yet (Azaam)
 ```
 Everything binds to `127.0.0.1`. Every switch is in [`config.yaml`](config.yaml).
+
+Experiments (each writes a run folder in `eval/runs/`):
+```
+python eval/e1_chunking.py eval/queries.jsonl                                  # E1 chunking, retrieval only
+python eval/e3_routing.py eval/routing.jsonl                                   # E3 LLM vs embedding vs hybrid router
+python eval/e3_routing.py eval/routing.jsonl --lead gus --label e9_routing_gus # E9, routing half
+python eval/e3_routing.py eval/routing.jsonl --model qwen3.5:2b --label e7_routing_2b
+python eval/e7_profile.py qwen3.5:2b qwen3.5:4b --machine "RTX 4050 6 GB, 16 GB RAM"  # E7 Zero-Cloud profile
+```
+E7's demo turns go through the real graph, so the two MCP servers must be running.
 
 ## Repo layout and owners
 

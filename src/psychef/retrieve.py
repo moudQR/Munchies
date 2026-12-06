@@ -1,24 +1,24 @@
-# Stand-in for Mohammed's retrieve.py with the agreed signature (ORCHESTRATION_PLAN §3), built on his ingest.py.
 import chromadb
+from llama_index.core import StorageContext
+from llama_index.core.retrievers import AutoMergingRetriever
+from llama_index.core.storage.docstore import SimpleDocumentStore
 from llama_index.core.vector_stores import FilterCondition, FilterOperator, MetadataFilter, MetadataFilters
-from llama_index.embeddings.huggingface import HuggingFaceEmbedding
 
 from psychef.config import ROOT, load_config
-from psychef.ingest import open_index, profile_filters
+from psychef.ingest import docstore_path, load_embedder, open_index, profile_filters
 
-_embedders = {}
-_indexes = {}
+_embedders, _indexes, _docstores = {}, {}, {}
 
 
 class CollectionMissing(LookupError):
     pass
 
 
-def embedder(settings):
-    name = settings["retrieval"]["embedder"]
-    if name not in _embedders:
-        _embedders[name] = HuggingFaceEmbedding(model_name=name, device="cpu")
-    return _embedders[name]
+def embedder(settings=None):
+    retrieval = (settings or load_config())["retrieval"]
+    if retrieval["embedder"] not in _embedders:
+        _embedders[retrieval["embedder"]] = load_embedder(retrieval)
+    return _embedders[retrieval["embedder"]]
 
 
 def index_for(collection, settings):
@@ -30,6 +30,17 @@ def index_for(collection, settings):
             raise CollectionMissing(collection)
         _indexes[key] = open_index(collection, chroma, embedder(settings))
     return _indexes[key]
+
+
+def merging_storage(collection, settings):
+    # C4 keeps its parent nodes in a docstore file; without it there is nothing to merge into
+    path = docstore_path(settings, collection)
+    if not path.exists():
+        return None
+    if str(path) not in _docstores:
+        docstore = SimpleDocumentStore.from_persist_path(str(path))
+        _docstores[str(path)] = StorageContext.from_defaults(docstore=docstore)
+    return _docstores[str(path)]
 
 
 def build_filters(collection, diet, allergens, area):
@@ -45,16 +56,21 @@ def build_filters(collection, diet, allergens, area):
 
 def retrieve(collection, query, k, diet=(), allergens=(), area=None, settings=None):
     settings = settings or load_config()
+    # every profile allergen is an exclusion filter applied inside Chroma, before ranking (SAFETY_SPEC §3.4 #2)
     retriever = index_for(collection, settings).as_retriever(
         similarity_top_k=k, filters=build_filters(collection, diet, allergens, area)
     )
+    storage = merging_storage(collection, settings)
+    if storage is not None:
+        retriever = AutoMergingRetriever(retriever, storage)
+    # an empty list means nothing fits the profile: the caller says so and never retries without the filters
     return [
         {
             "id": hit.node.node_id,
             "collection": collection,
             "recipe_id": hit.node.metadata.get("recipe_id"),
             "section": hit.node.metadata.get("section"),
-            "score": round(hit.score, 4),
+            "score": round(hit.score, 4) if hit.score is not None else None,
             "rerank_score": None,
             "text": hit.node.get_content(),
         }

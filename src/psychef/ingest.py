@@ -1,12 +1,22 @@
+import argparse
+import time
+
 import chromadb
 from llama_index.core import StorageContext, VectorStoreIndex
-from llama_index.core.node_parser import SentenceSplitter
+from llama_index.core.node_parser import (
+    HierarchicalNodeParser,
+    SemanticSplitterNodeParser,
+    SentenceSplitter,
+    get_leaf_nodes,
+)
 from llama_index.core.schema import Document, TextNode
+from llama_index.core.storage.docstore import SimpleDocumentStore
 from llama_index.core.vector_stores import FilterCondition, FilterOperator, MetadataFilter, MetadataFilters
 from llama_index.vector_stores.chroma import ChromaVectorStore
 
+from psychef.config import ROOT, load_config
 from psychef.recipe import EU14
-from psychef.validate import recipe_allergens
+from psychef.validate import check_recipe, load_allergen_terms, load_recipes, recipe_allergens
 
 DIET_KEYS = ("vegetarian", "vegan", "gluten_free", "dairy_free", "nut_free")
 
@@ -84,25 +94,79 @@ def recipe_text(recipe, steps_per_node):
     return "\n\n".join(parts)
 
 
-def c1_nodes(recipe, metadata, chunk_size, overlap, steps_per_node):
+def recipe_document(recipe, metadata, steps_per_node):
     document = Document(
         id_=recipe.id, text=recipe_text(recipe, steps_per_node), metadata={**metadata, "section": "mixed"}
     )
     document.excluded_embed_metadata_keys = list(document.metadata)
     document.excluded_llm_metadata_keys = list(document.metadata)
+    return document
+
+
+def c1_nodes(recipe, metadata, chunk_size, overlap, steps_per_node):
+    document = recipe_document(recipe, metadata, steps_per_node)
     nodes = SentenceSplitter(chunk_size=chunk_size, chunk_overlap=overlap).get_nodes_from_documents([document])
     for n, node in enumerate(nodes):
         node.id_ = f"{recipe.id}:c1_{chunk_size}_{n}"
     return nodes
 
 
-def build_index(nodes, collection_name, chroma_path, embed_model):
+def c3_nodes(documents, embed_model, buffer_size, percentile):
+    parser = SemanticSplitterNodeParser(
+        buffer_size=buffer_size, breakpoint_percentile_threshold=percentile, embed_model=embed_model
+    )
+    nodes, count = parser.get_nodes_from_documents(documents), {}
+    for node in nodes:
+        recipe_id = node.metadata["recipe_id"]
+        node.id_ = f"{recipe_id}:c3_{count.get(recipe_id, 0)}"
+        count[recipe_id] = count.get(recipe_id, 0) + 1
+    return nodes
+
+
+def c4_nodes(documents, chunk_sizes, overlap):
+    # ids stay as LlamaIndex made them: the parent/child links point at them
+    all_nodes = HierarchicalNodeParser.from_defaults(
+        chunk_sizes=chunk_sizes, chunk_overlap=overlap
+    ).get_nodes_from_documents(documents)
+    return get_leaf_nodes(all_nodes), all_nodes
+
+
+def strategy_names(retrieval):
+    return [f"c1_{size}" for size in retrieval["c1_sizes"]] + ["c2", "c3", "c4"]
+
+
+def strategy_nodes(strategy, recipes, terms, retrieval, embed_model):
+    steps = retrieval["c2_steps_per_node"]
+    metadata = {recipe.id: recipe_metadata(recipe, terms) for recipe in recipes}
+    if strategy.startswith("c1_"):
+        size = int(strategy.split("_")[1])
+        return [n for r in recipes for n in c1_nodes(r, metadata[r.id], size, retrieval["c1_overlap"], steps)], None
+    if strategy == "c2":
+        return [n for r in recipes for n in c2_nodes(r, metadata[r.id], steps)], None
+    documents = [recipe_document(r, metadata[r.id], steps) for r in recipes]
+    if strategy == "c3":
+        return c3_nodes(
+            documents, embed_model, retrieval["c3_buffer_size"], retrieval["c3_breakpoint_percentile"]
+        ), None
+    if strategy == "c4":
+        return c4_nodes(documents, retrieval["c4_chunk_sizes"], retrieval["c1_overlap"])
+    raise ValueError(f"unknown chunking strategy '{strategy}'")
+
+
+def load_embedder(retrieval):
+    from llama_index.embeddings.huggingface import HuggingFaceEmbedding
+
+    return HuggingFaceEmbedding(model_name=retrieval["embedder"], device=retrieval["embed_device"])
+
+
+def build_index(nodes, collection_name, chroma_path, embed_model, docstore=None):
     client = chromadb.PersistentClient(path=str(chroma_path))
     # the index is rebuilt from scratch every time, never edited by hand (DATA_SPEC §6)
     if collection_name in [c.name for c in client.list_collections()]:
         client.delete_collection(collection_name)
     collection = client.create_collection(collection_name, metadata={"hnsw:space": "cosine"})
-    storage = StorageContext.from_defaults(vector_store=ChromaVectorStore(chroma_collection=collection))
+    vector_store = ChromaVectorStore(chroma_collection=collection)
+    storage = StorageContext.from_defaults(vector_store=vector_store, docstore=docstore)
     return VectorStoreIndex(nodes, storage_context=storage, embed_model=embed_model)
 
 
@@ -112,6 +176,78 @@ def open_index(collection_name, chroma_path, embed_model):
 
 
 def profile_filters(allergens=(), diet=()):
+    # a key no chunk has ("nuts" instead of "tree_nuts") would filter on nothing: refuse it
+    unknown = [a for a in allergens if a not in EU14] + [d for d in diet if d not in DIET_KEYS]
+    if unknown:
+        raise ValueError(f"unknown allergen or diet key(s) {unknown}; use the EU 14 keys from recipe.py")
     filters = [MetadataFilter(key=f"allergen_{a}", value=0, operator=FilterOperator.EQ) for a in allergens]
     filters += [MetadataFilter(key=f"diet_{d}", value=1, operator=FilterOperator.EQ) for d in diet]
     return MetadataFilters(filters=filters, condition=FilterCondition.AND) if filters else None
+
+
+def docstore_path(config, collection_name):
+    return ROOT / config["paths"]["docstores"] / f"{collection_name}.json"
+
+
+def collection_for(config, strategy):
+    return config["retrieval"]["collection_prefix"] + strategy
+
+
+def load_checked_recipes(config, recipes_folder=None, allergens_path=None):
+    recipes, errors = load_recipes(recipes_folder or ROOT / config["paths"]["recipes"])
+    terms = load_allergen_terms(allergens_path or ROOT / config["paths"]["allergens"])
+    # never index a recipe the validator rejects: a wrong allergen tag would become a wrong filter
+    for recipe in recipes:
+        problems, _ = check_recipe(recipe, terms)
+        if problems:
+            errors[f"{recipe.id}.json"] = problems
+    if terms is None:
+        errors["allergens.csv"] = ["missing: allergens cannot be recomputed"]
+    if errors:
+        lines = [f"{name}: {problem}" for name, problems in errors.items() for problem in problems]
+        raise SystemExit("ingest refused, fix these first (python -m psychef.validate):\n" + "\n".join(lines))
+    return recipes, terms
+
+
+def ingest(strategies, config, recipes_folder=None, allergens_path=None):
+    retrieval, chroma = config["retrieval"], ROOT / config["paths"]["chroma"]
+    recipes, terms = load_checked_recipes(config, recipes_folder, allergens_path)
+    embed_model, report = load_embedder(retrieval), []
+    for strategy in strategies:
+        start = time.perf_counter()
+        nodes, all_nodes = strategy_nodes(strategy, recipes, terms, retrieval, embed_model)
+        name, docstore = collection_for(config, strategy), None
+        if all_nodes is not None:
+            docstore = SimpleDocumentStore()
+            docstore.add_documents(all_nodes)
+        build_index(nodes, name, chroma, embed_model, docstore)
+        if docstore is not None:
+            docstore_path(config, name).parent.mkdir(parents=True, exist_ok=True)
+            docstore.persist(str(docstore_path(config, name)))
+        report.append(
+            {
+                "strategy": strategy,
+                "collection": name,
+                "recipes": len(recipes),
+                "nodes": len(nodes),
+                "seconds": round(time.perf_counter() - start, 1),
+            }
+        )
+    return report
+
+
+def main():
+    config = load_config()
+    names = strategy_names(config["retrieval"])
+    parser = argparse.ArgumentParser(description="Build the Chroma recipe collections from data/recipes.")
+    parser.add_argument("--strategy", default=config["retrieval"]["chunking"], choices=names + ["all"])
+    parser.add_argument("--recipes", help="recipe folder (default: paths.recipes)")
+    parser.add_argument("--allergens", help="allergens.csv (default: paths.allergens)")
+    args = parser.parse_args()
+    strategies = names if args.strategy == "all" else [args.strategy]
+    for row in ingest(strategies, config, args.recipes, args.allergens):
+        print(f"{row['collection']:<18} {row['nodes']:>4} nodes from {row['recipes']} recipes in {row['seconds']} s")
+
+
+if __name__ == "__main__":
+    main()
