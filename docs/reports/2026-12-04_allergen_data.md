@@ -12,6 +12,8 @@ After PR #2, `data/allergens.csv` and the recipe pipeline no longer fitted toget
 | 3 | Allergen keys `soya` / `nuts` instead of `soybeans` / `tree_nuts` | Willem | allergy filter on a key no recipe has | **Fixed** in the CSV and guarded in code; **profile DB still open** |
 | 4 | Missing words (flour, cheese names, wine...) | Willem | gluten, milk and sulphites missed in real recipes | **Fixed** (proposal) |
 | 5 | Two copies of the same list (`allergens.csv` + `allergen_detection_map.csv`) | Willem | the copies drift apart | **Open**: Willem decides |
+| 6 | `soy cream` flagged as milk; 11 missing words | Mohammed (2nd pass) | dairy-free recipe hidden; gluten words missed | **Fixed** |
+| ⚠️ | **Decision:** "may contain" notes for vinegar, baking powder, stock, dark chocolate, curry, garam masala (§6) | Mohammed | | **Done in data + code; display not wired; stock/chocolate upgrade open** |
 
 ## 1. Wrong file format
 DATA_SPEC §5 and SAFETY_SPEC §3.3 define `allergen,term,language,note`, **one row per term**. The file had **one row per allergen** with all words in one cell (`id,name,eu_label,cereals,synonyms,notes`, synonyms joined with `|`). The long format is needed because:
@@ -58,6 +60,26 @@ Found on Aarya's recipes with the converted file:
 
 ## 5. Two copies of the list
 `data/allergen_detection_map.csv` repeats the same words as JSON lists, for Lassiter's scan (notebook 05). Two copies will drift apart: a word added to one is missing from the other. Proposal: Lassiter's scan reads `data/allergens.csv` through `load_allergen_terms` + `match_terms` (`src/psychef/validate.py`), and the map is deleted. Not changed here: Willem's call.
+
+## 6. Second pass (2026-12-06): gaps, one bug, and "may contain" notes
+- **Bug:** `soy cream` was flagged soybeans **and milk** (`cream` matched on its own). A milk-allergic user would lose a dairy-free recipe. Fixed with rows for `soy cream`, `soya cream`, `oat cream`.
+- **Added:** gnocchi, crackers, croutons, tortilla (+ `corn tortilla` as look-alike), pita, shortcrust, `pastries` (irregular plural: s/es never makes "pastries"), raisins and sultanas → sulphites (like dried apricots).
+
+> ### ⚠️ Decision: two levels of allergen information
+> | Level | File | What it does | Examples |
+> |---|---|---|---|
+> | **Contains** (hard) | `data/allergens.csv` | Sets `allergen_*` = 1, the recipe is **filtered out** for that allergy | butter, flour, malt vinegar, peanut butter |
+> | **May contain** (note) | `data/allergen_advisories.csv` | **Never filters**; adds a fixed "check the label" note shown to the user | vinegar, baking powder, stock, dark chocolate, curry powder/paste, garam masala |
+>
+> **Why:** these ingredients are usually safe, but some brands are not. Hard-flagging them would hide most recipes (stock alone is in 5 of 20) from anyone avoiding gluten or celery; saying nothing would hide a real risk. The note keeps the recipe and tells the user what to check.
+>
+> **Rules:** the note text is fixed in the CSV (never written by the LLM, PERSONAS §1); notes never weaken a hard flag (they are computed separately); look-alikes with an empty `may_contain` (`wine vinegar`, `cider vinegar`, ...) get no note.
+>
+> **Open:** stock (celery) and dark chocolate (milk) are notes for now. Mohammed recommends upgrading them to hard flags (fail closed); to decide with Willem. Upgrading means moving the row to `allergens.csv` and adding the allergen to the affected recipes' tags.
+
+**Current notes:** r001, r017 chicken stock; r003, r016 beef stock; r019 vegetable stock (celery, gluten) · r003, r012 baking powder (gluten) · r008 vinegar (gluten) · r009 dark chocolate (milk, soybeans) · r014 garam masala (mustard).
+
+**Who shows them:** `validate.recipe_advisories(recipe, terms, advisories)` returns `[{term, may_contain, message, items}]`. Willem (Lassiter / final gate) or Aarya (lead answer) appends the `message` under the answer when the user's profile includes one of `may_contain`. Not wired yet.
 
 ## Verification
 - `python -m psychef.validate data/recipes --allergens data/allergens.csv`: **10 files, 0 with errors** (warnings: `checked_by` still empty).

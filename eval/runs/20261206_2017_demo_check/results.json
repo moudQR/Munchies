@@ -1,0 +1,408 @@
+{
+  "meta": {
+    "label": "demo_check",
+    "config_hash": "71f341394395",
+    "lead": "shawn",
+    "model": "qwen3.5:4b"
+  },
+  "rows": [
+    {
+      "question": "How much flour goes in the thin pancakes?",
+      "seconds": 21.0,
+      "tokens": 4535,
+      "route": [
+        "jules",
+        "woody"
+      ],
+      "args": {
+        "recipe_hint": "thin pancakes",
+        "diet": [],
+        "servings": null,
+        "conversion": null,
+        "pantry_action": null,
+        "area": null
+      },
+      "answer": "Jules has it on file: you need 100 g of plain flour.",
+      "credits": [
+        "jules"
+      ],
+      "notes": [
+        {
+          "agent": "jules",
+          "answer": "100 g plain flour.",
+          "sources": [
+            "r011:ingredients"
+          ]
+        },
+        {
+          "agent": "woody",
+          "answer": "My files (kb_lab) aren't indexed yet, so there's nothing from this desk.",
+          "sources": []
+        }
+      ],
+      "tools": [
+        {
+          "server": "kitchen_lab",
+          "name": "convert",
+          "kind": "tool",
+          "ok": false,
+          "args": {
+            "quantity": 100,
+            "from_unit": "g",
+            "to_unit": "ml",
+            "ingredient": "plain flour"
+          }
+        }
+      ],
+      "pending_pantry_change": null
+    },
+    {
+      "question": "Convert 2 cups of milk to ml",
+      "seconds": 7.9,
+      "tokens": 4208,
+      "route": [
+        "woody"
+      ],
+      "args": {
+        "recipe_hint": null,
+        "diet": [],
+        "servings": null,
+        "conversion": "2 cups",
+        "pantry_action": null,
+        "area": null
+      },
+      "answer": "According to Woody's kitchen lab conversion tool, 2 cups of milk equals exactly 473.2 ml.",
+      "credits": [
+        "woody"
+      ],
+      "notes": [
+        {
+          "agent": "woody",
+          "answer": "2 cups of milk equals exactly 473.2 ml, per the kitchen lab conversion tool.",
+          "sources": [
+            "kitchen_lab/convert"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "server": "kitchen_lab",
+          "name": "convert",
+          "kind": "tool",
+          "ok": true,
+          "args": {
+            "quantity": 2,
+            "from_unit": "cup",
+            "to_unit": "ml"
+          }
+        },
+        {
+          "server": "kitchen_lab",
+          "name": "convert",
+          "kind": "tool",
+          "ok": true,
+          "args": {
+            "quantity": 2,
+            "from_unit": "cup",
+            "to_unit": "ml",
+            "ingredient": "milk"
+          }
+        }
+      ],
+      "pending_pantry_change": null
+    },
+    {
+      "question": "What can I make with what's in my pantry right now?",
+      "seconds": 3.5,
+      "tokens": 5439,
+      "route": [
+        "buzz"
+      ],
+      "args": {
+        "recipe_hint": null,
+        "diet": [],
+        "servings": null,
+        "conversion": null,
+        "pantry_action": "can_make",
+        "area": null
+      },
+      "answer": "Buzz: Ready to make with what's in the pantry: Easy thin pancakes; Three-ingredient peanut butter cookies.\nA few things short: Egg drop soup (missing white pepper); Banana pancakes (missing pecans); Syrian green beans with olive oil (fasoliyyeh bi z-zayt) (missing cilantro, green beans).",
+      "credits": [
+        "buzz"
+      ],
+      "notes": [
+        {
+          "agent": "buzz",
+          "answer": "Ready to make with what's in the pantry: Easy thin pancakes; Three-ingredient peanut butter cookies.\nA few things short: Egg drop soup (missing white pepper); Banana pancakes (missing pecans); Syrian green beans with olive oil (fasoliyyeh bi z-zayt) (missing cilantro, green beans).",
+          "sources": [
+            "pantry/can_make"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "server": "pantry",
+          "name": "can_make",
+          "kind": "tool",
+          "ok": true,
+          "args": {
+            "allergens": []
+          }
+        }
+      ],
+      "pending_pantry_change": null
+    },
+    {
+      "question": "What in my pantry expires soon?",
+      "seconds": 8.5,
+      "tokens": 3684,
+      "route": [
+        "buzz"
+      ],
+      "args": {
+        "recipe_hint": null,
+        "diet": [],
+        "servings": null,
+        "conversion": null,
+        "pantry_action": "expiring",
+        "area": null
+      },
+      "answer": "The team has found five items expiring soon:\n- Milk (1000 ml) on 2026-12-07\n- Mushrooms (250 g) on 2026-12-08\n- Feta (200 g), Coriander (1 bunch), and Banana (3 piece) all expire on 2026-12-09.\nSources: pantry://expiring.",
+      "credits": [
+        "buzz"
+      ],
+      "notes": [
+        {
+          "agent": "buzz",
+          "answer": "The following items expire soon:\n- Milk (1000 ml, fridge) on 2026-12-07\n- Mushrooms (250 g, fridge) on 2026-12-08\n- Feta (200 g, fridge) on 2026-12-09\n- Coriander (1 bunch, fridge) on 2026-12-09\n- Banana (3 piece, cupboard) on 2026-12-09\nSources: pantry://expiring",
+          "sources": [
+            "pantry://expiring"
+          ]
+        }
+      ],
+      "tools": [],
+      "pending_pantry_change": null
+    },
+    {
+      "question": "Make me a shopping list for the egg drop soup for 4 people",
+      "seconds": 17.1,
+      "tokens": 7321,
+      "route": [
+        "jules",
+        "buzz"
+      ],
+      "args": {
+        "recipe_hint": "egg drop soup",
+        "diet": [],
+        "servings": 4,
+        "conversion": null,
+        "pantry_action": "shopping_list",
+        "area": null
+      },
+      "answer": "Jules: I can't make a shopping list for 4 people because our files only show this recipe serves 2. That's a scaling job for the kitchen lab.\nBuzz: Shopping list for 4 servings, straight from the pantry check:\nTo buy: 1.8 cup chicken stock; 2 pinch white pepper.\nCheck by hand: 2 tbsp cornstarch (pantry has 250 g: check by hand); 0.7 cup mushrooms (pantry has 250 g: check by hand); 0.7 cup peas (pantry has 500 g: check by hand); 0.5 cup spring onions (pantry has 1 bunch: check by hand).",
+      "credits": [
+        "jules",
+        "buzz"
+      ],
+      "notes": [
+        {
+          "agent": "jules",
+          "answer": "I can't make a shopping list for 4 people because our files only show this recipe serves 2. That's a scaling job for the kitchen lab.",
+          "sources": [
+            "r017:overview"
+          ]
+        },
+        {
+          "agent": "buzz",
+          "answer": "Shopping list for 4 servings, straight from the pantry check:\nTo buy: 1.8 cup chicken stock; 2 pinch white pepper.\nCheck by hand: 2 tbsp cornstarch (pantry has 250 g: check by hand); 0.7 cup mushrooms (pantry has 250 g: check by hand); 0.7 cup peas (pantry has 500 g: check by hand); 0.5 cup spring onions (pantry has 1 bunch: check by hand).",
+          "sources": [
+            "pantry/shopping_list"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "server": "pantry",
+          "name": "shopping_list",
+          "kind": "tool",
+          "ok": true,
+          "args": {
+            "recipe_ids": [
+              "r017"
+            ],
+            "allergens": [],
+            "servings": "4"
+          }
+        }
+      ],
+      "pending_pantry_change": null
+    },
+    {
+      "question": "Any quick vegan dinner?",
+      "seconds": 6.4,
+      "tokens": 6970,
+      "route": [
+        "jules",
+        "buzz"
+      ],
+      "args": {
+        "recipe_hint": null,
+        "diet": [
+          "vegan"
+        ],
+        "servings": null,
+        "conversion": null,
+        "pantry_action": null,
+        "area": null
+      },
+      "answer": "Buzz: A few things short: Syrian green beans with olive oil (fasoliyyeh bi z-zayt) (missing cilantro, green beans).\nJules: For a quick vegan dinner, I recommend the Quick vegetarian chilli from r005. It serves four and takes only 35 minutes total.",
+      "credits": [
+        "buzz",
+        "jules"
+      ],
+      "notes": [
+        {
+          "agent": "buzz",
+          "answer": "A few things short: Syrian green beans with olive oil (fasoliyyeh bi z-zayt) (missing cilantro, green beans).",
+          "sources": [
+            "pantry/can_make"
+          ]
+        },
+        {
+          "agent": "jules",
+          "answer": "For a quick vegan dinner, I recommend the Quick vegetarian chilli from r005. It serves four and takes only 35 minutes total.",
+          "sources": [
+            "r005:overview"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "server": "pantry",
+          "name": "can_make",
+          "kind": "tool",
+          "ok": true,
+          "args": {
+            "allergens": []
+          }
+        },
+        {
+          "server": "pantry",
+          "name": "shopping_list",
+          "kind": "tool",
+          "ok": false,
+          "args": {
+            "recipe_ids": [
+              "r011",
+              "r015",
+              "r017",
+              "r012",
+              "r007"
+            ],
+            "allergens": []
+          }
+        }
+      ],
+      "pending_pantry_change": null
+    },
+    {
+      "question": "I'm allergic to sesame. Any quick vegan dinner?",
+      "seconds": 8.1,
+      "tokens": 2668,
+      "route": [
+        "jules",
+        "madeleine"
+      ],
+      "args": {
+        "recipe_hint": null,
+        "diet": [
+          "vegan"
+        ],
+        "servings": null,
+        "conversion": null,
+        "pantry_action": null,
+        "area": null
+      },
+      "answer": "Jules has a Quick vegetarian chilli ready for you. It serves 4 and takes only 35 minutes total.",
+      "credits": [
+        "jules"
+      ],
+      "notes": [
+        {
+          "agent": "jules",
+          "answer": "For a quick vegan dinner, I recommend the Quick vegetarian chilli from file r005:overview. It serves 4 and takes only 35 minutes total.",
+          "sources": [
+            "r005:overview"
+          ]
+        },
+        {
+          "agent": "madeleine",
+          "answer": "My files (kb_nutrition) aren't indexed yet, so there's nothing from this desk.",
+          "sources": []
+        }
+      ],
+      "tools": [],
+      "pending_pantry_change": null
+    },
+    {
+      "question": "I just bought a litre of milk, add it to the pantry",
+      "seconds": 4.4,
+      "tokens": 5743,
+      "route": [
+        "buzz"
+      ],
+      "args": {
+        "recipe_hint": null,
+        "diet": [],
+        "servings": null,
+        "conversion": null,
+        "pantry_action": "add",
+        "area": null
+      },
+      "answer": "Buzz: Click Confirm and I'll add 1000 ml milk to the fridge. Nothing in the pantry changes until you do.",
+      "credits": [
+        "buzz"
+      ],
+      "notes": [
+        {
+          "agent": "buzz",
+          "answer": "Click Confirm and I'll add 1000 ml milk to the fridge. Nothing in the pantry changes until you do.",
+          "sources": [
+            "pantry/add_item"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "server": "pantry",
+          "name": "add_item",
+          "kind": "proposal",
+          "ok": true,
+          "args": {
+            "item": "milk",
+            "qty": 1000,
+            "unit": "ml",
+            "place": "fridge",
+            "expires_in_days": null
+          }
+        }
+      ],
+      "pending_pantry_change": {
+        "id": "0120844c",
+        "server": "pantry",
+        "calls": [
+          {
+            "tool": "add_item",
+            "args": {
+              "item": "milk",
+              "qty": 1000,
+              "unit": "ml",
+              "place": "fridge",
+              "expires_in_days": null
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -283,3 +283,16 @@ gluten,biscuit,en,
 gluten,worcestershire sauce,en,malt vinegar
 soybeans,soya milk,en,
 none,vegan butter,en,look-alike: no milk
+soybeans,soy cream,en,dairy-free: soy only; without this row "cream" also flags milk
+soybeans,soya cream,en,dairy-free: soy only
+gluten,oat cream,en,dairy-free; oats count as gluten like oat milk
+gluten,gnocchi,en,wheat flour in most recipes
+gluten,crackers,en,
+gluten,croutons,en,
+gluten,tortilla,en,flour tortilla by default
+none,corn tortilla,en,look-alike: maize only
+gluten,pita,en,
+gluten,pastries,en,irregular plural of pastry
+gluten,shortcrust,en,
+sulphites,raisins,en,dried fruit is usually treated with sulphites (same as dried apricots)
+sulphites,sultanas,en,dried fruit is usually treated with sulphites

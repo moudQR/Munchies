@@ -10,7 +10,7 @@ from langgraph.types import Overwrite, Send
 
 from psychef import leads, personas, specialists, stubs
 from psychef.config import ROOT, config_hash, load_config
-from psychef.llm import make_models
+from psychef.llm import is_local, make_models
 from psychef.state import SPECIALISTS, Profile, State
 
 _shared = {}
@@ -68,11 +68,19 @@ def build_graph(settings=None, models=None, checkpointer=None, user_id="local", 
         lead, question = leads.lead_switch(state["messages"][-1].content)
         input_mode = state.get("input_mode", "text")
         update = {}
+        earlier = [message for message in state["messages"][:-1] if isinstance(message, HumanMessage)]
+        # a message saved before turns were tagged counts as spoken, so an old thread can't leak one either
+        spoken_before = any(message.additional_kwargs.get("input_mode", "voice") == "voice" for message in earlier)
         # a voice transcript never goes to a hosted model, not this turn and not as history later (CLAUDE.md)
-        if input_mode == "voice" and settings["runtime"]["provider"] != "ollama":
+        if input_mode == "voice" and not is_local(settings):
             update["gate"] = {"blocked": True, "by": "runtime", "line": personas.HOSTED_VOICE}
-            update["messages"] = [HumanMessage(personas.VOICE_NOT_SENT, id=state["messages"][-1].id)]
+            removed = {"input_mode": "removed"}
+            update["messages"] = [
+                HumanMessage(personas.VOICE_NOT_SENT, id=state["messages"][-1].id, additional_kwargs=removed)
+            ]
             question = personas.VOICE_NOT_SENT
+        elif spoken_before and not is_local(settings):
+            update["gate"] = {"blocked": True, "by": "runtime", "line": personas.HOSTED_VOICE_HISTORY}
         return {
             "turn_id": uuid.uuid4().hex[:12],
             "input_mode": input_mode,
@@ -179,7 +187,8 @@ async def open_graph(settings=None, models=None):
 
 
 async def run_graph(graph, text, thread_id, input_mode="text", lead=None, callbacks=None, run_id=None):
-    payload = {"messages": [HumanMessage(text)], "input_mode": input_mode}
+    message = HumanMessage(text, additional_kwargs={"input_mode": input_mode})
+    payload = {"messages": [message], "input_mode": input_mode}
     if lead:
         payload["lead"] = lead
     run_config = {
@@ -220,13 +229,55 @@ async def run_turn(text, thread_id, input_mode="text", lead=None, callbacks=None
         return await run_graph(graph, text, thread_id, input_mode, lead, callbacks, run_id)
 
 
+async def take_pending(graph, thread_id, key):
+    config = {"configurable": {"thread_id": thread_id}}
+    pending = (await graph.aget_state(config)).values.get(key)
+    if pending:
+        await graph.aupdate_state(config, {key: None}, as_node="close_turn")
+    return pending
+
+
 async def drop_profile_proposal(thread_id, graph=None):
     graph = graph or await shared_graph()
-    config = {"configurable": {"thread_id": thread_id}}
     # a proposal stays pending until Confirm or Cancel (AGENT_SPEC); the app calls this from both buttons
     async with _thread_locks.setdefault(thread_id, asyncio.Lock()):
-        if (await graph.aget_state(config)).values.get("pending_profile_change"):
-            await graph.aupdate_state(config, {"pending_profile_change": None}, as_node="close_turn")
+        await take_pending(graph, thread_id, "pending_profile_change")
+
+
+async def shown_pantry_change(graph, thread_id, proposal_id):
+    pending = (await graph.aget_state({"configurable": {"thread_id": thread_id}})).values.get("pending_pantry_change")
+    # a click acts only on the proposal the user saw; a newer turn may have replaced it
+    return pending if pending and pending.get("id") == proposal_id else None
+
+
+async def drop_pantry_change(thread_id, proposal_id, graph=None):
+    graph = graph or await shared_graph()
+    async with _thread_locks.setdefault(thread_id, asyncio.Lock()):
+        if await shown_pantry_change(graph, thread_id, proposal_id):
+            await take_pending(graph, thread_id, "pending_pantry_change")
+
+
+async def apply_pantry_change(thread_id, proposal_id, graph=None, client=None):
+    graph = graph or await shared_graph()
+    settings = load_config()
+    config = {"configurable": {"thread_id": thread_id}}
+    # the app's Confirm button: run exactly the calls Buzz proposed and the user saw, then clear them
+    async with _thread_locks.setdefault(thread_id, asyncio.Lock()):
+        pending = await shown_pantry_change(graph, thread_id, proposal_id)
+        if not pending:
+            return []
+        client = client or specialists.make_mcp_client(settings)
+        events = await specialists.run_confirmed(client, settings["specialists"]["buzz"], pending["calls"])
+        ran = [event for event in events if event["name"] != "connect"]
+        left = pending["calls"][len(ran) :]
+        # what ran is done, a refused call too; only calls a dropped server never got stay for another click
+        if left:
+            await graph.aupdate_state(
+                config, {"pending_pantry_change": {**pending, "calls": left}}, as_node="close_turn"
+            )
+        else:
+            await take_pending(graph, thread_id, "pending_pantry_change")
+        return events
 
 
 async def run_specialist(name, question, profile, args=None, callbacks=None, run_id=None, recipe_id=None):

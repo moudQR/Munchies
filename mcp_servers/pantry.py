@@ -93,7 +93,11 @@ def use_item(
 )
 def can_make(allergens: AllergenList) -> list[dict]:
     stock = pantry.load_items(STATE, SEED)
-    return run(lambda: pantry.can_make(RECIPES, stock, allergens, TERMS, MCP["staples"], MCP["can_make_limit"]))
+    return run(
+        lambda: pantry.can_make(
+            RECIPES, stock, allergens, TERMS, MCP["staples"], MCP["can_make_limit"], MCP["pantry_aliases"]
+        )
+    )
 
 
 @mcp.tool(
@@ -110,7 +114,9 @@ def shopping_list(
 ) -> dict:
     stock = pantry.load_items(STATE, SEED)
     return run(
-        lambda: pantry.shopping_list(RECIPES_BY_ID, recipe_ids, servings, stock, allergens, TERMS, MCP["staples"])
+        lambda: pantry.shopping_list(
+            RECIPES_BY_ID, recipe_ids, servings, stock, allergens, TERMS, MCP["staples"], MCP["pantry_aliases"]
+        )
     )
 
 

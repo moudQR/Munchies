@@ -66,6 +66,28 @@ python eval/e7_profile.py qwen3.5:2b qwen3.5:4b --machine "RTX 4050 6 GB, 16 GB 
 ```
 E7's demo turns go through the real graph, so the two MCP servers must be running.
 
+Smoke checks on the real graph (not frozen eval suites; also need both MCP servers):
+```
+python eval/demo_check.py                       # the demo questions plus the 6 Dec failures, one fresh thread each
+python eval/voice_check.py <folder>             # <name>.wav clips + refs.json {name: what was said}, kept OUTSIDE the repo
+```
+To run the voice check with the network blocked (the Zero-Cloud MVP check), set `HF_HUB_OFFLINE=1`, `TRANSFORMERS_OFFLINE=1`, `HTTP_PROXY`/`HTTPS_PROXY` to a dead address such as `http://127.0.0.1:9`, and `NO_PROXY=127.0.0.1,localhost` first. Test clips can come from Windows' built-in voice (`System.Speech`); never commit audio.
+
+## Preliminary results (6 Dec, before the `eval-v1` freeze)
+
+Every number below is read from a run folder in `eval/runs/` (tables and charts: [`notebooks/03_routing.ipynb`](notebooks/03_routing.ipynb)). All on `qwen3.5:4b`, Aarya's RTX 4050 6 GB laptop, `num_ctx` 4096, thinking off. The routing set has 40 of its 80 utterances (20 train / 20 test), so one test utterance is 5 points: treat routing gaps under ~10 points as noise.
+
+| What | Result | Run folder |
+|---|---|---|
+| E3 routers, exact match on 20 test utterances | LLM 0.55, embedding 0.50 (0 tokens, ~19 ms), hybrid 0.55 (18 of 20 still sent to the LLM); multi-route 0 of 4 for all three | `20261206_1331_e3_routing_shawn_40` |
+| E3 after naming Buzz's pantry actions in the routing prompt | LLM 0.60, +32 tokens per call | `20261206_1919_e3_routing_shawn_40_pantry_action` |
+| E9, routing half (Gus vs Shawn) | Gus 0.60 vs Shawn 0.55, same cost per call; but a different set of specialists on 4 of 20 utterances | `20261206_1334_e9_routing_gus_40` |
+| E7 local cost per demo turn | `4b` Q4_K_M 8.2 s, 47.8 tok/s, all on GPU; `2b` 5.8 s but routing 0.15 with 5 of 20 empty routes; `4b-q8_0` 18.3 s, 66 % on GPU | `20261206_1354_e7_profile_rtx4050`, `20261206_1356_e7_routing_2b_40` |
+| Voice, network blocked in-process | 6 spoken questions (the 5 E7 demo questions + a sesame allergy): WER 0 on 5, 0.29 on one where "two ... millilitres" came back as "2 ... milliliters"; `large-v3-turbo` int8 on GPU, 0.5–1.2 s per clip; all answered by the local graph. Whisper next to the LLM: 5.6 GB of 6 GB VRAM. Not yet done: the same with Wi-Fi off, through the app | `20261206_2053_voice_check_offline` |
+| Demo check, 8 questions | all 8 answers right: both "quick" questions get a recipe of 20 min or less (silken tofu, 5 min; with the sesame allergy, Syrian green beans, 20 min), the pantry list doesn't promise amounts, the milk add is a proposal waiting for Confirm. Open: the flour and the plain vegan question route one specialist too many (`eval/ERROR_LOG.md` A9, A10), and the lead calls the green beans "safe" in its own words (A13). 2.6k–7.3k tokens and 3.6–19.3 s per turn | `20261206_2051_demo_check` |
+
+Autopsies of every live failure so far: [`eval/ERROR_LOG.md`](eval/ERROR_LOG.md) (A1–A13). Not measured yet: Faithfulness (E9's second half, needs `eval/run.py` and the judge), coverage tests, Mr. Yang's attack success rate.
+
 ## Repo layout and owners
 
 | Path | What | Owner |

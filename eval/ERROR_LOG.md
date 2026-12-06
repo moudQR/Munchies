@@ -11,3 +11,106 @@ One entry per failed query, diagnosed with the tree in `docs/EVAL_SPEC.md` §6. 
 - Hypothesis:
 - Fix and re-test:
 -->
+
+## Live-check autopsies, 6 Dec (before `eval-v1`)
+
+These come from running the demo questions on the real graph (`qwen3.5:4b`, `num_ctx` 4096, Aarya's RTX 4050), not from a frozen-suite run, so they carry no Ragas scores. Each fix was re-tested on the same question; the closing runs are `eval/runs/20261206_2051_demo_check` (typed) and `eval/runs/20261206_2053_voice_check_offline` (spoken, network blocked in-process). A1 to A3, A5 to A8 and A11 to A13 are fixed (A13's wording waits for Lassiter), A4 is partly open, A9 and A10 are open.
+
+### A1: "Make me a shopping list for the egg drop soup for 4 people" (live check 6 Dec, morning)
+- Symptom: Buzz listed pancake ingredients.
+- Evidence seen: Buzz ran in the same stage as Jules, so no recipe had been found yet; he guessed `r011`.
+- Gold chunk rank: n/a (orchestration).
+- Cause of death: ROUTING (stage order).
+- Hypothesis: Buzz needs Jules's recipe id when a recipe is named, so he must wait for Jules.
+- Fix and re-test: `plan_stages` makes Buzz wait when there is a `recipe_hint`; tools that take `recipe_ids` only accept recipes found this turn. Re-test: Buzz called `shopping_list(["r017"])`.
+
+### A2: same question, Buzz doubled the tool's numbers
+- Symptom: "3.6 cups of chicken stock, 4 tbsp cornstarch, 4 pinches of white pepper", and the lead repeated it.
+- Evidence seen: `pantry/shopping_list` with `servings: 4` returned 1.8 cup, 2 tbsp, 2 pinch, already for 4 servings.
+- Gold chunk rank: n/a (tool result complete).
+- Cause of death: LLM REASONING (arithmetic on a tool result; breaks PERSONAS rule 3).
+- Hypothesis: the model saw "serves 2" and "for 4" and scaled again.
+- Fix and re-test: `numbers.py`: a number in a note or the lead's answer that isn't in the evidence, tool results, notes or question gets one correction, then a fixed line; the lead falls back to the notes. Re-test: 1.8 cup, 2 pinch.
+
+### A3: same question, Buzz kept 1 of 6 items
+- Symptom: after the number fix Buzz listed only white pepper, and the lead said everything else was in stock.
+- Evidence seen: the tool listed 2 items to buy and 4 to check by hand.
+- Gold chunk rank: n/a.
+- Cause of death: LLM REASONING (lossy summary of a structured result).
+- Hypothesis: a list the tool already made doesn't need the model.
+- Fix and re-test: for `pantry_action: shopping_list` Buzz's note is built in code from the tool's JSON (`shopping_text`); the lead is told to copy lists whole. Re-test: all 6 items with the tool's numbers, in the main answer.
+
+### A4: same question, Jules refused or only handed off
+- Symptom: "I can't make a shopping list for 4 people because our files only show this recipe serves 2", later just "Woody, I need you to scale...", with no source, so no recipe id reached Buzz.
+- Evidence seen: `r017` chunks ranked 1 to 4.
+- Gold chunk rank: 1.
+- Cause of death: LLM REASONING (answered a teammate's part; a line break in the prompt flipped the behaviour at temperature 0).
+- Hypothesis: Jules reads `servings=4` in the CASE; and the recipe id should not depend on his wording.
+- Fix and re-test: each desk sees only its own CASE fields (`case_args` in `config.yaml`); a `recipe_hint` that matches exactly one title among Jules's evidence sets the recipe in code (`named_recipe`). Re-test: Buzz gets `r017` every time.
+- Still open: Jules again adds "I can't make a shopping list for 4 people because our files only show this recipe serves 2", typed and spoken. Since list turns show the notes as they are (no lead rewrite), the line is now visible next to Buzz's list; the list itself is right and whole, so it's a confusing line, not a wrong number.
+
+### A5: "Convert 2 cups of milk to ml"
+- Symptom: right number (473.2 ml) but the lead credited Jules.
+- Evidence seen: only Woody's note, sourced `kitchen_lab/convert`.
+- Gold chunk rank: n/a.
+- Cause of death: LLM REASONING (credits).
+- Hypothesis: credits are a fact about the notes, so code can check them.
+- Fix and re-test: only specialists with a sourced note can be credited; if the model credits nobody valid, the sourced ones are. Re-test: credits `["woody"]`.
+
+### A6: "What in my pantry expires soon?"
+- Symptom: right answer, but Buzz called `can_make` and `shopping_list` too (8,943 tokens in E7 for this turn).
+- Evidence seen: `pantry://expiring` already held the answer.
+- Gold chunk rank: 1 (the resource).
+- Cause of death: ROUTING (the router left `pantry_action` empty), then tool choice.
+- Hypothesis: told which pantry action to set, Buzz needs only that action's tool.
+- Fix and re-test: the routing prompt names the `pantry_action` values; Buzz gets only that action's tools (`by_action`). Re-test: no tool call, 3,684 tokens. E3 after the prompt change: LLM router 0.60 exact (was 0.55; 1 utterance = 5 points, so noise).
+
+### A7: "I'm allergic to sesame, any quick vegan dinner?"
+- Symptom: Jules: "That recipe isn't in our files."
+- Evidence seen: `r006` (Silken tofu with sesame soy sauce, allergens: sesame) ranked 1 at 0.80; `r005`, `r008`, `r007` (vegan, no sesame) at 0.74 to 0.76.
+- Gold chunk rank: 2 (`r005:overview`).
+- Cause of death: LLM REASONING (abstained though safe options were in the context), set up by the query: the word "sesame" pulled the sesame recipe to rank 1 (vocabulary in the query, BAD EMBEDDINGS side).
+- Hypothesis: the allergy is only a proposal until the click, so retrieval didn't filter it yet.
+- Fix and re-test: an allergy or intolerance proposed this turn (an EU-14 key) filters retrieval and tools at once; only the click saves it (`turn_allergens`). Re-test: Jules recommends `r005`, typed and spoken (a Windows TTS clip through faster-whisper, then the graph). A later review fix: only this turn's routing counts, so a proposal the user cancels stops filtering, and wording such as "sesame seeds" maps to the EU-14 key.
+
+### A8: "I just bought a litre of milk, add it to the pantry"
+- Symptom: "The team has added 1000 ml of milk to your pantry. This update is now live." Nothing had run.
+- Evidence seen: the tool call became a proposal ("runs only after they click Confirm").
+- Gold chunk rank: n/a.
+- Cause of death: LLM REASONING (claimed an action that didn't happen).
+- Hypothesis: a proposal must be fixed text, like a safety line.
+- Fix and re-test: Buzz's note is `PANTRY_PROPOSED` from code, and a turn with a proposal skips the lead call and shows the notes as they are. Re-test: "Click Confirm and I'll add 1000 ml milk to the fridge. Nothing in the pantry changes until you do." (4.5 s, was 6.4 s).
+
+### A9 (open): "How much flour goes in the thin pancakes?"
+- Symptom: right answer (100 g, Jules), but the router also sent Woody, who called `convert` g to ml (no density for flour) and failed.
+- Cause of death: ROUTING (an extra specialist; costs ~20 s on this laptop).
+- Next: count it in E3 (multi-route errors) before changing the prompt again.
+
+### A10 (open): "Any quick vegan dinner?"
+- Symptom: right answer (Jules, `r005`), but the router added Buzz since the `pantry_action` line, and Buzz answered "The pantry doesn't list that. Want me to add it?"
+- Cause of death: ROUTING.
+- Next: check against the routing suite; a pantry question names the pantry, this one doesn't.
+
+### A11: "What can I make with what's in my pantry right now?"
+- Symptom: Buzz listed egg drop soup, banana pancakes and Syrian green beans as "can make right now", then said each needs something (white pepper, pecans, green beans).
+- Evidence seen: `can_make` returns `have` and `missing` per recipe; three had something missing.
+- Gold chunk rank: n/a (tool result complete).
+- Cause of death: LLM REASONING (lost the ready / short split of a structured result). Found by the Codex review of the saved run, not by us: our check only looked at the answer's facts, not its claim.
+- Hypothesis: like the shopping list, a list the tool already made doesn't need the model.
+- Fix and re-test: the `can_make` note is built in code ("Every ingredient is in the pantry, amounts not checked ...", "A few things short ..."), filtered by the asked diet and any ingredient allergy, and shown without a lead rewrite. Re-test: two ready, three short with what's missing; 3.5 s, was 13 s. On the vegan question (A10's extra route) Buzz now lists only the vegan recipe.
+
+### A12: "Any quick vegan dinner?" (with and without "I'm allergic to sesame")
+- Symptom: both answers recommended the quick vegetarian chilli (r005) and said "35 minutes total". DATA_SPEC's quick is 20 minutes or less, and two vegan recipes fit: silken tofu (r006, 5 min) and Syrian green beans (r007, 20 min).
+- Evidence seen: the top 5 vegan chunks, with r005 among them.
+- Gold chunk rank: not measured; retrieval had no time filter, so a quick recipe in the top 5 was luck.
+- Cause of death: UNDER-RETRIEVAL (a constraint the user stated that no filter used). Found by the Codex review of the saved run: our "all 8 right" didn't compare "quick" with the time.
+- Hypothesis: "quick" is a fact in the recipe files (`total_min`), so code can filter it like a diet.
+- Fix and re-test: a question with "quick" (not "quick question") makes Jules fetch `retrieval.quick_top_k` (20) chunks, drop recipes over `corpus.quick_max_min` and keep `top_k`; Buzz's "what can I make" list drops them too. Re-test: the plain question gets the silken tofu (5 min). The sesame one failed differently: A13.
+
+### A13: "I'm allergic to sesame. Any quick vegan dinner?" after the A12 fix
+- Symptom: Jules had only the Syrian green beans and answered "Our files don't list any quick vegan dinners that are safe for your sesame allergy". Once that was fixed, the lead wrote "Since you have no sesame allergies, this dish fits perfectly".
+- Evidence seen: r007's overview, ingredients and steps ("total 20 min", "Allergens: none listed").
+- Gold chunk rank: 1 (0.736).
+- Cause of death: LLM REASONING. The prompts showed the saved profile (no sesame) next to a user saying sesame, and nothing said the evidence was already filtered. With sesame saved in the profile, the same question went right.
+- Hypothesis: say in the prompt what code already did.
+- Fix and re-test: Jules's prompt gets a FILTERED block naming what code removed (this turn's allergens and ingredients, diet, quick), and every prompt shows an allergy said this turn (`leads.turn_profile`; display only, nothing saved). Re-test, typed and spoken: r007 cited, "contains no sesame". Still open: the lead calls it "a safe, vegan option" in its own words; PERSONAS keeps allergy wording to Lassiter's fixed table, and the final gate is still a stub (Willem).
