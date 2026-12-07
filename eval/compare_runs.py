@@ -2,8 +2,16 @@ import argparse
 import json
 from pathlib import Path
 
-COLUMNS = ["recipe_hit@1", "recipe_mrr", "section_hit@1", "section_hit@3", "section_mrr",
-           "fragmentation_all_sections", "mean_context_tokens", "queries"]
+COLUMNS = [
+    "recipe_hit@1",
+    "recipe_mrr",
+    "section_hit@1",
+    "section_hit@3",
+    "section_mrr",
+    "fragmentation_all_sections",
+    "mean_context_tokens",
+    "queries",
+]
 
 
 def rows_for(run_folder):

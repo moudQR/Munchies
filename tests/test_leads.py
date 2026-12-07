@@ -124,10 +124,36 @@ async def test_catchphrase_is_removed_by_code_when_not_allowed():
     leaked = json.dumps(
         {"flair": "I've heard it both ways.", "answer": "I've heard it both ways. 250 g.", "credits": []}
     )
-    state = {**turn("How much butter?"), "notes": [], "evidence": []}
+    state = {**turn("How much butter?"), "notes": [sourced_note("jules", "250 g butter.")], "evidence": []}
     update = await leads.answer(state, ScriptedModel(responses=[leaked]), SETTINGS)
     assert update["answer"]["flair"] == ""
     assert update["answer"]["answer"] == "250 g."
+
+
+def sourced_note(agent, answer, sources=("r001:ingredients",)):
+    return {"agent": agent, "flair": "", "answer": answer, "sources": list(sources), "handoff": []}
+
+
+def lead_reply(answer, credits):
+    return json.dumps({"flair": "", "answer": answer, "credits": credits})
+
+
+async def test_a_number_the_notes_dont_hold_falls_back_to_the_notes():
+    buzz = sourced_note("buzz", "Chicken stock: 1.8 cup.", ["pantry/shopping_list"])
+    state = {**turn("Shopping list for the egg drop soup for 4"), "notes": [buzz], "evidence": []}
+    reply = lead_reply("Buzz says you need 3.6 cups of chicken stock.", ["buzz"])
+    update = await leads.answer(state, ScriptedModel(responses=[reply]), SETTINGS)
+    assert "3.6" not in update["answer"]["answer"]
+    assert "1.8 cup" in update["answer"]["answer"]
+    assert update["answer"]["credits"] == ["buzz"]
+
+
+async def test_only_a_specialist_with_a_sourced_note_gets_credit():
+    woody = sourced_note("woody", "2 cups is 473.2 ml.", ["kitchen_lab/convert"])
+    state = {**turn("Convert 2 cups of milk to ml"), "notes": [woody], "evidence": []}
+    reply = lead_reply("Jules found that 2 cups is 473.2 ml.", ["jules"])
+    update = await leads.answer(state, ScriptedModel(responses=[reply]), SETTINGS)
+    assert update["answer"]["credits"] == ["woody"]
 
 
 def lead_says(answer):
@@ -193,3 +219,99 @@ def test_prompt_starts_with_the_shared_prefix_and_shows_the_profile():
     system = leads.routing_messages(state, SETTINGS)[0].content
     assert system.startswith(personas.SHARED_PREFIX)
     assert "allergies: peanuts" in system
+
+
+async def test_a_reworded_nothing_found_next_to_a_real_list_falls_back_to_the_notes():
+    buzz = sourced_note("buzz", "To buy: 1.8 cup chicken stock.", ["pantry/shopping_list"])
+    state = {**turn("Shopping list for the egg drop soup for 4"), "notes": [buzz], "evidence": []}
+    reworded = "The spirits are quiet on this one. Nobody on the team has a shopping list for egg drop soup."
+    update = await leads.answer(state, ScriptedModel(responses=[lead_reply(reworded, [])]), SETTINGS)
+    assert update["answer"]["answer"] == "Buzz: To buy: 1.8 cup chicken stock."
+
+
+async def test_a_reworded_pantry_proposal_never_reaches_the_user():
+    line = personas.PANTRY_PROPOSED.format(change="add 1000 ml milk")
+    state = {**turn("I bought a litre of milk"), "notes": [sourced_note("buzz", line, ["pantry/add_item"])]}
+    reply = lead_reply("The team has added 1000 ml of milk to your pantry. This update is now live.", ["buzz"])
+    update = await leads.answer({**state, "evidence": []}, ScriptedModel(responses=[reply]), SETTINGS)
+    assert update["answer"]["answer"] == f"Buzz: {line}"
+
+
+async def test_a_proposal_is_told_in_fixed_text_even_when_the_lead_copies_it():
+    line = personas.PANTRY_PROPOSED.format(change="add 1000 ml milk")
+    state = {**turn("I bought a litre of milk"), "notes": [sourced_note("buzz", line, ["pantry/add_item"])]}
+    reply = lead_reply(f"Milk added. {line}", ["buzz"])
+    update = await leads.answer({**state, "evidence": []}, ScriptedModel(responses=[reply]), SETTINGS)
+    assert update["answer"]["answer"] == f"Buzz: {line}"
+
+
+async def test_naming_a_teammate_who_did_not_work_falls_back_to_the_notes():
+    line = "2 cups is 473.2 ml."
+    state = {**turn("Convert 2 cups of milk to ml"), "notes": [sourced_note("woody", line, ["kitchen_lab/convert"])]}
+    reply = lead_reply("Jules found that 2 cups is 473.2 ml.", ["woody"])
+    update = await leads.answer({**state, "evidence": []}, ScriptedModel(responses=[reply]), SETTINGS)
+    assert update["answer"]["answer"] == f"Woody: {line}"
+
+
+async def test_a_direct_reply_cannot_endorse_the_users_own_number():
+    model = ScriptedModel(responses=[route_json([], reply="Yes, 12 minutes is enough.")])
+    update = await leads.route(turn("Is 12 minutes enough for this dish?"), model, SETTINGS)
+    assert update["answer"]["answer"] == personas.NOTHING_FOUND["shawn"]
+
+
+async def test_a_direct_reply_with_a_number_is_not_passed_on():
+    model = ScriptedModel(responses=[route_json([], reply="Cook chicken to 74 C and you're fine.")])
+    update = await leads.route(turn("is my chicken done?"), model, SETTINGS)
+    assert update["answer"]["answer"] == personas.NOTHING_FOUND["shawn"]
+
+
+async def test_a_pantry_proposal_needs_no_lead_call():
+    line = personas.PANTRY_PROPOSED.format(change="add 1000 ml milk")
+    state = {**turn("I bought a litre of milk"), "notes": [sourced_note("buzz", line, ["pantry/add_item"])]}
+    model = ScriptedModel(responses=[])
+    update = await leads.answer({**state, "evidence": []}, model, SETTINGS)
+    assert update["answer"]["answer"] == f"Buzz: {line}"
+    assert model.calls == 0
+
+
+async def test_a_list_built_by_code_reaches_the_user_whole():
+    line = "\n".join(
+        [personas.SHOPPING_FOR.format(servings=4), personas.SHOPPING_BUY.format(items="1.8 cup chicken stock")]
+    )
+    state = {
+        **turn("Shopping list for the soup for 4"),
+        "notes": [sourced_note("buzz", line, ["pantry/shopping_list"])],
+    }
+    reply = lead_reply("Buzz has your shopping list ready.", ["buzz"])
+    update = await leads.answer({**state, "evidence": []}, ScriptedModel(responses=[reply]), SETTINGS)
+    assert update["answer"]["answer"] == f"Buzz: {line}"
+
+
+async def test_a_rejected_direct_reply_leaves_no_trace_in_the_case():
+    model = ScriptedModel(responses=[route_json([], reply="Cook chicken to 74 C.")])
+    update = await leads.route(turn("is my chicken done?"), model, SETTINGS)
+    assert "74" not in str(update["case"])
+
+
+async def test_a_list_built_by_code_skips_the_lead():
+    line = personas.CAN_MAKE_READY.format(recipes="Easy thin pancakes")
+    state = {**turn("What can I make?"), "notes": [sourced_note("buzz", line, ["pantry/can_make"])]}
+    model = ScriptedModel(responses=[])
+    update = await leads.answer({**state, "evidence": []}, model, SETTINGS)
+    assert update["answer"]["answer"] == f"Buzz: {line}"
+    assert model.calls == 0
+
+
+async def test_a_direct_reply_cannot_endorse_a_number_written_out():
+    model = ScriptedModel(responses=[route_json([], reply="Yes, twelve minutes is enough.")])
+    update = await leads.route(turn("Is twelve minutes enough for this dish?"), model, SETTINGS)
+    assert update["answer"]["answer"] == personas.NOTHING_FOUND["shawn"]
+
+
+def test_an_allergy_said_this_turn_shows_in_the_prompt_but_is_not_saved():
+    state = turn("I'm allergic to sesame. Any quick vegan dinner?")
+    state["case"] = {"profile_change": {"action": "add", "kind": "allergy", "item": "sesame", "scope": "always"}}
+    assert leads.turn_profile(state)["allergies"] == ["sesame"]
+    assert state["profile"]["allergies"] == []
+    state["case"]["profile_change"]["action"] = "remove"
+    assert leads.turn_profile(state) is state["profile"]

@@ -22,7 +22,7 @@ class Evidence(TypedDict):
 
 class ToolEvent(TypedDict):
     server: str
-    kind: Literal["tool", "resource"]
+    kind: Literal["tool", "resource", "proposal"]
     name: str
     args: dict
     result: str
@@ -95,6 +95,7 @@ class State(TypedDict, total=False):
     gate: Gate | None
     answer: LeadAnswer | None
     pending_profile_change: dict | None
+    pending_pantry_change: dict | None
     counters: dict
 
 

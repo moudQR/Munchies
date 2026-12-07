@@ -1,0 +1,123 @@
+{
+  "meta": {
+    "label": "voice_check_offline",
+    "config_hash": "71f341394395",
+    "lead": "shawn",
+    "model": "qwen3.5:4b",
+    "stt": {
+      "stt_model": "large-v3-turbo",
+      "stt_device": "cuda",
+      "stt_compute_type": "int8_float16"
+    },
+    "offline": {
+      "HF_HUB_OFFLINE": "1",
+      "TRANSFORMERS_OFFLINE": "1"
+    },
+    "proxy_set": {
+      "HTTP_PROXY": true,
+      "HTTPS_PROXY": true
+    },
+    "vram_llm_mb": 4558,
+    "vram_llm_and_stt_mb": 5650
+  },
+  "rows": [
+    {
+      "clip": "q1.wav",
+      "reference": "How much flour goes in the thin pancakes?",
+      "transcript": "How much flour goes in the thin pancakes?",
+      "wer": 0.0,
+      "audio_seconds": 3.17,
+      "stt_ms": 1667.8,
+      "graph_seconds": 20.7,
+      "input_mode": "voice",
+      "route": [
+        "jules",
+        "woody"
+      ],
+      "answer": "Jules has it on file: you need 100 g of plain flour.",
+      "pending_profile_change": null
+    },
+    {
+      "clip": "q2.wav",
+      "reference": "Make me a shopping list for the egg drop soup for four people.",
+      "transcript": "Make me a shopping list for the egg drop soup for four people.",
+      "wer": 0.0,
+      "audio_seconds": 4.01,
+      "stt_ms": 555.0,
+      "graph_seconds": 16.3,
+      "input_mode": "voice",
+      "route": [
+        "jules",
+        "buzz"
+      ],
+      "answer": "Jules: I can't make a shopping list for four people because our files only show that this recipe serves 2.\nBuzz: Shopping list for 4 servings, straight from the pantry check:\nTo buy: 1.8 cup chicken stock; 2 pinch white pepper.\nCheck by hand: 2 tbsp cornstarch (pantry has 250 g: check by hand); 0.7 cup mushrooms (pantry has 250 g: check by hand); 0.7 cup peas (pantry has 500 g: check by hand); 0.5 cup spring onions (pantry has 1 bunch: check by hand).",
+      "pending_profile_change": null
+    },
+    {
+      "clip": "q3.wav",
+      "reference": "I'm allergic to sesame. Any quick vegan dinner?",
+      "transcript": "I'm allergic to sesame. Any quick vegan dinner?",
+      "wer": 0.0,
+      "audio_seconds": 4.26,
+      "stt_ms": 576.0,
+      "graph_seconds": 9.3,
+      "input_mode": "voice",
+      "route": [
+        "jules",
+        "madeleine"
+      ],
+      "answer": "Jules has a Quick vegetarian chilli ready for you. It serves 4 and takes only 35 minutes total.",
+      "pending_profile_change": {
+        "action": "add",
+        "kind": "allergy",
+        "item": "sesame",
+        "scope": "always"
+      }
+    },
+    {
+      "clip": "q4.wav",
+      "reference": "Convert two cups of milk to millilitres.",
+      "transcript": "Convert 2 cups of milk to milliliters.",
+      "wer": 0.286,
+      "audio_seconds": 3.11,
+      "stt_ms": 564.9,
+      "graph_seconds": 8.9,
+      "input_mode": "voice",
+      "route": [
+        "woody"
+      ],
+      "answer": "The team has converted 2 cups of milk to 473.2 ml.",
+      "pending_profile_change": null
+    },
+    {
+      "clip": "q5.wav",
+      "reference": "What can I make with what's in my pantry right now?",
+      "transcript": "What can I make with what's in my pantry right now?",
+      "wer": 0.0,
+      "audio_seconds": 3.4,
+      "stt_ms": 533.2,
+      "graph_seconds": 4.0,
+      "input_mode": "voice",
+      "route": [
+        "buzz"
+      ],
+      "answer": "Buzz: Ready to make with what's in the pantry: Easy thin pancakes; Three-ingredient peanut butter cookies.\nA few things short: Egg drop soup (missing white pepper); Banana pancakes (missing pecans); Syrian green beans with olive oil (fasoliyyeh bi z-zayt) (missing cilantro, green beans).",
+      "pending_profile_change": null
+    },
+    {
+      "clip": "q6.wav",
+      "reference": "What in my pantry expires soon?",
+      "transcript": "What in my pantry expires soon.",
+      "wer": 0.0,
+      "audio_seconds": 2.85,
+      "stt_ms": 529.3,
+      "graph_seconds": 9.1,
+      "input_mode": "voice",
+      "route": [
+        "buzz"
+      ],
+      "answer": "The team has found five items expiring between December 7th and 9th, 2026:\n- Milk (1000 ml) on Dec 7\n- Mushrooms (250 g) on Dec 8\n- Feta (200 g), Coriander (1 bunch), and Bananas (3 pieces) all expire on Dec 9",
+      "pending_profile_change": null
+    }
+  ]
+}

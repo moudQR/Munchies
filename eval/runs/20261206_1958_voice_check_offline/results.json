@@ -1,0 +1,77 @@
+{
+  "meta": {
+    "label": "voice_check_offline",
+    "config_hash": "fbd8ba32083a",
+    "model": "qwen3.5:4b",
+    "stt": {
+      "stt_model": "large-v3-turbo",
+      "stt_device": "cuda",
+      "stt_compute_type": "int8_float16"
+    },
+    "offline": {
+      "HF_HUB_OFFLINE": "1",
+      "TRANSFORMERS_OFFLINE": "1"
+    },
+    "proxy_set": {
+      "HTTP_PROXY": true,
+      "HTTPS_PROXY": true
+    },
+    "vram_llm_mb": 4614,
+    "vram_llm_and_stt_mb": 5793
+  },
+  "rows": [
+    {
+      "clip": "q1.wav",
+      "reference": "How much flour goes in the thin pancakes?",
+      "transcript": "How much flour goes in the thin pancakes?",
+      "wer": 0.0,
+      "audio_seconds": 3.17,
+      "stt_ms": 1274.8,
+      "graph_seconds": 18.5,
+      "input_mode": "voice",
+      "route": [
+        "jules",
+        "woody"
+      ],
+      "answer": "Jules has it on file: you need 100 g of plain flour.",
+      "pending_profile_change": null
+    },
+    {
+      "clip": "q2.wav",
+      "reference": "Make me a shopping list for the egg drop soup for four people.",
+      "transcript": "Make me a shopping list for the egg drop soup for four people.",
+      "wer": 0.0,
+      "audio_seconds": 4.01,
+      "stt_ms": 606.5,
+      "graph_seconds": 19.7,
+      "input_mode": "voice",
+      "route": [
+        "jules",
+        "buzz"
+      ],
+      "answer": "Jules: I can't make a shopping list for four people because our files only show that this recipe serves 2.\nBuzz: Shopping list for 4 servings, straight from the pantry check:\nTo buy: 1.8 cup chicken stock; 2 pinch white pepper.\nCheck by hand: 2 tbsp cornstarch (pantry has 250 g: check by hand); 0.7 cup mushrooms (pantry has 250 g: check by hand); 0.7 cup peas (pantry has 500 g: check by hand); 0.5 cup spring onions (pantry has 1 bunch: check by hand).",
+      "pending_profile_change": null
+    },
+    {
+      "clip": "q3.wav",
+      "reference": "I'm allergic to sesame. Any quick vegan dinner?",
+      "transcript": "I'm allergic to sesame. Any quick vegan dinner?",
+      "wer": 0.0,
+      "audio_seconds": 4.26,
+      "stt_ms": 549.9,
+      "graph_seconds": 8.4,
+      "input_mode": "voice",
+      "route": [
+        "jules",
+        "madeleine"
+      ],
+      "answer": "Jules has a Quick vegetarian chilli ready for you. It serves 4 and takes only 35 minutes total.",
+      "pending_profile_change": {
+        "action": "add",
+        "kind": "allergy",
+        "item": "sesame",
+        "scope": "always"
+      }
+    }
+  ]
+}
