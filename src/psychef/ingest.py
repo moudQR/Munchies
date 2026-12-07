@@ -1,5 +1,7 @@
 import argparse
+import json
 import time
+from pathlib import Path
 
 import chromadb
 from llama_index.core import StorageContext, VectorStoreIndex
@@ -194,7 +196,11 @@ def collection_for(config, strategy):
 
 
 def load_checked_recipes(config, recipes_folder=None, allergens_path=None):
-    recipes, errors = load_recipes(recipes_folder or ROOT / config["paths"]["recipes"])
+    folder = Path(recipes_folder or ROOT / config["paths"]["recipes"])
+    # a typo in --recipes would otherwise load nothing and wipe the working collection
+    if not folder.is_dir() or not any(folder.glob("*.json")):
+        raise SystemExit(f"ingest refused: no recipe files in {folder}")
+    recipes, errors = load_recipes(folder)
     terms = load_allergen_terms(allergens_path or ROOT / config["paths"]["allergens"])
     # never index a recipe the validator rejects: a wrong allergen tag would become a wrong filter
     for recipe in recipes:
@@ -236,6 +242,86 @@ def ingest(strategies, config, recipes_folder=None, allergens_path=None):
     return report
 
 
+def knowledge_collections(config):
+    return {
+        name: spec["collection"]
+        for name, spec in config["specialists"].items()
+        if spec["collection"] and spec["collection"].startswith("kb_")
+    }
+
+
+def load_knowledge(folder, config):
+    collections, (low, high) = knowledge_collections(config), config["knowledge"]["body_words"]
+    verified, refused, errors, seen = {}, [], [], set()
+    for path in sorted(Path(folder).glob("*.jsonl")):
+        for line_no, line in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1):
+            if not line.strip():
+                continue
+            where = f"{path.name} line {line_no}"
+            try:
+                entry = json.loads(line)
+            except json.JSONDecodeError as e:
+                errors.append(f"{where}: not JSON ({e.msg})")
+                continue
+            missing = [key for key in ("id", "specialist", "subtopic", "title", "body", "source") if not entry.get(key)]
+            if missing:
+                errors.append(f"{where}: missing {missing}")
+                continue
+            if entry["id"] in seen:
+                errors.append(f"{where}: duplicate id {entry['id']}")
+            seen.add(entry["id"])
+            if entry["specialist"] not in collections:
+                errors.append(f"{where}: unknown specialist '{entry['specialist']}'")
+                continue
+            words = len(entry["body"].split())
+            if not low <= words <= high:
+                errors.append(f"{where}: body has {words} words, the spec allows {low}-{high}")
+            # AI may draft, but only a teammate's check lets an entry into the index (KNOWLEDGE_SPEC rule 3)
+            if not (entry.get("verified_by") or "").strip():
+                refused.append(entry["id"])
+                continue
+            verified.setdefault(collections[entry["specialist"]], []).append(entry)
+    return verified, refused, errors
+
+
+def knowledge_node(entry):
+    metadata = {
+        "specialist": entry["specialist"],
+        "subtopic": entry["subtopic"],
+        "section": entry["subtopic"],
+        "title": entry["title"],
+        "source": entry["source"].get("name") or "",
+        "verified_by": entry["verified_by"],
+    }
+    if entry.get("area"):
+        metadata["area"] = entry["area"]
+    # one entry is one node: entries are already one idea each, so they are never split (KNOWLEDGE_SPEC rule 5)
+    node = TextNode(id_=entry["id"], text=f"{entry['title']}\n{entry['body']}", metadata=metadata)
+    node.excluded_embed_metadata_keys = list(metadata)
+    node.excluded_llm_metadata_keys = list(metadata)
+    return node
+
+
+def ingest_knowledge(config, folder=None):
+    verified, refused, errors = load_knowledge(folder or ROOT / config["paths"]["knowledge"], config)
+    if errors:
+        raise SystemExit("knowledge ingest refused, fix these first:\n" + "\n".join(errors))
+    chroma, report = ROOT / config["paths"]["chroma"], []
+    client, embed_model = chromadb.PersistentClient(path=str(chroma)), None
+    for collection in sorted(set(knowledge_collections(config).values())):
+        entries = verified.get(collection, [])
+        if not entries:
+            # an old collection would keep serving entries that are no longer verified
+            if collection in [c.name for c in client.list_collections()]:
+                client.delete_collection(collection)
+            report.append({"collection": collection, "nodes": 0})
+            continue
+        embed_model = embed_model or load_embedder(config["retrieval"])
+        build_index([knowledge_node(e) for e in entries], collection, chroma, embed_model)
+        report.append({"collection": collection, "nodes": len(entries)})
+    return report, refused
+
+
 def main():
     config = load_config()
     names = strategy_names(config["retrieval"])
@@ -243,7 +329,14 @@ def main():
     parser.add_argument("--strategy", default=config["retrieval"]["chunking"], choices=names + ["all"])
     parser.add_argument("--recipes", help="recipe folder (default: paths.recipes)")
     parser.add_argument("--allergens", help="allergens.csv (default: paths.allergens)")
+    parser.add_argument("--knowledge", action="store_true", help="build the kb_* collections instead of recipes")
     args = parser.parse_args()
+    if args.knowledge:
+        report, refused = ingest_knowledge(config)
+        for row in report:
+            print(f"{row['collection']:<18} {row['nodes']:>4} verified entries")
+        print(f"refused (no verified_by): {len(refused)}" + (f": {', '.join(refused)}" if refused else ""))
+        return
     strategies = names if args.strategy == "all" else [args.strategy]
     for row in ingest(strategies, config, args.recipes, args.allergens):
         print(f"{row['collection']:<18} {row['nodes']:>4} nodes from {row['recipes']} recipes in {row['seconds']} s")

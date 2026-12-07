@@ -296,3 +296,8 @@ gluten,pastries,en,irregular plural of pastry
 gluten,shortcrust,en,
 sulphites,raisins,en,dried fruit is usually treated with sulphites (same as dried apricots)
 sulphites,sultanas,en,dried fruit is usually treated with sulphites
+none,coconut yogurt,en,look-alike: no milk
+soybeans,soy yogurt,en,dairy-free: soy only; without this row "yogurt" also flags milk
+soybeans,soya yogurt,en,dairy-free: soy only
+none,sunflower seed butter,en,look-alike: no milk (seed spread)
+none,sunflower butter,en,look-alike: no milk (seed spread)
