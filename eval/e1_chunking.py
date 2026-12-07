@@ -90,15 +90,22 @@ def main():
     parser.add_argument("queries", nargs="+", help="jsonl files in the eval query format")
     parser.add_argument("--top-k", type=int, default=5)
     parser.add_argument("--label", default="e1_chunking")
+    parser.add_argument("--strategy", nargs="+", help="only these strategies, e.g. c2 for E2 (default: all)")
     args = parser.parse_args()
 
-    queries, k_values = load_queries(args.queries), [1, 3, 5]
+    strategies = args.strategy or strategy_names(config["retrieval"])
+    unknown = set(strategies) - set(strategy_names(config["retrieval"]))
+    if unknown:
+        parser.error(f"unknown strategy {sorted(unknown)}; known: {strategy_names(config['retrieval'])}")
+    queries = load_queries(args.queries)
+    k_values = sorted({k for k in (1, 3, 5, args.top_k) if k <= args.top_k})
     tokenizer = embedder()._model.tokenizer
     run = ROOT / config["paths"]["eval_runs"] / f"{time.strftime('%Y%m%d_%H%M')}_{args.label}"
-    run.mkdir(parents=True, exist_ok=True)
+    # two runs in the same minute would overwrite each other's results
+    run.mkdir(parents=True, exist_ok=False)
     summaries, details = {}, {}
     chroma = chromadb.PersistentClient(path=str(ROOT / config["paths"]["chroma"]))
-    for strategy in strategy_names(config["retrieval"]):
+    for strategy in strategies:
         start = time.perf_counter()
         rows = [
             score_query(
@@ -115,7 +122,9 @@ def main():
         "config_hash": config_hash(config),
         "embedder": config["retrieval"]["embedder"],
         "top_k": args.top_k,
-        "query_files": args.queries,
+        "k_values": k_values,
+        # fails for a file outside the repo: a run must be repeatable from git
+        "query_files": [Path(p).resolve().relative_to(ROOT).as_posix() for p in args.queries],
         "query_ids": [q["id"] for q in queries],
     }
     (run / "results.json").write_text(

@@ -5,7 +5,7 @@ from fastmcp import Client
 from fastmcp.exceptions import ToolError
 
 from psychef import units
-from psychef.config import ROOT
+from psychef.config import ROOT, load_config
 
 DENSITIES = {"plain flour": (125.0, "test"), "sugar": (200.0, "test")}
 
@@ -74,3 +74,39 @@ async def test_server_turns_bad_input_into_a_tool_error():
     async with Client(server.mcp) as client:
         with pytest.raises(ToolError, match="unknown unit"):
             await client.call_tool("convert", {"quantity": 1, "from_unit": "handful", "to_unit": "g"})
+
+
+async def test_server_has_every_tool_the_specialists_are_given():
+    server = load_server()
+    specialists = load_config()["specialists"]
+    wanted = {tool for spec in specialists.values() if spec["server"] == "kitchen_lab" for tool in spec["tools"]}
+    async with Client(server.mcp) as client:
+        listed = {tool.name for tool in await client.list_tools()}
+    # nutrition waits for data/nutrition_fdc.csv
+    assert wanted - listed == {"nutrition_lookup", "recipe_nutrition"}
+
+
+async def test_scale_recipe_over_mcp_refuses_the_users_allergen():
+    server = load_server()
+    async with Client(server.mcp) as client:
+        result = await client.call_tool("scale_recipe", {"recipe_id": "r011", "servings": 4, "allergens": []})
+        assert result.data["factor"] == 2 and "milk" in result.data["allergens"]
+        with pytest.raises(ToolError, match="allergy profile"):
+            await client.call_tool("scale_recipe", {"recipe_id": "r011", "servings": 8, "allergens": ["milk"]})
+        with pytest.raises(ToolError, match="unknown recipe"):
+            await client.call_tool("scale_recipe", {"recipe_id": "r999", "servings": 2, "allergens": []})
+
+
+async def test_substitute_over_mcp_drops_unsafe_options():
+    server = load_server()
+    async with Client(server.mcp) as client:
+        result = await client.call_tool("substitute", {"ingredient": "milk", "allergens": ["soybeans", "tree_nuts"]})
+        names = {option["substitute"] for option in result.data["substitutes"]}
+        assert names == {"oat milk", "rice milk"} and result.data["removed_for_allergens"] == 2
+
+
+async def test_plain_flour_now_converts():
+    server = load_server()
+    async with Client(server.mcp) as client:
+        args = {"quantity": 1, "from_unit": "cup", "to_unit": "g", "ingredient": "plain flour"}
+        assert (await client.call_tool("convert", args)).data["result"] == 120

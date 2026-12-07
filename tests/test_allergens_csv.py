@@ -37,6 +37,7 @@ def test_every_eu14_allergen_has_terms():
         ("gnocchi", {"gluten"}),
         ("pastries", {"gluten"}),
         ("raisins", {"sulphites"}),
+        ("soy yogurt", {"soybeans"}),
     ],
 )
 def test_known_gaps_are_covered(text, expected):
@@ -44,7 +45,17 @@ def test_known_gaps_are_covered(text, expected):
 
 
 @pytest.mark.parametrize(
-    "text", ["rice flour", "coconut milk", "cocoa butter", "butter beans", "nutmeg", "corn tortilla"]
+    "text",
+    [
+        "rice flour",
+        "coconut milk",
+        "cocoa butter",
+        "butter beans",
+        "nutmeg",
+        "corn tortilla",
+        "coconut yogurt",
+        "sunflower seed butter",
+    ],
 )
 def test_look_alikes_are_safe(text):
     assert allergens_in(text) == set()

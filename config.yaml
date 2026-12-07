@@ -101,6 +101,30 @@ mcp:
     oil: [olive oil, sunflower oil, vegetable oil, rapeseed oil]
     tomato: [cherry tomato]
 
+knowledge:
+  body_words: [80, 250]  # KNOWLEDGE_SPEC rule 1
+
+kitchen:
+  max_scale_factor: 10  # scale_recipe refuses more than 10x or less than 1/10 of the recipe
+  whole_units: [piece, clove, can, bunch]  # rounded up to whole_step after scaling (1.5 eggs stays 1.5)
+  whole_step: 0.5
+  metric_units: {cup: ml, fl_oz: ml, oz: g, lb: g}  # scale_recipe(units="metric") rewrites these
+  leaveners: [baking powder, baking soda, bicarbonate of soda, yeast, dried yeast, instant yeast, fresh yeast, cream of tartar]
+  seasonings: [salt, black pepper, pepper, chilli, chili, chilli flakes, cayenne, paprika, cumin, curry powder, garam masala, cinnamon, nutmeg]
+  seasoning_units: [tsp, pinch]  # anything measured in these that isn't a leavener is treated as a seasoning
+  scale_notes:
+    seasoning: "Salt and spices don't scale exactly: start with about three quarters of the scaled amount, then taste and adjust."
+    leavener: "Leaveners depend on the pan: bake in the same pan size in batches, or adjust the time for a bigger pan."
+    whole: "Rounded up to the nearest half."
+    time: "Cooking time doesn't scale with the amount: go by the doneness signs in the steps, not the clock."
+    baking: "A bigger or smaller batch needs another pan size: use pan_scale to compare pans."
+  substitution_diets: [vegetarian, vegan, gluten_free, dairy_free, nut_free]
+  brine_max_percent: 10  # wet brines run 3-10 %, dry brines 0.5-2 % of the meat
+  fan_offset_c: 20  # fan oven = conventional - 20 °C
+  gas_marks: {1: 140, 2: 150, 3: 170, 4: 180, 5: 190, 6: 200, 7: 220, 8: 230, 9: 240}  # °C, conventional
+  yeast_per_fresh_g: {fresh: 1.0, active_dry: 0.5, instant: 0.4}  # grams of each type for the rise of 1 g fresh yeast
+  flour_words: [flour]  # bakers_percent: every ingredient with one of these words counts as flour (100 %)
+
 voice:
   stt_model: large-v3-turbo  # CPU-only laptops: small (config.local.yaml)
   stt_device: cuda
@@ -163,6 +187,8 @@ paths:
   pantry: data/pantry.json
   pantry_state: storage/pantry_state.json  # live copy; reset to the seed before each eval query
   densities: data/densities.csv
+  substitutions: data/substitutions.csv
+  knowledge: data/knowledge
   storage: storage
   chroma: storage/chroma
   docstores: storage/docstores  # C4 parent nodes for auto-merging
