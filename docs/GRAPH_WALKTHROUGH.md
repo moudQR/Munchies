@@ -19,7 +19,7 @@ flowchart LR
 |---|---|---|---|
 | `turn_start` | last message | `turn_id`, `lead`, `question`, `profile`, empty per-turn lists | Profile is reloaded every turn (`stubs.load_profile` until Willem's `profiles.db` lands). "Gus, take over" is matched by code. A voice turn on a hosted provider is blocked and its transcript replaced in the history. |
 | `vick_gate` | question | `gate` | Stub today (Willem): the input guard goes here. |
-| `lead_route` | question, last turns, profile | `case` = specialists, args, reply, profile_change | One JSON call. No specialists → the reply is the answer (it may not carry a number). A profile change only becomes `pending_profile_change`. |
+| `lead_route` | question, last turns, profile | `case` = specialists, args, reply, profile_change | One JSON call. No specialists → the reply is the answer (it may not carry a number). Code drops Jules from a pure substitution question (swap words, no recipe asked for) when Woody is routed, no dish is named and no recipe is active (`without_idle_jules`, A15). A profile change only becomes `pending_profile_change`. |
 | `dispatch` | `case`, `queue`, notes | `queue`, `stage`, `done` | First visit plans the stages; later visits add handoffs. Ends when the queue is empty. |
 | specialist nodes | state | `evidence`, `tool_events`, `notes`, maybe `active_recipe_id`, `pending_pantry_change` | All six share one skeleton (§3). Each stage runs in parallel with `Send`. |
 | `lead_answer` | notes | `answer` = lead, flair, answer, credits | One JSON call, then code checks (§4). |
@@ -35,11 +35,11 @@ flowchart LR
 
 ## 3. Inside a specialist (`run_specialist`)
 
-1. **Allergens** = saved allergies + intolerances + guests, plus an allergy said this turn (only the UI click saves it). Each is mapped to an EU-14 key; one that maps to none (kiwi) excludes every recipe with that word in its title or ingredients, singular or plural. "Sesame and banana" counts as two.
+1. **Allergens** = saved allergies + intolerances + guests, plus an allergy said this turn (only the UI click saves it). **Diets** = saved diets + the router's `args.diet` + a diet said this turn (same rule). Each is mapped to an EU-14 key; one that maps to none (kiwi) excludes every recipe with that word in its title or ingredients, singular or plural. "Sesame and banana" counts as two.
 2. **Retrieve** from its own collection with the diet and allergen filters (and `area` for Henry); drop chunks under `retrieval.min_score`. A "quick" search (not "quick question") fetches `retrieval.quick_top_k` and drops recipes over `corpus.quick_max_min` minutes. Buzz has no collection: the pantry server's resources are his evidence.
-3. **Tools** (Woody, Despereaux, Henry, Buzz, Madeleine): Buzz only gets the tools for the routed `pantry_action`. Up to `routing.max_tool_rounds`. Code fills in `allergens`, refuses a `recipe_ids` that isn't a recipe found this turn, and turns `add_item`/`use_item` into a **proposal** instead of running it.
+3. **Tools** (Woody, Despereaux, Henry, Buzz, Madeleine): Buzz only gets the tools for the routed `pantry_action`. Up to `routing.max_tool_rounds`. Code fills in `allergens`, and for a tool that takes a `diet` (`substitute`) the turn's strictest diet plus every diet's allergens; it refuses a `recipe_id` or `recipe_ids` that isn't a recipe found this turn and a `servings` the user didn't write as servings in this question or, on a follow-up about the same dish, the previous one (the router's CASE doesn't count), and turns `add_item`/`use_item` into a **proposal** instead of running it.
 4. **Fixed lines from code**, no model call: a proposal ("Click Confirm and I'll ..."), an add/use with no proposal, a shopping list or a "what can I make" list (built from the tool's JSON, filtered by diet, quick and allergy; a list naming an excluded ingredient isn't handed out), a shopping list for an active recipe that no longer fits, server down, nothing found, collection not indexed.
-5. Otherwise **one JSON call** (`flair, answer, sources, handoff`). A number not in the question, evidence, tool results or earlier notes gets one correction, then the fixed "numbers didn't match" line. Sources the model invents are dropped; a used tool it forgot to cite is cited for it only when the answer has a number the tool worked out. An answer left with no valid source becomes the desk's fixed line before anyone sees it. Jules's prompt says which filters already ran (FILTERED), and every prompt shows an allergy said this turn (not saved).
+5. Otherwise **one JSON call** (`flair, answer, sources, handoff`). A number not in the question, evidence, tool results or earlier notes gets one correction, then the fixed "numbers didn't match" line. Sources the model invents are dropped; a used tool it forgot to cite is cited for it only when the answer has a number the tool worked out. An answer left with no valid source becomes the desk's fixed line before anyone sees it. If that fixed line sits next to a tool that worked and the question has a number in it, the desk gets **one second look** at its tool results; the new answer replaces the give-up only when it states a number the tool worked out. Jules's prompt says which filters already ran (FILTERED), and every prompt shows an allergy or diet said this turn (not saved).
 6. **Jules** sets `active_recipe_id`: by title when the user named a dish, otherwise from his first cited recipe.
 
 ## 4. The lead's answer (`leads.answer`)
@@ -50,6 +50,8 @@ The lead rewrites the notes in its own voice, then code checks it. The user gets
 - the answer has a number the notes and question don't hold;
 - it names a specialist who didn't work this turn.
 
+In that notes list every note is shown, give-ups included, except on a shopping-list turn, where Jules's line is left out: he only found the recipe the list is built from (A20).
+
 Credits list only specialists with a sourced note.
 
 ## 5. What code guarantees, and what only the prompt asks
@@ -59,7 +61,7 @@ Credits list only specialists with a sourced note.
 | allergen filters in retrieval and every pantry tool; the profile changes only by a UI click | tone, catchphrases, persona voice |
 | pantry writes run only from Confirm, for the proposal the user saw | how a specialist phrases its note |
 | numbers in notes and answers come from tools, evidence or the question (by value, not unit) | which specialist the router picks (E3 measures it) |
-| recipe ids only from this turn's search | staying inside a coverage map |
+| recipe ids only from this turn's search; servings only as the user said them | staying inside a coverage map |
 | a voice transcript, and every later turn of its thread, only goes to Ollama on 127.0.0.1 (no proxy, no `-cloud` model) | |
 
 Never call it jailbreak-proof: quote Mr. Yang's measured attack success rate when it exists.

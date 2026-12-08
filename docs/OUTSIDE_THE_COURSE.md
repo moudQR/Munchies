@@ -1,0 +1,235 @@
+# Techniques outside the course, explained
+
+For Aarya (and anyone defending the graph) before Fri 18 Dec. Every technique in my part of the project (graph, leads, specialists, routing, E3/E7/E9, the smoke checks) that is **not in the course slides or the brief** is listed here: what it is, why we needed it, where it lives in the code, how to say it to Bram in two sentences, and the question he is most likely to ask. Quiz at the end (answers folded).
+
+"In the course" means the general ML decks in `../assets/` (model quality, models, data cleaning: see `../DL_TUTOR_GUIDE.md` §6) plus the NLP brief (`project_assignment.md`). The NLP lessons have no slide decks in `assets/`, so anything the brief doesn't name is marked **(outside the slides)**. When something is half in, half out, the section says which half.
+
+## 0. Quick map
+
+| Already in the course or the brief | Outside the slides (explained below) |
+|---|---|
+| RAG, chunking, Chroma, embeddings for retrieval | JSON-schema constrained decoding + validate-and-retry (§1) |
+| LangGraph as a "stateful harness" | reducers, `Send` fan-out, checkpointer per thread, the `run_id` trap (§7–§9) |
+| MCP tools vs resources, FastMCP, `langchain-mcp-adapters` | our own tool loop with checks before every call (§2), confirm-before-write (§10) |
+| Agent routing (LLM decides) | embedding k-NN router, leave-one-out tuning, hybrid cascade, one routing rule in code (§16–§18b) |
+| Ragas, LLM-as-a-judge | number grounding check, citation check, a checked second look (§13, §14, §14b) |
+| Token telemetry, TTFT, VRAM, tokens/s, quantization | how we measure them: cold vs warm, Ollama's counters, `size_vram` (§20) |
+| k-NN, confusion matrix, precision/recall/F1, macro average, stratified split, cross-validation, snoop bias | exact-set accuracy for multi-label routing (§19), paired comparison (§21), WER (§22) |
+| NeMo Guardrails (extension) | code guards: allowlists, fail-closed filters, diet folding (§11, §12) |
+
+---
+
+## A. The model runtime
+
+### 1. Constrained decoding with a JSON schema, then validate and retry (outside the slides)
+**What.** Every model call that must return structured data (the router's `Route`, a specialist's `{flair, answer, sources, handoff}`, the lead's answer) passes a JSON schema to Ollama in `format=`. Ollama turns the schema into a grammar and, at every generated token, only allows tokens that keep the output valid for that grammar. So the reply is always parseable JSON with the right keys and types, and an enum like `specialists: list[Literal["jules", ...]]` can't hold an invented name. We still parse it with pydantic (`model_validate_json`); if that fails, the model gets one retry with the validation error in the message; if that fails too, code shows a fixed line instead.
+**Why.** A 4b model asked to "answer in JSON" drifts: extra prose, code fences, missing keys. Spike S1: valid JSON 20/20 with the schema.
+**Where.** `src/psychef/llm.py` `ask_json`; schemas in `leads.py` (`Route`, `RouteArgs`) and `specialists.py` (`SpecialistReply`).
+**Say it.** "The schema guarantees the *shape* of the answer, not that it's *true*. Shape is checked by the grammar and pydantic; truth is checked by the code guards in section C."
+**Likely question.** *If the JSON is always valid, why retry?* Because the hosted fallback (Gemini) has no grammar, and because pydantic also checks things the grammar may not (types after coercion, `Field(gt=0)`). On Ollama the retry almost never fires.
+
+### 2. Our own tool loop instead of a prebuilt agent (half in: tool calling is in the brief; the loop design is ours)
+**What.** `model.bind_tools(tools)` sends the MCP tools' JSON schemas to the model; the model answers with `tool_calls` (name + arguments). Our code, not the model, runs each call through `call_tool`, which can **refuse** it before it reaches the server, then feeds the result back as a `ToolMessage`. At most `routing.max_tool_rounds` (2) rounds; a call repeated with the same arguments is not run twice.
+**Why.** LangGraph's prebuilt `ToolNode` / ReAct agent runs whatever the model asks for. We need to check every call first: fill in the allergens, refuse a recipe id that wasn't found this turn, refuse servings nobody asked for, turn pantry writes into proposals.
+**Where.** `specialists.py` `use_tools`, `call_tool`, `recipe_refusal`, `servings_refusal`.
+**Say it.** "The model *proposes* a tool call; our code *decides* whether it runs. That's where the allergy filter and the other guarantees live, so they don't depend on the model obeying a prompt."
+**Likely question.** *Why not `create_react_agent`?* It has no place to put a check between "the model asked" and "the tool ran", and an unbounded loop costs tokens on a 6 GB laptop.
+
+### 3. Temperature 0 and a fixed seed, and why runs still differ (outside the slides)
+**What.** `temperature: 0` makes the model pick the most likely token every time (greedy decoding); `seed: 42` fixes any remaining sampling. In theory the same prompt gives the same answer.
+**What we saw.** On 8 Dec the same question ("Scale the thin pancakes to 6 servings") failed in the demo check and passed in the next run: Woody called a second tool in one run and not in the other. GPU arithmetic isn't perfectly repeatable (the order of floating-point additions changes between runs) and Ollama reuses cached prompt prefixes, so a near-tie between two tokens can flip. We haven't isolated which of the two it was.
+**So.** Every fix is checked with **repeated runs**, and a difference between two configs only counts when it's bigger than the run-to-run noise of one config (EVAL_SPEC §3).
+**Say it.** "Temperature 0 makes the model as deterministic as it gets, not fully deterministic on a GPU. That's why we repeat runs before believing a difference."
+
+### 4. Thinking off (outside the slides)
+**What.** Qwen3.5 is a *hybrid reasoning* model: it can write a hidden chain of thought before answering. `reasoning=False` in `ChatOllama` (config `runtime.thinking: false`) skips it.
+**Why.** Thinking multiplies the output tokens and the latency on a 6 GB laptop, and our hard parts (filters, numbers) are done in code anyway. E5 (Azaam) measures what turning it on buys.
+**Where.** `llm.py` `make_model`.
+
+### 5. The context window costs VRAM (half in: VRAM profiling is in the brief)
+**What.** `num_ctx` is how many tokens the model can see at once. Ollama reserves memory for the **KV cache** (the attention keys and values of every token in the window) when it loads the model, so a bigger window takes more VRAM even if the prompt is short. `keep_alive: 30m` keeps the model loaded between turns (a cold load costs seconds).
+**Why it matters here.** At 8192 the 4b model ran out of GPU memory on my 6 GB card with other apps open (cudaMalloc OOM, 4 Dec); `config.local.yaml` sets 4096 on my laptop. The team default stays 8192.
+**Say it.** "The context window isn't free: its KV cache is allocated up front, so on a 6 GB card the window size is a memory decision, not just a quality one."
+
+### 6. Local means local, enforced in code (outside the slides)
+**What.** `is_local(settings)` is true only when the provider is Ollama, the URL is the loopback address (127.0.0.1 / localhost) and no model tag ends in `-cloud` (Ollama Cloud runs those remotely). The local client is built with `trust_env=False`, so an `HTTP_PROXY` set on the laptop can't route prompts through a proxy. A voice turn on a non-local runtime is blocked in `turn_start`, and so is every later turn of a thread that ever had a spoken turn.
+**Why.** Allergies are health data and a voice note is personal data; CLAUDE.md says they never leave the laptop. "Provider: ollama" alone isn't proof: the URL could be another machine, and a `-cloud` tag isn't local.
+**Where.** `llm.py` `is_local`, `make_model`; `graph.py` `turn_start`.
+**Say it.** "Zero-Cloud is a check in code, not a promise: the graph refuses to send a voice transcript anywhere but 127.0.0.1."
+
+---
+
+## B. LangGraph mechanics the brief only names
+
+### 7. Reducers, and resetting per-turn fields (half in: "agent state management" is in the rubric)
+**What.** In `state.py`, `evidence`, `tool_events`, `notes` and `guard_events` are `Annotated[list, operator.add]`: when a node returns `{"notes": [x]}`, LangGraph **appends** `x` instead of replacing the list. `messages` uses `add_messages`, which appends and merges by message id. A field without a reducer is simply overwritten.
+**Why.** Specialists in one stage run in parallel and all write `notes` in the same step. Without a reducer, two writes to one key in one step is an error (`InvalidUpdateError`); with `operator.add` they are combined.
+**The catch.** The checkpointer saves the whole state, so an appended list would carry last turn's evidence into this turn. `turn_start` returns `Overwrite([])` for those fields, which bypasses the reducer and empties them.
+**Say it.** "A reducer says how parallel writes to the same field are merged. Ours append, and every turn starts by overwriting the per-turn lists with empty ones."
+
+### 8. `Send` fan-out and staged dispatch (half in)
+**What.** A conditional edge can return a list of `Send(node, state)` objects; LangGraph then runs all those nodes **in the same step, in parallel**, and merges their outputs with the reducers (a map-reduce). Our `dispatch` node turns the router's list into **stages**: Buzz first for "what can I make", then Jules, then the desks that need Jules's recipe (Woody, Despereaux, Madeleine); everyone else in one parallel stage. After each stage, `dispatch` runs again and adds hand-offs from the notes, at most 4 specialists per turn.
+**Why.** Woody can't scale a recipe Jules hasn't found yet (live bug 6 Dec: Buzz guessed r011 for the egg drop soup), but there's no reason to make Henry wait for Jules.
+**Where.** `graph.py` `plan_stages`, `with_jules`, `add_handoffs`, `send_stage`.
+**Say it.** "Independent specialists run in parallel with `Send`; dependent ones run in order, because the second needs the first one's result."
+**Likely question.** *Does parallel make it faster on your laptop?* Not for the model calls: spike S1 sent two requests at once and Ollama served them one after the other (2325 ms sequential, 2313 ms with `asyncio.gather`; `docs/spikes/S1_local_model.md` check 7). `Send` stays because it's the right structure (and it overlaps retrieval and tool waits), not because it saves model time on one 6 GB GPU.
+
+### 9. Checkpointer per thread, a lock per thread, and the `run_id` trap (half in)
+**What.** `AsyncSqliteSaver` writes the graph state to `storage/checkpoints.db` after every step, keyed by `thread_id` (one conversation). The next turn on that thread starts from the saved state, so the active recipe and the history survive a restart. `run_turn` holds an `asyncio.Lock` per thread, so two turns on one thread can't both read the same checkpoint and lose one of the updates (a *race condition*, the classic "lost update").
+**The trap.** LangGraph 1.2.24 reads a `run_id` in the run config as "resume this run": it dropped the new message and returned the previous turn again, with no error (found 6 Dec; every turn after the first in an eval run was a replay). The eval run id now goes in as `eval_run_id` metadata.
+**Say it.** "The checkpointer is the agent's memory per conversation; the profile is *not* kept in it but reloaded from the database every turn, so an allergy can't be lost or edited through the chat history."
+
+### 10. Confirm before a write, with a proposal id (outside the slides)
+**What.** A pantry write (`add_item`, `use_item`) is never run by the model. `call_tool` records it as a **proposal**; Buzz's note is fixed text ("Click Confirm and I'll add 1000 ml milk..."). The proposal gets a random id. The app's Confirm button calls `apply_pantry_change(thread_id, id)`, which runs exactly those calls, but only if the id still matches the pending proposal (a newer turn may have replaced it: an old click does nothing). A write cut off by a dropped connection is **never retried by itself**, because it may already have run (we prefer "at most once" over "maybe twice").
+**Why.** The 4b model wrote "I've added your milk" when nothing had run (6 Dec). And the brief's pantry is a resource the agent *reads*; changing the user's data is a different level of trust (*human-in-the-loop*).
+**Where.** `specialists.py` `call_tool`, `proposal`, `run_confirmed`; `graph.py` `apply_pantry_change`, `drop_pantry_change`.
+**Say it.** "Reads are automatic, writes need a click, and the click is tied to the exact proposal the user saw."
+
+---
+
+## C. Guarantees in code instead of prompts
+
+### 11. Fail closed, least privilege, allowlists (outside the slides)
+**What.** Three security habits, applied to an LLM:
+- **Least privilege**: each specialist only gets the tools listed for it in `config.yaml`, and Buzz only gets the tools for the routed pantry action.
+- **Allowlists**: a recipe id must be one Jules found this turn; `servings` must be only a number the user wrote *as servings* ("6 servings", "4 people", "for 4", "scale it to six") in this question, or in the user's previous message when the question is a follow-up on the same dish; never the router's CASE (the router is a model too) and never an unrelated number like "4 cups" (two Codex reviews, 8 Dec: `servings_in`, `said_servings`); a source must be an id that really is in the evidence.
+- **Fail closed**: when something can't be checked, the answer is "no" or a fixed line, never a guess (no allergen table → `substitute` answers nothing; no valid source → the "nothing found" line).
+**Where.** `config.yaml` `specialists:`, `specialists.py` `tools_for`, `call_tool`, `recipe_refusal`, `servings_refusal`.
+**Say it.** "The prompt asks nicely; the code makes it impossible. Allergy filtering, writes and numbers are code."
+**8 Dec example.** "How much flour goes in the thin pancakes?" came back as "200 g for 4 servings": Woody invented `servings: 4`, the tool scaled honestly, and its result made the invented number look sourced. Now `servings` must come from the user, so the call is refused and Jules's 100 g stands.
+
+### 12. The turn's diets reach the tools in code (outside the slides, added 8 Dec)
+**What.** `substitute` takes one `diet`. Code sets it from the turn's diets (saved profile + what the router heard + a diet the user said this turn, like "I'm vegan": that filters this turn only, and only the UI click saves it, same as an allergy), strictest first (vegan > vegetarian > gluten-free > dairy-free > nut-free), and adds every diet's allergens to the `allergens` list using the validator's table (`DIET_RULES`: vegan rules out milk, eggs, fish, crustaceans, molluscs; gluten-free rules out gluten; nut-free rules out peanuts and tree nuts). So "vegan + gluten-free" is filtered on both even though the tool takes one diet.
+**Why.** The model only passed a diet when it remembered to. A saved vegan profile has to filter substitutes the same way it filters recipes.
+**Where.** `specialists.py` `call_tool`, `turn_diets`, `DIET_ORDER`, `DIET_ALLERGENS`; `leads.py` `turn_profile`.
+
+### 13. The number check, a hallucination detector for quantities (outside the slides)
+**What.** `numbers.py` pulls every number out of a text with a regular expression (whole numbers, decimals, `1/2`, `1 1/2`, `½`, `1,000`; it skips list markers like "1." and ids like `r017`) and compares the **values** with the numbers in the question, the evidence, the successful tool results and earlier notes. A specialist whose answer has a number from none of those gets one correction message; if it still has one, its note becomes the fixed "numbers didn't match" line. The lead's answer gets the same check against the notes.
+**Why.** PERSONAS rule 3: numbers only from tools. On 4 Dec Woody rounded a tool's 0.4732 l to "0.5 liters" himself.
+**Limits (say them before Bram does).** It compares values, not units, so a copied number with a swapped unit passes. Spelled-out numbers only count with a unit after them ("twelve minutes"). And a number can be *laundered* through a tool input the model invented (the servings case in §11), which is why tool inputs have their own checks.
+**Say it.** "We can't make a 4b model good at arithmetic, so it isn't allowed to do any: every number must already exist in a source, and code checks that."
+
+### 14. Citation check (outside the slides)
+**What.** The model lists `sources`; code keeps only ids that exist in this turn's evidence or tool events and drops invented ones. A note left with no valid source is replaced by the desk's "nothing found" line before the lead, the card or a teammate sees it. If the model forgot to cite a tool it used, code cites it only when the answer holds a number the tool *computed* (not one it was given as input).
+**Where.** `specialists.py` end of `run_specialist`; `leads.py` `passed_on`.
+**Say it.** "An unsourced answer is never published, so Faithfulness failures can't hide behind a confident tone."
+
+### 14b. One second look, accepted only with a computed number (outside the slides, added 8 Dec)
+**What.** Sometimes the 4b model sends its "nothing found" line right after a tool returned the answer (sauerkraut: `brine_calc` said 50 g, Woody gave up). When a desk gives up, at least one of its tools worked and the question has a number in it (a calculation, not a "why"), code asks it once more: "your tools answered X, read the results again". The new answer replaces the give-up **only if it states a number the tool worked out** (the same test as the citation fallback in §14). Otherwise the give-up stands.
+**Why the condition.** Without it, on "why is weighing flour more accurate than a cup?" Woody wrote his own explanation and cited `convert`, which had only returned 120 g. The citation was valid, the answer had no numbers, so §13 and §14 both passed it. That's the Faithfulness failure §14 is meant to stop, so the second look has to prove it used the tool. And on "what vinegar strength do I need for safe pickles?" a second look accepted an answer built on `convert`'s 236.6 ml (a computed number, but the question had nothing to compute), hence the rule that the question must have a number.
+**Cost.** One extra model call (~2 s), only on a give-up next to a working tool on a question with numbers.
+**Where.** `specialists.py` `run_specialist`, `SECOND_LOOK`, `computed_by`; tests `test_a_desk_that_gives_up_next_to_a_working_tool_gets_one_second_look`.
+**Say it.** "The model gets a second chance to use its tool, but code checks that it really did."
+**Related: give-ups aren't passed on.** Teammates see each other's notes (§8). A teammate's fixed give-up line ("That recipe isn't in our files.", server down, not indexed) carries no evidence, but the 4b model copied it: after Jules's give-up, Despereaux dropped his own `pan_scale` result (2.42) and gave up too, 2 of 2 times; without that note, 2 of 2 right. Code now leaves give-up lines out of the NOTES block; the lead still sees every note (`specialists.py` `gave_up`). The same thing had happened across turns, which is why specialists never see past turns.
+**One line left out of what the user sees.** On a shopping-list turn, when the user gets Buzz's code-built list, Jules's line is left out: his part was finding the recipe the list is built from, and his "I can't make a list for 4" sat right above Buzz's list for 4 (Codex review, 8 Dec). His credit stays. Every other note is shown, give-ups included: a "not indexed" line can be the only sign that part of the question went unanswered (a first, broader filter hid it; the second Codex review caught that). (`leads.py` `answer`.)
+
+### 15. A tiny stemmer for allergies outside the EU 14 (outside the slides)
+**What.** An allergy like "kiwi" or "banana" has no EU-14 key, so there's no metadata filter. Code excludes every recipe whose title or ingredients contain the word, singular or plural. Plurals are folded by a hand-written suffix rule (`raspberries` → `raspberri`, `tomatoes` → `tomato`, `bananas` → `banana`), the same idea as the Porter stemmer, cut down to plurals, and matched with word boundaries so "pineapple" doesn't match "apple".
+**Where.** `specialists.py` `stems`, `turn_exclusions`, `excluded_recipes`.
+**Limit.** Varieties aren't covered: "cherry tomato" doesn't exclude "tomato" (asked of Willem in the status report).
+
+---
+
+## D. Routing (E3) beyond "the model decides"
+
+### 16. An embedding router: k-NN over sentence embeddings (half in: k-NN is in the course, §6.6)
+**What.** Every training utterance is embedded with the same model the retriever uses (`BAAI/bge-small-en-v1.5`, 384 numbers per sentence) and scaled to length 1, so a dot product is the **cosine similarity**. A new question is embedded the same way; its k nearest training utterances vote. An utterance with two routes ("scale it and give me a shopping list": woody + buzz) votes for both, each nearest neighbour giving `1/k` to each of its routes. Every route with a vote share ≥ `min_share` is picked (that's how one question gets several specialists); small talk ("none") wins only with the top vote.
+**Why.** Zero tokens and ~19 ms instead of a model call; and it's the honest baseline the LLM router has to beat.
+**Where.** `src/psychef/router.py` (`embed`, `votes`, `pick`), `eval/e3_routing.py`.
+**Course link.** It's the k-NN from the Models deck: lazy, no training, distance to all points, majority vote. Scaling (normalising) matters for k-NN, and here it's what turns the dot product into cosine similarity.
+
+### 17. Leave-one-out tuning on the train split only (half in: cross-validation is in the course)
+**What.** k and `min_share` are chosen by trying a grid on the **train** utterances only: each train utterance is predicted from all the *other* train utterances (leave-one-out = k-fold CV with k = n). The best setting is then run once on the test split.
+**Why.** With 20 train utterances there's no room for a separate validation set, and tuning on the test split would be overfitting the test set (the snoop bias from the data deck).
+
+### 18. A hybrid cascade (outside the slides)
+**What.** Embedding vote first; if its top share is at least `min_confidence`, use it (no tokens), otherwise ask the LLM router. The confidence bar is tuned on the train split.
+**Result (6 Dec, 40-utterance set).** 18 of 20 test utterances still went to the LLM, so the hybrid saved little at this size: the embedding vote is rarely confident with 20 examples.
+
+### 18b. One routing rule enforced in code (outside the slides, added 8 Dec)
+**What.** After the LLM router answers, code drops Jules when the question is a pure swap ("instead of", "substitute", "swap", "replace", and no word asking for a recipe, meal, dinner, idea or suggestion), Woody is routed, no dish is named (`recipe_hint`) and no recipe is active. For a substitute Jules has nothing to look up, and on "What can I use instead of buttermilk? I'm vegan" he pulled in an unrelated soya-milk recipe and the lead told the user the swap "doesn't apply".
+**Why code, not the prompt.** The prompt already said "no jules unless a dish is named"; the 4b router ignored it 3 of 3 times. Same idea as §11: a rule we can state exactly goes in code. E3 runs the same function (`leads.without_idle_jules`), so it measures what the graph does.
+**Why so narrow.** The first version dropped Jules next to Woody whenever no dish was named, so "Suggest a vegan dinner and convert 2 cups to ml" would have lost the dinner (second Codex review). Now a question that also asks for a recipe keeps Jules. It's a word list, so it misses phrasings it doesn't know; then the router's choice stands, which is the old behaviour.
+**Result.** E3 test unchanged (0.70), train 0.75 → 0.85, the same for the broad and the narrow version; the demo's buttermilk question now gets Woody's swap instead of "doesn't apply" (`eval/runs/20261208_1556_e3_routing_shawn_40_pure_swap`, `20261208_1559_demo_check`).
+
+### 19. Exact-set accuracy for multi-label routing (half in: F1 and confusion matrices are in the course)
+**What.** A routing answer is a **set** of specialists. It counts as right only when the predicted set equals the gold set exactly (`{jules, buzz}` vs `{jules}` is wrong). Next to it: per-route F1 (each route scored one-vs-rest), **macro-F1** (the mean over routes, so a rarely used desk counts as much as Jules: the course's macro vs micro point) and a confusion matrix on the single-route utterances only (a multi-route utterance has no single "true class").
+**Honesty note.** 20 test utterances: one utterance is 5 points. A gap under ~10 points between routers is noise.
+**Result (8 Dec).** One routing-prompt change (Woody's line now shows how a substitution question sounds), tuned on train utterances only: LLM exact 0.60 → 0.70 on test, multi-route 0/4 → 2/4, macro-F1 0.824 → 0.902. A repeat run routed all 20 the same, so on this config the router's own noise was 0. Still only two utterances: a small gain, not a proven one (runs `eval/runs/20261208_1504_*` and `_1507_*`).
+
+---
+
+## E. Measuring
+
+### 20. How E7 measures (the brief names the metrics; the method is ours)
+- **Cold vs warm**: before each model, all models are unloaded (`keep_alive=0`) and the script checks Ollama has nothing loaded, so the first call really is a cold load. Then 3 warm calls; we report the **median** (robust to one slow call).
+- **TTFT**: time until the first non-empty streamed chunk.
+- **Tokens/s**: Ollama's own counters (`eval_count` / `eval_duration`), not our stopwatch, so network and Python overhead don't count.
+- **VRAM**: `nvidia-smi` before and after loading; **share on GPU** = `size_vram / size` from `ollama ps` (the 4b Q8 model was only 66 % on the GPU; the rest ran on the CPU, hence 18.3 s per turn).
+- **Quantization**: `Q4_K_M` stores most weights in about 4 bits (llama.cpp's "k-quant", medium variant); `Q8_0` in 8 bits. Smaller and faster vs closer to the original weights.
+- A turn where a server or the model was down is **left out** of seconds per turn: it did less work and would make that model look faster.
+
+### 21. Paired comparison for E9, Shawn vs Gus (outside the slides)
+**What.** Same utterances, same model, same settings; only the lead's persona card changes. Besides the two accuracies we count on how many utterances the two leads picked a **different set** (4 of 20 on 6 Dec), because two equal totals can hide different mistakes.
+**Say it.** "A paired design compares the leads on the same questions, so the difference is the persona, not the questions."
+
+### 22. Word error rate and the network-blocked voice check (outside the slides)
+**What.** WER = (substituted + deleted + inserted words) / words in the reference, computed with `jiwer` after lower-casing and stripping punctuation. "two" heard as "2" counts as an error, which is why one clip scored 0.29 while the meaning was right.
+**Network blocked in-process**: `HF_HUB_OFFLINE=1`, `TRANSFORMERS_OFFLINE=1`, and `HTTP_PROXY`/`HTTPS_PROXY` pointing at a dead local port (`127.0.0.1:9`) with `NO_PROXY=127.0.0.1,localhost`. Anything that tried to reach the internet from that process would fail; the 6 clips were answered anyway. It's strong evidence, not the full MVP check: that's Wi-Fi off, through the app.
+
+---
+
+## F. Testing and process
+
+### 23. Testing an LLM app without the LLM (outside the slides)
+**What.** The 359 unit tests replace the model with `ScriptedModel` (it replays prepared replies and counts calls) and the MCP servers and the retriever with fakes (`monkeypatch`). They run in ~20 s with Ollama off.
+**What they prove.** The code's guarantees: the allergen list is forced into every tool, a guessed recipe id is refused, a write becomes a proposal, an unsourced note is never published. **Not** answer quality: that's what the live checks and the eval runs measure.
+
+### 24. A config hash on every result (outside the slides)
+**What.** SHA-256 of the merged config (`config.yaml` + `config.local.yaml`), first 12 characters, written into every run folder and telemetry row. Two runs with the same hash ran with the same settings; a changed switch changes the hash.
+**Where.** `config.py` `config_hash`.
+
+### 25. Coverage tests written before reading the pack (half in: snoop bias)
+**What.** As checker of `kb_lab`, I wrote Woody's 16 coverage tests (`eval/coverage/woody.jsonl`) from the coverage map and the outside sources **before** opening `woody.jsonl`, and mapped the gold entry ids afterwards. Tests written after reading the entries tend to ask exactly what the entries say (the same idea as snoop bias: the test data shouldn't be shaped by what you're testing).
+**What it found at once.** No entry covers oven temperatures (woody-02); the tool does.
+
+### 26. Repeat before you believe, and a second reviewer (outside the slides)
+- Each failure from a live run is reproduced on the single node (`graph.run_specialist`) before code changes, and each fix is rerun several times on the real model (§3).
+- Every code change goes through an independent AI reviewer (Codex, a different model family) before it's pushed; we fix what's real and write down why we rejected the rest (`GENAI_LOG.md`, "Proposals we rejected").
+
+---
+
+## Quiz (do it out loud, then open the answer)
+
+1. The router returns valid JSON every time. Name two ways its answer can still be wrong.
+<details><summary>Answer</summary>It can pick the wrong specialists (the 8 Dec buttermilk question went to Jules and Buzz instead of Woody), and it can invent args (a recipe_hint "Recipe with 25g fresh yeast", a diet the user never said). The schema guarantees shape, not truth (§1).</details>
+
+2. Why do `notes` need a reducer, and what breaks without `Overwrite([])` in `turn_start`?
+<details><summary>Answer</summary>Parallel specialists write `notes` in the same step; `operator.add` appends their writes instead of failing. Without the overwrite, the checkpointed list from the last turn would still be there and the lead would see last turn's notes and evidence (§7).</details>
+
+3. Woody said "200 g of flour for 4 servings" and the number check didn't catch it. Why not, and what fixed it?
+<details><summary>Answer</summary>The 200 really was in a tool result, so it counted as sourced; the invented input was `servings: 4`. Now a tool's `servings` must be a number the user wrote as servings ("4 people"), not one only the router's CASE holds, so the call is refused (§11, §13).</details>
+
+4. What does `Send` give you, and why doesn't Woody run in the same stage as Jules?
+<details><summary>Answer</summary>Parallel execution of several nodes in one step, merged by the reducers. Woody scales Jules's recipe, so he needs Jules's result first (§8).</details>
+
+5. Your E3 embedding router scored 0.50 and the LLM 0.55 on 20 test utterances. Is the LLM better?
+<details><summary>Answer</summary>Not shown: one utterance is 5 points, so 0.05 is one utterance, well inside the noise (§19).</details>
+
+6. Why tune k and min_share with leave-one-out on train instead of on the test split?
+<details><summary>Answer</summary>Tuning on test is overfitting the test set (snoop bias); with 20 train utterances there's no room for a separate validation split, so LOO uses every train utterance once as validation (§17).</details>
+
+7. Temperature is 0. Why did the same question pass once and fail once?
+<details><summary>Answer</summary>GPU floating-point order and prompt-cache reuse make near-ties flip, so greedy decoding isn't perfectly repeatable; we compare against run-to-run noise and repeat runs (§3).</details>
+
+8. What does "share on GPU 0.66" mean for the 4b Q8 model, and what did it cost?
+<details><summary>Answer</summary>Only 66 % of the model's memory fit in VRAM; the rest ran on the CPU, so a turn took 18.3 s instead of 8.2 s for Q4_K_M (§20).</details>
+
+9. A user clicks Confirm on an old proposal after asking something new. What happens and why?
+<details><summary>Answer</summary>Nothing: the click carries the proposal id it was shown, and `apply_pantry_change` only runs the pending proposal with that id (§10).</details>
+
+10. Why is a voice turn blocked when `runtime.provider` is Ollama but the URL is another machine?
+<details><summary>Answer</summary>`is_local` needs the loopback address too (and no `-cloud` tag): Ollama on another machine still sends the transcript off the laptop (§6).</details>
+
+11. Woody's tool returned 50 g of salt and he still said "the lab can't run that one". What does code do, and why doesn't it just accept any second answer?
+<details><summary>Answer</summary>If the question has a number in it, it asks once more, pointing at the tool results. The new answer only counts if it states a number the tool worked out; otherwise a "why" answer could cite the tool without using it, and neither the number check nor the citation check would catch that (§14b).</details>

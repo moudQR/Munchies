@@ -4,9 +4,11 @@ A cooking assistant that runs entirely on our own laptops. You type or send a vo
 
 NLP & Agentic AI challenge, Thomas More, 2026–2027. Team: Aarya, Azaam, Mohammed, Willem. Deadline Fri 11 Dec 2026, defense Fri 18 Dec 2026.
 
-> **Status (29 Nov):** repo scaffold only. The run commands below work once the modules exist (MVP gate Thu 3 Dec).
+> **Status (8 Dec):** the graph and both MCP servers (9 kitchen-lab tools, pantry) run end to end on `qwen3.5:4b`, the Gradio app runs on the real graph, and spoken questions are answered locally with the network blocked (voice check; Wi-Fi off through the app is still to do). Not yet: the knowledge packs are drafted but unverified, so not indexed; Vick, Lassiter and the profile DB are still stubs in the graph; `eval-v1` isn't frozen and the eval runner isn't written.
 
 **Read first:** [`PLAN.md`](PLAN.md) → [`TIMELINE.md`](TIMELINE.md) → [`PERSONAS.md`](PERSONAS.md) → the spec for your area in [`docs/`](docs/) → [`project_assignment.md`](project_assignment.md). [`CLAUDE.md`](CLAUDE.md) holds the rules every Claude Code session follows; they apply to us too.
+
+**For the defense:** [`docs/GRAPH_WALKTHROUGH.md`](docs/GRAPH_WALKTHROUGH.md) (one turn through the graph) and [`docs/OUTSIDE_THE_COURSE.md`](docs/OUTSIDE_THE_COURSE.md) (every technique we used that isn't in the slides or the brief, explained, with a quiz).
 
 ---
 
@@ -48,7 +50,8 @@ py -3.11 -m venv .venv-garak
 ## Run
 
 ```
-python -m psychef.ingest --strategy all  # recipe collections C1-C4 (~2 min on CPU); knowledge packs not yet
+python -m psychef.ingest --strategy all  # recipe collections C1-C4 (~2 min on CPU)
+python -m psychef.ingest --knowledge     # kb_* collections; only entries with verified_by (none yet on 8 Dec)
 python mcp_servers/kitchen_lab.py        # http://127.0.0.1:8001/mcp
 python mcp_servers/pantry.py             # http://127.0.0.1:8002/mcp
 python app/gradio_app.py                 # http://127.0.0.1:7860
@@ -73,7 +76,7 @@ python eval/voice_check.py <folder>             # <name>.wav clips + refs.json {
 ```
 To run the voice check with the network blocked (the Zero-Cloud MVP check), set `HF_HUB_OFFLINE=1`, `TRANSFORMERS_OFFLINE=1`, `HTTP_PROXY`/`HTTPS_PROXY` to a dead address such as `http://127.0.0.1:9`, and `NO_PROXY=127.0.0.1,localhost` first. Test clips can come from Windows' built-in voice (`System.Speech`); never commit audio.
 
-## Preliminary results (6 Dec, before the `eval-v1` freeze)
+## Preliminary results (6–8 Dec, before the `eval-v1` freeze)
 
 Every number below is read from a run folder in `eval/runs/` (tables and charts: [`notebooks/03_routing.ipynb`](notebooks/03_routing.ipynb)). All on `qwen3.5:4b`, Aarya's RTX 4050 6 GB laptop, `num_ctx` 4096, thinking off. The routing set has 40 of its 80 utterances (20 train / 20 test), so one test utterance is 5 points: treat routing gaps under ~10 points as noise.
 
@@ -81,12 +84,16 @@ Every number below is read from a run folder in `eval/runs/` (tables and charts:
 |---|---|---|
 | E3 routers, exact match on 20 test utterances | LLM 0.55, embedding 0.50 (0 tokens, ~19 ms), hybrid 0.55 (18 of 20 still sent to the LLM); multi-route 0 of 4 for all three | `20261206_1331_e3_routing_shawn_40` |
 | E3 after naming Buzz's pantry actions in the routing prompt | LLM 0.60, +32 tokens per call | `20261206_1919_e3_routing_shawn_40_pantry_action` |
+| E3 after showing how substitution questions sound in Woody's routing line (8 Dec) | LLM 0.70, multi-route 2 of 4, macro-F1 0.824 → 0.902, +34 tokens per call; a repeat run routed all 20 the same; train unchanged at 0.75 | `20261208_1504_e3_routing_shawn_40_substitutes`, `20261208_1507_..._repeat` |
+| E3 after dropping Jules in code from a pure substitution question with no dish (A15) | test unchanged (0.70, no test utterance routed differently); train 0.75 → 0.85 | `20261208_1556_e3_routing_shawn_40_pure_swap` |
 | E9, routing half (Gus vs Shawn) | Gus 0.60 vs Shawn 0.55, same cost per call; but a different set of specialists on 4 of 20 utterances | `20261206_1334_e9_routing_gus_40` |
 | E7 local cost per demo turn | `4b` Q4_K_M 8.2 s, 47.8 tok/s, all on GPU; `2b` 5.8 s but routing 0.15 with 5 of 20 empty routes; `4b-q8_0` 18.3 s, 66 % on GPU | `20261206_1354_e7_profile_rtx4050`, `20261206_1356_e7_routing_2b_40` |
 | Voice, network blocked in-process | 6 spoken questions (the 5 E7 demo questions + a sesame allergy): WER 0 on 5, 0.29 on one where "two ... millilitres" came back as "2 ... milliliters"; `large-v3-turbo` int8 on GPU, 0.5–1.2 s per clip; all answered by the local graph. Whisper next to the LLM: 5.6 GB of 6 GB VRAM. Not yet done: the same with Wi-Fi off, through the app | `20261206_2053_voice_check_offline` |
 | Demo check, 8 questions | all 8 answers right: both "quick" questions get a recipe of 20 min or less (silken tofu, 5 min; with the sesame allergy, Syrian green beans, 20 min), the pantry list doesn't promise amounts, the milk add is a proposal waiting for Confirm. Open: the flour and the plain vegan question route one specialist too many (`eval/ERROR_LOG.md` A9, A10), and the lead calls the green beans "safe" in its own words (A13). 2.6k–7.3k tokens and 3.6–19.3 s per turn | `20261206_2051_demo_check` |
+| Demo check, 14 questions (8 Dec: + one per new kitchen-lab tool) | **11 clean, 3 right with a known defect, 0 wrong** (clean = right facts and nothing contradictory or rule-breaking in what the user sees). Clean: the 8 from 6 Dec except the sesame one, plus brine 100 g, Gas Mark 4, 10 g instant yeast, "instead of buttermilk? I'm vegan" (240 ml plant milk + 15 ml lemon juice). Defects: the lead's own "safe for your allergies" (A13), the garbled scale-to-6 sentence with the right numbers (A17), and the pan factor 2.42 shown between Jules's and Woody's give-up lines because the router invented a recipe name (A20). 2.5k–9.7k tokens and 4.7–24.5 s per turn | `20261208_1559_demo_check` |
+| Woody's coverage tests, node alone (8 Dec) | `kb_lab` isn't indexed (no entry has `verified_by`), so no test can find its gold entry yet. Tool half: 10 of 10 right numbers from the expected tool. Knowledge half: 5 of 6 honest give-ups | `20261208_1522_coverage_woody_node` |
 
-Autopsies of every live failure so far: [`eval/ERROR_LOG.md`](eval/ERROR_LOG.md) (A1–A13). Not measured yet: Faithfulness (E9's second half, needs `eval/run.py` and the judge), coverage tests, Mr. Yang's attack success rate.
+Autopsies of every live failure so far: [`eval/ERROR_LOG.md`](eval/ERROR_LOG.md) (A1–A20). Not measured yet: Faithfulness (E9's second half, needs `eval/run.py` and the judge), coverage tests with the packs indexed, Mr. Yang's attack success rate.
 
 ## Repo layout and owners
 
