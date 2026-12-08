@@ -9,13 +9,20 @@ from psychef.llm import RuntimeDown, ask_json
 from psychef.numbers import numbers_in, spelled_quantities, ungrounded
 from psychef.state import Specialist
 
+SWAP = re.compile(r"\b(?:instead of|substitut\w*|swap\w*|replace\w*|in place of|alternative to)\b", re.IGNORECASE)
+RECIPE_ASK = re.compile(
+    r"\b(?:recipes?|dinner|lunch|breakfast|meal|dish|ideas?|suggest|recommend|what (?:can|should) i (?:make|cook))\b",
+    re.IGNORECASE,
+)
+
 ROUTING_TASK = """ROUTING: decide who works this case.
 Pick the specialists whose domain the question needs (at most 4) and fill args.
 When no specialist is needed (small talk, thanks, a clarifying question), answer yourself in reply.
 - jules: find, explain or compare a recipe from our files; cook-along step by step; a recipe's diet tags and allergens
 - despereaux: baking and pastry: bread, cakes, cookies, pastry, yeast, sourdough, custards, chocolate, baking problems
 - henry: savoury cooking technique, grilling and BBQ, fishing from catch to plate (set args.area)
-- woody: convert units, scale a recipe, substitute an ingredient, brines, cures and pickling ratios
+- woody: convert units, scale a recipe, brines, cures and pickling ratios; substitutes ("what can I use instead of
+  X?", a swap for an allergy or a diet): no recipe needed, so no jules unless a dish is named
 - buzz: what is in the pantry, adding or using items, what can I make, shopping lists
   (set args.pantry_action: list, expiring, can_make, shopping_list, add or use)
 - madeleine: nutrition and calories, diets explained, what is on the user's profile
@@ -42,7 +49,7 @@ def turn_profile(state):
     # an allergy said this turn already filters (specialists.turn_exclusions), so prompts show it too; nothing is saved
     profile = state["profile"]
     change = (state.get("case") or {}).get("profile_change") or {}
-    kind = {"allergy": "allergies", "intolerance": "intolerances"}.get(change.get("kind"))
+    kind = {"allergy": "allergies", "intolerance": "intolerances", "diet": "diets"}.get(change.get("kind"))
     if change.get("action") != "add" or not kind or not change.get("item"):
         return profile
     return {**profile, kind: [*profile[kind], change["item"]]}
@@ -162,6 +169,14 @@ def fixed_answer(lead, text):
     return {"lead": lead, "flair": "", "answer": text, "credits": []}
 
 
+def without_idle_jules(chosen, args, state):
+    # unasked, Jules pulled r008 into "instead of buttermilk?" (A15); a dinner idea next to a swap still needs him
+    pure_swap = SWAP.search(state["question"]) and not RECIPE_ASK.search(state["question"])
+    if pure_swap and "woody" in chosen and not args.get("recipe_hint") and not state.get("active_recipe_id"):
+        return [name for name in chosen if name != "jules"]
+    return chosen
+
+
 async def route(state, model, settings, run_config=None, config_hash=None):
     lead = state["lead"]
     if not state["question"]:
@@ -177,7 +192,7 @@ async def route(state, model, settings, run_config=None, config_hash=None):
         return {"case": None, "answer": fixed_answer(lead, personas.RUNTIME_DOWN)}
     if parsed is None or (not parsed.specialists and not parsed.reply):
         return {"case": None, "answer": fixed_answer(lead, personas.REPHRASE[lead])}
-    chosen = list(dict.fromkeys(parsed.specialists))
+    chosen = without_idle_jules(list(dict.fromkeys(parsed.specialists)), parsed.args.model_dump(), state)
     case = {
         "specialists": chosen,
         "args": parsed.args.model_dump(),
@@ -211,6 +226,9 @@ async def answer(state, model, settings, run_config=None, config_hash=None):
         personas.is_proposal(line) or line == personas.PANTRY_NO_CHANGE or personas.is_built_list(line)
         for _, line in passed
     ):
+        # on a shopping list Jules only finds the recipe; his own line contradicted the list ("can't for 4", 8 Dec)
+        if ((state.get("case") or {}).get("args") or {}).get("pantry_action") == "shopping_list":
+            passed = [(note, line) for note, line in passed if note["agent"] != "jules"] or passed
         return notes_answer(lead, passed, sourced)
     run_config = with_metadata(
         run_config, node="lead_answer", persona=lead, turn_id=state["turn_id"], config_hash=config_hash

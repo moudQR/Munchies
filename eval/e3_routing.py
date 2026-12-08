@@ -85,7 +85,8 @@ async def llm_route(model, text, lead, settings):
     if parsed is None or (not parsed.specialists and not parsed.reply):
         routes = ["invalid"]
     else:
-        routes = list(dict.fromkeys(parsed.specialists))[: settings["routing"]["max_specialists"]] or ["none"]
+        chosen = leads.without_idle_jules(list(dict.fromkeys(parsed.specialists)), parsed.args.model_dump(), state)
+        routes = chosen[: settings["routing"]["max_specialists"]] or ["none"]
     return {"routes": routes, "ms": ms, "tokens": tokens, "attempts": attempts, "valid_json": parsed is not None}
 
 

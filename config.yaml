@@ -50,7 +50,12 @@ specialists:  # AGENT_SPEC §4-5: own collection only; recipes -> recipes_<chunk
     tools: [convert, substitute, bakers_percent, formula_from_percent, yeast_convert, pan_scale, oven_convert]
     resources: []
   henry: {collection: kb_henry, server: kitchen_lab, tools: [convert, oven_convert], resources: [], case_args: [area, recipe_hint]}
-  woody: {collection: kb_lab, server: kitchen_lab, tools: [convert, scale_recipe, substitute, brine_calc], resources: []}
+  # Woody is the conversion desk: convert has no temperatures or yeast types, so he gets those two as well (8 Dec)
+  woody:
+    collection: kb_lab
+    server: kitchen_lab
+    tools: [convert, scale_recipe, substitute, brine_calc, oven_convert, yeast_convert]
+    resources: []
   buzz:
     collection: null
     server: pantry

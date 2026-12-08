@@ -121,9 +121,9 @@ Two **FastMCP** servers over **streamable HTTP**, each its own process. Descript
 | `substitute(ingredient, diet=None, allergens=[])` | list of substitute, ratio, why, source | Woody, Despereaux |
 | `brine_calc(water_ml \| meat_g, percent)` | salt grams | Woody |
 | `bakers_percent(ingredients)` / `formula_from_percent(flour_g, percents)` | percentages / grams | Despereaux |
-| `yeast_convert(qty_g, from_type, to_type)` | grams | Despereaux |
+| `yeast_convert(qty_g, from_type, to_type)` | grams | Despereaux, Woody (8 Dec: the router sends "fresh to instant yeast" to the conversion desk) |
 | `pan_scale(from_pan, to_pan)` | area factor | Despereaux |
-| `oven_convert(temp, from_mode, to_mode)` | °C / °F / fan / gas mark | Despereaux, Henry |
+| `oven_convert(temp, from_mode, to_mode)` | °C / °F / fan / gas mark | Despereaux, Henry, Woody (8 Dec: `convert` has no temperatures, and his coverage map asks for °F ↔ °C) |
 | `nutrition_lookup(ingredient, grams)` / `recipe_nutrition(recipe_id, servings)` | kcal, protein, fat, carbs, fibre, salt (local USDA subset) | Madeleine |
 
 Unknown unit, missing density or missing nutrition data → a tool **error**, and the specialist says so. Unit tests: `tests/test_kitchen_lab.py`.
