@@ -287,20 +287,25 @@ async def test_a_list_built_by_code_reaches_the_user_whole():
     assert update["answer"]["answer"] == f"Buzz: {line}"
 
 
-async def test_jules_line_is_left_out_of_a_shopping_list_he_only_found_the_recipe_for():
+async def test_jules_found_it_line_is_left_out_of_a_shopping_list_but_a_real_answer_stays():
     line = personas.SHOPPING_FOR.format(servings=4)
-    refusal = "I can't make a shopping list for 4 people because this recipe serves 2."
+    found = personas.RECIPE_FOUND.format(title="Egg drop soup")
     state = {
         **turn("Make me a shopping list for the egg drop soup for 4 people"),
         "case": {"args": {"pantry_action": "shopping_list"}},
-        "notes": [
-            sourced_note("jules", refusal, ["r004:overview"]),
-            sourced_note("buzz", line, ["pantry/shopping_list"]),
-        ],
+        "notes": [sourced_note("jules", found, ["r004"]), sourced_note("buzz", line, ["pantry/shopping_list"])],
     }
     update = await leads.answer({**state, "evidence": []}, ScriptedModel(responses=[]), SETTINGS)
     assert update["answer"]["answer"] == f"Buzz: {line}"
     assert update["answer"]["credits"] == ["jules", "buzz"]
+    steps = "Whisk the eggs into the simmering stock."
+    mixed = {
+        **state,
+        **turn("A shopping list for the egg drop soup for 4, and how do I cook it?"),
+        "notes": [sourced_note("jules", steps, ["r004:steps"]), sourced_note("buzz", line, ["pantry/shopping_list"])],
+    }
+    update = await leads.answer({**mixed, "evidence": []}, ScriptedModel(responses=[]), SETTINGS)
+    assert update["answer"]["answer"] == f"Jules: {steps}\nBuzz: {line}"
 
 
 async def test_jules_line_stays_next_to_a_pantry_proposal():
@@ -333,6 +338,16 @@ async def test_a_not_indexed_line_stays_next_to_a_pantry_proposal():
     ("question", "chosen", "args", "active", "kept"),
     [
         ("What can I use instead of buttermilk? I'm vegan", ["jules", "woody"], {}, None, ["woody"]),
+        ("Can you suggest a substitute for buttermilk?", ["jules", "woody"], {}, None, ["woody"]),
+        ("Can you suggest something to use instead of eggs?", ["jules", "woody"], {}, None, ["woody"]),
+        (
+            "Recommend something vegan and suggest a substitute for eggs",
+            ["jules", "woody"],
+            {},
+            None,
+            ["jules", "woody"],
+        ),
+        ("Suggest a dinner, and a substitute for eggs", ["jules", "woody"], {}, None, ["jules", "woody"]),
         ("Suggest a vegan dinner and convert 2 cups to ml", ["jules", "woody"], {}, None, ["jules", "woody"]),
         ("Any dinner idea? And what can I use instead of eggs?", ["jules", "woody"], {}, None, ["jules", "woody"]),
         (

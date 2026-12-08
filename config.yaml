@@ -3,6 +3,7 @@
 runtime:
   provider: ollama  # ollama | google | openrouter; anything but ollama only from config.local.yaml, never in the demo
   ollama_url: http://127.0.0.1:11434
+  model_server: null  # D21: short name of our GPU server when ollama_url is an SSH tunnel to it; only in config.local.yaml
   keep_alive: 30m
   num_ctx: 8192
   temperature: 0

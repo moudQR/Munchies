@@ -33,13 +33,20 @@ NUMBER_WORDS = {
     word: n for n, word in enumerate("one two three four five six seven eight nine ten eleven twelve".split(), 1)
 }
 COUNT = r"(\d+|" + "|".join(NUMBER_WORDS) + r")"
-# "6 servings", "4 people", "for 4", "scale it to six"; "for 4 cups" or "350F to 180" is a quantity, not servings
+# words that may follow "for 4" and still leave it a number of servings ("for 4 please", "to four instead")
+PLAIN_AFTER = "please|instead|now|then|thanks|thank|again|today|tonight|of|and|with"
+# "6 servings", "4 people", "for 4", "scale it to six"; "for 4 cups" or "350F to 180 C" is a quantity, not servings
 SERVINGS = re.compile(
     rf"\b{COUNT}\s+(?:servings?|portions?|people|persons?|guests?)\b"
-    rf"|\b(?:serves?|feeds?|for|scaled?(?:\s+\w+){{0,4}}\s+to)\s+{COUNT}\b(?!\s*[a-z°%])",
+    rf"|\b(?:serves?|feeds?|for|scaled?(?:\s+\w+){{0,4}}\s+to)\s+{COUNT}\b(?!\s*(?!(?:{PLAIN_AFTER})\b)[a-z°%])",
     re.IGNORECASE,
 )
 UNSURE_WRITE = "the connection dropped during this change: check the pantry before asking again"
+# "a shopping list for the pancakes and tell me how to cook them" asks Jules something too
+RECIPE_QUESTION = re.compile(
+    r"\bhow (?:do|does|to|long|should|can)\b|\b(?:steps?|method|instructions?|tell me about)\b", re.IGNORECASE
+)
+LIST_IS_BUZZS = "Buzz makes the shopping list from this recipe: answer the rest of the question and leave the list out."
 
 SPECIALIST_TASK = """ANSWER: answer only the part of the USER's question that belongs to your domain.
 Use the EVIDENCE, TOOL RESULTS and NOTES only; copy numbers exactly as they appear there.
@@ -346,16 +353,31 @@ def servings_in(text):
 
 def said_servings(state, args):
     # only servings the user wrote count, not the router's CASE nor "4 cups" from earlier (Codex, 8 Dec)
-    texts = [state["question"]]
+    now = servings_in(state["question"])
     hint = recipe_key(args.get("recipe_hint"))
-    # a follow-up on the same dish ("now a shopping list for it") may use the user's previous message
-    if hint is None or hint == state.get("active_recipe_hint"):
-        users = [str(m.content) for m in state.get("messages", []) if isinstance(m, HumanMessage)]
-        texts += users[-2:-1]
-    return set().union(*(servings_in(text) for text in texts))
+    # "actually, for two" replaces the 6 said before; only with none now may a same-dish follow-up use the last message
+    if now or (hint is not None and hint != state.get("active_recipe_hint")):
+        return now
+    users = [str(m.content) for m in state.get("messages", []) if isinstance(m, HumanMessage)]
+    return set().union(*(servings_in(text) for text in users[-2:-1]))
 
 
-async def call_tool(tool, call, allergens, server, recipes=frozenset(), confirm=(), diets=(), asked=frozenset()):
+def without_excluded(message, patterns):
+    # the server checks the EU 14 only: "banana" from an allergy outside them is taken out here (Codex, 8 Dec)
+    try:
+        data = json.loads(text_of(message))
+        options = data["substitutes"]
+        data["substitutes"] = [option for option in options if not mentions(option, patterns)]
+        data["removed_for_other_allergies"] = len(options) - len(data["substitutes"])
+        text, status = json.dumps(data, ensure_ascii=False), "success"
+    except (ValueError, TypeError, KeyError):
+        text, status = "This result couldn't be checked against the user's allergies, so it isn't shown.", "error"
+    return ToolMessage(text, tool_call_id=message.tool_call_id, status=status)
+
+
+async def call_tool(
+    tool, call, allergens, server, recipes=frozenset(), confirm=(), diets=(), asked=frozenset(), patterns=()
+):
     args = dict(call["args"])
     if tool is None:
         return refused(server, call, args, f"There is no tool called {call['name']}.")
@@ -373,6 +395,9 @@ async def call_tool(tool, call, allergens, server, recipes=frozenset(), confirm=
         if "allergens" in tool.args:
             extra = {key for diet in diets for key in DIET_ALLERGENS.get(diet, ())}
             args["allergens"] = sorted(set(args["allergens"]) | extra)
+    # "a shopping list for 4 people" with servings left out came back for the recipe's own 2 (Codex, 8 Dec)
+    if "servings" in tool.args and args.get("servings") is None and len(asked) == 1:
+        args["servings"] = int(float(next(iter(asked))))
     # only recipes Jules found this turn (or the one we're on) may be used; the 4b model guessed r011 for a soup
     problem = recipe_refusal(tool, args, recipes) or servings_refusal(tool, args, asked)
     if problem:
@@ -380,6 +405,8 @@ async def call_tool(tool, call, allergens, server, recipes=frozenset(), confirm=
     start = time.perf_counter()
     message = await tool.ainvoke({"type": "tool_call", "id": call["id"], "name": tool.name, "args": args})
     ms = round((time.perf_counter() - start) * 1000, 1)
+    if patterns and tool.name == "substitute" and message.status != "error":
+        message = without_excluded(message, patterns)
     return message, tool_event(server, tool.name, args, text_of(message), ms, message.status != "error")
 
 
@@ -395,6 +422,7 @@ async def use_tools(
     confirm=(),
     diets=(),
     asked=frozenset(),
+    patterns=(),
 ):
     bound = model.bind_tools(tools)
     by_name = {tool.name: tool for tool in tools}
@@ -413,7 +441,7 @@ async def use_tools(
                 messages.append(ToolMessage(earlier.content, tool_call_id=call["id"], status=earlier.status))
                 continue
             tool = by_name.get(call["name"])
-            message, event = await call_tool(tool, call, allergens, server, recipes, confirm, diets, asked)
+            message, event = await call_tool(tool, call, allergens, server, recipes, confirm, diets, asked, patterns)
             done[key] = message
             messages.append(message)
             events.append(event)
@@ -531,12 +559,27 @@ def describe(call):
     return " ".join(str(part) for part in parts if part not in (None, ""))
 
 
-def shopping_text(event, patterns=()):
+@functools.lru_cache
+def recipe_items(folder):
+    recipes, _ = validate.load_recipes(ROOT / folder)
+    return {recipe.id: frozenset(validate.normalise(item.item) for item in recipe.ingredients) for recipe in recipes}
+
+
+def alias_risky(patterns, settings):
+    if not patterns:
+        return set()
+    # the pantry counts stock "cherry tomato" toward "tomato" and knows only the EU 14, so its result can't show it
+    aliases = settings["mcp"]["pantry_aliases"]
+    risky = {item for item, names in aliases.items() if any(mentions(name, patterns) for name in names)}
+    return {recipe for recipe, items in recipe_items(settings["paths"]["recipes"]).items() if items & risky}
+
+
+def shopping_text(event, patterns=(), risky=frozenset()):
     # anything unexpected in the result falls back to the model's own answer
     try:
         data, args = json.loads(event["result"]), event["args"]
-        # the pantry may fill "tomatoes" from stock "cherry tomatoes", so the list itself is checked too
-        if mentions(data["items"], patterns):
+        # the pantry may fill "tomatoes" from stock "cherry tomatoes": a short list shows it, a fully covered one can't
+        if mentions(data["items"], patterns) or set(args["recipe_ids"]) & risky:
             return personas.SHOPPING_EXCLUDED
         return shopping_lines(data, args.get("servings"), len(args["recipe_ids"]))
     except (ValueError, TypeError, KeyError):
@@ -587,11 +630,12 @@ def can_make_text(event, excluded, patterns=()):
     return "\n".join(lines) or personas.CAN_MAKE_NONE
 
 
-def built_text(event, excluded, patterns=()):
+def built_text(event, excluded, patterns=(), risky=frozenset()):
     if event["name"] == "shopping_list":
-        return shopping_text(event, patterns)
+        return shopping_text(event, patterns, risky)
     if event["name"] == "can_make":
-        return can_make_text(event, excluded, patterns)
+        # "ready" may rest on stock the user avoids, counted by an alias
+        return can_make_text(event, excluded | risky, patterns)
     return None
 
 
@@ -601,8 +645,9 @@ def proposal(events):
     return {"id": uuid.uuid4().hex[:8], "server": events[0]["server"], "calls": calls} if calls else None
 
 
-def number_sources(state, args, evidence, tool_events, earlier):
-    texts = [state["question"], case_line(args, state)]
+def number_sources(state, evidence, tool_events, earlier):
+    # what the user wrote counts, the router's CASE doesn't: an invented servings=8 let "serves 8" through (Codex)
+    texts = [state["question"], *(str(m.content) for m in state.get("messages", []) if isinstance(m, HumanMessage))]
     texts += [item["text"] for item in evidence]
     # a failed call proves nothing, so its arguments can't vouch for a number
     texts += [json.dumps(event["args"]) + " " + str(event["result"]) for event in tool_events if event["ok"]]
@@ -664,10 +709,11 @@ async def run_specialist(name, spec, state, model, settings, client, run_config=
         found = await find_evidence(
             spec, state, args, allergens, settings, settings["retrieval"]["quick_top_k"] if slow else top_k
         )
+        # a knowledge chunk like "mashed banana, 60 g per egg" belongs to no recipe, so it's checked by its words
         evidence = [
             item
             for item in keep_strong(found, settings["retrieval"]["min_score"])
-            if item.get("recipe_id") not in excluded | slow
+            if item.get("recipe_id") not in excluded | slow and not mentions(item["text"], patterns)
         ][:top_k]
     except retrieve.CollectionMissing as error:
         evidence, missing = [], str(error)
@@ -705,6 +751,7 @@ async def run_specialist(name, spec, state, model, settings, client, run_config=
                         confirm,
                         sorted(diets),
                         said_servings(state, args),
+                        patterns,
                     )
         except Exception as error:
             leaves = leaf_errors(error)
@@ -721,6 +768,11 @@ async def run_specialist(name, spec, state, model, settings, client, run_config=
     if name == "jules" and named:
         update["active_recipe_id"] = named
         update["active_recipe_hint"] = recipe_key(args.get("recipe_hint"))
+    # on a list-only request Jules only finds the recipe: his own words put "can't for 4" on his card (A20, Codex 8 Dec)
+    list_only = args.get("pantry_action") == "shopping_list" and not RECIPE_QUESTION.search(state["question"])
+    if name == "jules" and named and list_only:
+        title = recipe_titles(settings["paths"]["recipes"])[named]
+        return {**update, "notes": [note(name, personas.RECIPE_FOUND.format(title=title), sources=[named])]}
     pending = proposal(tool_events)
     if pending:
         # fixed text, not the model's: the 4b model said "I've added your milk" when nothing had run yet
@@ -733,7 +785,8 @@ async def run_specialist(name, spec, state, model, settings, client, run_config=
         line = personas.SERVER_DOWN.format(server=spec["server"]) if down else personas.PANTRY_NO_CHANGE
         return {**update, "notes": [note(name, line)]}
     worked = [event for event in tool_events if event["ok"]]
-    built = [built_text(event, excluded | off_diet | slow, patterns) for event in worked]
+    risky = alias_risky(patterns, settings)
+    built = [built_text(event, excluded | off_diet | slow, patterns, risky) for event in worked]
     # lists are copied by code: the 4b model kept 1 of 6 soup items and called recipes short of items ready (6 Dec)
     if worked and all(built):
         sources = list(dict.fromkeys(f"{spec['server']}/{event['name']}" for event in worked))
@@ -748,6 +801,9 @@ async def run_specialist(name, spec, state, model, settings, client, run_config=
         return {**update, "notes": [note(name, line)]}
 
     task = SPECIALIST_TASK.format(nothing_found=personas.NOTHING_FOUND[name])
+    # a list plus a cooking question keeps Jules's answer; only the prompt can keep the list out of it
+    if name == "jules" and args.get("pantry_action") == "shopping_list":
+        task += "\n" + LIST_IS_BUZZS
     blocks = [evidence_block(evidence), tool_block(tool_events), team_notes_block(earlier)]
     # the filters ran in code; unsaid, the 4b model refused r007 for an allergy said only in chat (6 Dec)
     filtered = filtered_block([*allergens, *ingredients], diets, slow, settings)
@@ -755,7 +811,7 @@ async def run_specialist(name, spec, state, model, settings, client, run_config=
         blocks.append(filtered)
     messages = specialist_messages(name, task, state, args, settings, blocks)
     retries = settings["leads"]["json_retries"]
-    sources_text = number_sources(state, args, evidence, tool_events, earlier)
+    sources_text = number_sources(state, evidence, tool_events, earlier)
     try:
         parsed, reply, failed = await grounded_reply(model, messages, sources_text, run_config, retries)
         answer, sources = settled(name, parsed, evidence, worked) if parsed else (failed, [])

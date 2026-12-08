@@ -10,8 +10,11 @@ from psychef.numbers import numbers_in, spelled_quantities, ungrounded
 from psychef.state import Specialist
 
 SWAP = re.compile(r"\b(?:instead of|substitut\w*|swap\w*|replace\w*|in place of|alternative to)\b", re.IGNORECASE)
+SWAP_OBJECT = r"(?:substitut\w*|swap\w*|replace\w*|alternative\w*|instead|in place|to use)"
+# "suggest a substitute" asks Woody only, "recommend something vegan" asks Jules too (two Codex reviews, 8 Dec)
 RECIPE_ASK = re.compile(
-    r"\b(?:recipes?|dinner|lunch|breakfast|meal|dish|ideas?|suggest|recommend|what (?:can|should) i (?:make|cook))\b",
+    r"\b(?:recipes?|dinner|lunch|breakfast|meal|dish|ideas?|what (?:can|should) i (?:make|cook)|something to cook)\b"
+    rf"|\b(?:suggest|recommend)\s+(?:me\s+)?(?:something|anything|an?|some)\s+(?!{SWAP_OBJECT}\b)\w+",
     re.IGNORECASE,
 )
 
@@ -226,9 +229,9 @@ async def answer(state, model, settings, run_config=None, config_hash=None):
         personas.is_proposal(line) or line == personas.PANTRY_NO_CHANGE or personas.is_built_list(line)
         for _, line in passed
     ):
-        # on a shopping list Jules only finds the recipe; his own line contradicted the list ("can't for 4", 8 Dec)
-        if ((state.get("case") or {}).get("args") or {}).get("pantry_action") == "shopping_list":
-            passed = [(note, line) for note, line in passed if note["agent"] != "jules"] or passed
+        # next to Buzz's list, Jules's "found it" adds nothing; an answer to a cooking question asked too stays (Codex)
+        found = personas.RECIPE_FOUND.split("{")[0]
+        passed = [(note, line) for note, line in passed if not line.startswith(found)] or passed
         return notes_answer(lead, passed, sourced)
     run_config = with_metadata(
         run_config, node="lead_answer", persona=lead, turn_id=state["turn_id"], config_hash=config_hash

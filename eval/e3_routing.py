@@ -223,6 +223,7 @@ async def main():
     meta = {
         "label": args.label,
         "config_hash": config_hash(settings),
+        "model_server": settings["runtime"]["model_server"],
         "lead": args.lead,
         "model": model_name,
         "embedder": settings["retrieval"]["embedder"],

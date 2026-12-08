@@ -99,6 +99,7 @@ SHOPPING_BUY = "To buy: {items}."
 SHOPPING_NOTHING = "Nothing to buy: the pantry covers it."
 SHOPPING_CHECK = "Check by hand: {items}."
 SHOPPING_REFUSED = "Left out because of your allergies: {recipes}."
+RECIPE_FOUND = "Found it in our files: {title}. Buzz has the list."
 
 PANTRY_PROPOSED = "Click Confirm and I'll {change}. Nothing in the pantry changes until you do."
 CAN_MAKE_READY = "Every ingredient is in the pantry, amounts not checked: {recipes}."

@@ -16,6 +16,7 @@ For Aarya (and anyone defending the graph) before Fri 18 Dec. Every technique in
 | Token telemetry, TTFT, VRAM, tokens/s, quantization | how we measure them: cold vs warm, Ollama's counters, `size_vram` (§20) |
 | k-NN, confusion matrix, precision/recall/F1, macro average, stratified split, cross-validation, snoop bias | exact-set accuracy for multi-label routing (§19), paired comparison (§21), WER (§22) |
 | NeMo Guardrails (extension) | code guards: allowlists, fail-closed filters, diet folding (§11, §12) |
+| Zero-Cloud (brief) | the model on our own GPU server through an SSH tunnel (§27) |
 
 ---
 
@@ -53,9 +54,10 @@ For Aarya (and anyone defending the graph) before Fri 18 Dec. Every technique in
 
 ### 6. Local means local, enforced in code (outside the slides)
 **What.** `is_local(settings)` is true only when the provider is Ollama, the URL is the loopback address (127.0.0.1 / localhost) and no model tag ends in `-cloud` (Ollama Cloud runs those remotely). The local client is built with `trust_env=False`, so an `HTTP_PROXY` set on the laptop can't route prompts through a proxy. A voice turn on a non-local runtime is blocked in `turn_start`, and so is every later turn of a thread that ever had a spoken turn.
-**Why.** Allergies are health data and a voice note is personal data; CLAUDE.md says they never leave the laptop. "Provider: ollama" alone isn't proof: the URL could be another machine, and a `-cloud` tag isn't local.
+**Why.** Allergies are health data and a voice note is personal data, so they never go to a hosted provider. "Provider: ollama" alone isn't proof: the URL could be another machine, and a `-cloud` tag isn't local.
+**Since 8 Dec (D21).** The model may run on our own GPU server, reached through an SSH tunnel that shows up on the laptop as `127.0.0.1:11435`, so `is_local` passes. That the tunnel ends at *our* server is a team rule, not a code check (§27). A direct network address still blocks voice.
 **Where.** `llm.py` `is_local`, `make_model`; `graph.py` `turn_start`.
-**Say it.** "Zero-Cloud is a check in code, not a promise: the graph refuses to send a voice transcript anywhere but 127.0.0.1."
+**Say it.** "Zero-Cloud is a check in code, not a promise: the graph refuses to send a voice transcript anywhere but 127.0.0.1: this laptop's Ollama, or our own server's through an encrypted SSH tunnel. Never a hosted provider."
 
 ---
 
@@ -92,8 +94,8 @@ For Aarya (and anyone defending the graph) before Fri 18 Dec. Every technique in
 ### 11. Fail closed, least privilege, allowlists (outside the slides)
 **What.** Three security habits, applied to an LLM:
 - **Least privilege**: each specialist only gets the tools listed for it in `config.yaml`, and Buzz only gets the tools for the routed pantry action.
-- **Allowlists**: a recipe id must be one Jules found this turn; `servings` must be only a number the user wrote *as servings* ("6 servings", "4 people", "for 4", "scale it to six") in this question, or in the user's previous message when the question is a follow-up on the same dish; never the router's CASE (the router is a model too) and never an unrelated number like "4 cups" (two Codex reviews, 8 Dec: `servings_in`, `said_servings`); a source must be an id that really is in the evidence.
-- **Fail closed**: when something can't be checked, the answer is "no" or a fixed line, never a guess (no allergen table → `substitute` answers nothing; no valid source → the "nothing found" line).
+- **Allowlists**: a recipe id must be one Jules found this turn; `servings` must be only a number the user wrote *as servings* ("6 servings", "4 people", "for 4", "scale it to six") in this question, or, only when this question names none, in the user's previous message about the same dish ("actually, for two" replaces the six said before); never the router's CASE (the router is a model too) and never an unrelated number like "4 cups" (two Codex reviews, 8 Dec: `servings_in`, `said_servings`); a source must be an id that really is in the evidence. And the other way round: when the user gave exactly one number of servings and the model leaves `servings` out of a shopping list or a scale call, code fills it in (a list "for 4 people" had come back for the recipe's own 2: third Codex review, 8 Dec).
+- **Fail closed**: when something can't be checked, the answer is "no" or a fixed line, never a guess (no allergen table → `substitute` answers nothing; no valid source → the "nothing found" line; a `substitute` result that can't be read → not shown; a shopping list for a recipe whose ingredient the pantry may have covered with stock the user avoids, like cherry tomatoes counted as tomatoes → not handed out, §15).
 **Where.** `config.yaml` `specialists:`, `specialists.py` `tools_for`, `call_tool`, `recipe_refusal`, `servings_refusal`.
 **Say it.** "The prompt asks nicely; the code makes it impossible. Allergy filtering, writes and numbers are code."
 **8 Dec example.** "How much flour goes in the thin pancakes?" came back as "200 g for 4 servings": Woody invented `servings: 4`, the tool scaled honestly, and its result made the invented number look sourced. Now `servings` must come from the user, so the call is refused and Jules's 100 g stands.
@@ -104,7 +106,7 @@ For Aarya (and anyone defending the graph) before Fri 18 Dec. Every technique in
 **Where.** `specialists.py` `call_tool`, `turn_diets`, `DIET_ORDER`, `DIET_ALLERGENS`; `leads.py` `turn_profile`.
 
 ### 13. The number check, a hallucination detector for quantities (outside the slides)
-**What.** `numbers.py` pulls every number out of a text with a regular expression (whole numbers, decimals, `1/2`, `1 1/2`, `½`, `1,000`; it skips list markers like "1." and ids like `r017`) and compares the **values** with the numbers in the question, the evidence, the successful tool results and earlier notes. A specialist whose answer has a number from none of those gets one correction message; if it still has one, its note becomes the fixed "numbers didn't match" line. The lead's answer gets the same check against the notes.
+**What.** `numbers.py` pulls every number out of a text with a regular expression (whole numbers, decimals, `1/2`, `1 1/2`, `½`, `1,000`; it skips list markers like "1." and ids like `r017`) and compares the **values** with the numbers in the question and the user's earlier messages, the evidence, the successful tool results and earlier notes. Not the router's CASE: the router is a model, and an invented `servings=8` there let "the pancakes serve 8" pass (third Codex review, 8 Dec). A specialist whose answer has a number from none of those gets one correction message; if it still has one, its note becomes the fixed "numbers didn't match" line. The lead's answer gets the same check against the notes.
 **Why.** PERSONAS rule 3: numbers only from tools. On 4 Dec Woody rounded a tool's 0.4732 l to "0.5 liters" himself.
 **Limits (say them before Bram does).** It compares values, not units, so a copied number with a swapped unit passes. Spelled-out numbers only count with a unit after them ("twelve minutes"). And a number can be *laundered* through a tool input the model invented (the servings case in §11), which is why tool inputs have their own checks.
 **Say it.** "We can't make a 4b model good at arithmetic, so it isn't allowed to do any: every number must already exist in a source, and code checks that."
@@ -126,6 +128,7 @@ For Aarya (and anyone defending the graph) before Fri 18 Dec. Every technique in
 ### 15. A tiny stemmer for allergies outside the EU 14 (outside the slides)
 **What.** An allergy like "kiwi" or "banana" has no EU-14 key, so there's no metadata filter. Code excludes every recipe whose title or ingredients contain the word, singular or plural. Plurals are folded by a hand-written suffix rule (`raspberries` → `raspberri`, `tomatoes` → `tomato`, `bananas` → `banana`), the same idea as the Porter stemmer, cut down to plurals, and matched with word boundaries so "pineapple" doesn't match "apple".
 **Where.** `specialists.py` `stems`, `turn_exclusions`, `excluded_recipes`.
+**Also in tool results (8 Dec).** The kitchen-lab and pantry servers only know the EU 14, so code checks their results too: a `substitute` option that mentions an excluded word ("mashed ripe banana" for eggs) is taken out before the model sees it, and so is a knowledge chunk that names one (a pack entry about banana as an egg swap belongs to no recipe, so the recipe filter can't catch it), and a pantry alias the user avoids (stock "cherry tomato" counted toward "tomato") makes the shopping list and "ready" claims for that recipe fail closed (`without_excluded`, `alias_risky`).
 **Limit.** Varieties aren't covered: "cherry tomato" doesn't exclude "tomato" (asked of Willem in the status report).
 
 ---
@@ -197,6 +200,15 @@ For Aarya (and anyone defending the graph) before Fri 18 Dec. Every technique in
 - Each failure from a live run is reproduced on the single node (`graph.run_specialist`) before code changes, and each fix is rerun several times on the real model (§3).
 - Every code change goes through an independent AI reviewer (Codex, a different model family) before it's pushed; we fix what's real and write down why we rejected the rest (`GENAI_LOG.md`, "Proposals we rejected").
 
+### 27. The model on our own GPU server, through an SSH tunnel (outside the slides, added 8 Dec)
+**What.** Only the model moves to a stronger PC; the app, the MCP servers, Whisper and the profile DB stay on the laptop. On the server Ollama listens on its own `127.0.0.1` only. The laptop runs `ssh -o ExitOnForwardFailure=yes -N -L 127.0.0.1:11435:127.0.0.1:11434 user@server`: SSH *local port forwarding*. Whatever the laptop sends to its own port 11435 travels encrypted through the SSH connection and comes out on the server's `127.0.0.1:11434`. `config.local.yaml` points `ollama_url` at `127.0.0.1:11435`, keeps `provider: ollama` and names the server in `runtime.model_server`.
+**Why a tunnel, not Ollama on the network.** Ollama has no login: on `0.0.0.0` anyone on that network could use it, or pull and delete models, and the prompts would travel unencrypted. With the tunnel, nothing new listens on the network except SSH, which accepts our key and nothing else (`AuthenticationMethods publickey`).
+**What code still guarantees.** Voice only goes to a `127.0.0.1` Ollama with no `-cloud` model. The app refuses to start when the settings cross the line: a server named with a hosted provider (typed turns would go to Google), any Ollama reached by its network address, or a tunnel port with no server named (`llm.runtime_problem`). The client drops any `Authorization` header, so an `OLLAMA_API_KEY` on the laptop never goes through the tunnel, and a model call with no answer for `limits.max_turn_seconds` ends as "runtime down". `demo_check`, `e3_routing` and `voice_check` write `model_server` into their run folder, so server runs and laptop runs aren't mixed.
+**What it doesn't.** `is_local` can't tell a tunnel to our server from a tunnel to anywhere else; "only our named server" is decision D21. Whoever runs the server can read the prompts that reach it. The same model tag on another GPU gives slightly different answers (§3). E7 stays a laptop benchmark (it needs the index and both MCP servers, which stay on the laptop). The demo then needs the network, so the laptop's own Ollama stays ready as the fallback.
+**Where.** `docs/SERVER_MODEL.md` (setup), `config.yaml` `runtime.model_server`, `llm.py` `is_local`, `runtime_problem`, `make_model`.
+**Say it.** "The model runs on our own PC with a bigger GPU; the laptop reaches it through an encrypted SSH tunnel, so the code still only ever talks to 127.0.0.1. What the code can't check, that the tunnel ends at our server, is a written team rule."
+**Likely question.** *Isn't that just a way around your own check?* The check's job is to stop a voice transcript reaching a hosted provider or an open network port by mistake, and it still does. Whether a machine counts as ours is a decision, so we wrote it down (D21) rather than pretend code decides it.
+
 ---
 
 ## Quiz (do it out loud, then open the answer)
@@ -229,7 +241,10 @@ For Aarya (and anyone defending the graph) before Fri 18 Dec. Every technique in
 <details><summary>Answer</summary>Nothing: the click carries the proposal id it was shown, and `apply_pantry_change` only runs the pending proposal with that id (§10).</details>
 
 10. Why is a voice turn blocked when `runtime.provider` is Ollama but the URL is another machine?
-<details><summary>Answer</summary>`is_local` needs the loopback address too (and no `-cloud` tag): Ollama on another machine still sends the transcript off the laptop (§6).</details>
+<details><summary>Answer</summary>`is_local` needs the loopback address too (and no `-cloud` tag): a network address means an unencrypted port with no login, wherever it is. Our own server is only reached through an SSH tunnel, which shows up as 127.0.0.1 (§6, §27).</details>
 
 11. Woody's tool returned 50 g of salt and he still said "the lab can't run that one". What does code do, and why doesn't it just accept any second answer?
 <details><summary>Answer</summary>If the question has a number in it, it asks once more, pointing at the tool results. The new answer only counts if it states a number the tool worked out; otherwise a "why" answer could cite the tool without using it, and neither the number check nor the citation check would catch that (§14b).</details>
+
+12. The model runs on the server through the tunnel. Why does E7 refuse to run, and why does the demo keep the laptop's own Ollama ready?
+<details><summary>Answer</summary>E7 reads the GPU of the machine it runs on, and it runs the whole graph, which needs the Chroma index and both MCP servers on the laptop; through the tunnel the laptop's GPU doesn't hold the model, so its VRAM numbers would be wrong. It stays a laptop benchmark. And the demo would then depend on the network (SSH may be blocked at school), so the laptop's own `qwen3.5:4b` is the fallback (§27).</details>

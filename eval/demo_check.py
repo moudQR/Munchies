@@ -85,6 +85,7 @@ async def main():
     meta = {
         "label": args.label,
         "config_hash": config_hash(settings),
+        "model_server": settings["runtime"]["model_server"],
         "default_lead": lead,
         "default_model": settings["models"][f"lead_{lead}"],
     }

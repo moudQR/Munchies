@@ -73,13 +73,16 @@ async def main():
         raise SystemExit("Every clip must sit in the audio folder itself, not behind a link or a path.")
     graph = build_graph(settings, checkpointer=InMemorySaver())
     await run_graph(graph, "hi", "warm-" + uuid.uuid4().hex[:6])
-    vram_llm = vram_used_mb()
+    # with the model on our GPU server this GPU holds Whisper only, so no LLM or combined reading (Codex, 8 Dec)
+    remote = settings["runtime"]["model_server"]
+    vram_llm = None if remote else vram_used_mb()
     voice.load_stt(settings)
-    vram_both = vram_used_mb()
+    vram_laptop = vram_used_mb()
     rows = [await ask(graph, settings, clip, refs[name]) for name, clip in clips.items()]
     meta = {
         "label": args.label,
         "config_hash": config_hash(settings),
+        "model_server": settings["runtime"]["model_server"],
         "default_lead": settings["leads"]["default"],
         "default_model": settings["models"][f"lead_{settings['leads']['default']}"],
         "stt": {key: settings["voice"][key] for key in ("stt_model", "stt_device", "stt_compute_type")},
@@ -87,7 +90,8 @@ async def main():
         # a proxy URL can hold a password, so only whether one is set
         "proxy_set": {name: bool(os.environ.get(name)) for name in PROXY_VARS},
         "vram_llm_mb": vram_llm,
-        "vram_llm_and_stt_mb": vram_both,
+        "vram_llm_and_stt_mb": None if remote else vram_laptop,
+        "vram_laptop_stt_only_mb": vram_laptop if remote else None,
     }
     run = ROOT / settings["paths"]["eval_runs"] / f"{time.strftime('%Y%m%d_%H%M')}_{args.label}"
     base, number = run, 1

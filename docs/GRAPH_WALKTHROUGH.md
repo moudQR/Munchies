@@ -61,8 +61,8 @@ Credits list only specialists with a sourced note.
 | allergen filters in retrieval and every pantry tool; the profile changes only by a UI click | tone, catchphrases, persona voice |
 | pantry writes run only from Confirm, for the proposal the user saw | how a specialist phrases its note |
 | numbers in notes and answers come from tools, evidence or the question (by value, not unit) | which specialist the router picks (E3 measures it) |
-| recipe ids only from this turn's search; servings only as the user said them | staying inside a coverage map |
-| a voice transcript, and every later turn of its thread, only goes to Ollama on 127.0.0.1 (no proxy, no `-cloud` model) | |
+| recipe ids only from this turn's search; servings only as the user said them, filled in when they said one; `substitute` results and pantry aliases checked against allergies outside the EU 14 | staying inside a coverage map |
+| a voice transcript, and every later turn of its thread, only goes to Ollama on 127.0.0.1: this laptop's, or our GPU server's through an SSH tunnel (D21); no proxy, no `-cloud` model | |
 
 Never call it jailbreak-proof: quote Mr. Yang's measured attack success rate when it exists.
 

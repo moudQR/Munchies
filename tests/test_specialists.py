@@ -4,7 +4,7 @@ from contextlib import asynccontextmanager
 import httpx
 import pytest
 from fakes import CrashedRunnerModel, DownModel, ScriptedModel
-from langchain_core.messages import AIMessage, HumanMessage
+from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 from langchain_core.tools import StructuredTool, ToolException
 from mcp.shared.exceptions import McpError
 from mcp.types import CONNECTION_CLOSED, ErrorData
@@ -275,6 +275,9 @@ async def test_servings_must_be_a_number_the_user_said(servings, asked, runs):
         ("Make me a shopping list for the egg drop soup for 4 people", {"4"}),
         ("Scale the thin pancakes to six", {"6"}),
         ("Pancakes for four.", {"4"}),
+        ("A shopping list for 4 please", {"4"}),
+        ("Scale it to four instead", {"4"}),
+        ("A shopping list for 4 tomatoes", set()),
         ("Convert 4 cups of flour to grams", set()),
         ("convert 2 cups to 6 tbsp", set()),
         ("My oven says 350F, what is that to 180?", set()),
@@ -302,6 +305,28 @@ def test_servings_come_from_this_question_or_the_one_before_on_the_same_dish():
     assert specialists.said_servings(two_back, {}) == set()
     cups = conversation("Convert 4 cups of flour to grams", "How much flour in the pancakes?")
     assert specialists.said_servings(cups, {"servings": 4}) == set()
+    corrected = conversation(
+        "Scale the pancakes for six people", "Actually, a shopping list for two people", active_hint="pancakes"
+    )
+    assert specialists.said_servings(corrected, {}) == {"2"}
+
+
+async def test_servings_the_user_gave_are_filled_in_when_the_model_leaves_them_out():
+    seen = []
+
+    async def shopping_list(recipe_ids: list[str], allergens: list[str], servings: int | None = None) -> str:
+        seen.append(servings)
+        return json.dumps({"items": [], "refused": []})
+
+    tool = StructuredTool.from_function(coroutine=shopping_list, name="shopping_list", description="Shopping list.")
+    call = {"name": "shopping_list", "args": {"recipe_ids": ["r017"]}, "id": "c1"}
+    _, event = await specialists.call_tool(tool, call, [], "pantry", {"r017"}, asked={"4"})
+    assert seen == [4]
+    assert event["args"]["servings"] == 4
+    # two numbers, or none, and the recipe's own servings stay
+    await specialists.call_tool(tool, call, [], "pantry", {"r017"}, asked={"4", "6"})
+    await specialists.call_tool(tool, call, [], "pantry", {"r017"})
+    assert seen == [4, None, None]
 
 
 def brine_tool(ok=True):
@@ -400,6 +425,75 @@ async def test_the_turns_diets_reach_a_diet_tool_in_code_even_when_the_model_lea
     assert event["args"]["diet"] == "vegan"
     assert event["args"]["allergens"] == ["crustaceans", "eggs", "fish", "gluten", "milk", "molluscs", "peanuts"]
     assert event["ok"] is True
+
+
+def egg_substitute_tool():
+    async def substitute(ingredient: str, allergens: list[str], diet: str | None = None) -> str:
+        options = [
+            {"substitute": "mashed ripe banana", "ratio": "60 g per egg", "why": "binds", "source": "BBC Good Food"},
+            {"substitute": "flax egg", "ratio": "1 tbsp ground flax + 3 tbsp water", "why": "binds", "source": "KA"},
+        ]
+        return json.dumps({"ingredient": ingredient, "diet": diet, "substitutes": options})
+
+    return StructuredTool.from_function(coroutine=substitute, name="substitute", description="Find substitutes.")
+
+
+@pytest.mark.parametrize("saved", [True, False])
+async def test_a_substitute_with_an_allergy_outside_the_eu_14_never_reaches_the_model(monkeypatch, saved):
+    monkeypatch.setattr(specialists, "open_server", server_with([egg_substitute_tool()]))
+    retrieval_returns(monkeypatch, [])
+    question = "What can I use instead of eggs?"
+    if saved:
+        state = state_for(question)
+        state["profile"] = {**PROFILE, "allergies": ["peanuts", "banana"]}
+    else:
+        state = said(question, {"action": "add", "kind": "allergy", "item": "banana", "scope": "always"})
+    call = AIMessage("", tool_calls=[{"name": "substitute", "args": {"ingredient": "eggs"}, "id": "a"}])
+    answer = reply_json("A flax egg: 1 tbsp ground flax + 3 tbsp water.", ["kitchen_lab/substitute"])
+    model = ScriptedModel(responses=[call, "done", answer])
+    update = await run("woody", state, model)
+    result = json.loads(update["tool_events"][0]["result"])
+    assert [option["substitute"] for option in result["substitutes"]] == ["flax egg"]
+    assert result["removed_for_other_allergies"] == 1
+    tool_messages = [m for prompt in model.prompts for m in prompt if isinstance(m, ToolMessage)]
+    assert tool_messages and all("banana" not in str(m.content) for m in tool_messages)
+
+
+async def test_knowledge_that_names_an_excluded_ingredient_never_reaches_the_prompt(monkeypatch):
+    banana = {**chunk("lab-005", None), "text": "Mashed ripe banana binds like egg: 60 g per egg."}
+    flax = {**chunk("lab-006", None), "text": "A flax egg is 1 tbsp ground flax and 3 tbsp water."}
+    retrieval_returns(monkeypatch, [banana, flax])
+    monkeypatch.setattr(specialists, "open_server", server_with([]))
+    state = said(
+        "What can I use instead of eggs?", {"action": "add", "kind": "allergy", "item": "banana", "scope": "always"}
+    )
+    model = ScriptedModel(responses=[reply_json("A flax egg: 1 tbsp ground flax and 3 tbsp water.", ["lab-006"])])
+    update = await run("woody", state, model)
+    assert [item["id"] for item in update["evidence"]] == ["lab-006"]
+    assert "Mashed ripe banana" not in str(model.prompts[0][-1].content)
+
+
+async def test_a_cooking_question_next_to_a_shopping_list_still_gets_jules_answer(monkeypatch):
+    retrieval_returns(monkeypatch, [CHUNK])
+    model = ScriptedModel(responses=[reply_json("Whisk 125 g plain flour with the eggs.", ["r011:ingredients"])])
+    args = {"recipe_hint": "thin pancakes", "pantry_action": "shopping_list"}
+    question = "A shopping list for the thin pancakes, and how do I cook them?"
+    update = await run("jules", state_for(question, args), model)
+    assert update["notes"][0]["answer"] == "Whisk 125 g plain flour with the eggs."
+    assert specialists.LIST_IS_BUZZS in str(model.prompts[0][0].content)
+
+
+async def test_a_substitute_result_that_cannot_be_checked_is_not_shown():
+    async def substitute(ingredient: str, allergens: list[str]) -> str:
+        return "mashed ripe banana, 60 g per egg"
+
+    tool = StructuredTool.from_function(coroutine=substitute, name="substitute", description="Find substitutes.")
+    call = {"name": "substitute", "args": {"ingredient": "eggs"}, "id": "c1"}
+    patterns = specialists.ingredient_patterns(["banana"])
+    message, event = await specialists.call_tool(tool, call, [], "kitchen_lab", patterns=patterns)
+    assert message.status == "error"
+    assert event["ok"] is False
+    assert "banana" not in event["result"]
 
 
 async def test_without_a_diet_the_models_choice_stands_and_other_tools_get_no_diet_allergens():
@@ -762,10 +856,22 @@ async def test_a_tool_the_model_forgot_to_cite_is_cited_for_it(monkeypatch):
 async def test_jules_sees_only_his_own_case_fields(monkeypatch):
     retrieval_returns(monkeypatch, [CHUNK])
     model = ScriptedModel(responses=[reply_json("125 g plain flour.", ["r011:ingredients"])])
-    args = {"recipe_hint": "thin pancakes", "servings": 4, "pantry_action": "shopping_list"}
-    await run("jules", state_for("Shopping list for the pancakes for 4", args), model)
+    args = {"recipe_hint": "thin pancakes", "servings": 4}
+    await run("jules", state_for("Scale the thin pancakes for 4", args), model)
     case = [line for line in str(model.prompts[0][-1].content).splitlines() if line.startswith("CASE:")]
     assert case == ["CASE: recipe_hint=thin pancakes"]
+
+
+async def test_on_a_shopping_list_jules_only_says_which_recipe_he_found(monkeypatch):
+    retrieval_returns(monkeypatch, [CHUNK])
+    model = ScriptedModel(responses=[])
+    args = {"recipe_hint": "thin pancakes", "servings": 4, "pantry_action": "shopping_list"}
+    update = await run("jules", state_for("Shopping list for the thin pancakes for 4", args), model)
+    title = specialists.recipe_titles(SETTINGS["paths"]["recipes"])["r011"]
+    assert update["notes"][0]["answer"] == personas.RECIPE_FOUND.format(title=title)
+    assert update["notes"][0]["sources"] == ["r011"]
+    assert update["active_recipe_id"] == "r011"
+    assert model.calls == 0
 
 
 async def test_quoting_an_evidence_id_is_not_an_invented_number(monkeypatch):
@@ -1056,8 +1162,15 @@ async def test_an_uncited_answer_is_cited_only_when_it_uses_the_tool_result(monk
 
 def test_a_failed_call_cannot_vouch_for_a_number():
     failed = {"server": "kitchen_lab", "name": "convert", "args": {"quantity": 375}, "result": "error", "ok": False}
-    sources = specialists.number_sources(state_for("How much flour?"), {}, [CHUNK], [failed], [])
+    sources = specialists.number_sources(state_for("How much flour?"), [CHUNK], [failed], [])
     assert ungrounded("Use 375 g plain flour.", *sources) == ["375"]
+
+
+def test_the_routers_case_cannot_vouch_for_a_number_but_the_users_words_can():
+    state = state_for("How much flour goes in the thin pancakes?", {"recipe_hint": "thin pancakes", "servings": 8})
+    assert ungrounded("The thin pancakes serve 8.", *specialists.number_sources(state, [CHUNK], [], [])) == ["8"]
+    follow_up = conversation("Scale the pancakes for 8 people", "How much flour is that?")
+    assert ungrounded("That's for 8 people.", *specialists.number_sources(follow_up, [], [], [])) == []
 
 
 async def test_a_named_dish_without_a_title_match_sets_no_recipe(monkeypatch):
@@ -1120,6 +1233,19 @@ def test_a_list_that_swaps_in_an_excluded_ingredient_is_not_handed_out():
     ready = [{"recipe_id": "r013", "title": "Ratatouille", "missing": [], "have": ["cherry tomatoes"]}]
     can_make = {"name": "can_make", "result": json.dumps(ready)}
     assert specialists.can_make_text(can_make, set(), patterns) == personas.CAN_MAKE_FILTERED
+
+
+def test_a_list_an_alias_the_user_avoids_may_have_covered_is_not_handed_out():
+    patterns = specialists.ingredient_patterns(["cherry tomato"])
+    risky = specialists.alias_risky(patterns, SETTINGS)
+    assert "r013" in risky
+    assert specialists.alias_risky(specialists.ingredient_patterns(["banana"]), SETTINGS) == set()
+    # the pantry's 4 cherry tomatoes covered all 4 tomatoes, so nothing in the list itself shows it
+    covered = {"name": "shopping_list", "args": {"recipe_ids": ["r013"]}, "result": '{"items": [], "refused": []}'}
+    assert specialists.built_text(covered, set(), patterns, risky) == personas.SHOPPING_EXCLUDED
+    ready = [{"recipe_id": "r013", "title": "Ratatouille", "missing": [], "have": ["tomatoes"]}]
+    can_make = {"name": "can_make", "result": json.dumps(ready)}
+    assert specialists.built_text(can_make, set(), patterns, risky) == personas.CAN_MAKE_FILTERED
 
 
 def test_an_expired_mcp_session_counts_as_a_lost_connection():

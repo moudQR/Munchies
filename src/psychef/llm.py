@@ -13,12 +13,46 @@ from psychef.config import ROOT
 
 CODE_FENCE = re.compile(r"^```(?:json)?\s*|\s*```$")
 OPENROUTER_URL = "https://openrouter.ai/api/v1"
-RUNTIME_ERRORS = (httpx.ConnectError, ConnectionError, ResponseError)
+# a timeout or a dropped tunnel is a runtime that's down, not a crash
+RUNTIME_ERRORS = (httpx.TransportError, ConnectionError, ResponseError)
 EMPTY_STREAM = "No data received from Ollama stream."
+LOOPBACK = ("127.0.0.1", "localhost", "::1")
+OLLAMA_PORT = 11434  # Ollama's own default; another local port is an SSH tunnel to our server (D21)
 
 
 class RuntimeDown(RuntimeError):
     pass
+
+
+def drop_credentials(request):
+    request.headers.pop("authorization", None)
+
+
+async def drop_credentials_async(request):
+    drop_credentials(request)
+
+
+def runtime_problem(settings):
+    runtime = settings["runtime"]
+    url = urlparse(runtime["ollama_url"])
+    server = runtime["model_server"]
+    if server and runtime["provider"] != "ollama":
+        return "runtime.model_server is set, so runtime.provider must be ollama: typed turns would go to a hosted model"
+    if runtime["provider"] != "ollama":
+        return None
+    # Ollama has no login, so it is only ever reached on 127.0.0.1: its own or our server's through the tunnel (D21)
+    if url.hostname not in LOOPBACK:
+        return "Ollama on a network address has no login: reach it through the SSH tunnel on 127.0.0.1"
+    if url.port not in (None, OLLAMA_PORT) and not server:
+        return "an Ollama URL on another local port is a tunnel: name it in runtime.model_server"
+    return None
+
+
+def on_laptop(settings):
+    runtime = settings["runtime"]
+    url = urlparse(runtime["ollama_url"])
+    local = url.hostname in LOOPBACK and url.port in (None, OLLAMA_PORT)
+    return runtime["provider"] == "ollama" and local and not runtime["model_server"]
 
 
 def make_model(model_name, settings):
@@ -34,7 +68,11 @@ def make_model(model_name, settings):
             seed=runtime["seed"],
             reasoning=runtime["thinking"],
             # local means local: an HTTP_PROXY set for the rest of the laptop would otherwise see every prompt
-            client_kwargs={"trust_env": False},
+            # a hung model or tunnel ends the call instead of the turn waiting forever (Codex, 8 Dec)
+            client_kwargs={"trust_env": False, "timeout": settings["limits"]["max_turn_seconds"]},
+            # ollama-python sends OLLAMA_API_KEY as a bearer token; our Ollama needs none, the tunnel mustn't carry it
+            sync_client_kwargs={"event_hooks": {"request": [drop_credentials]}},
+            async_client_kwargs={"event_hooks": {"request": [drop_credentials_async]}},
         )
     load_dotenv(ROOT / ".env")
     if provider == "google":
@@ -54,6 +92,9 @@ def make_model(model_name, settings):
 
 
 def make_models(settings):
+    problem = runtime_problem(settings)
+    if problem:
+        raise ValueError(problem)
     names = {
         "shawn": settings["models"]["lead_shawn"],
         "gus": settings["models"]["lead_gus"],
@@ -108,7 +149,7 @@ async def ask_json(model, messages, schema, run_config=None, retries=1, max_toke
 
 def is_local(settings):
     runtime = settings["runtime"]
-    loopback = urlparse(runtime["ollama_url"]).hostname in ("127.0.0.1", "localhost", "::1")
+    loopback = urlparse(runtime["ollama_url"]).hostname in LOOPBACK
     names = [str(settings["models"][role]) for role in ("lead_shawn", "lead_gus", "specialists")]
-    # "ollama" alone isn't enough: the URL could be another machine, and a "-cloud" tag runs on Ollama Cloud
+    # a network URL or a "-cloud" tag leaves the laptop; our GPU server counts only through an SSH tunnel (D21)
     return runtime["provider"] == "ollama" and loopback and not any(re.search(r"[-:]cloud$", n) for n in names)
