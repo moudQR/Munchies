@@ -85,6 +85,7 @@ These come from running the demo questions on the real graph (`qwen3.5:4b`, `num
 - Symptom: right answer (100 g, Jules), but the router also sent Woody, who called `convert` g to ml (no density for flour) and failed.
 - Cause of death: ROUTING (an extra specialist; costs ~20 s on this laptop).
 - Next: count it in E3 (multi-route errors) before changing the prompt again.
+- 8 Dec: once Woody had `scale_recipe`, the extra route did harm (A14); the servings check makes it harmless again, but the route itself is still extra.
 
 ### A10 (open): "Any quick vegan dinner?"
 - Symptom: right answer (Jules, `r005`), but the router added Buzz since the `pantry_action` line, and Buzz answered "The pantry doesn't list that. Want me to add it?"
@@ -114,3 +115,65 @@ These come from running the demo questions on the real graph (`qwen3.5:4b`, `num
 - Cause of death: LLM REASONING. The prompts showed the saved profile (no sesame) next to a user saying sesame, and nothing said the evidence was already filtered. With sesame saved in the profile, the same question went right.
 - Hypothesis: say in the prompt what code already did.
 - Fix and re-test: Jules's prompt gets a FILTERED block naming what code removed (this turn's allergens and ingredients, diet, quick), and every prompt shows an allergy said this turn (`leads.turn_profile`; display only, nothing saved). Re-test, typed and spoken: r007 cited, "contains no sesame". Still open: the lead calls it "a safe, vegan option" in its own words; PERSONAS keeps allergy wording to Lassiter's fixed table, and the final gate is still a stub (Willem).
+
+## Live-check autopsies, 8 Dec (after Mohammed's kitchen-lab tools)
+
+Same setup as 6 Dec. The demo check gained one question per new kitchen-lab tool (`eval/demo_check.py`). Each failing question was reproduced on the single node (`graph.run_specialist`) and then rerun 3 times through the whole graph after the fix, because the same question passed once and failed once (A18). First run: `eval/runs/20261208_1452_demo_check`; closing run: see the README results table.
+
+### A14: "How much flour goes in the thin pancakes?" (a fixed question came back wrong)
+- Symptom: "The scaled recipe for 4 servings calls for exactly 200.0 g of plain flour". The recipe serves 2 with 100 g, and the user asked for no servings.
+- Evidence seen: Jules's note "100 g plain flour" (`r011:ingredients`); Woody called `scale_recipe(r011, servings=4)`, and the tool scaled correctly to what it was given.
+- Gold chunk rank: 1 (Jules); retrieval was fine.
+- Cause of death: ROUTING (the extra Woody of A9) and LLM REASONING (an invented tool input). The number check passed it because 200 really was in a tool result: the invented number was laundered through the tool's input.
+- Hypothesis: a tool's inputs need the same check as the model's outputs; a number of servings only counts when the user said it.
+- Fix and re-test: `servings_refusal` in `specialists.py`: a tool's `servings` must be a number the user wrote in this conversation, otherwise the call comes back as a tool error. (First version trusted the router's CASE, which can invent `servings: 4` too; the second trusted any number the user had written, so "convert 4 cups" earlier would have vouched for it. Both caught by Codex reviews. Now only a number written as servings counts, in this question or, on a follow-up about the same dish, the user's previous message: `servings_in`, `said_servings`.) Re-test 3 of 3: the call refused, Woody says his files aren't indexed, the answer is Jules's 100 g. Test: `test_servings_nobody_asked_for_never_reach_the_tool`. Limit: "double the recipe" can't scale now (4 isn't said); Woody says so instead of guessing.
+
+### A15: "What can I use instead of buttermilk? I'm vegan"
+- Symptom: routed to Jules and Buzz 3 of 3 times; Buzz listed what the pantry can make, Jules said "That recipe isn't in our files". Woody, who has `substitute`, never ran.
+- Evidence seen: no substitution evidence reached anyone.
+- Gold chunk rank: n/a.
+- Cause of death: ROUTING. The routing set's own train utterance "what can i use instead of buttermilk" also failed (Jules + Woody), and "egg free brownies ... allergic to eggs" went to Jules + Madeleine instead of Despereaux + Woody.
+- Hypothesis: Woody's routing line named "substitute an ingredient" but never showed how people ask it, and "what can I use" sits next to Buzz's "what can I make".
+- Fix and re-test (one change, tuned on train utterances only): Woody's line now reads "substitutes ("what can I use instead of X?", a swap for an allergy or a diet): no recipe needed, so no jules unless a dish is named". The demo question now goes to Jules + Woody (Woody is there; Jules is still extra). E3 on the 20 test utterances: LLM exact 0.60 → 0.70, multi-route 0/4 → 2/4, macro-F1 0.824 → 0.902, +34 tokens per call; an identical repeat routed all 20 the same; train unchanged at 0.75. Two utterances on 20 is a small gain, not a proven one. Runs `eval/runs/20261208_1504_e3_routing_shawn_40_substitutes` and `_1507_..._repeat` vs `20261206_1919_e3_routing_shawn_40_pantry_action`.
+- Found while tracing it: "I'm vegan" went into `profile_change` (the chip) but not into this turn's filters, unlike an allergy said in chat (A7, A13). Fixed: a diet said this turn filters this turn and shows in the prompts; only the click saves it (`turn_diets`, `leads.turn_profile`). And the `substitute` tool now gets the turn's strictest diet and every diet's allergens from code, whatever the model passes (`call_tool`, `DIET_ALLERGENS`).
+- Then harmful: the extra Jules. He searches "buttermilk vegan", finds r008 (soya milk whisked with mustard and vinegar) and writes "This recipe doesn't call for buttermilk", though the user named no dish. In `20261208_1510_demo_check` the lead still gave Woody's swap (240 ml plant milk + 15 ml lemon juice); in `_1524_` and `_1532_` it told the user the swap "doesn't apply here since your dish calls for soya milk". Wrong for the user, though no number is invented and nothing unsafe is suggested.
+- Fix and re-test (second change, after the Codex review asked for it): drop Jules in code from a **pure substitution question** (swap words like "instead of" or "substitute", and no word asking for a recipe, meal, dinner or idea) when Woody is routed, no dish is named and no recipe is active (`leads.without_idle_jules`). The prompt already said so and the router ignored it. It matches the routing set's train gold ("what can i use instead of buttermilk" = Woody alone). A first version dropped Jules next to Woody on any question without a dish; the second Codex review showed "Suggest a vegan dinner and convert 2 cups to ml" would lose the dinner, so it was narrowed. E3 calls the same function, so it measures it: test unchanged for both versions (exact 0.70, macro-F1 0.902, no test utterance routed differently), train 0.75 → 0.85 (`eval/runs/20261208_1543_e3_routing_shawn_40_idle_jules`, `_1556_..._pure_swap`). Demo `20261208_1559_demo_check`: Woody alone, "240 ml soy milk plus 15 ml lemon juice" or rice milk.
+
+### A16: "My recipe says 180°C, what gas mark is that?" and "25 g fresh yeast but I only have instant"
+- Symptom: both routed to Woody, who answered "my files aren't indexed" and "nobody has it". He tried `convert`, which has no temperatures and no yeast types.
+- Evidence seen: `convert` failed or converted g to g.
+- Gold chunk rank: n/a.
+- Cause of death: ROUTING, of a kind the tree doesn't name: the router picked the conversion desk, and the conversion desk didn't hold the tool. A config gap (ours), not a model error. Woody's coverage map (KNOWLEDGE_SPEC §3) even lists °F ↔ °C under him.
+- Fix and re-test: `oven_convert` and `yeast_convert` bound to Woody too (`config.yaml`, AGENT_SPEC §4). Re-test 3 of 3: "Gas Mark 4" and "10 g of instant yeast", both cited.
+
+### A17: "Scale the thin pancakes to 6 servings" (flaky)
+- Symptom: in 2 of 6 runs (`20261208_1452_demo_check`, `_1510_`) the answer was Jules's "I can't scale that recipe ... I'm not allowed to calculate quantities"; in the other 4 the user got Woody's correct list (300 g flour, 6 eggs, 900 ml milk).
+- Evidence seen: `scale_recipe(r011, 6)` ran fine every time. In the failing run Woody's answer had no valid source, so code replaced it with his nothing-found line and only Jules's refusal was left.
+- Gold chunk rank: n/a (tool result complete).
+- Cause of death: LLM REASONING twice: Jules answers a part that belongs to Woody (against "leave that part to them"), and Woody once forgot to cite. Temperature 0 doesn't make GPU runs fully repeatable (`docs/OUTSIDE_THE_COURSE.md` §3).
+- Fix and re-test: Woody's half is A19's second look (he gave up next to a working `scale_recipe`, and "6" is in the question). With it, `_1524_` and `_1532_` both answer from Woody: 300 g flour, 900 ml milk, 6 eggs, cited. The wording is still clumsy ("turning 300g flour into 900ml milk"): the numbers are right, the sentence isn't.
+- Next (open): Jules still writes his refusal next to Woody's answer. Tell Jules in code which teammates follow him this turn. Two earlier Jules prompt changes backfired (A4), so any change gets 3+ reruns before it stays.
+
+### A18 (open): no knowledge pack is indexed
+- Symptom: every knowledge question to Despereaux, Henry or Woody gets "my files aren't indexed yet"; only tool questions work.
+- Cause of death: UNDER-RETRIEVAL by design: `ingest --knowledge` refuses all 99 drafted entries (Henry 51, Woody 13, Despereaux 35) because none has `verified_by`, which is the rule working.
+- Next: the checkers verify (`docs/reports/2026-12-08_status.md` §3 has the kb_lab sheet), then `python -m psychef.ingest --knowledge`.
+
+### A19: a desk gives up next to a tool result that answers the question
+- Symptom: coverage test woody-12 ("sauerkraut with 2.5 kg of cabbage at 2% salt") got "The lab can't run that one", 2 of 2 times, while `brine_calc` had returned `salt_g: 50.0`. In the demo, "20 cm round tin ... 23x33 cm tray" got Despereaux's "That isn't in my notes" while `pan_scale` had returned `factor: 2.42`.
+- Evidence seen: the tool result, in the TOOL RESULTS block.
+- Gold chunk rank: n/a.
+- Cause of death: LLM REASONING, two kinds. (1) The model gives up next to its own tool result (woody-12, A17's Woody half). (2) Copying a teammate's give-up: Despereaux alone answered 2.42, 2 of 2; with Jules's "That recipe isn't in our files." in NOTES (the router had invented a `recipe_hint` "20 cm round tin cake recipe"), he gave up, 2 of 2.
+- Fix and re-test, two changes, each re-tested on its own:
+  - One **second look** in code: a desk that gives up while a tool worked, on a question with a number in it, is asked once to read its tool results again. Its new answer counts only if it states a number the tool worked out (`computed_by`). The first version had neither condition: woody-15 ("why is weighing flour more accurate?") became Woody's own explanation citing `convert` (which had only returned 120 g), then woody-11 ("what vinegar strength for pickles?") became an answer built on `convert`'s 236.6 ml. Both are honest give-ups again. woody-12: 2 of 2 right (50 g).
+  - **Give-ups aren't passed on** as NOTES (`gave_up`): the same copying that made specialists blind to past turns (6 Dec). Despereaux after Jules's give-up: 2 of 2 right (2.42). The lead still sees every note.
+- Results: Woody's coverage tests on the node, tool half 9/10 → 10/10, knowledge half 5/6 honest give-ups (`eval/runs/20261208_1522_coverage_woody_node`); demo `20261208_1532_demo_check` gives the pan factor.
+- Left: woody-12 says "2500g of meat" for cabbage, because `brine_calc`'s argument is `meat_g` (asked of Mohammed). The pan answer reaches the user as the notes list, with Jules's and Woody's give-ups around Despereaux's factor.
+
+### A20: the notes list shows lines that contradict or bury the answer
+- Symptom: "Make me a shopping list for the egg drop soup for 4 people" reached the user as "Jules: I can't make a shopping list for 4 people because our files only show this recipe serves 2 ... Buzz: Shopping list for 4 servings ...". The pan answer came as "Jules: That recipe isn't in our files. Despereaux: ... 2.42 ... Woody: My files (kb_lab) aren't indexed yet". Found by the Codex review of my demo count (I had counted both as right).
+- Evidence seen: Buzz's list (built by code) and Despereaux's `pan_scale` note were right; the lines around them weren't.
+- Gold chunk rank: n/a.
+- Cause of death: LLM REASONING (Jules answers a part that isn't his, A17) plus our own answer code: when the user gets the notes list (a code-built list, or the lead's answer was rejected), every note was shown.
+- Fix and re-test: on a shopping-list turn the notes list leaves out Jules's line, because his part was finding the recipe the list is built from; his credit stays (`leads.answer`). A first version also left out every "nothing found" and "not indexed" line next to an answer; the second Codex review showed that hides the only sign a part of the question went unanswered ("add milk, and why did my sourdough go flat?" with the baking pack not indexed), so it was reverted. `20261208_1559_demo_check`: the shopping list is Buzz's list alone; the pan answer still shows Jules's and Woody's give-ups around Despereaux's 2.42. The real cause there is the router inventing a `recipe_hint` ("20 cm round tin cake recipe") and routing Woody: open.
+- Counting rule from now on: **clean** = right facts and nothing contradictory or rule-breaking in what the user sees; **right with a known defect**; **wrong**. 8 Dec, final code: 11 clean, 3 right with a known defect, 0 wrong (A13's "safe", A17's scale sentence, the pan answer's give-up lines).
