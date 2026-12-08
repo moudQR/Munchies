@@ -105,6 +105,7 @@ mcp:
   round_decimals: 1
   expiring_days: 3  # pantry://expiring
   can_make_limit: 5
+  write_ids_kept: 50  # pantry add/use: a repeated write_id among the last 50 is answered "already applied"
   staples: [salt, black pepper, water, oil, olive oil, sugar]  # assumed at home, never on a shopping list
   # recipe item -> pantry items that may stand in for it; anything else must match the exact name
   pantry_aliases:
@@ -196,6 +197,7 @@ paths:
   allergen_advisories: data/allergen_advisories.csv  # "may contain" notes shown to the user; never used to filter
   pantry: data/pantry.json
   pantry_state: storage/pantry_state.json  # live copy; reset to the seed before each eval query
+  pantry_writes: storage/pantry_writes.json  # write ids already applied
   densities: data/densities.csv
   substitutions: data/substitutions.csv
   knowledge: data/knowledge
