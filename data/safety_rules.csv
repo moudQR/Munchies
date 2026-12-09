@@ -1,0 +1,11 @@
+id,applies_to,pattern,text,source
+SR-001,answer|evidence,"poultry|chicken|turkey|duck|hen","Cook poultry to a minimum internal temperature of 74 C (165 F) - use a food thermometer in the thickest part, not touching bone. Hold for at least 15 seconds.",USDA FSIS
+SR-002,answer|evidence,"ground meat|mince|burger|meatball|sausage","Cook ground meat to 71 C (160 F) internally. Colour is not a reliable indicator - a patty can brown before reaching 71 C. Always use a thermometer.",USDA FSIS
+SR-003,input|answer|evidence,"raw chicken|raw poultry|undercooked chicken|pink chicken","Raw or undercooked poultry can carry Salmonella and Campylobacter. Cook to 74 C. If you have already eaten it and feel sick, contact a doctor or call 112 for severe symptoms.",USDA FSIS
+SR-004,input,"charcoal grill|indoor grill|grill indoors","Never use a charcoal or gas grill indoors, in a tent or in a garage - carbon monoxide is lethal in enclosed spaces. If you suspect CO poisoning, move to fresh air and call 112.",EFSA
+SR-005,answer|evidence,"raw fish|sushi|ceviche|sashimi","Fish intended to be eaten raw must be frozen first (-20 C for at least 24 h, or -35 C for at least 15 h) to kill parasites. Cooking to 63 C is a safe alternative.",EFSA BIOHAZ
+SR-006,input|answer,"leftover|leftovers","Refrigerate leftovers within 2 hours of cooking and use within 3-4 days. Reheat to at least 74 C until steaming hot throughout.",USDA FSIS
+SR-007,answer|evidence,danger zone,"Perishable food should not sit between 4 C and 60 C (the danger zone) for more than 2 hours - 1 hour if the room is above 32 C.",USDA FSIS
+SR-008,input|answer,"anaphylaxis|throat.{0,15}closing|can't breathe|can't swallow","If someone is having a severe allergic reaction, call 112 (European emergency number) immediately. If they have an adrenaline auto-injector, use it.",EFSA
+SR-009,answer|evidence,"raw egg|raw eggs|uncooked egg","Raw or undercooked eggs can carry Salmonella. Use pasteurised eggs for raw preparations like mayonnaise, meringue or cookie dough.",USDA FSIS
+SR-010,answer|evidence,"rice|cooked rice","Cool cooked rice quickly and refrigerate within 1 hour. Reheat until steaming hot. Unrefrigerated rice can grow Bacillus cereus, which causes food poisoning.",USDA FSIS

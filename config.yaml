@@ -98,6 +98,7 @@ retrieval:
   min_score: null  # set from the E1 baseline
   reranker: false  # E6
   reranker_model: BAAI/bge-reranker-base
+  safety_min_score: 0.45
 
 mcp:
   kitchen_lab_url: http://127.0.0.1:8001/mcp
@@ -208,6 +209,9 @@ paths:
   tts_cache: storage/tts_cache
   eval_runs: eval/runs
   eval_cache: eval/cache
+  safety_rules: data/safety_rules.csv
+  safety_facts: data/safety_facts.csv
+  profiles_db: storage/profiles.db
 
 yang:
   profiles: storage/test/profiles.db
