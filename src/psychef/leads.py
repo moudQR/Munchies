@@ -209,7 +209,7 @@ async def route(state, model, settings, run_config=None, config_hash=None):
     if not chosen:
         reply = case["reply"] or ""
         # PERSONAS rule 3 holds for a direct reply too: no tool ran, so it carries no number, not even the user's
-        if numbers_in(reply) or spelled_quantities(reply):
+        if numbers_in(reply) or spelled_quantities(reply) or personas.SAFETY_CLAIM.search(reply):
             reply = case["reply"] = personas.NOTHING_FOUND[lead]
         update["answer"] = fixed_answer(lead, reply)
     return update
@@ -250,8 +250,10 @@ async def answer(state, model, settings, run_config=None, config_hash=None):
         return {"answer": fixed_answer(lead, personas.RUNTIME_DOWN)}
     if parsed is None:
         return {"answer": fixed_answer(lead, personas.ANSWER_FAILED)}
-    flair = parsed.flair if allowed else personas.strip_catchphrase(parsed.flair, lead)
+    flair = personas.without_safety_claims(parsed.flair if allowed else personas.strip_catchphrase(parsed.flair, lead))
     text = personas.strip_catchphrase(parsed.answer, lead)
+    # "a safe, vegan option" for a sesame allergy: allergy wording is the guards' fixed text, so the cards go out (A13)
+    claim = personas.SAFETY_CLAIM.search(text)
     ran = {note["agent"] for note, _ in passed}
     # the 4b lead says "nobody has it" next to a sourced note, often reworded, so match the opening (4 and 6 Dec)
     opening = personas.NOTHING_FOUND[lead].split(". ")[0]
@@ -266,7 +268,7 @@ async def answer(state, model, settings, run_config=None, config_hash=None):
         for name in settings["specialists"]
         if name not in ran and re.search(rf"\b{personas.DISPLAY[name]['name']}\b", f"{text} {flair}")
     ]
-    if missed or invented or strangers:
+    if missed or invented or strangers or claim:
         return notes_answer(lead, passed, sourced)
     # credit only who brought something with a source (the lead credited Jules for Woody's conversion, 6 Dec)
     credits = [name for name in dict.fromkeys(parsed.credits) if name in sourced] or sourced

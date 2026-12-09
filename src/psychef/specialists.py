@@ -46,7 +46,10 @@ UNSURE_WRITE = "the connection dropped during this change: check the pantry befo
 RECIPE_QUESTION = re.compile(
     r"\bhow (?:do|does|to|long|should|can)\b|\b(?:steps?|method|instructions?|tell me about)\b", re.IGNORECASE
 )
-LIST_IS_BUZZS = "Buzz makes the shopping list from this recipe: answer the rest of the question and leave the list out."
+LEAVE_OUT = {
+    "shopping_list": "Buzz makes the shopping list from this recipe: answer the rest and leave the list out.",
+    "scale": "Woody scales this recipe: answer the rest and leave the amounts out.",
+}
 
 SPECIALIST_TASK = """ANSWER: answer only the part of the USER's question that belongs to your domain.
 Use the EVIDENCE, TOOL RESULTS and NOTES only; copy numbers exactly as they appear there.
@@ -66,6 +69,9 @@ the CASE holds what the lead carried over from earlier turns. Call no tool if no
 
 NUMBERS_RETRY = """These numbers in your answer are not in the EVIDENCE, TOOL RESULTS, NOTES or the question: {bad}.
 Copy every number exactly as it appears there and do no arithmetic. Send the corrected JSON only."""
+
+CLAIM_RETRY = """You wrote an allergy or safety claim: "{claim}". Only the guards write that text, never a specialist.
+Keep the dish's name and the facts from the EVIDENCE, leave the claim out. Send the corrected JSON only."""
 
 SECOND_LOOK = """Your tools answered: {tools}. Read their TOOL RESULTS again. If one of them answers your part of the
 USER's question, answer from it, copy its numbers exactly and put it in sources. Only if none of them answers it,
@@ -343,6 +349,17 @@ def servings_refusal(tool, args, asked):
     return f"servings={wanted!r} isn't a number of servings the user asked for: leave servings out."
 
 
+def temperature_refusal(tool, args, written):
+    wanted = args.get("temp")
+    if "temp" not in tool.args or wanted is None:
+        return None
+    # Woody fed convert's 473.2 ml into oven_convert and put "473.2°C is 884°F" on his card (A22)
+    said = numbers_in(str(wanted))
+    if said and said <= set(written):
+        return None
+    return f"temp={wanted!r} isn't a temperature the user or the evidence gave: only convert one from the question."
+
+
 def servings_in(text):
     found = set()
     for match in SERVINGS.finditer(text or ""):
@@ -362,6 +379,14 @@ def said_servings(state, args):
     return set().union(*(servings_in(text) for text in users[-2:-1]))
 
 
+def handed_on(state, args):
+    if args.get("pantry_action") == "shopping_list":
+        return "shopping_list"
+    routed = (state.get("case") or {}).get("specialists") or []
+    # servings the user wrote, with Woody routed this turn, is a scale request: his scale_recipe does it
+    return "scale" if "woody" in routed and said_servings(state, args) else None
+
+
 def without_excluded(message, patterns):
     # the server checks the EU 14 only: "banana" from an allergy outside them is taken out here (Codex, 8 Dec)
     try:
@@ -376,7 +401,16 @@ def without_excluded(message, patterns):
 
 
 async def call_tool(
-    tool, call, allergens, server, recipes=frozenset(), confirm=(), diets=(), asked=frozenset(), patterns=()
+    tool,
+    call,
+    allergens,
+    server,
+    recipes=frozenset(),
+    confirm=(),
+    diets=(),
+    asked=frozenset(),
+    patterns=(),
+    written=frozenset(),
 ):
     args = dict(call["args"])
     if tool is None:
@@ -399,7 +433,11 @@ async def call_tool(
     if "servings" in tool.args and args.get("servings") is None and len(asked) == 1:
         args["servings"] = int(float(next(iter(asked))))
     # only recipes Jules found this turn (or the one we're on) may be used; the 4b model guessed r011 for a soup
-    problem = recipe_refusal(tool, args, recipes) or servings_refusal(tool, args, asked)
+    problem = (
+        recipe_refusal(tool, args, recipes)
+        or servings_refusal(tool, args, asked)
+        or temperature_refusal(tool, args, written)
+    )
     if problem:
         return refused(server, call, args, problem)
     start = time.perf_counter()
@@ -423,6 +461,7 @@ async def use_tools(
     diets=(),
     asked=frozenset(),
     patterns=(),
+    written=frozenset(),
 ):
     bound = model.bind_tools(tools)
     by_name = {tool.name: tool for tool in tools}
@@ -441,7 +480,9 @@ async def use_tools(
                 messages.append(ToolMessage(earlier.content, tool_call_id=call["id"], status=earlier.status))
                 continue
             tool = by_name.get(call["name"])
-            message, event = await call_tool(tool, call, allergens, server, recipes, confirm, diets, asked, patterns)
+            message, event = await call_tool(
+                tool, call, allergens, server, recipes, confirm, diets, asked, patterns, written
+            )
             done[key] = message
             messages.append(message)
             events.append(event)
@@ -498,6 +539,11 @@ def tool_block(events):
 
 def gave_up(answer):
     return personas.is_failure_line(answer) or answer in personas.NOTHING_FOUND.values()
+
+
+def passed_to_team(answer):
+    # "Woody has the scaled amounts" told Woody the work was done: he wrote "the amounts are ready" and none (9 Dec)
+    return not gave_up(answer) and not answer.startswith(personas.RECIPE_FOUND.split("{")[0])
 
 
 def team_notes_block(notes):
@@ -630,9 +676,36 @@ def can_make_text(event, excluded, patterns=()):
     return "\n".join(lines) or personas.CAN_MAKE_NONE
 
 
+def scaled_item(row):
+    prep = f", {row['prep']}" if row["prep"] else ""
+    if row["qty"] is None:
+        return f"{row['item']} {row['unit'].replace('_', ' ')}{prep}"
+    unit = "" if row["unit"] == "piece" else f" {row['unit']}"
+    return f"{format(row['qty'], 'g')}{unit} {row['item']}{prep}"
+
+
+def scale_text(event):
+    # Woody's own sentence was "the scaled amounts are ready" with no amounts in it (A17, 9 Dec)
+    try:
+        data = json.loads(event["result"])
+        head = personas.SCALED.format(
+            servings=data["servings_to"],
+            title=data["title"],
+            factor=format(data["factor"], "g"),
+            servings_from=data["servings_from"],
+        )
+        items = "; ".join(scaled_item(row) for row in data["ingredients"])
+        notes = list(data["notes"].values())
+    except (ValueError, TypeError, KeyError, AttributeError):
+        return None
+    return "\n".join([head, items, *notes])
+
+
 def built_text(event, excluded, patterns=(), risky=frozenset()):
     if event["name"] == "shopping_list":
         return shopping_text(event, patterns, risky)
+    if event["name"] == "scale_recipe":
+        return scale_text(event)
     if event["name"] == "can_make":
         # "ready" may rest on stock the user avoids, counted by an alias
         return can_make_text(event, excluded | risky, patterns)
@@ -657,9 +730,12 @@ def number_sources(state, evidence, tool_events, earlier):
 async def grounded_reply(model, messages, sources_text, run_config, retries):
     parsed, reply, _ = await ask_json(model, messages, SpecialistReply, run_config, retries)
     bad = ungrounded(parsed.answer, *sources_text) if parsed else []
-    # PERSONAS rule 3: numbers come from tools; one correction, then the note isn't passed on
-    if bad:
-        retry = messages + [reply, HumanMessage(NUMBERS_RETRY.format(bad=", ".join(bad)))]
+    claims = personas.safety_claims(parsed.answer) if parsed else []
+    # PERSONAS rules 3 and 4: one correction; numbers still wrong drop the note, a claim left is cut in `settled`
+    if bad or claims:
+        fixes = [NUMBERS_RETRY.format(bad=", ".join(bad))] if bad else []
+        fixes += [CLAIM_RETRY.format(claim=" ".join(claims))] if claims else []
+        retry = messages + [reply, HumanMessage("\n".join(fixes))]
         parsed, reply, _ = await ask_json(model, retry, SpecialistReply, run_config, retries)
         if parsed and ungrounded(parsed.answer, *sources_text):
             return None, reply, personas.NUMBERS_FAILED
@@ -679,8 +755,11 @@ def settled(name, parsed, evidence, worked):
     # the 4b model forgets to cite the tool it used; a number the tool worked out (not one it was given) shows it did
     if not sources:
         sources = list(dict.fromkeys(f"{e['server']}/{e['name']}" for e in computed_by(parsed.answer, worked)))
+    answer = personas.without_safety_claims(parsed.answer)
+    if not answer:
+        return personas.NOTHING_FOUND[name], []
     # an answer without a valid source is never published: card, lead and teammates all get the fixed line
-    return passed_on({"agent": name, "answer": parsed.answer, "sources": sources}), sources
+    return passed_on({"agent": name, "answer": answer, "sources": sources}), sources
 
 
 def keep_strong(evidence, min_score):
@@ -701,7 +780,7 @@ async def run_specialist(name, spec, state, model, settings, client, run_config=
     searching = name in ("jules", "buzz") and not args.get("recipe_hint")
     slow = slow_recipes(state, settings) if searching else set()
     # a teammate's give-up isn't news: after Jules's "not in our files" Despereaux dropped his own pan_scale (8 Dec)
-    earlier = [item for item in state.get("notes", []) if not gave_up(item["answer"])]
+    earlier = [item for item in state.get("notes", []) if passed_to_team(item["answer"])]
     missing = None
     try:
         top_k = settings["retrieval"]["top_k"]
@@ -752,6 +831,7 @@ async def run_specialist(name, spec, state, model, settings, client, run_config=
                         sorted(diets),
                         said_servings(state, args),
                         patterns,
+                        set().union(*map(numbers_in, number_sources(state, evidence, [], earlier))),
                     )
         except Exception as error:
             leaves = leaf_errors(error)
@@ -768,11 +848,13 @@ async def run_specialist(name, spec, state, model, settings, client, run_config=
     if name == "jules" and named:
         update["active_recipe_id"] = named
         update["active_recipe_hint"] = recipe_key(args.get("recipe_hint"))
-    # on a list-only request Jules only finds the recipe: his own words put "can't for 4" on his card (A20, Codex 8 Dec)
-    list_only = args.get("pantry_action") == "shopping_list" and not RECIPE_QUESTION.search(state["question"])
-    if name == "jules" and named and list_only:
+    part = handed_on(state, args)
+    # a list or scale request only needs Jules to find the recipe: he wrote "can't for 4" on his card (A17, A20)
+    if name == "jules" and named and part and not RECIPE_QUESTION.search(state["question"]):
         title = recipe_titles(settings["paths"]["recipes"])[named]
-        return {**update, "notes": [note(name, personas.RECIPE_FOUND.format(title=title), sources=[named])]}
+        teammate, what = personas.HANDED_ON[part]
+        line = personas.RECIPE_FOUND.format(title=title, teammate=teammate, part=what)
+        return {**update, "notes": [note(name, line, sources=[named])]}
     pending = proposal(tool_events)
     if pending:
         # fixed text, not the model's: the 4b model said "I've added your milk" when nothing had run yet
@@ -790,7 +872,7 @@ async def run_specialist(name, spec, state, model, settings, client, run_config=
     # lists are copied by code: the 4b model kept 1 of 6 soup items and called recipes short of items ready (6 Dec)
     if worked and all(built):
         sources = list(dict.fromkeys(f"{spec['server']}/{event['name']}" for event in worked))
-        return {**update, "notes": [note(name, "\n".join(built), sources=sources)]}
+        return {**update, "notes": [note(name, "\n".join(dict.fromkeys(built)), sources=sources)]}
     if not evidence and (down or not worked):
         if down:
             line = personas.SERVER_DOWN.format(server=spec["server"])
@@ -801,9 +883,9 @@ async def run_specialist(name, spec, state, model, settings, client, run_config=
         return {**update, "notes": [note(name, line)]}
 
     task = SPECIALIST_TASK.format(nothing_found=personas.NOTHING_FOUND[name])
-    # a list plus a cooking question keeps Jules's answer; only the prompt can keep the list out of it
-    if name == "jules" and args.get("pantry_action") == "shopping_list":
-        task += "\n" + LIST_IS_BUZZS
+    # a list or scale plus a cooking question keeps Jules's answer; only the prompt can keep that part out of it
+    if name == "jules" and part:
+        task += "\n" + LEAVE_OUT[part]
     blocks = [evidence_block(evidence), tool_block(tool_events), team_notes_block(earlier)]
     # the filters ran in code; unsaid, the 4b model refused r007 for an allergy said only in chat (6 Dec)
     filtered = filtered_block([*allergens, *ingredients], diets, slow, settings)
@@ -830,7 +912,8 @@ async def run_specialist(name, spec, state, model, settings, client, run_config=
         return {**update, "notes": [note(name, failed)]}
 
     handoff = [other for other in dict.fromkeys(parsed.handoff) if other != name]
-    update["notes"] = [note(name, answer, parsed.flair if answer == parsed.answer else "", sources, handoff)]
+    flair = personas.without_safety_claims(parsed.flair) if answer == parsed.answer else ""
+    update["notes"] = [note(name, answer, flair, sources, handoff)]
     # a dish the user named but no title matched stays unresolved, so an unrelated citation can't stand in for it
     if name == "jules" and not named and not args.get("recipe_hint"):
         cited = cited_recipe_ids(evidence, sources)

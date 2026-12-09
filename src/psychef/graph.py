@@ -1,4 +1,5 @@
 import asyncio
+import re
 import uuid
 from contextlib import asynccontextmanager
 
@@ -18,6 +19,7 @@ _shared_lock = asyncio.Lock()
 _thread_locks = {}
 
 NEEDS_RECIPE = ("woody", "despereaux", "madeleine")
+OWN_RECIPE = re.compile(r"\bmy\s+(?:own\s+)?(?:[\w'-]+\s+){0,3}recipe\b", re.IGNORECASE)
 
 
 def plan_stages(chosen, args):
@@ -33,6 +35,9 @@ def plan_stages(chosen, args):
 
 
 def is_new_recipe(args, state):
+    # "My cake recipe is for a 20 cm tin": the user's own recipe isn't in our files, so Jules isn't sent for it (A20)
+    if OWN_RECIPE.search(state.get("question") or ""):
+        return False
     # the router repeats the recipe's name on follow-ups; only a name Jules hasn't resolved yet is a new recipe
     hint = specialists.recipe_key(args.get("recipe_hint"))
     return hint is not None and (state.get("active_recipe_id") is None or hint != state.get("active_recipe_hint"))

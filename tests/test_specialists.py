@@ -480,7 +480,7 @@ async def test_a_cooking_question_next_to_a_shopping_list_still_gets_jules_answe
     question = "A shopping list for the thin pancakes, and how do I cook them?"
     update = await run("jules", state_for(question, args), model)
     assert update["notes"][0]["answer"] == "Whisk 125 g plain flour with the eggs."
-    assert specialists.LIST_IS_BUZZS in str(model.prompts[0][0].content)
+    assert specialists.LEAVE_OUT["shopping_list"] in str(model.prompts[0][0].content)
 
 
 async def test_a_substitute_result_that_cannot_be_checked_is_not_shown():
@@ -613,6 +613,109 @@ def convert_tool():
     return StructuredTool.from_function(
         func=lambda quantity, from_unit, to_unit: "473.2", name="convert", description="Convert units."
     )
+
+
+async def test_a_specialists_allergy_claim_gets_one_correction_and_is_cut_if_it_stays(monkeypatch):
+    retrieval_returns(monkeypatch, [CHUNK])
+    claim = reply_json("Easy thin pancakes, 125 g plain flour, safe for your allergies.", ["r011:ingredients"])
+    fixed = reply_json("Easy thin pancakes with 125 g plain flour.", ["r011:ingredients"])
+    model = ScriptedModel(responses=[claim, fixed])
+    update = await run("jules", state_for("A pancake recipe?"), model)
+    assert update["notes"][0]["answer"] == "Easy thin pancakes with 125 g plain flour."
+    assert "safe for your allergies" in str(model.prompts[1][-1].content)
+    stays = reply_json("Easy thin pancakes with 125 g plain flour. They fit your allergy profile.", ["r011"])
+    update = await run("jules", state_for("A pancake recipe?"), ScriptedModel(responses=[stays, stays]))
+    assert update["notes"][0]["answer"] == "Easy thin pancakes with 125 g plain flour."
+    only = reply_json("No dinners here are safe for your sesame allergy.", ["r011"])
+    update = await run("jules", state_for("A sesame-free dinner?"), ScriptedModel(responses=[only, only]))
+    assert update["notes"][0]["answer"] == personas.NOTHING_FOUND["jules"]
+    assert update["notes"][0]["sources"] == []
+
+
+def scale_result(**changes):
+    rows = [
+        {"item": "plain flour", "qty": 300.0, "unit": "g", "prep": None, "note": None},
+        {"item": "eggs", "qty": 6.0, "unit": "piece", "prep": "large", "note": None},
+        {"item": "salt", "qty": 3.0, "unit": "pinch", "prep": None, "note": "seasoning"},
+        {"item": "sugar", "qty": None, "unit": "to_taste", "prep": "to serve", "note": None},
+    ]
+    data = {"recipe_id": "r011", "title": "Easy thin pancakes", "servings_from": 2, "servings_to": 6, "factor": 3.0}
+    return json.dumps({**data, "ingredients": rows, "notes": {"seasoning": "Taste the salt."}, **changes})
+
+
+def test_a_scaled_recipe_is_written_out_by_code():
+    event = {"name": "scale_recipe", "result": scale_result(), "args": {}}
+    assert specialists.built_text(event, set()) == (
+        "Scaled for 6 servings by the kitchen lab (Easy thin pancakes, x3 from 2):\n"
+        "300 g plain flour; 6 eggs, large; 3 pinch salt; sugar to taste, to serve\n"
+        "Taste the salt."
+    )
+    assert personas.is_built_list(specialists.built_text(event, set()))
+    assert specialists.built_text({**event, "result": "not json"}, set()) is None
+    assert specialists.built_text({**event, "result": scale_result(ingredients="x")}, set()) is None
+
+
+async def test_woody_scales_from_the_tool_result_and_never_sees_jules_found_it_line(monkeypatch):
+    retrieval_returns(monkeypatch, [CHUNK])
+
+    async def scale_recipe(recipe_id: str, servings: int, allergens: list[str]) -> str:
+        return scale_result()
+
+    tool = StructuredTool.from_function(coroutine=scale_recipe, name="scale_recipe", description="Scale a recipe.")
+    monkeypatch.setattr(specialists, "open_server", server_with([tool]))
+    call = AIMessage("", tool_calls=[{"name": "scale_recipe", "args": {"recipe_id": "r011", "servings": 6}, "id": "a"}])
+    model = ScriptedModel(responses=[call, "done"])
+    found = personas.RECIPE_FOUND.format(title="Easy thin pancakes", teammate="Woody", part="scaled amounts")
+    jules = {"agent": "jules", "flair": "", "answer": found, "sources": ["r011"], "handoff": []}
+    args = {"recipe_hint": "thin pancakes"}
+    state = state_for("Scale the thin pancakes to 6 servings", args, [jules], [CHUNK], active_recipe_id="r011")
+    state["active_recipe_hint"] = "thin pancakes"
+    update = await run("woody", state, model)
+    assert update["notes"][0]["answer"].startswith("Scaled for 6 servings by the kitchen lab")
+    assert "300 g plain flour" in update["notes"][0]["answer"]
+    assert found not in str(model.prompts[0])
+    assert model.calls == 2
+
+
+def oven_tool(ran):
+    async def oven_convert(temp: float, from_mode: str, to_mode: str) -> str:
+        ran.append(temp)
+        return json.dumps({"result": 884, "unit": "f"})
+
+    return StructuredTool.from_function(coroutine=oven_convert, name="oven_convert", description="Oven temperatures.")
+
+
+async def test_a_temperature_taken_from_another_tools_result_never_reaches_oven_convert(monkeypatch):
+    ran = []
+    retrieval_returns(monkeypatch, [])
+    monkeypatch.setattr(specialists, "open_server", server_with([convert_tool(), oven_tool(ran)]))
+    convert = {"name": "convert", "args": {"quantity": 2, "from_unit": "cup", "to_unit": "ml"}, "id": "c1"}
+    chained = {"name": "oven_convert", "args": {"temp": 473.2, "from_mode": "c", "to_mode": "f"}, "id": "c2"}
+    model = ScriptedModel(
+        responses=[AIMessage("", tool_calls=[convert]), AIMessage("", tool_calls=[chained]), reply_json("473.2 ml.")]
+    )
+    update = await run("woody", state_for("Convert 2 cups of milk to ml"), model)
+    assert ran == []
+    assert [event["ok"] for event in update["tool_events"]] == [True, False]
+    assert "isn't a temperature the user or the evidence gave" in update["tool_events"][1]["result"]
+
+
+@pytest.mark.parametrize(
+    ("question", "evidence", "temp", "runs"),
+    [
+        ("What is 180 C in Fahrenheit?", [], 180, True),
+        ("What gas mark is the oven for the pancakes?", [{**CHUNK, "text": "Bake at 200 °C."}], 200, True),
+        ("And in Fahrenheit?", [], 180, False),
+    ],
+)
+async def test_a_temperature_from_the_users_words_or_the_evidence_runs(monkeypatch, question, evidence, temp, runs):
+    ran = []
+    retrieval_returns(monkeypatch, evidence)
+    monkeypatch.setattr(specialists, "open_server", server_with([oven_tool(ran)]))
+    call = {"name": "oven_convert", "args": {"temp": temp, "from_mode": "c", "to_mode": "f"}, "id": "c1"}
+    model = ScriptedModel(responses=[AIMessage("", tool_calls=[call]), "done", reply_json("884 °F.")])
+    await run("woody", state_for(question), model)
+    assert bool(ran) is runs
 
 
 async def test_a_repeated_tool_call_is_not_run_twice(monkeypatch):
@@ -868,10 +971,42 @@ async def test_on_a_shopping_list_jules_only_says_which_recipe_he_found(monkeypa
     args = {"recipe_hint": "thin pancakes", "servings": 4, "pantry_action": "shopping_list"}
     update = await run("jules", state_for("Shopping list for the thin pancakes for 4", args), model)
     title = specialists.recipe_titles(SETTINGS["paths"]["recipes"])["r011"]
-    assert update["notes"][0]["answer"] == personas.RECIPE_FOUND.format(title=title)
+    assert update["notes"][0]["answer"] == personas.RECIPE_FOUND.format(title=title, teammate="Buzz", part="list")
     assert update["notes"][0]["sources"] == ["r011"]
     assert update["active_recipe_id"] == "r011"
     assert model.calls == 0
+
+
+def routed_to(question, args, *specialists_):
+    state = state_for(question, args)
+    state["case"]["specialists"] = list(specialists_)
+    return state
+
+
+async def test_on_a_scale_request_for_woody_jules_only_says_which_recipe_he_found(monkeypatch):
+    retrieval_returns(monkeypatch, [CHUNK])
+    args = {"recipe_hint": "thin pancakes", "servings": 6}
+    update = await run("jules", routed_to("Scale the thin pancakes to 6 servings", args, "jules", "woody"), None)
+    title = specialists.recipe_titles(SETTINGS["paths"]["recipes"])["r011"]
+    line = personas.RECIPE_FOUND.format(title=title, teammate="Woody", part="scaled amounts")
+    assert update["notes"][0]["answer"] == line
+    assert update["active_recipe_id"] == "r011"
+
+
+@pytest.mark.parametrize(
+    ("question", "routed"),
+    [
+        ("Scale the thin pancakes to 6 servings, and how do I flip them?", ("jules", "woody")),
+        ("Thin pancakes for 6 people please", ("jules",)),
+        ("How much flour goes in the thin pancakes?", ("jules", "woody")),
+    ],
+)
+async def test_jules_still_answers_when_the_scale_is_not_all_or_not_woodys(monkeypatch, question, routed):
+    retrieval_returns(monkeypatch, [CHUNK])
+    model = ScriptedModel(responses=[reply_json("Thin pancakes: 125 g plain flour.", ["r011:ingredients"])])
+    update = await run("jules", routed_to(question, {"recipe_hint": "thin pancakes"}, *routed), model)
+    assert update["notes"][0]["answer"] == "Thin pancakes: 125 g plain flour."
+    assert model.calls == 1
 
 
 async def test_quoting_an_evidence_id_is_not_an_invented_number(monkeypatch):

@@ -99,7 +99,9 @@ SHOPPING_BUY = "To buy: {items}."
 SHOPPING_NOTHING = "Nothing to buy: the pantry covers it."
 SHOPPING_CHECK = "Check by hand: {items}."
 SHOPPING_REFUSED = "Left out because of your allergies: {recipes}."
-RECIPE_FOUND = "Found it in our files: {title}. Buzz has the list."
+SCALED = "Scaled for {servings} servings by the kitchen lab ({title}, x{factor} from {servings_from}):"
+RECIPE_FOUND = "Found it in our files: {title}. {teammate} has the {part}."
+HANDED_ON = {"shopping_list": ("Buzz", "list"), "scale": ("Woody", "scaled amounts")}
 
 PANTRY_PROPOSED = "Click Confirm and I'll {change}. Nothing in the pantry changes until you do."
 CAN_MAKE_READY = "Every ingredient is in the pantry, amounts not checked: {recipes}."
@@ -147,7 +149,7 @@ FILLED_FAILURES = [
 def is_built_list(text):
     openings = (SHOPPING_FOR.split("{")[0], SHOPPING_OWN, SHOPPING_REFUSED.split("{")[0])
     openings += (CAN_MAKE_READY.split("{")[0], CAN_MAKE_SHORT.split("{")[0], CAN_MAKE_NONE, CAN_MAKE_FILTERED)
-    openings += (SHOPPING_EXCLUDED,)
+    openings += (SHOPPING_EXCLUDED, SCALED.split("{")[0])
     return text.startswith(openings)
 
 
@@ -205,6 +207,37 @@ def gus_catchphrase_allowed(counters, every):
 def strip_catchphrase(text, lead):
     cleaned = re.sub(re.escape(CATCHPHRASE[lead]), "", text, flags=re.IGNORECASE)
     return re.sub(r"\s{2,}", " ", cleaned).strip()
+
+
+ALLERGY_WORDS = r"(?:allerg\w*|intoleran\w*)"
+# rule 4 in code: "safe for your sesame allergy" or "fits your allergy profile" is a guard's line, never ours (A13);
+# "Okay, I'll add your peanut allergy" says nothing about a dish, so it isn't one
+SAFETY_CLAIM = re.compile(
+    r"\b(?:safe|suitable|fine|ok|okay|perfect)\s+(?:for|with)\s+(?:you|your|anyone|someone|people)\b"
+    rf"|\b(?:fits?|fitting|suits?|matches)\s+(?:your|the user's)\s+(?:\w+\s+){{0,2}}(?:{ALLERGY_WORDS}|profile)"
+    rf"|\b{ALLERGY_WORDS}\b[^.!?\n]*\b(?:safe|suitable|fits?|perfect(?:ly)?)\b"
+    rf"|\b(?:safe|suitable)\b[^.!?\n]*\b{ALLERGY_WORDS}"
+    r"|\ballerg\w*[- ](?:safe|friendly|free)\b|\ballergen[- ]free\b"
+    r"|\bsafe,?\s+(?:\w+,?\s+)?(?:option|choice|pick|bet|dish|meal|recipe)\b",
+    re.IGNORECASE,
+)
+
+
+def sentences(line):
+    return re.split(r"(?<=[.!?])\s+", line)
+
+
+def safety_claims(text):
+    return [part for line in (text or "").split("\n") for part in sentences(line) if SAFETY_CLAIM.search(part)]
+
+
+def without_safety_claims(text):
+    lines = []
+    for line in (text or "").split("\n"):
+        kept = " ".join(part for part in sentences(line) if not SAFETY_CLAIM.search(part))
+        if kept.strip():
+            lines.append(kept)
+    return "\n".join(lines).strip()
 
 
 def flags_block(catchphrase_allowed):

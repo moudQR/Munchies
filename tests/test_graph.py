@@ -103,6 +103,19 @@ def test_only_a_recipe_name_jules_has_not_resolved_is_new(args, state, new):
     assert is_new_recipe(args, state) is new
 
 
+@pytest.mark.parametrize(
+    ("question", "new"),
+    [
+        ("My cake recipe is for a 20 cm round tin and I have a 23x33 cm tray. How much more batter?", False),
+        ("Can I double my grandma's apple pie recipe?", False),
+        ("Scale the cake recipe to a 23x33 cm tray", True),
+        ("Is there a recipe for my lunch?", True),
+    ],
+)
+def test_the_users_own_recipe_does_not_send_jules_to_our_files(question, new):
+    assert is_new_recipe({"recipe_hint": "20 cm round tin cake recipe"}, {"question": question}) is new
+
+
 def test_handoffs_never_go_past_the_limit():
     notes = [{"handoff": ["woody", "buzz", "lassiter", "jules"]}]
     queue = add_handoffs([], ["henry", "despereaux"], notes, limit=4)
