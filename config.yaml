@@ -25,6 +25,7 @@ judge:
   base_url: https://generativelanguage.googleapis.com/v1beta/openai/
   temperature: 0
   max_tokens: 32768  # Gemma 4 writes its reasoning into the reply and can't be switched off; 8192 cut faithfulness off
+  timeout_seconds: 120  # the client's default is 600 s per call, so one hung Google request blocked a run for 30 min
   retries: 6
   retry_wait_seconds: 20  # Google answers 503 when the free model is busy; waits grow 20, 40, 60 s ...
 

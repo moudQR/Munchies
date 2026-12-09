@@ -18,10 +18,15 @@ def make_judge(config=None):
     config = config or load_config()
     judge = config["judge"]
     load_dotenv(ROOT / ".env")
+    timeout = judge["timeout_seconds"]
     if judge["provider"] == "google":
-        client = AsyncOpenAI(api_key=os.environ["GOOGLE_API_KEY"], base_url=judge["base_url"], max_retries=2)
+        client = AsyncOpenAI(
+            api_key=os.environ["GOOGLE_API_KEY"], base_url=judge["base_url"], max_retries=2, timeout=timeout
+        )
     elif judge["provider"] == "ollama":
-        client = AsyncOpenAI(api_key="ollama", base_url=config["runtime"]["ollama_url"] + "/v1", max_retries=2)
+        client = AsyncOpenAI(
+            api_key="ollama", base_url=config["runtime"]["ollama_url"] + "/v1", max_retries=2, timeout=timeout
+        )
     else:
         raise ValueError(f"Unknown judge provider: {judge['provider']}")
     # MD_JSON parses JSON out of the text, which survives Gemma's <thought> preamble.
