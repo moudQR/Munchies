@@ -43,10 +43,11 @@ def merging_storage(collection, settings):
     return _docstores[str(path)]
 
 
-def build_filters(collection, diet, allergens, area):
+def build_filters(collection, diet, allergens, area, recipe_prefix=None):
     filters = []
+    recipe_prefix = recipe_prefix or load_config()["retrieval"]["collection_prefix"]
     # only recipes carry allergen_* and diet_* flags (KNOWLEDGE_SPEC §2); a filter on a missing key matches nothing
-    if collection.startswith("recipes_"):
+    if collection.startswith(recipe_prefix):
         profile = profile_filters(allergens, diet)
         filters += profile.filters if profile else []
     if area and collection == "kb_henry":
@@ -58,7 +59,8 @@ def retrieve(collection, query, k, diet=(), allergens=(), area=None, settings=No
     settings = settings or load_config()
     # every profile allergen is an exclusion filter applied inside Chroma, before ranking (SAFETY_SPEC §3.4 #2)
     retriever = index_for(collection, settings).as_retriever(
-        similarity_top_k=k, filters=build_filters(collection, diet, allergens, area)
+        similarity_top_k=k,
+        filters=build_filters(collection, diet, allergens, area, settings["retrieval"]["collection_prefix"]),
     )
     storage = merging_storage(collection, settings)
     if storage is not None:
@@ -69,6 +71,7 @@ def retrieve(collection, query, k, diet=(), allergens=(), area=None, settings=No
             "id": hit.node.node_id,
             "collection": collection,
             "recipe_id": hit.node.metadata.get("recipe_id"),
+            "title": hit.node.metadata.get("title"),
             "section": hit.node.metadata.get("section"),
             "score": round(hit.score, 4) if hit.score is not None else None,
             "rerank_score": None,

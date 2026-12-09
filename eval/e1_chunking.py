@@ -15,11 +15,15 @@ SECTION_PATTERNS = {
     "overview": r"^Cuisine: ",
     "ingredients": r"^- ",
     "steps": r"^\d+\. ",
-    "tips": r"^(Tip: |Instead of )",
+    "notes": r"^(Tip: |Instead of )",
 }
+# TEMPLATE.md names; the old E1 names still score the same
+SECTION_ALIASES = {"tips": "notes"}
+MULTI_TAGS = {"multi_chunk", "fragmentation"}
 
 
 def covers(text, section):
+    section = SECTION_ALIASES.get(section, section)
     return re.search(SECTION_PATTERNS[section], text, re.MULTILINE) is not None
 
 
@@ -53,8 +57,8 @@ def summarise(rows, k_values):
         for k in k_values:
             summary[f"{level}_hit@{k}"] = round(sum(1 for x in ranks if x and x <= k) / n, 3)
         summary[f"{level}_mrr"] = round(sum(1 / x for x in ranks if x) / n, 3)
-    multi = [r for r in rows if "fragmentation" in r["tags"]]
-    summary["fragmentation_all_sections"] = f"{sum(r['all_sections_in_top_k'] for r in multi)}/{len(multi)}"
+    multi = [r for r in rows if MULTI_TAGS & set(r["tags"])]
+    summary["multi_chunk_all_sections"] = f"{sum(r['all_sections_in_top_k'] for r in multi)}/{len(multi)}"
     summary["mean_context_tokens"] = round(sum(r["context_tokens"] for r in rows) / n, 1)
     return summary
 
@@ -76,7 +80,7 @@ def markdown_table(summaries, k_values):
         [f"recipe_hit@{k}" for k in k_values]
         + ["recipe_mrr"]
         + [f"section_hit@{k}" for k in k_values]
-        + ["section_mrr", "fragmentation_all_sections", "mean_context_tokens", "nodes"]
+        + ["section_mrr", "multi_chunk_all_sections", "mean_context_tokens", "nodes"]
     )
     lines = ["| strategy | " + " | ".join(columns) + " |", "|---" * (len(columns) + 1) + "|"]
     for name, summary in summaries.items():
