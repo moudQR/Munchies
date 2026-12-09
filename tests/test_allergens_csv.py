@@ -79,3 +79,28 @@ def test_advisories_add_notes_without_touching_the_flags():
 def test_every_advisory_key_is_an_eu14_key():
     for advisory in ADVISORIES.values():
         assert set(advisory["may_contain"]) <= set(EU14)
+
+
+@pytest.mark.parametrize(
+    "text, expected",
+    [
+        ("vegetable stock", {"celery"}),
+        ("beef stock cubes", {"celery"}),
+        ("bouillon", {"celery"}),
+        ("dark chocolate", {"milk"}),
+        ("chocolate chips", {"milk"}),
+        ("white chocolate", {"milk"}),
+    ],
+)
+def test_likely_hidden_allergens_are_hard_flags(text, expected):
+    assert allergens_in(text) == expected
+
+
+def test_a_hard_flag_word_keeps_a_note_only_for_its_less_likely_allergens():
+    assert notes_for("chicken stock", "dark chocolate") == {"stock": ["gluten"], "dark chocolate": ["soybeans"]}
+    assert allergens_in("cocoa butter") == set() and allergens_in("cocoa powder") == set()
+
+
+@pytest.mark.parametrize("text", ["fettuccine", "penne rigate", "tagliatelle", "macaroni", "orzo"])
+def test_pasta_shapes_are_gluten(text):
+    assert allergens_in(text) == {"gluten"}

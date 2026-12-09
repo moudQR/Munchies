@@ -1,0 +1,74 @@
+{
+  "id": "r043",
+  "title": "Hummus",
+  "source": {
+    "type": "themealdb",
+    "url": "https://www.themealdb.com/meal/53269",
+    "note": "From TheMealDB (API, test key, educational use). Steps retyped in our own words with Claude Code; diet tags and allergens set by hand; servings and times estimated by the curator because TheMealDB has neither. Original source (https://www.bbcgoodfood.com/recipes/easy-hummus-recipe). This version uses Greek yogurt, so it is vegetarian but not vegan."
+  },
+  "curated_by": "Mohammed",
+  "checked_by": null,
+  "cuisine": "Turkish",
+  "course": "side",
+  "servings": 4,
+  "time": {
+    "prep_min": 10,
+    "cook_min": 0,
+    "total_min": 10
+  },
+  "diet": {
+    "vegetarian": true,
+    "vegan": false,
+    "gluten_free": true,
+    "dairy_free": false,
+    "nut_free": true
+  },
+  "allergens": [
+    "milk",
+    "sesame"
+  ],
+  "ingredients": [
+    {
+      "qty": 400,
+      "unit": "g",
+      "item": "chickpeas",
+      "prep": "tinned, drained, liquid kept"
+    },
+    {
+      "qty": 1,
+      "unit": "tbsp",
+      "item": "tahini",
+      "prep": null
+    },
+    {
+      "qty": 1,
+      "unit": "clove",
+      "item": "garlic",
+      "prep": "large"
+    },
+    {
+      "qty": 3,
+      "unit": "tbsp",
+      "item": "Greek yogurt",
+      "prep": null
+    },
+    {
+      "qty": 0.5,
+      "unit": "piece",
+      "item": "lemon",
+      "prep": "juice only"
+    }
+  ],
+  "steps": [
+    "Drain the chickpeas over a bowl so you keep the liquid.",
+    "Blend the chickpeas, tahini, garlic and yogurt until smooth.",
+    "Blend in the chickpea liquid a tablespoon at a time until the hummus is as loose as you like it.",
+    "Scrape it into a bowl, stir in a squeeze of lemon juice and season to taste."
+  ],
+  "equipment": [
+    "sieve",
+    "food processor or blender"
+  ],
+  "tips": [],
+  "substitutions": []
+}
