@@ -1,0 +1,73 @@
+{
+  "id": "r048",
+  "title": "Sukuma wiki (Kenyan creamed kale)",
+  "source": {
+    "type": "themealdb",
+    "url": "https://www.themealdb.com/meal/53113",
+    "note": "From TheMealDB (API, test key, educational use). Steps retyped in our own words with Claude Code; diet tags and allergens set by hand; servings and times estimated by the curator because TheMealDB has neither. Original source (https://tasteoftheplace.com/sukuma-wiki/). The source serves it with a Kenyan stew and ugali."
+  },
+  "curated_by": "Mohammed",
+  "checked_by": null,
+  "cuisine": "Kenyan",
+  "course": "side",
+  "servings": 4,
+  "time": {
+    "prep_min": 5,
+    "cook_min": 17,
+    "total_min": 22
+  },
+  "diet": {
+    "vegetarian": true,
+    "vegan": false,
+    "gluten_free": true,
+    "dairy_free": false,
+    "nut_free": true
+  },
+  "allergens": [
+    "milk"
+  ],
+  "ingredients": [
+    {
+      "qty": 2,
+      "unit": "tbsp",
+      "item": "oil",
+      "prep": null
+    },
+    {
+      "qty": 2,
+      "unit": "piece",
+      "item": "red onions",
+      "prep": "medium, sliced"
+    },
+    {
+      "qty": 1,
+      "unit": "lb",
+      "item": "kale",
+      "prep": "shredded"
+    },
+    {
+      "qty": null,
+      "unit": "to_taste",
+      "item": "salt",
+      "prep": null
+    },
+    {
+      "qty": 1,
+      "unit": "cup",
+      "item": "double cream",
+      "prep": null
+    }
+  ],
+  "steps": [
+    "Heat the oil in a large frying pan or pot over medium heat until it shimmers.",
+    "Cook the onions, stirring now and then, for 5-7 minutes until soft.",
+    "Stir in the kale, turn the heat to medium-low, cover and cook for 5 minutes.",
+    "Take off the lid, salt to taste and stir in the cream.",
+    "Cook uncovered for 5 more minutes, stirring now and then, until the cream thickens slightly."
+  ],
+  "equipment": [
+    "large frying pan or pot with a lid"
+  ],
+  "tips": [],
+  "substitutions": []
+}

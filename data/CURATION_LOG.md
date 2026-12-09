@@ -100,3 +100,23 @@ All ten from the **TheMealDB API** (same terms as above); steps retyped in our o
 | Hete bliksem (53389) | **dropped** | bacon, cheese and sesame-coated fried cheese in one side dish: hard to check, adds nothing the quotas need |
 
 **Quotas from these ten**: 8 cuisines (3 new: Polish, Turkish, Mexican), 5 vegetarian, 2 vegan, 6 gluten-free, 6 quick, 1 long, 3 with US units (r024, r026), 1 near-duplicate pair. Allergens covered: gluten, crustaceans, eggs, fish, milk, sesame, sulphites.
+## Mohammed, r041–r051 (2026-12-09)
+Azaam's block (r021–r030) and Willem's (r031–r040) looked empty on Mohammed's branch on 9 Dec, and the corpus was at 20, under the brief's minimum of 30. So Mohammed drafted twelve recipes as r021–r032. Azaam's r021–r030 turned out to be on his own branch already, so the same day Mohammed's were renumbered to **r041–r051** (outside both blocks). His Fettuccine Alfredo was dropped because it was the same TheMealDB meal (53064) as Azaam's r026 (decision in `docs/reports/2026-12-09_recipes.md`). All eleven from the **TheMealDB API** (same terms as above). Claude Code drafted the JSON from the API data and retyped the steps; servings and times are estimates. **Mohammed checks each one against its source page; a second teammate still fills `checked_by`.**
+
+Picked from 401 TheMealDB meals (Breakfast, Starter, Pasta, Vegan, Seafood, Side, Chicken, Vegetarian) to fill what the first 20 lacked: quick recipes (5 of 8), and **no fish, crustacean or mollusc recipe at all**, so Henry's fish knowledge and a shellfish allergy had nothing to act on.
+
+| Recipe | Decision | Why |
+|---|---|---|
+| r041, r046, r050 | prawn recipes | crustaceans in the corpus for the first time; r041 adds sulphites (sherry) |
+| r042, r047 | salmon recipes | fish in the corpus for the first time; r042 adds soy and sesame |
+| r042 | ingredient list kept although the title says "honey" | TheMealDB's list has no honey; the checker decides against the original |
+| r043 | vegetarian but **not vegan** | Greek yogurt: hummus looks vegan, a useful trap for the diet filter |
+| r049 | **vegetarian = false** although TheMealDB files r049 under Vegetarian | Parmigiano-Reggiano is made with animal rennet |
+| r050 | kept as a **near-duplicate pair** with r019 | both Spanish one-pot rice with tomato and peppers; r050 has prawns and chorizo, r019 fennel and aubergine (4th pair) |
+| r045 | cuisine Bulgarian | TheMealDB gives none; from the source's title |
+| quick picks | r041, r042, r043, r044, r045, r047, r049, r051 | ≤ 20 min by the source's own step times |
+| Falafel (53266) | **dropped** | 12 drafts were enough; r043 already covers chickpeas and tahini |
+| Seafood rice (53167) | **dropped** | overlaps r050 (Spanish rice with chorizo) |
+| Grits (53450), Bread omelette (53076) | **dropped** | too thin: 3 ingredients each, and Bread omelette's method is one line |
+
+**Allergen words these recipes needed** (in `data/allergens.csv`): pasta shapes were not gluten terms, so "fettuccine" and "penne" passed as gluten-free; fettuccine, tagliatelle, linguine, penne, rigatoni, fusilli, farfalle, macaroni, orzo, ravioli and tortellini are now gluten, with "gluten-free pasta" as a look-alike.

@@ -1,0 +1,104 @@
+{
+  "id": "r051",
+  "title": "Tahini lentils with green vegetables",
+  "source": {
+    "type": "themealdb",
+    "url": "https://www.themealdb.com/meal/52869",
+    "note": "From TheMealDB (API, test key, educational use). Steps retyped in our own words with Claude Code; diet tags and allergens set by hand; servings and times estimated by the curator because TheMealDB has neither. Original source (https://www.bbcgoodfood.com/recipes/veggie-tahini-lentils). TheMealDB files it as Moroccan."
+  },
+  "curated_by": "Mohammed",
+  "checked_by": null,
+  "cuisine": "Moroccan",
+  "course": "main",
+  "servings": 2,
+  "time": {
+    "prep_min": 10,
+    "cook_min": 10,
+    "total_min": 20
+  },
+  "diet": {
+    "vegetarian": true,
+    "vegan": true,
+    "gluten_free": true,
+    "dairy_free": true,
+    "nut_free": true
+  },
+  "allergens": [
+    "sesame"
+  ],
+  "ingredients": [
+    {
+      "qty": 50,
+      "unit": "g",
+      "item": "tahini",
+      "prep": null
+    },
+    {
+      "qty": 1,
+      "unit": "piece",
+      "item": "lemon",
+      "prep": "zest and juice"
+    },
+    {
+      "qty": 2,
+      "unit": "tbsp",
+      "item": "olive oil",
+      "prep": null
+    },
+    {
+      "qty": 1,
+      "unit": "piece",
+      "item": "red onion",
+      "prep": "chopped"
+    },
+    {
+      "qty": 1,
+      "unit": "clove",
+      "item": "garlic",
+      "prep": "crushed"
+    },
+    {
+      "qty": 1,
+      "unit": "piece",
+      "item": "yellow pepper",
+      "prep": "thinly sliced"
+    },
+    {
+      "qty": 200,
+      "unit": "g",
+      "item": "green beans",
+      "prep": null
+    },
+    {
+      "qty": 1,
+      "unit": "piece",
+      "item": "courgette",
+      "prep": "sliced"
+    },
+    {
+      "qty": 100,
+      "unit": "g",
+      "item": "kale",
+      "prep": "shredded"
+    },
+    {
+      "qty": 250,
+      "unit": "g",
+      "item": "lentils",
+      "prep": "ready-cooked pack"
+    }
+  ],
+  "steps": [
+    "Mix the tahini with the lemon zest and juice and 50 ml of cold water into a runny dressing; season and set aside.",
+    "Heat the oil in a wok or large frying pan over medium-high heat.",
+    "Fry the onion with a pinch of salt for 2 minutes until it starts to soften and colour.",
+    "Add the garlic, pepper, green beans and courgette and fry for 5 minutes, stirring often.",
+    "Add the kale, lentils and dressing and stir over the heat for a couple of minutes until the kale wilts and everything is coated."
+  ],
+  "equipment": [
+    "jug",
+    "wok or large frying pan"
+  ],
+  "tips": [],
+  "substitutions": []
+}

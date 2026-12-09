@@ -66,3 +66,22 @@ def test_judge_and_eval_settings_do_not_change_the_answer_cache_key():
     assert run.answers_hash(judged) == run.answers_hash(settings)
     thinking = run.apply_overrides(load_config(), ["runtime.thinking=true"])
     assert run.answers_hash(thinking) != run.answers_hash(settings)
+
+
+def test_a_broken_turn_is_marked_failed_and_a_normal_one_is_not():
+    settings = load_config()
+    down = {"answer": "The kitchen's lights are off: the local model isn't answering.", "notes": []}
+    not_indexed = {"answer": "", "notes": [{"answer": "My files (recipes_c2) aren't indexed yet, so there's nothing."}]}
+    fine = {"answer": "Use 300 ml of milk.", "notes": [{"answer": "300 ml milk"}]}
+    assert run.failed(down, settings) and run.failed(not_indexed, settings)
+    assert not run.failed(fine, settings)
+
+
+def test_the_answer_cache_key_follows_the_data_folder(tmp_path):
+    settings = load_config()
+    (tmp_path / "data").mkdir()
+    (tmp_path / "data" / "r001.json").write_text("{}", encoding="utf-8")
+    settings["paths"]["data"] = str(tmp_path / "data")
+    before = run.data_hash(settings)
+    (tmp_path / "data" / "r002.json").write_text("{}", encoding="utf-8")
+    assert run.data_hash(settings) != before

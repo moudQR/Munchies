@@ -5,3 +5,4 @@ The suites are frozen at git tag `eval-v1`. After that, a query changes only to 
 | Date | File | Query id | Change | Reason | Who |
 |---|---|---|---|---|---|
 | 2026-12-09 | config.yaml (`eval.abstain_phrases`) | u_az01, u_az02 | Added "has no recipe" and "isn't in there" | Scorer fix, no query changed: both answers declined correctly but the phrase list missed the wording, so abstention read 3/5 instead of 5/5 | Azaam |
+| 2026-12-09 | `eval/contrib/mohammed_queries.jsonl` | the multi-section query and the tips query | tag `fragmentation` → `multi_chunk`, section `tips` → `notes` | names from `eval/TEMPLATE.md`, so `eval/suites.py` validates them; question, reference and gold recipe unchanged; before `eval-v1` | Mohammed |

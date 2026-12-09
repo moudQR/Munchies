@@ -3,6 +3,7 @@ import asyncio
 import csv
 import hashlib
 import json
+import socket
 import time
 import uuid
 from pathlib import Path
@@ -14,7 +15,7 @@ from langgraph.checkpoint.memory import InMemorySaver
 
 from eval.judge import METRICS, make_judge, score_sample
 from eval.suites import read_jsonl
-from psychef import personas, telemetry
+from psychef import personas, retrieve, specialists, telemetry
 from psychef.config import ROOT, config_hash, load_config
 from psychef.graph import build_graph, run_graph
 from psychef.llm import is_local
@@ -34,9 +35,41 @@ def load_queries(settings, suite, extra_files):
     return rows
 
 
+def data_hash(settings):
+    digest = hashlib.sha256()
+    data = ROOT / settings["paths"]["data"]
+    for path in sorted(data.rglob("*")):
+        if path.is_file():
+            digest.update(path.relative_to(data).as_posix().encode())
+            digest.update(path.read_bytes())
+    return digest.hexdigest()[:12]
+
+
 def answers_hash(settings):
-    # judge and eval settings don't change what the model answers, so they stay out of the answer cache key
-    return config_hash({key: value for key, value in settings.items() if key not in ("judge", "eval")})
+    # judge and eval settings don't change the answers, so they stay out of the cache key; the data files do count
+    kept = {key: value for key, value in settings.items() if key not in ("judge", "eval")}
+    return config_hash({**kept, "data": data_hash(settings)})
+
+
+def failed(result, settings):
+    text = " ".join([result["answer"]] + [note.get("answer") or "" for note in result["notes"]])
+    return any(marker in text for marker in settings["eval"]["failed_answer_markers"])
+
+
+def preflight(settings):
+    problems = []
+    try:
+        retrieve.index_for(specialists.collection_name(settings["specialists"]["jules"], settings), settings)
+    except retrieve.CollectionMissing as error:
+        problems.append(f"recipe index missing ({error}): run python -m psychef.ingest --strategy all")
+    for name in ("kitchen_lab_url", "pantry_url"):
+        host, port = settings["mcp"][name].split("//")[1].split("/")[0].split(":")
+        try:
+            socket.create_connection((host, int(port)), timeout=3).close()
+        except OSError:
+            problems.append(f"{name} {settings['mcp'][name]} is not answering: start the MCP server")
+    if problems:
+        raise SystemExit("Preflight failed:\n" + "\n".join(problems))
 
 
 def answer_cache_path(settings, run_hash, question):
@@ -89,6 +122,10 @@ async def ask(graph, settings, run_hash, run_name, query):
         run_hash,
         settings,
     )
+    # a broken turn (model down, server down, index missing) is reported but never replayed from the cache
+    if failed(result, settings):
+        print(f"  {query['id']}: failed turn, not cached")
+        return result
     cache.parent.mkdir(parents=True, exist_ok=True)
     cache.write_text(json.dumps(result, ensure_ascii=False, default=str), encoding="utf-8")
     return result
@@ -225,6 +262,7 @@ async def main():
     if not is_local(settings):
         raise SystemExit("Reported numbers come from the local model: use ollama on 127.0.0.1 (CLAUDE.md)")
     queries = load_queries(settings, args.suite, args.extra)[: args.limit]
+    preflight(settings)
     run_hash = config_hash(settings)
     run = run_folder(settings, args.tag)
     print(f"{len(queries)} queries, config {run_hash}, run folder {run.relative_to(ROOT)}")

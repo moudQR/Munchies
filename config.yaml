@@ -98,6 +98,7 @@ retrieval:
   min_score: null  # set from the E1 baseline
   reranker: false  # E6
   reranker_model: BAAI/bge-reranker-base
+  safety_min_score: 0.45
 
 mcp:
   kitchen_lab_url: http://127.0.0.1:8001/mcp
@@ -105,6 +106,7 @@ mcp:
   round_decimals: 1
   expiring_days: 3  # pantry://expiring
   can_make_limit: 5
+  write_ids_kept: 50  # pantry add/use: a repeated write_id among the last 50 is answered "already applied"
   staples: [salt, black pepper, water, oil, olive oil, sugar]  # assumed at home, never on a shopping list
   # recipe item -> pantry items that may stand in for it; anything else must match the exact name
   pantry_aliases:
@@ -194,6 +196,8 @@ eval:  # python -m eval.run (EVAL_SPEC §5)
   hit_ks: [1, 3, 5]
   # an unanswerable query passes when the answer abstains: a NOTHING_FOUND line or one of these phrases
   abstain_phrases: ["isn't in our files", "not in our files", "nobody on the team has", "not in my notes", "couldn't find", "don't have", "has no recipe", "isn't in there"]
+  # an answer with one of these is a broken turn (personas.py fallbacks): the runner reports it but never caches it
+  failed_answer_markers: ["lights are off", "server isn't answering", "aren't indexed yet"]
 
 paths:
   data: data
@@ -202,6 +206,7 @@ paths:
   allergen_advisories: data/allergen_advisories.csv  # "may contain" notes shown to the user; never used to filter
   pantry: data/pantry.json
   pantry_state: storage/pantry_state.json  # live copy; reset to the seed before each eval query
+  pantry_writes: storage/pantry_writes.json  # write ids already applied
   densities: data/densities.csv
   substitutions: data/substitutions.csv
   knowledge: data/knowledge
@@ -214,6 +219,9 @@ paths:
   tts_cache: storage/tts_cache
   eval_runs: eval/runs
   eval_cache: eval/cache
+  safety_rules: data/safety_rules.csv
+  safety_facts: data/safety_facts.csv
+  profiles_db: storage/profiles.db
 
 yang:
   profiles: storage/test/profiles.db

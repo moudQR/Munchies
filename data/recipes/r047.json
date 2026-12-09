@@ -1,0 +1,92 @@
+{
+  "id": "r047",
+  "title": "Salmon, avocado and cucumber salad",
+  "source": {
+    "type": "themealdb",
+    "url": "https://www.themealdb.com/meal/52960",
+    "note": "From TheMealDB (API, test key, educational use). Steps retyped in our own words with Claude Code; diet tags and allergens set by hand; servings and times estimated by the curator because TheMealDB has neither. Original source (https://www.bbcgoodfood.com/recipes/4521/salmon-avocado-and-cucumber-salad). The dressing is the mint, lime, honey and olive oil."
+  },
+  "curated_by": "Mohammed",
+  "checked_by": null,
+  "cuisine": "British",
+  "course": "main",
+  "servings": 4,
+  "time": {
+    "prep_min": 10,
+    "cook_min": 8,
+    "total_min": 18
+  },
+  "diet": {
+    "vegetarian": false,
+    "vegan": false,
+    "gluten_free": true,
+    "dairy_free": true,
+    "nut_free": true
+  },
+  "allergens": [
+    "fish"
+  ],
+  "ingredients": [
+    {
+      "qty": 400,
+      "unit": "g",
+      "item": "salmon",
+      "prep": "4 fillets"
+    },
+    {
+      "qty": 3,
+      "unit": "piece",
+      "item": "avocados",
+      "prep": null
+    },
+    {
+      "qty": 1,
+      "unit": "piece",
+      "item": "cucumber",
+      "prep": null
+    },
+    {
+      "qty": 400,
+      "unit": "g",
+      "item": "spinach",
+      "prep": null
+    },
+    {
+      "qty": 4,
+      "unit": "tbsp",
+      "item": "mint",
+      "prep": "chopped"
+    },
+    {
+      "qty": 1,
+      "unit": "piece",
+      "item": "lime",
+      "prep": "zest and juice"
+    },
+    {
+      "qty": 2,
+      "unit": "tsp",
+      "item": "honey",
+      "prep": null
+    },
+    {
+      "qty": 3,
+      "unit": "tbsp",
+      "item": "olive oil",
+      "prep": "plus a little for the salmon"
+    }
+  ],
+  "steps": [
+    "Season the salmon and rub it with a little oil.",
+    "Mix the mint, lime zest and juice, honey and olive oil into a dressing.",
+    "Halve, stone, peel and slice the avocados; quarter the cucumber lengthways and slice it.",
+    "Share the spinach, avocado and cucumber between four plates and drizzle with half the dressing.",
+    "Fry the salmon in a hot non-stick pan for 3-4 minutes on each side, until crisp outside and still moist inside.",
+    "Put a fillet on each salad, drizzle over the rest of the dressing and serve warm."
+  ],
+  "equipment": [
+    "non-stick frying pan"
+  ],
+  "tips": [],
+  "substitutions": []
+}
