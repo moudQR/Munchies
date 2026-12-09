@@ -205,8 +205,12 @@ def recipe_advisories(recipe, terms, advisories):
     combined = {**{term: None for term in advisories}, **(terms or {})}
     for ingredient in recipe.ingredients:
         for term in match_terms(f"{ingredient.item} {ingredient.prep or ''}", combined):
-            if term in advisories and advisories[term]["may_contain"] and term not in (terms or {}):
-                note = notes.setdefault(term, {**advisories[term], "term": term, "items": []})
+            if term not in advisories:
+                continue
+            # a word can be both: "stock" is a hard celery flag and only a note for gluten
+            extra = [key for key in advisories[term]["may_contain"] if key not in (terms or {}).get(term, ())]
+            if extra:
+                note = notes.setdefault(term, {**advisories[term], "may_contain": extra, "term": term, "items": []})
                 note["items"].append(ingredient.item)
     return list(notes.values())
 
