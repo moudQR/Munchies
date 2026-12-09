@@ -307,3 +307,15 @@ celery,bouillon,en,hard flag since 9 Dec (was a may-contain note)
 milk,chocolate,en,hard flag since 9 Dec: milk fat or milk traces in most chocolate (was a may-contain note)
 milk,dark chocolate,en,hard flag since 9 Dec (was a may-contain note)
 milk,chocolate chips,en,hard flag since 9 Dec (was a may-contain note)
+gluten,fettuccine,en,wheat pasta shape (added 9 Dec: the pasta recipes r026 and r030 slipped through)
+gluten,tagliatelle,en,wheat pasta shape
+gluten,linguine,en,wheat pasta shape
+gluten,penne,en,wheat pasta shape
+gluten,rigatoni,en,wheat pasta shape
+gluten,fusilli,en,wheat pasta shape
+gluten,farfalle,en,wheat pasta shape
+gluten,macaroni,en,wheat pasta shape
+gluten,orzo,en,wheat pasta shape
+gluten,ravioli,en,wheat pasta shape
+gluten,tortellini,en,wheat pasta shape
+none,gluten-free pasta,en,look-alike: no gluten

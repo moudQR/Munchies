@@ -1,0 +1,104 @@
+{
+  "id": "r031",
+  "title": "Spanish rice and prawn one-pot",
+  "source": {
+    "type": "themealdb",
+    "url": "https://www.themealdb.com/meal/53184",
+    "note": "From TheMealDB (API, test key, educational use). Steps retyped in our own words with Claude Code; diet tags and allergens set by hand; servings and times estimated by the curator because TheMealDB has neither. Original source (https://www.bbcgoodfood.com/recipes/spanish-rice-prawn-one-pot). Near-duplicate of r019 (vegetable paella): a Spanish one-pot rice with tomatoes and peppers, but prawns and chorizo instead of fennel and aubergine. The 500 ml of water comes from the source's steps."
+  },
+  "curated_by": "Mohammed",
+  "checked_by": null,
+  "cuisine": "Spanish",
+  "course": "main",
+  "servings": 4,
+  "time": {
+    "prep_min": 5,
+    "cook_min": 17,
+    "total_min": 22
+  },
+  "diet": {
+    "vegetarian": false,
+    "vegan": false,
+    "gluten_free": true,
+    "dairy_free": true,
+    "nut_free": true
+  },
+  "allergens": [
+    "crustaceans"
+  ],
+  "ingredients": [
+    {
+      "qty": 1,
+      "unit": "piece",
+      "item": "onion",
+      "prep": "sliced"
+    },
+    {
+      "qty": 1,
+      "unit": "piece",
+      "item": "red pepper",
+      "prep": "sliced"
+    },
+    {
+      "qty": 1,
+      "unit": "piece",
+      "item": "green pepper",
+      "prep": "sliced"
+    },
+    {
+      "qty": 50,
+      "unit": "g",
+      "item": "chorizo",
+      "prep": "sliced"
+    },
+    {
+      "qty": 2,
+      "unit": "clove",
+      "item": "garlic",
+      "prep": "minced"
+    },
+    {
+      "qty": 1,
+      "unit": "tbsp",
+      "item": "olive oil",
+      "prep": null
+    },
+    {
+      "qty": 250,
+      "unit": "g",
+      "item": "basmati rice",
+      "prep": null
+    },
+    {
+      "qty": 400,
+      "unit": "g",
+      "item": "chopped tomatoes",
+      "prep": "tinned"
+    },
+    {
+      "qty": 500,
+      "unit": "ml",
+      "item": "water",
+      "prep": "boiling"
+    },
+    {
+      "qty": 200,
+      "unit": "g",
+      "item": "prawns",
+      "prep": "raw"
+    }
+  ],
+  "steps": [
+    "Boil the kettle.",
+    "Fry the onion, peppers, chorizo and garlic in the oil over high heat for 3 minutes in a wide pan with a lid.",
+    "Stir in the rice, the tomatoes and 500 ml of boiling water, cover and cook over high heat for 12 minutes.",
+    "Take off the lid and stir: the rice should be nearly tender.",
+    "Stir in the prawns, with a splash more water if the rice looks dry, and cook for 1 more minute until the prawns are just pink and the rice is tender."
+  ],
+  "equipment": [
+    "kettle",
+    "wide pan with a lid"
+  ],
+  "tips": [],
+  "substitutions": []
+}

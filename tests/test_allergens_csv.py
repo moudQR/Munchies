@@ -99,3 +99,8 @@ def test_likely_hidden_allergens_are_hard_flags(text, expected):
 def test_a_hard_flag_word_keeps_a_note_only_for_its_less_likely_allergens():
     assert notes_for("chicken stock", "dark chocolate") == {"stock": ["gluten"], "dark chocolate": ["soybeans"]}
     assert allergens_in("cocoa butter") == set() and allergens_in("cocoa powder") == set()
+
+
+@pytest.mark.parametrize("text", ["fettuccine", "penne rigate", "tagliatelle", "macaroni", "orzo"])
+def test_pasta_shapes_are_gluten(text):
+    assert allergens_in(text) == {"gluten"}

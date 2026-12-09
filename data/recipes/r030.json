@@ -1,0 +1,106 @@
+{
+  "id": "r030",
+  "title": "Spicy arrabbiata penne",
+  "source": {
+    "type": "themealdb",
+    "url": "https://www.themealdb.com/meal/52771",
+    "note": "From TheMealDB (API, test key, educational use). Steps retyped in our own words with Claude Code; diet tags and allergens set by hand; servings and times estimated by the curator because TheMealDB has neither. TheMealDB lists no original source. Not tagged vegetarian although TheMealDB files it under Vegetarian: the Parmigiano-Reggiano is made with animal rennet. Without it the dish is vegan."
+  },
+  "curated_by": "Mohammed",
+  "checked_by": null,
+  "cuisine": "Italian",
+  "course": "main",
+  "servings": 4,
+  "time": {
+    "prep_min": 5,
+    "cook_min": 15,
+    "total_min": 20
+  },
+  "diet": {
+    "vegetarian": false,
+    "vegan": false,
+    "gluten_free": false,
+    "dairy_free": false,
+    "nut_free": true
+  },
+  "allergens": [
+    "gluten",
+    "milk"
+  ],
+  "ingredients": [
+    {
+      "qty": 1,
+      "unit": "lb",
+      "item": "penne rigate",
+      "prep": null
+    },
+    {
+      "qty": 0.25,
+      "unit": "cup",
+      "item": "olive oil",
+      "prep": null
+    },
+    {
+      "qty": 3,
+      "unit": "clove",
+      "item": "garlic",
+      "prep": "chopped"
+    },
+    {
+      "qty": 1,
+      "unit": "can",
+      "item": "chopped tomatoes",
+      "prep": null
+    },
+    {
+      "qty": 0.5,
+      "unit": "tsp",
+      "item": "red chilli flakes",
+      "prep": null
+    },
+    {
+      "qty": 0.5,
+      "unit": "tsp",
+      "item": "Italian seasoning",
+      "prep": null
+    },
+    {
+      "qty": 6,
+      "unit": "piece",
+      "item": "basil leaves",
+      "prep": "chopped"
+    },
+    {
+      "qty": null,
+      "unit": "to_taste",
+      "item": "Parmigiano-Reggiano",
+      "prep": "flakes, to serve"
+    },
+    {
+      "qty": null,
+      "unit": "to_taste",
+      "item": "salt",
+      "prep": null
+    },
+    {
+      "qty": null,
+      "unit": "to_taste",
+      "item": "black pepper",
+      "prep": null
+    }
+  ],
+  "steps": [
+    "Bring a large pot of salted water to the boil and cook the penne as the packet says, about 9 minutes.",
+    "Meanwhile, heat the olive oil in a large frying pan over medium-high heat until it shimmers.",
+    "Fry the garlic, stirring, for 1-2 minutes until fragrant.",
+    "Add the tomatoes, chilli flakes, Italian seasoning, salt and pepper, bring to the boil and cook for 5 minutes.",
+    "Take the pan off the heat and stir in the basil.",
+    "Drain the pasta, toss it in the sauce and serve with the cheese and more basil."
+  ],
+  "equipment": [
+    "large pot",
+    "large frying pan"
+  ],
+  "tips": [],
+  "substitutions": []
+}

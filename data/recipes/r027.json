@@ -1,0 +1,91 @@
+{
+  "id": "r027",
+  "title": "Thai prawn curry",
+  "source": {
+    "type": "themealdb",
+    "url": "https://www.themealdb.com/meal/53205",
+    "note": "From TheMealDB (API, test key, educational use). Steps retyped in our own words with Claude Code; diet tags and allergens set by hand; servings and times estimated by the curator because TheMealDB has neither. Original source (https://www.bbcgoodfood.com/recipes/easy-thai-prawn-curry). Shop-bought Thai red curry paste can contain shrimp paste or fish sauce (see the curry paste note)."
+  },
+  "curated_by": "Mohammed",
+  "checked_by": null,
+  "cuisine": "Thai",
+  "course": "main",
+  "servings": 2,
+  "time": {
+    "prep_min": 5,
+    "cook_min": 18,
+    "total_min": 23
+  },
+  "diet": {
+    "vegetarian": false,
+    "vegan": false,
+    "gluten_free": true,
+    "dairy_free": true,
+    "nut_free": true
+  },
+  "allergens": [
+    "crustaceans"
+  ],
+  "ingredients": [
+    {
+      "qty": 1,
+      "unit": "tbsp",
+      "item": "vegetable oil",
+      "prep": null
+    },
+    {
+      "qty": 1,
+      "unit": "piece",
+      "item": "onion",
+      "prep": "chopped"
+    },
+    {
+      "qty": 1,
+      "unit": "tsp",
+      "item": "ginger",
+      "prep": "grated"
+    },
+    {
+      "qty": 2,
+      "unit": "tsp",
+      "item": "Thai red curry paste",
+      "prep": null
+    },
+    {
+      "qty": 400,
+      "unit": "g",
+      "item": "chopped tomatoes",
+      "prep": "tinned"
+    },
+    {
+      "qty": 50,
+      "unit": "g",
+      "item": "coconut cream",
+      "prep": null
+    },
+    {
+      "qty": 400,
+      "unit": "g",
+      "item": "prawns",
+      "prep": "raw, frozen, defrosted"
+    },
+    {
+      "qty": null,
+      "unit": "to_taste",
+      "item": "coriander",
+      "prep": "chopped, to serve"
+    }
+  ],
+  "steps": [
+    "Heat the oil in a medium saucepan and soften the onion and ginger for a few minutes.",
+    "Stir in the curry paste and cook for 1 minute more.",
+    "Add the tomatoes and coconut cream, bring to the boil and simmer for 5 minutes; add a splash of boiling water if it gets too thick.",
+    "Add the prawns and cook for 5-10 minutes, depending on their size, until cooked through.",
+    "Serve with plain rice and a little coriander."
+  ],
+  "equipment": [
+    "medium saucepan"
+  ],
+  "tips": [],
+  "substitutions": []
+}

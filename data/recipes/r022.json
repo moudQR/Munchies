@@ -1,0 +1,77 @@
+{
+  "id": "r022",
+  "title": "Honey teriyaki salmon",
+  "source": {
+    "type": "themealdb",
+    "url": "https://www.themealdb.com/meal/52773",
+    "note": "From TheMealDB (API, test key, educational use). Steps retyped in our own words with Claude Code; diet tags and allergens set by hand; servings and times estimated by the curator because TheMealDB has neither. TheMealDB lists no original source. TheMealDB's title says honey, but its ingredient list has none; the list is kept as given and the checker should decide. The glaze is the soy sauce and sake."
+  },
+  "curated_by": "Mohammed",
+  "checked_by": null,
+  "cuisine": "Japanese",
+  "course": "main",
+  "servings": 2,
+  "time": {
+    "prep_min": 5,
+    "cook_min": 12,
+    "total_min": 17
+  },
+  "diet": {
+    "vegetarian": false,
+    "vegan": false,
+    "gluten_free": false,
+    "dairy_free": true,
+    "nut_free": true
+  },
+  "allergens": [
+    "fish",
+    "gluten",
+    "sesame",
+    "soybeans"
+  ],
+  "ingredients": [
+    {
+      "qty": 1,
+      "unit": "lb",
+      "item": "salmon",
+      "prep": "fillets"
+    },
+    {
+      "qty": 1,
+      "unit": "tbsp",
+      "item": "olive oil",
+      "prep": null
+    },
+    {
+      "qty": 2,
+      "unit": "tbsp",
+      "item": "soy sauce",
+      "prep": null
+    },
+    {
+      "qty": 2,
+      "unit": "tbsp",
+      "item": "sake",
+      "prep": null
+    },
+    {
+      "qty": 4,
+      "unit": "tbsp",
+      "item": "sesame seeds",
+      "prep": "to garnish"
+    }
+  ],
+  "steps": [
+    "Whisk the soy sauce and sake together to make the glaze.",
+    "Turn the salmon in the glaze until it is coated.",
+    "Heat a frying pan over medium-low heat and add the oil.",
+    "Fry the salmon on both sides until it is cooked all the way through and the glaze has thickened.",
+    "Scatter with the sesame seeds and serve straight away."
+  ],
+  "equipment": [
+    "frying pan",
+    "whisk"
+  ],
+  "tips": [],
+  "substitutions": []
+}
