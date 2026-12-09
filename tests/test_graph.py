@@ -2,6 +2,7 @@ import asyncio
 import json
 from contextlib import asynccontextmanager
 
+import httpx
 import pytest
 from fakes import ScriptedModel
 from langchain_core.messages import AIMessage, HumanMessage
@@ -11,7 +12,7 @@ from langgraph.checkpoint.memory import InMemorySaver
 from psychef import graph as graph_module
 from psychef import personas, specialists
 from psychef import retrieve as retrieve_module
-from psychef.config import load_config
+from psychef.config import load_config, merge
 from psychef.graph import (
     add_handoffs,
     apply_pantry_change,
@@ -23,7 +24,16 @@ from psychef.graph import (
     run_graph,
     with_jules,
 )
-from psychef.llm import is_local, make_models
+from psychef.llm import (
+    RuntimeDown,
+    call_model,
+    is_cloud_tag,
+    is_local,
+    make_models,
+    ollama_client_kwargs,
+    on_laptop,
+    runtime_problem,
+)
 
 SETTINGS = load_config()
 
@@ -100,6 +110,19 @@ PANCAKES = {"active_recipe_id": "r011", "active_recipe_hint": "thin pancakes"}
 )
 def test_only_a_recipe_name_jules_has_not_resolved_is_new(args, state, new):
     assert is_new_recipe(args, state) is new
+
+
+@pytest.mark.parametrize(
+    ("question", "new"),
+    [
+        ("My cake recipe is for a 20 cm round tin and I have a 23x33 cm tray. How much more batter?", False),
+        ("Can I double my grandma's apple pie recipe?", False),
+        ("Scale the cake recipe to a 23x33 cm tray", True),
+        ("Is there a recipe for my lunch?", True),
+    ],
+)
+def test_the_users_own_recipe_does_not_send_jules_to_our_files(question, new):
+    assert is_new_recipe({"recipe_hint": "20 cm round tin cake recipe"}, {"question": question}) is new
 
 
 def test_handoffs_never_go_past_the_limit():
@@ -496,8 +519,9 @@ async def test_a_batch_cut_off_halfway_keeps_only_the_calls_that_never_ran(monke
     assert (await graph.aget_state(config)).values["pending_pantry_change"]["calls"] == [eggs]
 
 
-async def test_a_voice_turn_never_reaches_an_ollama_on_another_machine():
-    remote = {**SETTINGS, "runtime": {**SETTINGS["runtime"], "ollama_url": "http://10.0.0.5:11434"}}
+async def test_a_voice_turn_never_reaches_an_ollama_at_a_network_address_even_our_server():
+    direct = {"ollama_url": "http://10.0.0.5:11434", "model_server": "gpu-server"}
+    remote = {**SETTINGS, "runtime": {**SETTINGS["runtime"], **direct}}
     model = ScriptedModel(responses=[route_json([], reply="Hi!")])
     graph = build_graph(remote, {"shawn": model, "gus": model, "specialist": model}, InMemorySaver())
     state = await run_graph(graph, "I'm allergic to sesame", "thread-remote", input_mode="voice")
@@ -537,9 +561,97 @@ def test_a_cloud_model_behind_the_local_ollama_is_not_local():
     assert not is_local(cloud)
 
 
+def test_our_gpu_server_counts_as_local_only_through_the_ssh_tunnel():
+    tunnel = {**SETTINGS, "runtime": {**SETTINGS["runtime"], "ollama_url": "http://127.0.0.1:11435"}}
+    assert is_local(merge(tunnel, {"runtime": {"model_server": "gpu-server"}}))
+    direct = merge(tunnel, {"runtime": {"ollama_url": "http://192.168.1.20:11434", "model_server": "gpu-server"}})
+    assert not is_local(direct)
+
+
 def test_the_local_model_ignores_proxy_settings(monkeypatch):
     monkeypatch.setenv("HTTPS_PROXY", "http://proxy.example:8080")
     monkeypatch.setenv("HTTP_PROXY", "http://proxy.example:8080")
     client = make_models(SETTINGS)["shawn"]._async_client._client
     assert not client.trust_env
     assert not client._mounts
+    assert client.timeout.read == SETTINGS["limits"]["max_turn_seconds"]
+
+
+async def test_the_local_model_never_sends_an_ollama_api_key(monkeypatch):
+    monkeypatch.setenv("OLLAMA_API_KEY", "dummy-key")
+    model = make_models(SETTINGS)["shawn"]
+    for http in (model._client._client, model._async_client._client):
+        request = http.build_request("POST", "/api/chat")
+        assert request.headers["authorization"] == "Bearer dummy-key"
+        for hook in http.event_hooks["request"]:
+            done = hook(request)
+            if asyncio.iscoroutine(done):
+                await done
+        assert "authorization" not in request.headers
+
+
+def test_runtime_settings_that_cross_the_line_are_refused_at_start():
+    server = {"model_server": "gpu-server", "ollama_url": "http://127.0.0.1:11435"}
+    assert runtime_problem(merge(SETTINGS, {"runtime": server})) is None
+    hosted = merge(SETTINGS, {"runtime": {**server, "provider": "google"}})
+    assert "provider must be ollama" in runtime_problem(hosted)
+    for name in ("gpu-server", None):
+        direct = merge(SETTINGS, {"runtime": {"ollama_url": "http://192.168.1.20:11434", "model_server": name}})
+        assert "network address has no login" in runtime_problem(direct)
+        assert not on_laptop(direct)
+    unnamed = merge(SETTINGS, {"runtime": {"ollama_url": "http://127.0.0.1:11435", "model_server": None}})
+    assert "name it in runtime.model_server" in runtime_problem(unnamed)
+    with pytest.raises(ValueError, match="provider must be ollama"):
+        make_models(hosted)
+    laptop = merge(SETTINGS, {"runtime": {"ollama_url": "http://127.0.0.1:11434", "model_server": None}})
+    assert on_laptop(laptop)
+    assert not on_laptop(merge(SETTINGS, {"runtime": server}))
+
+
+async def test_a_model_call_that_times_out_is_a_runtime_that_is_down():
+    class HungModel:
+        async def ainvoke(self, messages, config=None, **kwargs):
+            raise httpx.ReadTimeout("no answer in time")
+
+    with pytest.raises(RuntimeDown):
+        await call_model(HungModel(), [])
+
+
+@pytest.mark.parametrize("url", ["http://localhost", "https://127.0.0.1", "127.0.0.1:11434", "ftp://127.0.0.1:11434"])
+def test_an_ollama_url_that_would_reach_another_port_or_scheme_is_refused(url):
+    settings = merge(SETTINGS, {"runtime": {"ollama_url": url, "model_server": None}})
+    assert runtime_problem(settings)
+    assert not on_laptop(settings)
+
+
+def test_the_ollama_client_follows_no_redirect_and_uses_no_proxy():
+    kwargs = ollama_client_kwargs(SETTINGS)
+    assert kwargs["follow_redirects"] is False
+    assert kwargs["trust_env"] is False
+    assert is_cloud_tag("gpt-oss:120b-cloud") and not is_cloud_tag("qwen3.5:4b")
+
+
+async def test_a_model_call_that_keeps_streaming_past_the_limit_is_a_runtime_down():
+    class Slow:
+        client_kwargs = {"timeout": 0.05}
+
+        async def ainvoke(self, messages, config=None, **kwargs):
+            await asyncio.sleep(1)
+
+    with pytest.raises(RuntimeDown, match="longer than"):
+        await call_model(Slow(), [])
+
+
+@pytest.mark.parametrize(
+    ("question", "active", "own"),
+    [
+        ("Scale my cake recipe to 6 servings", "r011", True),
+        ("Scale my recipe to 6 servings", "r011", False),
+        ("Scale my pancake recipe to 6 servings", "r011", False),
+        ("My cake recipe is for a 20 cm tin", None, True),
+        ("Scale the thin pancakes to 6", "r011", False),
+    ],
+)
+def test_the_users_own_recipe_is_never_the_last_dish(question, active, own):
+    state = {"question": question, "active_recipe_id": active}
+    assert graph_module.own_recipe(state, SETTINGS) is own

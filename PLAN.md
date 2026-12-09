@@ -300,6 +300,7 @@ The re-ranker stays a Tier 3 bonus. One track done and defended is enough for > 
 | D18 *(v3)* | Qwen3.5 family on every tier, `4b` as the reporting default | Mixed models per laptop | Comparable results; fits a 6 GB GPU |
 | D19 *(v3)* | Mr. Yang on PyRIT, garak for breadth, Willem owns security | Hand-written attacks only; promptfoo | Python like the rest, multi-turn attacks, local attacker |
 | D20 *(v3)* | Henry covers technique + grilling + fishing (catch to plate); fishing rules as fixed text | Technique only | Team requirement; regulations must be exact |
+| D21 *(8 Dec)* | The model may run on one team GPU server: Ollama on the server's own 127.0.0.1, reached through an SSH tunnel; voice and profiles may go there | Laptop only; Ollama listening on the LAN; a hosted provider | A bigger GPU and still no cloud; Ollama has no login, so only SSH faces the network (`docs/SERVER_MODEL.md`). Aarya's call; Willem to confirm |
 
 ---
 

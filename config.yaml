@@ -3,6 +3,7 @@
 runtime:
   provider: ollama  # ollama | google | openrouter; anything but ollama only from config.local.yaml, never in the demo
   ollama_url: http://127.0.0.1:11434
+  model_server: null  # D21: short name of our GPU server when ollama_url is an SSH tunnel to it; only in config.local.yaml
   keep_alive: 30m
   num_ctx: 8192
   temperature: 0
@@ -50,7 +51,12 @@ specialists:  # AGENT_SPEC §4-5: own collection only; recipes -> recipes_<chunk
     tools: [convert, substitute, bakers_percent, formula_from_percent, yeast_convert, pan_scale, oven_convert]
     resources: []
   henry: {collection: kb_henry, server: kitchen_lab, tools: [convert, oven_convert], resources: [], case_args: [area, recipe_hint]}
-  woody: {collection: kb_lab, server: kitchen_lab, tools: [convert, scale_recipe, substitute, brine_calc], resources: []}
+  # Woody is the conversion desk: convert has no temperatures or yeast types, so he gets those two as well (8 Dec)
+  woody:
+    collection: kb_lab
+    server: kitchen_lab
+    tools: [convert, scale_recipe, substitute, brine_calc, oven_convert, yeast_convert]
+    resources: []
   buzz:
     collection: null
     server: pantry

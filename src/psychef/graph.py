@@ -1,4 +1,5 @@
 import asyncio
+import re
 import uuid
 from contextlib import asynccontextmanager
 
@@ -18,6 +19,7 @@ _shared_lock = asyncio.Lock()
 _thread_locks = {}
 
 NEEDS_RECIPE = ("woody", "despereaux", "madeleine")
+OWN_RECIPE = re.compile(r"\bmy\s+(?:own\s+)?(?:[\w'-]+\s+){0,3}recipe\b", re.IGNORECASE)
 
 
 def plan_stages(chosen, args):
@@ -32,7 +34,21 @@ def plan_stages(chosen, args):
     return [stage for stage in (first, ["jules"], after) if stage]
 
 
+def own_recipe(state, settings):
+    found = OWN_RECIPE.search(state.get("question") or "")
+    if not found:
+        return False
+    named = set(specialists.stems(found.group(0)).split()) - {"my", "own", "recipe"}
+    active = state.get("active_recipe_id")
+    title = specialists.recipe_titles(settings["paths"]["recipes"]).get(active, "") if active else ""
+    # "my recipe" right after the pancakes means the pancakes; "my cake recipe" is a dish of the user's own (Codex)
+    return not active or bool(named - set(specialists.stems(title).split()))
+
+
 def is_new_recipe(args, state):
+    # "My cake recipe is for a 20 cm tin": the user's own recipe isn't in our files, so Jules isn't sent for it (A20)
+    if OWN_RECIPE.search(state.get("question") or ""):
+        return False
     # the router repeats the recipe's name on follow-ups; only a name Jules hasn't resolved yet is a new recipe
     hint = specialists.recipe_key(args.get("recipe_hint"))
     return hint is not None and (state.get("active_recipe_id") is None or hint != state.get("active_recipe_hint"))
@@ -109,9 +125,14 @@ def build_graph(settings=None, models=None, checkpointer=None, user_id="local", 
         if queue is None:
             args = state["case"]["args"]
             new_recipe = is_new_recipe(args, state)
-            queue = plan_stages(with_jules(state["case"]["specialists"], new_recipe, limit), args)
+            chosen = state["case"]["specialists"]
+            own = own_recipe(state, settings)
+            # the user's own dish isn't ours: no Jules, and the last dish mustn't be scaled in its place (Codex, 9 Dec)
+            if own:
+                chosen = [name for name in chosen if name != "jules"]
+            queue = plan_stages(with_jules(chosen, new_recipe, limit), args)
             # only this turn's Jules may set the id of a new recipe, never last turn's
-            if new_recipe:
+            if new_recipe or own:
                 update["active_recipe_id"] = None
                 update["active_recipe_hint"] = None
         else:

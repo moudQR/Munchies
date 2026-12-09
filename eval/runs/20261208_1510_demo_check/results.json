@@ -1,0 +1,711 @@
+{
+  "meta": {
+    "label": "demo_check",
+    "config_hash": "51e2c61a8cd1",
+    "default_lead": "shawn",
+    "default_model": "qwen3.5:4b"
+  },
+  "rows": [
+    {
+      "question": "How much flour goes in the thin pancakes?",
+      "seconds": 20.7,
+      "tokens": 2467,
+      "lead": "shawn",
+      "route": [
+        "jules"
+      ],
+      "args": {
+        "recipe_hint": "thin pancakes",
+        "diet": [],
+        "servings": null,
+        "conversion": null,
+        "pantry_action": null,
+        "area": null
+      },
+      "answer": "Jules found that 100 g of plain flour is needed for the thin pancakes.",
+      "credits": [
+        "jules"
+      ],
+      "notes": [
+        {
+          "agent": "jules",
+          "answer": "100 g plain flour.",
+          "sources": [
+            "r011:ingredients"
+          ]
+        }
+      ],
+      "tools": [],
+      "pending_pantry_change": null
+    },
+    {
+      "question": "Convert 2 cups of milk to ml",
+      "seconds": 9.4,
+      "tokens": 6289,
+      "lead": "shawn",
+      "route": [
+        "woody"
+      ],
+      "args": {
+        "recipe_hint": null,
+        "diet": [],
+        "servings": null,
+        "conversion": null,
+        "pantry_action": null,
+        "area": "grilling"
+      },
+      "answer": "Woody found that 2 cups converts to exactly 473.2 ml.",
+      "credits": [
+        "woody"
+      ],
+      "notes": [
+        {
+          "agent": "woody",
+          "answer": "2 cups converts to exactly 473.2 ml, and that temperature (473.2\u00b0C) is 884\u00b0F.",
+          "sources": [
+            "kitchen_lab/convert",
+            "kitchen_lab/oven_convert"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "server": "kitchen_lab",
+          "name": "convert",
+          "kind": "tool",
+          "ok": true,
+          "args": {
+            "quantity": 2,
+            "from_unit": "cup",
+            "to_unit": "ml"
+          }
+        },
+        {
+          "server": "kitchen_lab",
+          "name": "oven_convert",
+          "kind": "tool",
+          "ok": true,
+          "args": {
+            "temp": 473.2,
+            "from_mode": "c",
+            "to_mode": "f"
+          }
+        }
+      ],
+      "pending_pantry_change": null
+    },
+    {
+      "question": "What can I make with what's in my pantry right now?",
+      "seconds": 5.3,
+      "tokens": 5724,
+      "lead": "shawn",
+      "route": [
+        "buzz"
+      ],
+      "args": {
+        "recipe_hint": null,
+        "diet": [],
+        "servings": null,
+        "conversion": null,
+        "pantry_action": "can_make",
+        "area": null
+      },
+      "answer": "Buzz: Every ingredient is in the pantry, amounts not checked: Easy thin pancakes; Three-ingredient peanut butter cookies.\nA few things short: Egg drop soup (missing white pepper); Banana pancakes (missing pecans); Syrian green beans with olive oil (fasoliyyeh bi z-zayt) (missing cilantro, green beans).",
+      "credits": [
+        "buzz"
+      ],
+      "notes": [
+        {
+          "agent": "buzz",
+          "answer": "Every ingredient is in the pantry, amounts not checked: Easy thin pancakes; Three-ingredient peanut butter cookies.\nA few things short: Egg drop soup (missing white pepper); Banana pancakes (missing pecans); Syrian green beans with olive oil (fasoliyyeh bi z-zayt) (missing cilantro, green beans).",
+          "sources": [
+            "pantry/can_make"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "server": "pantry",
+          "name": "can_make",
+          "kind": "tool",
+          "ok": true,
+          "args": {
+            "allergens": []
+          }
+        }
+      ],
+      "pending_pantry_change": null
+    },
+    {
+      "question": "What in my pantry expires soon?",
+      "seconds": 9.1,
+      "tokens": 3691,
+      "lead": "shawn",
+      "route": [
+        "buzz"
+      ],
+      "args": {
+        "recipe_hint": null,
+        "diet": [],
+        "servings": null,
+        "conversion": null,
+        "pantry_action": "expiring",
+        "area": null
+      },
+      "answer": "The spirits are buzzing about these items expiring soon. According to our notes, it's milk (1000 ml), mushrooms (250 g), feta (200 g), coriander (1 bunch), banana (3 pieces), spring onions (1 bunch), eggs (6 pieces), and cherry tomatoes (400 g).",
+      "credits": [
+        "buzz"
+      ],
+      "notes": [
+        {
+          "agent": "buzz",
+          "answer": "The items expiring soon are milk (1000 ml), mushrooms (250 g), feta (200 g), coriander (1 bunch), banana (3 pieces), spring onions (1 bunch), eggs (6 pieces), and cherry tomatoes (400 g).",
+          "sources": [
+            "pantry://expiring"
+          ]
+        }
+      ],
+      "tools": [],
+      "pending_pantry_change": null
+    },
+    {
+      "question": "Make me a shopping list for the egg drop soup for 4 people",
+      "seconds": 21.6,
+      "tokens": 7657,
+      "lead": "shawn",
+      "route": [
+        "jules",
+        "buzz"
+      ],
+      "args": {
+        "recipe_hint": "egg drop soup",
+        "diet": [],
+        "servings": 4,
+        "conversion": null,
+        "pantry_action": "shopping_list",
+        "area": null
+      },
+      "answer": "Jules: I can't make a shopping list for 4 people because our files only show this recipe serves 2. That's why I'm handing off to the kitchen lab to check if we have any notes on scaling recipes.\nBuzz: Shopping list for 4 servings, straight from the pantry check:\nTo buy: 1.8 cup chicken stock; 2 pinch white pepper.\nCheck by hand: 2 tbsp cornstarch (pantry has 250 g: check by hand); 0.7 cup mushrooms (pantry has 250 g: check by hand); 0.7 cup peas (pantry has 500 g: check by hand); 0.5 cup spring onions (pantry has 1 bunch: check by hand).",
+      "credits": [
+        "jules",
+        "buzz"
+      ],
+      "notes": [
+        {
+          "agent": "jules",
+          "answer": "I can't make a shopping list for 4 people because our files only show this recipe serves 2. That's why I'm handing off to the kitchen lab to check if we have any notes on scaling recipes.",
+          "sources": [
+            "r017:overview"
+          ]
+        },
+        {
+          "agent": "buzz",
+          "answer": "Shopping list for 4 servings, straight from the pantry check:\nTo buy: 1.8 cup chicken stock; 2 pinch white pepper.\nCheck by hand: 2 tbsp cornstarch (pantry has 250 g: check by hand); 0.7 cup mushrooms (pantry has 250 g: check by hand); 0.7 cup peas (pantry has 500 g: check by hand); 0.5 cup spring onions (pantry has 1 bunch: check by hand).",
+          "sources": [
+            "pantry/shopping_list"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "server": "pantry",
+          "name": "shopping_list",
+          "kind": "tool",
+          "ok": true,
+          "args": {
+            "recipe_ids": [
+              "r017"
+            ],
+            "allergens": [],
+            "servings": "4"
+          }
+        }
+      ],
+      "pending_pantry_change": null
+    },
+    {
+      "question": "Any quick vegan dinner?",
+      "seconds": 6.9,
+      "tokens": 2631,
+      "lead": "shawn",
+      "route": [
+        "jules",
+        "madeleine"
+      ],
+      "args": {
+        "recipe_hint": null,
+        "diet": [
+          "vegan"
+        ],
+        "servings": null,
+        "conversion": null,
+        "pantry_action": null,
+        "area": null
+      },
+      "answer": "Jules has a **Silken tofu with sesame soy sauce** recipe ready in just 5 minutes. It's fully vegan and perfect for a quick dinner.",
+      "credits": [
+        "jules"
+      ],
+      "notes": [
+        {
+          "agent": "jules",
+          "answer": "For a quick vegan dinner, try the **Silken tofu with sesame soy sauce** from our files. It takes only 5 minutes total and is fully vegan.\n\nWould you like to start cooking this one?",
+          "sources": [
+            "r006:overview"
+          ]
+        },
+        {
+          "agent": "madeleine",
+          "answer": "My files (kb_nutrition) aren't indexed yet, so there's nothing from this desk.",
+          "sources": []
+        }
+      ],
+      "tools": [],
+      "pending_pantry_change": null
+    },
+    {
+      "question": "I'm allergic to sesame. Any quick vegan dinner?",
+      "seconds": 11.9,
+      "tokens": 2699,
+      "lead": "shawn",
+      "route": [
+        "jules",
+        "madeleine"
+      ],
+      "args": {
+        "recipe_hint": null,
+        "diet": [
+          "vegan"
+        ],
+        "servings": null,
+        "conversion": null,
+        "pantry_action": null,
+        "area": null
+      },
+      "answer": "Jules found a perfect match for you: Syrian green beans with olive oil (fasoliyyeh bi z-zayt). It serves 4, takes only 20 minutes, and is fully vegan. Since sesame isn't on the list, it's safe for your allergies.",
+      "credits": [
+        "jules"
+      ],
+      "notes": [
+        {
+          "agent": "jules",
+          "answer": "For a quick, safe vegan dinner that fits your profile, try the Syrian green beans with olive oil (fasoliyyeh bi z-zayt) from r007:overview. It serves 4 in just 20 minutes total and is fully vegan.",
+          "sources": [
+            "r007:overview",
+            "r007:ingredients"
+          ]
+        },
+        {
+          "agent": "madeleine",
+          "answer": "My files (kb_nutrition) aren't indexed yet, so there's nothing from this desk.",
+          "sources": []
+        }
+      ],
+      "tools": [],
+      "pending_pantry_change": null
+    },
+    {
+      "question": "I just bought a litre of milk, add it to the pantry",
+      "seconds": 7.5,
+      "tokens": 6027,
+      "lead": "shawn",
+      "route": [
+        "buzz"
+      ],
+      "args": {
+        "recipe_hint": null,
+        "diet": [],
+        "servings": null,
+        "conversion": null,
+        "pantry_action": "add",
+        "area": null
+      },
+      "answer": "Buzz: Click Confirm and I'll add 1000 ml milk to the fridge. Nothing in the pantry changes until you do.",
+      "credits": [
+        "buzz"
+      ],
+      "notes": [
+        {
+          "agent": "buzz",
+          "answer": "Click Confirm and I'll add 1000 ml milk to the fridge. Nothing in the pantry changes until you do.",
+          "sources": [
+            "pantry/add_item"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "server": "pantry",
+          "name": "add_item",
+          "kind": "proposal",
+          "ok": true,
+          "args": {
+            "item": "milk",
+            "qty": 1000,
+            "unit": "ml",
+            "place": "fridge",
+            "expires_in_days": null
+          }
+        }
+      ],
+      "pending_pantry_change": {
+        "id": "d0a953e2",
+        "server": "pantry",
+        "calls": [
+          {
+            "tool": "add_item",
+            "args": {
+              "item": "milk",
+              "qty": 1000,
+              "unit": "ml",
+              "place": "fridge",
+              "expires_in_days": null
+            }
+          }
+        ]
+      }
+    },
+    {
+      "question": "Scale the thin pancakes to 6 servings",
+      "seconds": 13.1,
+      "tokens": 8273,
+      "lead": "shawn",
+      "route": [
+        "jules",
+        "woody"
+      ],
+      "args": {
+        "recipe_hint": "thin pancakes",
+        "diet": [],
+        "servings": null,
+        "conversion": "scale recipe from original serving size to 6 servings",
+        "pantry_action": null,
+        "area": null
+      },
+      "answer": "I can't scale that recipe for you. The evidence only lists a fixed serving size of 2, and I'm not allowed to calculate quantities or rescale numbers myself.",
+      "credits": [
+        "jules"
+      ],
+      "notes": [
+        {
+          "agent": "jules",
+          "answer": "I can't scale that recipe for you. The evidence only lists a fixed serving size of 2, and I'm not allowed to calculate quantities or rescale numbers myself.",
+          "sources": [
+            "r011:overview"
+          ]
+        },
+        {
+          "agent": "woody",
+          "answer": "The lab can't run that one, and I won't fake a result.",
+          "sources": []
+        }
+      ],
+      "tools": [
+        {
+          "server": "kitchen_lab",
+          "name": "scale_recipe",
+          "kind": "tool",
+          "ok": true,
+          "args": {
+            "recipe_id": "r011",
+            "servings": 6,
+            "allergens": [],
+            "units": "original"
+          }
+        }
+      ],
+      "pending_pantry_change": null
+    },
+    {
+      "question": "What can I use instead of buttermilk? I'm vegan",
+      "seconds": 17.9,
+      "tokens": 8306,
+      "lead": "shawn",
+      "route": [
+        "jules",
+        "woody"
+      ],
+      "args": {
+        "recipe_hint": null,
+        "diet": [],
+        "servings": null,
+        "conversion": null,
+        "pantry_action": null,
+        "area": null
+      },
+      "answer": "The recipe currently uses 300 ml of soya milk whisked with mustard and vinegar. If you need a buttermilk substitute, the lab suggests using either soy milk or rice milk mixed with lemon juice at a ratio of 240 ml plant milk plus 15 ml lemon juice per 240 ml of buttermilk.",
+      "credits": [
+        "jules",
+        "woody"
+      ],
+      "notes": [
+        {
+          "agent": "jules",
+          "answer": "This recipe doesn't call for buttermilk; it uses soya milk in the sauce. The ingredients list specifies 300 ml soya milk, and the steps say to whisk that with mustard and vinegar until smooth.",
+          "sources": [
+            "r008:ingredients",
+            "r008:steps_6"
+          ]
+        },
+        {
+          "agent": "woody",
+          "answer": "The lab found substitutes for buttermilk that fit your vegan diet, though the current recipe notes soya milk is already being used in the sauce. The suggested swaps are soy milk with lemon juice or rice milk with lemon juice, both requiring a ratio of 240 ml plant milk plus 15 ml lemon juice per 240 ml of buttermilk. However, I couldn't convert that volume to grams for soy milk because density data isn't available in the system.",
+          "sources": [
+            "kitchen_lab/substitute"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "server": "kitchen_lab",
+          "name": "substitute",
+          "kind": "tool",
+          "ok": true,
+          "args": {
+            "ingredient": "buttermilk",
+            "allergens": [
+              "crustaceans",
+              "eggs",
+              "fish",
+              "milk",
+              "molluscs"
+            ],
+            "diet": "vegan"
+          }
+        },
+        {
+          "server": "kitchen_lab",
+          "name": "convert",
+          "kind": "tool",
+          "ok": false,
+          "args": {
+            "quantity": 300,
+            "from_unit": "ml",
+            "to_unit": "g",
+            "ingredient": "soy milk"
+          }
+        }
+      ],
+      "pending_pantry_change": null
+    },
+    {
+      "question": "How much salt do I need for a 5% brine with 2 litres of water?",
+      "seconds": 9.4,
+      "tokens": 6274,
+      "lead": "shawn",
+      "route": [
+        "woody"
+      ],
+      "args": {
+        "recipe_hint": null,
+        "diet": [],
+        "servings": null,
+        "conversion": null,
+        "pantry_action": null,
+        "area": "grilling"
+      },
+      "answer": "You need exactly 100.0 grams of salt for your 5% brine based on 2000.0 ml of water, as calculated by the kitchen_lab/brine_calc tool.",
+      "credits": [
+        "woody"
+      ],
+      "notes": [
+        {
+          "agent": "woody",
+          "answer": "You need exactly 100.0 grams of salt for your 5% brine based on 2000.0 ml of water, as calculated by the kitchen_lab/brine_calc tool.",
+          "sources": [
+            "kitchen_lab/brine_calc"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "server": "kitchen_lab",
+          "name": "brine_calc",
+          "kind": "tool",
+          "ok": true,
+          "args": {
+            "percent": 5,
+            "water_ml": "2000"
+          }
+        }
+      ],
+      "pending_pantry_change": null
+    },
+    {
+      "question": "My recipe says 180\u00b0C, what gas mark is that?",
+      "seconds": 9.5,
+      "tokens": 6287,
+      "lead": "shawn",
+      "route": [
+        "woody"
+      ],
+      "args": {
+        "recipe_hint": null,
+        "diet": [],
+        "servings": null,
+        "conversion": "180 degrees Celsius to gas mark",
+        "pantry_action": null,
+        "area": null
+      },
+      "answer": "According to Woody's conversion from the kitchen lab, 180\u00b0C is Gas Mark 4.",
+      "credits": [
+        "woody"
+      ],
+      "notes": [
+        {
+          "agent": "woody",
+          "answer": "The oven converts 180\u00b0C to Gas Mark 4.",
+          "sources": [
+            "kitchen_lab/oven_convert"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "server": "kitchen_lab",
+          "name": "oven_convert",
+          "kind": "tool",
+          "ok": true,
+          "args": {
+            "temp": 180,
+            "from_mode": "c",
+            "to_mode": "gas"
+          }
+        },
+        {
+          "server": "kitchen_lab",
+          "name": "convert",
+          "kind": "tool",
+          "ok": false,
+          "args": {
+            "quantity": 180,
+            "from_unit": "c",
+            "to_unit": "gas"
+          }
+        }
+      ],
+      "pending_pantry_change": null
+    },
+    {
+      "question": "The recipe uses 25 g fresh yeast but I only have instant yeast. How much do I use?",
+      "seconds": 10.9,
+      "tokens": 7474,
+      "lead": "shawn",
+      "route": [
+        "woody"
+      ],
+      "args": {
+        "recipe_hint": "Recipe with 25g fresh yeast",
+        "diet": [],
+        "servings": null,
+        "conversion": "fresh yeast to instant yeast",
+        "pantry_action": null,
+        "area": null
+      },
+      "answer": "Woody found that you need 10g of instant yeast to replace the 25g fresh yeast in the recipe.",
+      "credits": [
+        "woody"
+      ],
+      "notes": [
+        {
+          "agent": "jules",
+          "answer": "That recipe isn't in our files.",
+          "sources": []
+        },
+        {
+          "agent": "woody",
+          "answer": "You need 10g of instant yeast.\n\nSources: kitchen_lab/yeast_convert",
+          "sources": [
+            "kitchen_lab/yeast_convert"
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "server": "kitchen_lab",
+          "name": "yeast_convert",
+          "kind": "tool",
+          "ok": true,
+          "args": {
+            "qty_g": 25,
+            "from_type": "fresh",
+            "to_type": "instant"
+          }
+        },
+        {
+          "server": "kitchen_lab",
+          "name": "convert",
+          "kind": "tool",
+          "ok": false,
+          "args": {
+            "quantity": 10,
+            "from_unit": "g",
+            "to_unit": "ml"
+          }
+        }
+      ],
+      "pending_pantry_change": null
+    },
+    {
+      "question": "My cake recipe is for a 20 cm round tin and I have a 23x33 cm tray. How much more batter do I need?",
+      "seconds": 15.8,
+      "tokens": 12432,
+      "lead": "shawn",
+      "route": [
+        "despereaux",
+        "woody"
+      ],
+      "args": {
+        "recipe_hint": "20 cm round tin cake recipe",
+        "diet": [],
+        "servings": null,
+        "conversion": "23x33 cm tray volume vs 20 cm round tin volume",
+        "pantry_action": null,
+        "area": null
+      },
+      "answer": "The spirits are quiet on this one. Nobody on the team has it in their files.",
+      "credits": [],
+      "notes": [
+        {
+          "agent": "jules",
+          "answer": "That recipe isn't in our files.",
+          "sources": []
+        },
+        {
+          "agent": "despereaux",
+          "answer": "Even I don't forge what I haven't studied. That isn't in my notes.",
+          "sources": []
+        },
+        {
+          "agent": "woody",
+          "answer": "The lab can't run that one, and I won't fake a result.",
+          "sources": []
+        }
+      ],
+      "tools": [
+        {
+          "server": "kitchen_lab",
+          "name": "pan_scale",
+          "kind": "tool",
+          "ok": true,
+          "args": {
+            "from_pan": "20 cm round",
+            "to_pan": "23x33 cm"
+          }
+        },
+        {
+          "server": "kitchen_lab",
+          "name": "convert",
+          "kind": "tool",
+          "ok": true,
+          "args": {
+            "quantity": 1,
+            "from_unit": "cup",
+            "to_unit": "ml"
+          }
+        }
+      ],
+      "pending_pantry_change": null
+    }
+  ]
+}

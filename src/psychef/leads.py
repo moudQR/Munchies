@@ -9,13 +9,23 @@ from psychef.llm import RuntimeDown, ask_json
 from psychef.numbers import numbers_in, spelled_quantities, ungrounded
 from psychef.state import Specialist
 
+SWAP = re.compile(r"\b(?:instead of|substitut\w*|swap\w*|replace\w*|in place of|alternative to)\b", re.IGNORECASE)
+SWAP_OBJECT = r"(?:substitut\w*|swap\w*|replace\w*|alternative\w*|instead|in place|to use)"
+# "suggest a substitute" asks Woody only, "recommend something vegan" asks Jules too (two Codex reviews, 8 Dec)
+RECIPE_ASK = re.compile(
+    r"\b(?:recipes?|dinner|lunch|breakfast|meal|dish|ideas?|what (?:can|should) i (?:make|cook)|something to cook)\b"
+    rf"|\b(?:suggest|recommend)\s+(?:me\s+)?(?:something|anything|an?|some)\s+(?!{SWAP_OBJECT}\b)\w+",
+    re.IGNORECASE,
+)
+
 ROUTING_TASK = """ROUTING: decide who works this case.
 Pick the specialists whose domain the question needs (at most 4) and fill args.
 When no specialist is needed (small talk, thanks, a clarifying question), answer yourself in reply.
 - jules: find, explain or compare a recipe from our files; cook-along step by step; a recipe's diet tags and allergens
 - despereaux: baking and pastry: bread, cakes, cookies, pastry, yeast, sourdough, custards, chocolate, baking problems
 - henry: savoury cooking technique, grilling and BBQ, fishing from catch to plate (set args.area)
-- woody: convert units, scale a recipe, substitute an ingredient, brines, cures and pickling ratios
+- woody: convert units, scale a recipe, brines, cures and pickling ratios; substitutes ("what can I use instead of
+  X?", a swap for an allergy or a diet): no recipe needed, so no jules unless a dish is named
 - buzz: what is in the pantry, adding or using items, what can I make, shopping lists
   (set args.pantry_action: list, expiring, can_make, shopping_list, add or use)
 - madeleine: nutrition and calories, diets explained, what is on the user's profile
@@ -42,7 +52,7 @@ def turn_profile(state):
     # an allergy said this turn already filters (specialists.turn_exclusions), so prompts show it too; nothing is saved
     profile = state["profile"]
     change = (state.get("case") or {}).get("profile_change") or {}
-    kind = {"allergy": "allergies", "intolerance": "intolerances"}.get(change.get("kind"))
+    kind = {"allergy": "allergies", "intolerance": "intolerances", "diet": "diets"}.get(change.get("kind"))
     if change.get("action") != "add" or not kind or not change.get("item"):
         return profile
     return {**profile, kind: [*profile[kind], change["item"]]}
@@ -162,6 +172,14 @@ def fixed_answer(lead, text):
     return {"lead": lead, "flair": "", "answer": text, "credits": []}
 
 
+def without_idle_jules(chosen, args, state):
+    # unasked, Jules pulled r008 into "instead of buttermilk?" (A15); a dinner idea next to a swap still needs him
+    pure_swap = SWAP.search(state["question"]) and not RECIPE_ASK.search(state["question"])
+    if pure_swap and "woody" in chosen and not args.get("recipe_hint") and not state.get("active_recipe_id"):
+        return [name for name in chosen if name != "jules"]
+    return chosen
+
+
 async def route(state, model, settings, run_config=None, config_hash=None):
     lead = state["lead"]
     if not state["question"]:
@@ -177,7 +195,7 @@ async def route(state, model, settings, run_config=None, config_hash=None):
         return {"case": None, "answer": fixed_answer(lead, personas.RUNTIME_DOWN)}
     if parsed is None or (not parsed.specialists and not parsed.reply):
         return {"case": None, "answer": fixed_answer(lead, personas.REPHRASE[lead])}
-    chosen = list(dict.fromkeys(parsed.specialists))
+    chosen = without_idle_jules(list(dict.fromkeys(parsed.specialists)), parsed.args.model_dump(), state)
     case = {
         "specialists": chosen,
         "args": parsed.args.model_dump(),
@@ -191,7 +209,7 @@ async def route(state, model, settings, run_config=None, config_hash=None):
     if not chosen:
         reply = case["reply"] or ""
         # PERSONAS rule 3 holds for a direct reply too: no tool ran, so it carries no number, not even the user's
-        if numbers_in(reply) or spelled_quantities(reply):
+        if numbers_in(reply) or spelled_quantities(reply) or personas.SAFETY_CLAIM.search(reply):
             reply = case["reply"] = personas.NOTHING_FOUND[lead]
         update["answer"] = fixed_answer(lead, reply)
     return update
@@ -206,11 +224,17 @@ async def answer(state, model, settings, run_config=None, config_hash=None):
     lead = state["lead"]
     passed = [(note, passed_on(note)) for note in state.get("notes", [])]
     sourced = [note["agent"] for note, _ in passed if note["sources"]]
-    # pantry changes and lists built by code reach the user as they are, with no lead call ("added, now live", 6 Dec)
+    # pantry changes, code-built lists and a filtered dish's reason reach the user as they are, with no lead call
     if any(
-        personas.is_proposal(line) or line == personas.PANTRY_NO_CHANGE or personas.is_built_list(line)
+        personas.is_proposal(line)
+        or line == personas.PANTRY_NO_CHANGE
+        or personas.is_built_list(line)
+        or personas.is_left_out(line)
         for _, line in passed
     ):
+        # next to Buzz's list, Jules's "found it" adds nothing; an answer to a cooking question asked too stays (Codex)
+        found = personas.RECIPE_FOUND.split("{")[0]
+        passed = [(note, line) for note, line in passed if not line.startswith(found)] or passed
         return notes_answer(lead, passed, sourced)
     run_config = with_metadata(
         run_config, node="lead_answer", persona=lead, turn_id=state["turn_id"], config_hash=config_hash
@@ -229,8 +253,10 @@ async def answer(state, model, settings, run_config=None, config_hash=None):
         return {"answer": fixed_answer(lead, personas.RUNTIME_DOWN)}
     if parsed is None:
         return {"answer": fixed_answer(lead, personas.ANSWER_FAILED)}
-    flair = parsed.flair if allowed else personas.strip_catchphrase(parsed.flair, lead)
+    flair = personas.without_safety_claims(parsed.flair if allowed else personas.strip_catchphrase(parsed.flair, lead))
     text = personas.strip_catchphrase(parsed.answer, lead)
+    # "a safe, vegan option" for a sesame allergy: allergy wording is the guards' fixed text, so the cards go out (A13)
+    claim = personas.SAFETY_CLAIM.search(text)
     ran = {note["agent"] for note, _ in passed}
     # the 4b lead says "nobody has it" next to a sourced note, often reworded, so match the opening (4 and 6 Dec)
     opening = personas.NOTHING_FOUND[lead].split(". ")[0]
@@ -245,7 +271,7 @@ async def answer(state, model, settings, run_config=None, config_hash=None):
         for name in settings["specialists"]
         if name not in ran and re.search(rf"\b{personas.DISPLAY[name]['name']}\b", f"{text} {flair}")
     ]
-    if missed or invented or strangers:
+    if missed or invented or strangers or claim:
         return notes_answer(lead, passed, sourced)
     # credit only who brought something with a source (the lead credited Jules for Woody's conversion, 6 Dec)
     credits = [name for name in dict.fromkeys(parsed.credits) if name in sourced] or sourced

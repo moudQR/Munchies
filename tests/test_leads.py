@@ -148,6 +148,54 @@ async def test_a_number_the_notes_dont_hold_falls_back_to_the_notes():
     assert update["answer"]["credits"] == ["buzz"]
 
 
+@pytest.mark.parametrize(
+    ("text", "kept"),
+    [
+        ("Syrian green beans, 20 min. Since you have no sesame allergies, this dish fits perfectly.", True),
+        ("It's a safe, vegan option.", False),
+        ("Our files don't list any quick vegan dinners that are safe for your sesame allergy.", False),
+        ("This fits your allergy profile.", False),
+        ("An allergy-friendly dinner.", False),
+        ("Syrian green beans: ready in 20 min, contains no sesame.", True),
+        ("Cook chicken to 74 °C to be safe.", True),
+        ("A smoky flavor profile, perfect for grilling.", True),
+        ("Your profile lists peanuts and sesame.", True),
+        ("Okay, I'll add your peanut allergy once you confirm.", True),
+        ("Perfect! I'll add sesame to your allergies once you click.", True),
+        ("Don't worry, everything here is safe for your allergies!", False),
+        ("Silken tofu, 5 minutes, and it suits your allergy profile.", False),
+        ("This is suitable for vegans.", True),
+        ("Jules found a perfect match for your needs: Syrian green beans.", False),
+        ("Green beans, 20 min. A fine choice for you.", True),
+        ("A perfect fit for a weeknight.", True),
+        ("This dish is safe for them.", False),
+        ("*Note: The recipe file lists sesame and soybeans as allergens.*", False),
+        ("Its allergens are eggs and milk. It serves 4.", True),
+    ],
+)
+def test_the_models_own_allergy_safety_claims_are_cut_by_code(text, kept):
+    cleaned = personas.without_safety_claims(text)
+    assert bool(cleaned) is kept
+    assert not personas.SAFETY_CLAIM.search(cleaned)
+
+
+async def test_a_lead_that_calls_a_dish_safe_for_an_allergy_falls_back_to_the_cards():
+    jules = sourced_note("jules", "Syrian green beans: 20 min, vegan, contains no sesame.", ["r007:overview"])
+    state = {**turn("I'm allergic to sesame. Any quick vegan dinner?"), "notes": [jules], "evidence": []}
+    reply = lead_reply("Syrian green beans, ready in 20 min. It's a safe, vegan option for your allergy.", ["jules"])
+    update = await leads.answer(state, ScriptedModel(responses=[reply]), SETTINGS)
+    assert update["answer"]["answer"] == f"Jules: {jules['answer']}"
+    plain = lead_reply("Syrian green beans, ready in 20 min, contain no sesame.", ["jules"])
+    update = await leads.answer(state, ScriptedModel(responses=[plain]), SETTINGS)
+    assert update["answer"]["answer"] == "Syrian green beans, ready in 20 min, contain no sesame."
+
+
+async def test_a_direct_reply_with_an_allergy_claim_becomes_the_fixed_line():
+    model = ScriptedModel(responses=[route_json([], reply="Don't worry, everything here is safe for your allergies!")])
+    update = await leads.route(turn("thanks!"), model, SETTINGS)
+    assert update["answer"]["answer"] == personas.NOTHING_FOUND["shawn"]
+
+
 async def test_only_a_specialist_with_a_sourced_note_gets_credit():
     woody = sourced_note("woody", "2 cups is 473.2 ml.", ["kitchen_lab/convert"])
     state = {**turn("Convert 2 cups of milk to ml"), "notes": [woody], "evidence": []}
@@ -287,6 +335,90 @@ async def test_a_list_built_by_code_reaches_the_user_whole():
     assert update["answer"]["answer"] == f"Buzz: {line}"
 
 
+async def test_jules_found_it_line_is_left_out_of_a_shopping_list_but_a_real_answer_stays():
+    line = personas.SHOPPING_FOR.format(servings=4)
+    found = personas.RECIPE_FOUND.format(title="Egg drop soup", teammate="Buzz", part="list")
+    state = {
+        **turn("Make me a shopping list for the egg drop soup for 4 people"),
+        "case": {"args": {"pantry_action": "shopping_list"}},
+        "notes": [sourced_note("jules", found, ["r004"]), sourced_note("buzz", line, ["pantry/shopping_list"])],
+    }
+    update = await leads.answer({**state, "evidence": []}, ScriptedModel(responses=[]), SETTINGS)
+    assert update["answer"]["answer"] == f"Buzz: {line}"
+    assert update["answer"]["credits"] == ["jules", "buzz"]
+    steps = "Whisk the eggs into the simmering stock."
+    mixed = {
+        **state,
+        **turn("A shopping list for the egg drop soup for 4, and how do I cook it?"),
+        "notes": [sourced_note("jules", steps, ["r004:steps"]), sourced_note("buzz", line, ["pantry/shopping_list"])],
+    }
+    update = await leads.answer({**mixed, "evidence": []}, ScriptedModel(responses=[]), SETTINGS)
+    assert update["answer"]["answer"] == f"Jules: {steps}\nBuzz: {line}"
+
+
+async def test_jules_line_stays_next_to_a_pantry_proposal():
+    line = personas.PANTRY_PROPOSED.format(change="add 1000 ml milk")
+    state = {
+        **turn("I bought milk, add it. And a pancake recipe?"),
+        "case": {"args": {"pantry_action": "add_item"}},
+        "notes": [
+            sourced_note("jules", "Easy thin pancakes.", ["r011"]),
+            sourced_note("buzz", line, ["pantry/add_item"]),
+        ],
+    }
+    update = await leads.answer({**state, "evidence": []}, ScriptedModel(responses=[]), SETTINGS)
+    assert update["answer"]["answer"] == f"Jules: Easy thin pancakes.\nBuzz: {line}"
+
+
+async def test_a_not_indexed_line_stays_next_to_a_pantry_proposal():
+    line = personas.PANTRY_PROPOSED.format(change="add 1000 ml milk")
+    missing = personas.NOT_INDEXED.format(collection="kb_baking")
+    state = {
+        **turn("Add a litre of milk. And why did my sourdough go flat?"),
+        "case": {"args": {"pantry_action": "add_item"}},
+        "notes": [sourced_note("buzz", line, ["pantry/add_item"]), sourced_note("despereaux", missing, [])],
+    }
+    update = await leads.answer({**state, "evidence": []}, ScriptedModel(responses=[]), SETTINGS)
+    assert update["answer"]["answer"] == f"Buzz: {line}\nDespereaux: {missing}"
+
+
+@pytest.mark.parametrize(
+    ("question", "chosen", "args", "active", "kept"),
+    [
+        ("What can I use instead of buttermilk? I'm vegan", ["jules", "woody"], {}, None, ["woody"]),
+        ("Can you suggest a substitute for buttermilk?", ["jules", "woody"], {}, None, ["woody"]),
+        ("Can you suggest something to use instead of eggs?", ["jules", "woody"], {}, None, ["woody"]),
+        (
+            "Recommend something vegan and suggest a substitute for eggs",
+            ["jules", "woody"],
+            {},
+            None,
+            ["jules", "woody"],
+        ),
+        ("Suggest a dinner, and a substitute for eggs", ["jules", "woody"], {}, None, ["jules", "woody"]),
+        ("Suggest a vegan dinner and convert 2 cups to ml", ["jules", "woody"], {}, None, ["jules", "woody"]),
+        ("Any dinner idea? And what can I use instead of eggs?", ["jules", "woody"], {}, None, ["jules", "woody"]),
+        (
+            "Substitute for buttermilk in the thin pancakes?",
+            ["jules", "woody"],
+            {"recipe_hint": "thin pancakes"},
+            None,
+            ["jules", "woody"],
+        ),
+        ("What can I use instead of the buttermilk?", ["jules", "woody"], {}, "r011", ["jules", "woody"]),
+        ("What can I use instead of butter?", ["jules", "madeleine"], {}, None, ["jules", "madeleine"]),
+    ],
+)
+def test_jules_is_dropped_only_from_a_pure_swap_with_no_dish(question, chosen, args, active, kept):
+    assert leads.without_idle_jules(chosen, args, {"question": question, "active_recipe_id": active}) == kept
+
+
+async def test_the_router_drops_an_idle_jules_in_code():
+    model = ScriptedModel(responses=[route_json(["jules", "woody"], diet=["vegan"])])
+    update = await leads.route(turn("What can I use instead of buttermilk? I'm vegan"), model, SETTINGS)
+    assert update["case"]["specialists"] == ["woody"]
+
+
 async def test_a_rejected_direct_reply_leaves_no_trace_in_the_case():
     model = ScriptedModel(responses=[route_json([], reply="Cook chicken to 74 C.")])
     update = await leads.route(turn("is my chicken done?"), model, SETTINGS)
@@ -315,3 +447,20 @@ def test_an_allergy_said_this_turn_shows_in_the_prompt_but_is_not_saved():
     assert state["profile"]["allergies"] == []
     state["case"]["profile_change"]["action"] = "remove"
     assert leads.turn_profile(state) is state["profile"]
+
+
+def test_a_diet_said_this_turn_shows_in_the_prompt_but_is_not_saved():
+    state = turn("I'm vegan. What can I use instead of buttermilk?")
+    state["case"] = {"profile_change": {"action": "add", "kind": "diet", "item": "vegan", "scope": "always"}}
+    assert leads.turn_profile(state)["diets"] == ["vegan"]
+    assert state["profile"]["diets"] == []
+
+
+async def test_a_filtered_dishs_reason_reaches_the_user_word_for_word():
+    line = personas.RECIPE_LEFT_OUT.format(title="Shakshuka", why="it isn't dairy free, it contains milk (feta)")
+    jules = sourced_note("jules", line, ["r018"])
+    state = {**turn("A friend can't have dairy. Is the shakshuka ok for them?"), "notes": [jules], "evidence": []}
+    model = ScriptedModel(responses=[lead_reply("Yes, this dish is safe for them.", ["jules"])])
+    update = await leads.answer(state, model, SETTINGS)
+    assert update["answer"]["answer"] == f"Jules: {line}"
+    assert model.calls == 0

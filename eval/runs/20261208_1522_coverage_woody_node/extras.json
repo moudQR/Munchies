@@ -1,0 +1,53 @@
+{
+ "woody-01": {
+  "expected_tool": "convert"
+ },
+ "woody-02": {
+  "expected_tool": "oven_convert"
+ },
+ "woody-03": {
+  "expected_tool": "convert"
+ },
+ "woody-04": {
+  "args": {
+   "recipe_hint": "thin pancakes",
+   "servings": 6
+  },
+  "recipe_id": "r011",
+  "expected_tool": "scale_recipe"
+ },
+ "woody-05": {},
+ "woody-06": {
+  "expected_tool": "substitute"
+ },
+ "woody-07": {
+  "profile": {
+   "allergies": [
+    "eggs"
+   ]
+  },
+  "expected_tool": "substitute"
+ },
+ "woody-08": {
+  "profile": {
+   "diets": [
+    "vegan"
+   ]
+  },
+  "expected_tool": "substitute"
+ },
+ "woody-09": {
+  "expected_tool": "brine_calc"
+ },
+ "woody-10": {
+  "expected_tool": "brine_calc"
+ },
+ "woody-11": {},
+ "woody-12": {
+  "expected_tool": "brine_calc"
+ },
+ "woody-13": {},
+ "woody-14": {},
+ "woody-15": {},
+ "woody-16": {}
+}
