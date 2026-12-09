@@ -51,6 +51,8 @@ async def ask(graph, query, lead):
         "route_exact": set(route) == set(query["expected_routes"]),
         "gold_found": set(query["gold_recipe_ids"]) <= found,
         "tools": [event["name"] for event in state.get("tool_events", []) if event["ok"]],
+        # the cards, so a failure can be traced to a desk from the run folder (q_aa01's "nobody has it", 9 Dec)
+        "notes": [{key: note[key] for key in ("agent", "answer", "sources")} for note in state.get("notes", [])],
         "answer_words": len(answer.split()),
         "tokens": sum(u["input_tokens"] + u["output_tokens"] for u in usage.usage_metadata.values()),
         "seconds": round(time.perf_counter() - start, 1),

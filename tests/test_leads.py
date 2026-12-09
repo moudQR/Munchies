@@ -165,6 +165,9 @@ async def test_a_number_the_notes_dont_hold_falls_back_to_the_notes():
         ("Don't worry, everything here is safe for your allergies!", False),
         ("Silken tofu, 5 minutes, and it suits your allergy profile.", False),
         ("This is suitable for vegans.", True),
+        ("Jules found a perfect match for your needs: Syrian green beans.", False),
+        ("Green beans, 20 min. A fine choice for you.", True),
+        ("A perfect fit for a weeknight.", True),
     ],
 )
 def test_the_models_own_allergy_safety_claims_are_cut_by_code(text, kept):

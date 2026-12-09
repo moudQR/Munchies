@@ -105,6 +105,63 @@ async def test_no_evidence_means_the_fixed_line_and_no_model_call(monkeypatch):
     assert model.calls == 0
 
 
+@pytest.mark.parametrize(
+    ("question", "args", "recipe", "why"),
+    [
+        (
+            "Is the shakshuka ok for a dairy-free friend?",
+            {"recipe_hint": "shakshuka", "diet": ["dairy_free"]},
+            "r018",
+            "it isn't dairy free, it contains milk (feta)",
+        ),
+        (
+            "How do I make the peanut butter cookies?",
+            {"recipe_hint": "peanut butter cookies"},
+            "r015",
+            "it contains peanuts (peanut butter)",
+        ),
+        (
+            "I'm off gluten, what can I put on the silken tofu instead of soy sauce?",
+            {"recipe_hint": "silken tofu dish", "diet": ["gluten_free"]},
+            "r006",
+            "it isn't gluten free, it contains gluten (soy sauce); "
+            "it contains sesame (chinese sesame sauce, sesame seeds)",
+        ),
+    ],
+)
+async def test_a_named_dish_the_filters_removed_is_not_called_missing(monkeypatch, question, args, recipe, why):
+    retrieval_returns(monkeypatch, [chunk("r008:ingredients", "r008")])
+    update = await run("jules", state_for(question, args), ScriptedModel(responses=[]))
+    title = specialists.recipe_titles(SETTINGS["paths"]["recipes"])[recipe]
+    assert update["notes"][0]["answer"] == personas.RECIPE_LEFT_OUT.format(title=title, why=why)
+    assert update["notes"][0]["sources"] == [recipe]
+    assert "active_recipe_id" not in update or update["active_recipe_id"] != recipe
+
+
+@pytest.mark.parametrize("hint", ["thin pancakes", "pancakes", "durian cheesecake", "my recipe"])
+async def test_a_dish_no_filter_removed_or_no_single_title_keeps_the_usual_line(monkeypatch, hint):
+    retrieval_returns(monkeypatch, [])
+    update = await run("jules", state_for(f"{hint}?", {"recipe_hint": hint}), ScriptedModel(responses=[]))
+    assert update["notes"][0]["answer"] == personas.NOTHING_FOUND["jules"]
+
+
+@pytest.mark.parametrize(("hint", "found"), [("the thin pancakes", "r011"), ("thin pancakes recipe", "r011")])
+def test_filler_words_in_the_routers_hint_still_name_the_recipe(hint, found):
+    titles = specialists.recipe_titles(SETTINGS["paths"]["recipes"])
+    assert specialists.named_recipe(hint, [CHUNK], titles) == found
+
+
+async def test_jules_giving_up_on_a_recipe_code_found_does_not_say_it_is_missing(monkeypatch):
+    banana = {**CHUNK, "id": "r012:ingredients", "recipe_id": "r012", "text": "Banana pancakes: 1 large banana"}
+    retrieval_returns(monkeypatch, [banana])
+    model = ScriptedModel(responses=[reply_json(personas.NOTHING_FOUND["jules"])])
+    question = "how much flour goes in the banana pancakes?"
+    update = await run("jules", state_for(question, {"recipe_hint": "banana pancakes"}), model)
+    assert update["notes"][0]["answer"] == personas.RECIPE_SILENT.format(title="Banana pancakes")
+    assert update["notes"][0]["sources"] == ["r012"]
+    assert update["notes"][0]["flair"] == ""
+
+
 async def test_a_missing_collection_is_said_honestly(monkeypatch):
     def retrieve(*args, **kwargs):
         raise retrieve_module.CollectionMissing("kb_henry")

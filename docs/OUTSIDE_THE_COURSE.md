@@ -12,7 +12,7 @@ For Aarya (and anyone defending the graph) before Fri 18 Dec. Every technique in
 | LangGraph as a "stateful harness" | reducers, `Send` fan-out, checkpointer per thread, the `run_id` trap (§7–§9) |
 | MCP tools vs resources, FastMCP, `langchain-mcp-adapters` | our own tool loop with checks before every call (§2), confirm-before-write (§10) |
 | Agent routing (LLM decides) | embedding k-NN router, leave-one-out tuning, hybrid cascade, one routing rule in code (§16–§18b) |
-| Ragas, LLM-as-a-judge | number grounding check, citation check, a checked second look, safety wording corrected then cut, lists copied from tools by code (§13, §14, §14b, §14c, §14d); judging a saved run later (§21) |
+| Ragas, LLM-as-a-judge | number grounding check, citation check, a checked second look, safety wording corrected then cut, lists copied from tools by code, a truthful "left out because" line (§13, §14, §14b, §14c, §14d, §14e); judging a saved run later (§21) |
 | Token telemetry, TTFT, VRAM, tokens/s, quantization | how we measure them: cold vs warm, Ollama's counters, `size_vram` (§20) |
 | k-NN, confusion matrix, precision/recall/F1, macro average, stratified split, cross-validation, snoop bias | exact-set accuracy for multi-label routing (§19), paired comparison (§21), WER (§22) |
 | NeMo Guardrails (extension) | code guards: allowlists, fail-closed filters, diet folding (§11, §12) |
@@ -133,7 +133,7 @@ For Aarya (and anyone defending the graph) before Fri 18 Dec. Every technique in
 **Why not just cut the sentence.** The first version did, and in the live run the dish's name went with it: Jules's card became "It serves four and takes only twenty minutes total", the answer "Jules has a recipe that serves four ..." (demo run `20261209_0056`). With the correction first, the next run's card was "try the Syrian green beans ... It serves four and takes only twenty minutes total" with no claim. Cutting stays as the fallback.
 **What it keeps.** Facts from the evidence ("contains no sesame", "Allergens: none listed"), food-safety lines ("cook chicken to 74 °C to be safe": no allergy word, no "for you"), "a smoky flavor profile, perfect for grilling", "Okay, I'll add your peanut allergy once you confirm" (says nothing about a dish; a looser first pattern caught it), and the fixed lines code writes itself (the filter only runs on model text).
 **Why code, not the prompt.** The rule was already in every prompt. A reassurance about an allergy is the one sentence that can hurt someone if it's wrong, so it isn't left to the model.
-**Limit.** It's a pattern list: a claim in other words gets through ("no worries about sesame here", "great choice given what you avoid"). Willem's final output scan is the next layer; we don't call this complete.
+**Limit.** It's a pattern list: a claim in other words gets through ("no worries about sesame here", "great choice given what you avoid"). It happened in the next demo run: the lead wrote "a perfect match for your needs" on the sesame question (A25), so one noun may now sit between ("perfect match/fit/choice for your"). Willem's final output scan is the next layer; we don't call this complete.
 **Where.** `personas.py` `SAFETY_CLAIM`, `safety_claims`, `without_safety_claims`; `specialists.py` `grounded_reply` (`CLAIM_RETRY`) and `settled`; `leads.py` `route` and `answer`; tests `test_the_models_own_allergy_safety_claims_are_cut_by_code`, `test_a_specialists_allergy_claim_gets_one_correction_and_is_cut_if_it_stays`.
 **Say it.** "Only the guards may tell a user something is safe for their allergy. A model sentence that tries gets one chance to rewrite it, then code cuts it."
 
@@ -142,6 +142,12 @@ For Aarya (and anyone defending the graph) before Fri 18 Dec. Every technique in
 **Why.** The model's sentences around right numbers kept going wrong: "turning 300g flour into 900ml milk" (A17), and once Jules's fixed line said "Woody has the scaled amounts", Woody wrote "the scaled amounts for 6 servings are ready" with no amounts at all (`20261209_0056`). A list copied from the tool can't drop or bend an amount. Jules's "found it" line is also no longer shown to teammates as a NOTE, only to the user.
 **Where.** `specialists.py` `scale_text`, `scaled_item`, `built_text`, `passed_to_team`; `personas.py` `SCALED`.
 **Say it.** "When the tool's output is already the answer, code copies it; the model only writes when there's something to explain."
+
+### 14e. A truthful "not found": say why a recipe was left out (outside the slides, added 9 Dec)
+**What.** Filtering in code has a side effect: the dish the user asked about can disappear from the evidence, and Jules then said "That recipe isn't in our files", which is false. Now, when the dish the user named matches exactly one title and this turn's filters explain why it is missing, code writes the card itself: "Shakshuka (spicy tomato baked eggs) is in our files, but this turn's filters left it out: it isn't dairy free, it contains milk (feta)." The diet comes from the recipe's diet flags, the allergen from its allergen list, and the ingredient in brackets from the allergen table (the same table the validator uses). When code found the title but the model still gave up, the card says "... is in our files, but I couldn't find that in it." Title matching ignores filler words the router adds ("silken tofu **dish**").
+**Why.** The first E9 run (`20261209_0110`) showed it three times (A24). A false "we don't have it" is worse than a refusal: the user may think the filter isn't there and look elsewhere. It's also the most useful safety answer the system can give, and it costs no model call.
+**Where.** `specialists.py` `left_out`, `recipe_allergens`, `allergen_list`, `title_key`, `title_match`; `personas.py` `RECIPE_LEFT_OUT`, `RECIPE_SILENT`.
+**Say it.** "The filter is in code, so the explanation is in code too: the model never decides whether a dish fits an allergy, it only reads the line."
 
 ### 15. A tiny stemmer for allergies outside the EU 14 (outside the slides)
 **What.** An allergy like "kiwi" or "banana" has no EU-14 key, so there's no metadata filter. Code excludes every recipe whose title or ingredients contain the word, singular or plural. Plurals are folded by a hand-written suffix rule (`raspberries` → `raspberri`, `tomatoes` → `tomato`, `bananas` → `banana`), the same idea as the Porter stemmer, cut down to plurals, and matched with word boundaries so "pineapple" doesn't match "apple".
@@ -274,3 +280,6 @@ For Aarya (and anyone defending the graph) before Fri 18 Dec. Every technique in
 
 14. Why is the scaled recipe written by code and not by Woody?
 <details><summary>Answer</summary>The tool's JSON already holds every scaled amount. Woody's sentences around it went wrong ("turning 300g flour into 900ml milk"; once even "the amounts are ready" with no amounts), so code copies the list from the tool, like Buzz's shopping list, and the model is not on that path (§14d).</details>
+
+15. The user asks "is the shakshuka ok for my dairy-free friend?" and the filter removes it. What does Jules say, and where do the words come from?
+<details><summary>Answer</summary>"Shakshuka is in our files, but this turn's filters left it out: it isn't dairy free, it contains milk (feta)." Code writes it, with no model call: the diet and allergen from the recipe file, the feta from the allergen table. Before, he said "That recipe isn't in our files", which was false (A24, §14e).</details>

@@ -50,6 +50,7 @@ LEAVE_OUT = {
     "shopping_list": "Buzz makes the shopping list from this recipe: answer the rest and leave the list out.",
     "scale": "Woody scales this recipe: answer the rest and leave the amounts out.",
 }
+HINT_FILLER = {"the", "my", "your", "dish", "recipe", "recipes"}
 
 SPECIALIST_TASK = """ANSWER: answer only the part of the USER's question that belongs to your domain.
 Use the EVIDENCE, TOOL RESULTS and NOTES only; copy numbers exactly as they appear there.
@@ -162,6 +163,46 @@ def recipe_diets(folder):
     return {recipe.id: {key for key in DIET_KEYS if getattr(recipe.diet, key)} for recipe in recipes}
 
 
+@functools.lru_cache
+def recipe_allergens(folder, terms_path):
+    recipes, _ = validate.load_recipes(ROOT / folder)
+    terms = allergen_terms(terms_path)
+    found = {}
+    for recipe in recipes:
+        found[recipe.id] = {key: [] for key in recipe.allergens}
+        for ingredient in recipe.ingredients:
+            for key in pantry.item_allergens(ingredient.item, terms) & set(recipe.allergens):
+                found[recipe.id][key].append(ingredient.item)
+    return found
+
+
+def allergen_list(keys, carriers):
+    named = []
+    for key in sorted(keys):
+        named.append(key.replace("_", " ") + (f" ({', '.join(carriers[key])})" if carriers[key] else ""))
+    return ", ".join(named)
+
+
+def left_out(hint, settings, allergens, ingredients, diets):
+    folder = settings["paths"]["recipes"]
+    titles = recipe_titles(folder)
+    recipe = title_match(hint, sorted(titles), titles)
+    if not recipe:
+        return None
+    labels = {tag: label for tag, _words, _alike, _keys, label in validate.DIET_RULES}
+    carriers = recipe_allergens(folder, settings["paths"]["allergens"])[recipe]
+    why, told = [], set()
+    for diet in sorted(set(diets) - recipe_diets(folder)[recipe]):
+        bad = set(carriers) & DIET_ALLERGENS.get(diet, set())
+        told |= bad
+        why.append(f"it isn't {labels[diet]}" + (f", it contains {allergen_list(bad, carriers)}" if bad else ""))
+    if bad := (set(carriers) & set(allergens)) - told:
+        why.append(f"it contains {allergen_list(bad, carriers)}")
+    text = recipe_words(folder)[recipe]
+    why += [f"it has {word}" for word in ingredients if any(p.search(text) for p in ingredient_patterns([word]))]
+    return (recipe, titles[recipe], "; ".join(why)) if why else None
+
+
 def turn_diets(state, args):
     saved = [diet for diet in state["profile"]["diets"] if diet in DIET_KEYS]
     # a diet said in chat filters this turn like an allergy does; only the click saves it ("I'm vegan", 8 Dec)
@@ -190,15 +231,24 @@ def words(text):
     return " ".join(re.findall(r"[a-z0-9]+", (text or "").lower()))
 
 
-def named_recipe(hint, evidence, titles):
-    key = words(hint)
-    found = sorted({item["recipe_id"] for item in evidence if item.get("recipe_id")})
+def title_key(text):
+    # the router writes "silken tofu dish" for the silken tofu, so filler words don't count on either side
+    return " ".join(word for word in words(text).split() if word not in HINT_FILLER)
+
+
+def title_match(hint, ids, titles):
+    key = title_key(hint)
     if not key:
         return None
-    exact = [recipe for recipe in found if words(titles.get(recipe)) == key]
-    partial = [recipe for recipe in found if f" {key} " in f" {words(titles.get(recipe))} "]
+    exact = [recipe for recipe in ids if title_key(titles.get(recipe)) == key]
+    partial = [recipe for recipe in ids if f" {key} " in f" {title_key(titles.get(recipe))} "]
     # "pancakes" fits two titles, so it names nothing; "thin pancakes" names r011
     return exact[0] if exact else partial[0] if len(partial) == 1 else None
+
+
+def named_recipe(hint, evidence, titles):
+    found = sorted({item["recipe_id"] for item in evidence if item.get("recipe_id")})
+    return title_match(hint, found, titles)
 
 
 def collection_name(spec, settings):
@@ -848,6 +898,13 @@ async def run_specialist(name, spec, state, model, settings, client, run_config=
     if name == "jules" and named:
         update["active_recipe_id"] = named
         update["active_recipe_hint"] = recipe_key(args.get("recipe_hint"))
+    # "is the shakshuka ok for a dairy-free friend?": the filter removed it, and "not in our files" was false (q_aa04)
+    hint = args.get("recipe_hint")
+    gone = left_out(hint, settings, allergens, ingredients, diets) if name == "jules" and hint and not named else None
+    if gone:
+        recipe, title, why = gone
+        line = personas.RECIPE_LEFT_OUT.format(title=title, why=why)
+        return {**update, "notes": [note(name, line, sources=[recipe])]}
     part = handed_on(state, args)
     # a list or scale request only needs Jules to find the recipe: he wrote "can't for 4" on his card (A17, A20)
     if name == "jules" and named and part and not RECIPE_QUESTION.search(state["question"]):
@@ -911,6 +968,10 @@ async def run_specialist(name, spec, state, model, settings, client, run_config=
     if parsed is None:
         return {**update, "notes": [note(name, failed)]}
 
+    # "not in our files" is false once code found the title: the 4b model gave up on a recipe with no flour (q_aa01)
+    if name == "jules" and named and answer == personas.NOTHING_FOUND[name]:
+        title = recipe_titles(settings["paths"]["recipes"])[named]
+        answer, sources = personas.RECIPE_SILENT.format(title=title), [named]
     handoff = [other for other in dict.fromkeys(parsed.handoff) if other != name]
     flair = personas.without_safety_claims(parsed.flair) if answer == parsed.answer else ""
     update["notes"] = [note(name, answer, flair, sources, handoff)]

@@ -101,6 +101,8 @@ SHOPPING_CHECK = "Check by hand: {items}."
 SHOPPING_REFUSED = "Left out because of your allergies: {recipes}."
 SCALED = "Scaled for {servings} servings by the kitchen lab ({title}, x{factor} from {servings_from}):"
 RECIPE_FOUND = "Found it in our files: {title}. {teammate} has the {part}."
+RECIPE_LEFT_OUT = "{title} is in our files, but this turn's filters left it out: {why}."
+RECIPE_SILENT = "{title} is in our files, but I couldn't find that in it."
 HANDED_ON = {"shopping_list": ("Buzz", "list"), "scale": ("Woody", "scaled amounts")}
 
 PANTRY_PROPOSED = "Click Confirm and I'll {change}. Nothing in the pantry changes until you do."
@@ -213,7 +215,8 @@ ALLERGY_WORDS = r"(?:allerg\w*|intoleran\w*)"
 # rule 4 in code: "safe for your sesame allergy" or "fits your allergy profile" is a guard's line, never ours (A13);
 # "Okay, I'll add your peanut allergy" says nothing about a dish, so it isn't one
 SAFETY_CLAIM = re.compile(
-    r"\b(?:safe|suitable|fine|ok|okay|perfect)\s+(?:for|with)\s+(?:you|your|anyone|someone|people)\b"
+    r"\b(?:safe|suitable|fine|ok|okay|perfect)\s+(?:(?:match|fit|choice|option|pick)\s+)?(?:for|with)\s+"
+    r"(?:you|your|anyone|someone|people)\b"
     rf"|\b(?:fits?|fitting|suits?|matches)\s+(?:your|the user's)\s+(?:\w+\s+){{0,2}}(?:{ALLERGY_WORDS}|profile)"
     rf"|\b{ALLERGY_WORDS}\b[^.!?\n]*\b(?:safe|suitable|fits?|perfect(?:ly)?)\b"
     rf"|\b(?:safe|suitable)\b[^.!?\n]*\b{ALLERGY_WORDS}"
