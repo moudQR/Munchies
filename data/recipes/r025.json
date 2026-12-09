@@ -1,0 +1,125 @@
+{
+  "id": "r025",
+  "title": "Chilli prawn linguine",
+  "source": {
+    "type": "themealdb",
+    "url": "https://www.themealdb.com/meal/52839",
+    "note": "From TheMealDB (API, test key, educational use). Steps retyped in our own words with Claude Code; diet tags and allergens set by hand; servings and times estimated by the curator because TheMealDB has neither. Original source (https://www.bbcgoodfood.com/recipes/1269/chilli-prawn-linguine). The dressing is fromage frais, lime zest and caster sugar."
+  },
+  "curated_by": "Azaam",
+  "checked_by": null,
+  "cuisine": "Italian",
+  "course": "main",
+  "servings": 4,
+  "time": {
+    "prep_min": 5,
+    "cook_min": 15,
+    "total_min": 20
+  },
+  "diet": {
+    "vegetarian": false,
+    "vegan": false,
+    "gluten_free": false,
+    "dairy_free": false,
+    "nut_free": true
+  },
+  "allergens": [
+    "gluten",
+    "crustaceans",
+    "milk"
+  ],
+  "ingredients": [
+    {
+      "qty": 280,
+      "unit": "g",
+      "item": "linguine pasta",
+      "prep": null
+    },
+    {
+      "qty": 200,
+      "unit": "g",
+      "item": "sugar snap peas",
+      "prep": null
+    },
+    {
+      "qty": 2,
+      "unit": "tbsp",
+      "item": "olive oil",
+      "prep": null
+    },
+    {
+      "qty": 2,
+      "unit": "clove",
+      "item": "garlic",
+      "prep": "chopped"
+    },
+    {
+      "qty": 1,
+      "unit": "piece",
+      "item": "red chilli",
+      "prep": "large, chopped"
+    },
+    {
+      "qty": 24,
+      "unit": "piece",
+      "item": "king prawns",
+      "prep": "raw, peeled"
+    },
+    {
+      "qty": 12,
+      "unit": "piece",
+      "item": "cherry tomatoes",
+      "prep": null
+    },
+    {
+      "qty": null,
+      "unit": "to_taste",
+      "item": "basil leaves",
+      "prep": "a handful"
+    },
+    {
+      "qty": 2,
+      "unit": "tbsp",
+      "item": "fromage frais",
+      "prep": "for the dressing"
+    },
+    {
+      "qty": 2,
+      "unit": "piece",
+      "item": "lime",
+      "prep": "grated zest only, for the dressing"
+    },
+    {
+      "qty": 2,
+      "unit": "tsp",
+      "item": "caster sugar",
+      "prep": "for the dressing"
+    },
+    {
+      "qty": null,
+      "unit": "to_taste",
+      "item": "lettuce leaves",
+      "prep": "to serve"
+    },
+    {
+      "qty": null,
+      "unit": "to_taste",
+      "item": "crusty bread",
+      "prep": "to serve"
+    }
+  ],
+  "steps": [
+    "Mix the fromage frais, lime zest and caster sugar, season with salt and pepper and set aside.",
+    "Cook the linguine following the pack instructions, adding the sugar snap peas for the last minute.",
+    "Meanwhile heat the oil in a wok or large frying pan and cook the garlic and chilli gently for about 30 seconds without browning.",
+    "Add the prawns and cook over a high heat, stirring often, for about 3 minutes until pink.",
+    "Add the tomatoes and cook for 3 minutes until they just soften.",
+    "Drain the pasta and peas, toss them into the prawns, tear in the basil and season.",
+    "Serve with the salad leaves, the dressing and warm crusty bread."
+  ],
+  "equipment": [
+    "wok or large frying pan"
+  ],
+  "tips": [],
+  "substitutions": []
+}

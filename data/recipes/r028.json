@@ -1,0 +1,93 @@
+{
+  "id": "r028",
+  "title": "Baked salmon with fennel and tomatoes",
+  "source": {
+    "type": "themealdb",
+    "url": "https://www.themealdb.com/meal/52959",
+    "note": "From TheMealDB (API, test key, educational use). Steps retyped in our own words with Claude Code; diet tags and allergens set by hand; servings and times estimated by the curator because TheMealDB has neither. Original source (https://www.bbcgoodfood.com/recipes/7745/baked-salmon-with-fennel-and-tomatoes). The lemon gives both zest (steps) and juice (ingredients)."
+  },
+  "curated_by": "Azaam",
+  "checked_by": null,
+  "cuisine": "British",
+  "course": "main",
+  "servings": 2,
+  "time": {
+    "prep_min": 10,
+    "cook_min": 35,
+    "total_min": 45
+  },
+  "diet": {
+    "vegetarian": false,
+    "vegan": false,
+    "gluten_free": true,
+    "dairy_free": true,
+    "nut_free": true
+  },
+  "allergens": [
+    "fish"
+  ],
+  "ingredients": [
+    {
+      "qty": 2,
+      "unit": "piece",
+      "item": "fennel bulbs",
+      "prep": "medium"
+    },
+    {
+      "qty": 2,
+      "unit": "tbsp",
+      "item": "parsley",
+      "prep": "chopped"
+    },
+    {
+      "qty": 1,
+      "unit": "piece",
+      "item": "lemon",
+      "prep": "zest and juice"
+    },
+    {
+      "qty": 175,
+      "unit": "g",
+      "item": "cherry tomatoes",
+      "prep": null
+    },
+    {
+      "qty": 1,
+      "unit": "tbsp",
+      "item": "olive oil",
+      "prep": null
+    },
+    {
+      "qty": 350,
+      "unit": "g",
+      "item": "salmon fillet",
+      "prep": null
+    },
+    {
+      "qty": null,
+      "unit": "to_taste",
+      "item": "salt",
+      "prep": "for the cooking water"
+    },
+    {
+      "qty": null,
+      "unit": "to_taste",
+      "item": "black olives",
+      "prep": "to serve"
+    }
+  ],
+  "steps": [
+    "Heat the oven to 180C, fan 160C, gas 4.",
+    "Trim the fronds off the fennel and keep them; halve the bulbs and cut each half into 3 wedges.",
+    "Cook the fennel wedges in boiling salted water for 10 minutes, then drain well.",
+    "Chop the fronds and mix them with the parsley and lemon zest.",
+    "Spread the fennel in a shallow ovenproof dish, add the tomatoes, drizzle with the oil and bake for 10 minutes.",
+    "Nestle the salmon among the vegetables, sprinkle with the lemon juice and bake 15 minutes more until the fish is just cooked.",
+    "Scatter over the herb mixture and serve with black olives."
+  ],
+  "equipment": [
+    "shallow ovenproof dish"
+  ],
+  "tips": [],
+  "substitutions": []
+}

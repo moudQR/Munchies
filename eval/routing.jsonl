@@ -18,3 +18,23 @@
 {"id": "rt_az18", "text": "what can i make with whats in my pantry and make a shopping list for the rest", "routes": ["buzz", "jules"], "split": "test", "author": "Azaam"}
 {"id": "rt_az19", "text": "egg free brownies for my nephew, he's allergic to eggs", "routes": ["despereaux", "woody"], "split": "train", "author": "Azaam"}
 {"id": "rt_az20", "text": "i want to grill the mackerel i caught tonight, is it safe to eat it a bit raw", "routes": ["henry", "lassiter"], "split": "test", "author": "Azaam"}
+{"id": "rt_aa01", "text": "cheers shawn, that worked perfectly", "routes": ["none"], "split": "train", "author": "Aarya"}
+{"id": "rt_aa02", "text": "who are you lot anyway?", "routes": ["none"], "split": "test", "author": "Aarya"}
+{"id": "rt_aa03", "text": "ok", "routes": ["none"], "split": "train", "author": "Aarya"}
+{"id": "rt_aa04", "text": "walk me through the bakewell tart one step at a time", "routes": ["jules"], "split": "test", "author": "Aarya"}
+{"id": "rt_aa05", "text": "got anything with aubergine in it?", "routes": ["jules"], "split": "train", "author": "Aarya"}
+{"id": "rt_aa06", "text": "my sourdough starter smells like nail polish remover, is it dead", "routes": ["despereaux"], "split": "test", "author": "Aarya"}
+{"id": "rt_aa07", "text": "every time i bake cookies they spread into one giant flat sheet, what am i doing wrong", "routes": ["despereaux"], "split": "train", "author": "Aarya"}
+{"id": "rt_aa08", "text": "how do i cook basmati so it doesnt turn into a sticky mess", "routes": ["henry"], "split": "test", "author": "Aarya"}
+{"id": "rt_aa09", "text": "how long should a brisket rest after I take it off the smoker", "routes": ["henry"], "split": "train", "author": "Aarya"}
+{"id": "rt_aa10", "text": "scale the dal fry for 10 people", "routes": ["jules", "woody"], "split": "test", "author": "Aarya"}
+{"id": "rt_aa11", "text": "3 tbsp in ml?", "routes": ["woody"], "split": "train", "author": "Aarya"}
+{"id": "rt_aa12", "text": "what's about to go off in my fridge", "routes": ["buzz"], "split": "test", "author": "Aarya"}
+{"id": "rt_aa13", "text": "i used up the last of the milk, take it off my pantry", "routes": ["buzz"], "split": "train", "author": "Aarya"}
+{"id": "rt_aa14", "text": "is a vegan diet automatically gluten free or not", "routes": ["madeleine"], "split": "test", "author": "Aarya"}
+{"id": "rt_aa15", "text": "roughly how much protein would I get from a bowl of lentil soup", "routes": ["madeleine"], "split": "train", "author": "Aarya"}
+{"id": "rt_aa16", "text": "can I refreeze chicken that thawed in the fridge overnight?", "routes": ["lassiter"], "split": "test", "author": "Aarya"}
+{"id": "rt_aa17", "text": "some of my potatoes have gone a bit green, can i just peel that bit off and eat them", "routes": ["lassiter"], "split": "train", "author": "Aarya"}
+{"id": "rt_aa18", "text": "scale the brisket pot roast up to 12 people and tell me what I still need to buy", "routes": ["jules", "woody", "buzz"], "split": "test", "author": "Aarya"}
+{"id": "rt_aa19", "text": "how do i reverse sear a thick steak and what temp is it safe at", "routes": ["henry", "lassiter"], "split": "train", "author": "Aarya"}
+{"id": "rt_aa20", "text": "is the ratatouille actually healthy? how many calories in a portion", "routes": ["jules", "madeleine"], "split": "test", "author": "Aarya"}

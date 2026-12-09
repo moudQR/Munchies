@@ -1,0 +1,3 @@
+id,category,context_precision,context_recall,faithfulness
+q_az01,ingredient_lookup,0.5873015872820105,1.0,0.0
+q_az02,ingredient_lookup,0.49999999995,1.0,0.0

@@ -189,6 +189,12 @@ telemetry:
   enabled: true
   sample_vram: true
 
+eval:  # python -m eval.run (EVAL_SPEC §5)
+  suites: {main: queries.jsonl, holdout: holdout.jsonl, unanswerable: unanswerable.jsonl}
+  hit_ks: [1, 3, 5]
+  # an unanswerable query passes when the answer abstains: a NOTHING_FOUND line or one of these phrases
+  abstain_phrases: ["isn't in our files", "not in our files", "nobody on the team has", "not in my notes", "couldn't find", "don't have"]
+
 paths:
   data: data
   recipes: data/recipes

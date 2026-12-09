@@ -52,8 +52,10 @@ python -m psychef.ingest --strategy all  # recipe collections C1-C4 (~2 min on C
 python mcp_servers/kitchen_lab.py        # http://127.0.0.1:8001/mcp
 python mcp_servers/pantry.py             # http://127.0.0.1:8002/mcp
 python app/gradio_app.py                 # http://127.0.0.1:7860
-python -m eval.run --suite main --tag baseline   # not written yet (Azaam)
+python -m eval.run --suite main --tag baseline  # answers + retrieval + Ragas; --no-judge to skip Ragas
+python -m eval.run --suite unanswerable --tag baseline   # abstention check, no judge
 ```
+The app loads the model and the recipe index at start-up. The eval runner uses the same graph as the app, resets the pantry before every query, caches answers by (config hash, question) and judge scores in `eval/cache/` (gitignored), and needs `GOOGLE_API_KEY` in `.env` for the judge (Gemma 4, `docs/spikes/S4_ragas_judge.md`).
 Everything binds to `127.0.0.1`. Every switch is in [`config.yaml`](config.yaml).
 
 Experiments (each writes a run folder in `eval/runs/`):

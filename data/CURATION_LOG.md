@@ -81,3 +81,22 @@ All ten from the **TheMealDB API** (same terms as above); steps retyped in our o
 | Units that don't line up | potatoes 1 kg vs r016's "4 piece"; peanut butter 340 g vs r015's "1 cup" (needs `densities.csv`) |
 
 **Name matching `can_make` has to handle** (found by the exact-name check): singular/plural (egg/eggs, onion/onions), aliases (cilantro in r014 vs coriander in the pantry), and generic vs specific (r012's "oil" vs sunflower/olive oil, "tomatoes" vs cherry or canned chopped tomatoes, "paella rice" vs rice). Lowercase + singular + `aliases.csv` covers the first two; whether a generic recipe item is satisfied by a specific pantry item is a decision for Mohammed.
+
+## Azaam, r021–r030 (2026-12-08)
+All ten from the **TheMealDB API** (same terms as above); steps retyped in our own words with Claude Code; servings and times are the curator's estimates and need checking against the original page in each file's `source.note`. Picked to close the **quick** gap (5 of 8 before): r021, r022, r023, r025, r026 and r027 take 20 minutes or less.
+
+| Recipe | Decision | Why |
+|---|---|---|
+| r026 + r027 | kept as a **near-duplicate pair** | same dish, one key difference: r026 is US cups with heavy cream (Delish), r027 grams with clotted cream and cornflour (BBC Good Food) |
+| r026, r027 | vegetarian = false | traditional parmesan uses animal rennet |
+| r024 | vegetarian = false, gluten_free = false | chicken bouillon powder; stock powders often contain wheat |
+| r024 | white pepper | the steps say white pepper, the ingredient list only "pepper" |
+| r024 | total 30 min, not quick | the jasmine rice is cooked for serving |
+| r029 | total 740 min (long) | the yoghurt strains for at least 12 hours |
+| r029 | 0.5 tsp salt | TheMealDB shows a garbled character ("? tsp"); checker: compare with the BBC page |
+| r025, r026, r027 | items named "linguine pasta", "fettuccine pasta" | `allergens.csv` has no row for linguine or fettuccine, so the bare word maps to no gluten (told Willem) |
+| Bread omelette (53076) | **dropped** | the method is "Make and enjoy" |
+| Spaghetti carbonara (52982) | **dropped** | ingredient list contradicts the steps (6 yolks vs 3 eggs, 150 g bacon vs 100 g pancetta) |
+| Hete bliksem (53389) | **dropped** | bacon, cheese and sesame-coated fried cheese in one side dish: hard to check, adds nothing the quotas need |
+
+**Quotas from these ten**: 8 cuisines (3 new: Polish, Turkish, Mexican), 5 vegetarian, 2 vegan, 6 gluten-free, 6 quick, 1 long, 3 with US units (r024, r026), 1 near-duplicate pair. Allergens covered: gluten, crustaceans, eggs, fish, milk, sesame, sulphites.

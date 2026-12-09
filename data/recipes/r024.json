@@ -1,0 +1,114 @@
+{
+  "id": "r024",
+  "title": "Chinese tomato and egg stir fry",
+  "source": {
+    "type": "themealdb",
+    "url": "https://www.themealdb.com/meal/53372",
+    "note": "From TheMealDB (API, test key, educational use). Steps retyped in our own words with Claude Code; diet tags and allergens set by hand; servings and times estimated by the curator because TheMealDB has neither. Original source (https://www.simplyrecipes.com/chinese-tomato-egg-recipe-7562056). White pepper per the steps (the ingredient list says pepper). Not vegetarian: chicken bouillon powder. Marked not gluten-free because stock powders often contain wheat; check the label."
+  },
+  "curated_by": "Azaam",
+  "checked_by": null,
+  "cuisine": "Chinese",
+  "course": "main",
+  "servings": 3,
+  "time": {
+    "prep_min": 10,
+    "cook_min": 20,
+    "total_min": 30
+  },
+  "diet": {
+    "vegetarian": false,
+    "vegan": false,
+    "gluten_free": false,
+    "dairy_free": true,
+    "nut_free": true
+  },
+  "allergens": [
+    "eggs",
+    "sesame"
+  ],
+  "ingredients": [
+    {
+      "qty": 1,
+      "unit": "lb",
+      "item": "plum tomatoes",
+      "prep": null
+    },
+    {
+      "qty": 1,
+      "unit": "tbsp",
+      "item": "vegetable oil",
+      "prep": null
+    },
+    {
+      "qty": 5,
+      "unit": "piece",
+      "item": "eggs",
+      "prep": "large, beaten"
+    },
+    {
+      "qty": 1,
+      "unit": "tsp",
+      "item": "sesame oil",
+      "prep": null
+    },
+    {
+      "qty": 2,
+      "unit": "tsp",
+      "item": "chicken bouillon powder",
+      "prep": null
+    },
+    {
+      "qty": 2,
+      "unit": "tsp",
+      "item": "sugar",
+      "prep": null
+    },
+    {
+      "qty": 0.5,
+      "unit": "tsp",
+      "item": "white pepper",
+      "prep": null
+    },
+    {
+      "qty": 0.25,
+      "unit": "tsp",
+      "item": "salt",
+      "prep": "only if needed"
+    },
+    {
+      "qty": 1,
+      "unit": "piece",
+      "item": "spring onion",
+      "prep": "sliced, to garnish"
+    },
+    {
+      "qty": 2,
+      "unit": "cup",
+      "item": "jasmine rice",
+      "prep": "steamed, to serve"
+    }
+  ],
+  "steps": [
+    "Cook the jasmine rice so it is ready to serve.",
+    "Halve the tomatoes, cut out the tough stem end, then cut each half into 3 wedges.",
+    "Put the vegetable oil and beaten eggs in a cold 8 to 10 inch nonstick pan and turn the heat to medium.",
+    "When the bottom starts to set, push the eggs to one side to build soft layers; keep stirring gently for 2 to 5 minutes until mostly set but still shiny.",
+    "Move the eggs to a plate and wipe out the pan if needed.",
+    "Add the sesame oil and tomatoes and stir-fry over medium heat for about 3 minutes, until soft but not mushy.",
+    "Add the bouillon powder, sugar and white pepper and toss for about 1 minute until dissolved.",
+    "Return the eggs and stir-fry for about 2 minutes to heat through.",
+    "Taste, add salt only if needed, sprinkle with the spring onion and serve with the rice."
+  ],
+  "equipment": [
+    "8 to 10 inch nonstick pan"
+  ],
+  "tips": [],
+  "substitutions": [
+    {
+      "for": "chicken bouillon powder",
+      "use": "1/4 cup chicken broth plus 2 tsp cornstarch dissolved in 1 tbsp water, salt to taste",
+      "why": "the source's own alternative"
+    }
+  ]
+}

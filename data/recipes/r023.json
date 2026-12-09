@@ -1,0 +1,97 @@
+{
+  "id": "r023",
+  "title": "Cucumber and fennel salad",
+  "source": {
+    "type": "themealdb",
+    "url": "https://www.themealdb.com/meal/53309",
+    "note": "From TheMealDB (API, test key, educational use). Steps retyped in our own words with Claude Code; diet tags and allergens set by hand; servings and times estimated by the curator because TheMealDB has neither. Original source (https://www.bbcgoodfood.com/recipes/cucumber-fennel-salad). The 1 tsp salt comes from the steps."
+  },
+  "curated_by": "Azaam",
+  "checked_by": null,
+  "cuisine": "Polish",
+  "course": "side",
+  "servings": 4,
+  "time": {
+    "prep_min": 15,
+    "cook_min": 0,
+    "total_min": 15
+  },
+  "diet": {
+    "vegetarian": true,
+    "vegan": false,
+    "gluten_free": true,
+    "dairy_free": false,
+    "nut_free": true
+  },
+  "allergens": [
+    "milk",
+    "sulphites"
+  ],
+  "ingredients": [
+    {
+      "qty": 1,
+      "unit": "piece",
+      "item": "cucumber",
+      "prep": "large, sliced"
+    },
+    {
+      "qty": 1,
+      "unit": "tsp",
+      "item": "salt",
+      "prep": null
+    },
+    {
+      "qty": 1,
+      "unit": "tsp",
+      "item": "sugar",
+      "prep": null
+    },
+    {
+      "qty": 1,
+      "unit": "piece",
+      "item": "fennel bulb",
+      "prep": "sliced"
+    },
+    {
+      "qty": 150,
+      "unit": "ml",
+      "item": "soured cream",
+      "prep": null
+    },
+    {
+      "qty": 1,
+      "unit": "piece",
+      "item": "lemon",
+      "prep": "juice only"
+    },
+    {
+      "qty": 1,
+      "unit": "tbsp",
+      "item": "white wine vinegar",
+      "prep": null
+    },
+    {
+      "qty": 1,
+      "unit": "bunch",
+      "item": "dill",
+      "prep": "chopped"
+    },
+    {
+      "qty": null,
+      "unit": "to_taste",
+      "item": "black pepper",
+      "prep": null
+    }
+  ],
+  "steps": [
+    "Put the cucumber in a sieve, sprinkle with the salt and sugar and leave for 10 minutes.",
+    "Tip the cucumber into a bowl and add the fennel.",
+    "Mix the soured cream, lemon juice, vinegar and dill.",
+    "Season the dressing with black pepper and stir it through the cucumber and fennel."
+  ],
+  "equipment": [
+    "sieve"
+  ],
+  "tips": [],
+  "substitutions": []
+}
