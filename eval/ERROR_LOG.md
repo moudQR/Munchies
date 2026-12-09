@@ -118,9 +118,9 @@ These come from running the demo questions on the real graph (`qwen3.5:4b`, `num
 ## Experiment autopsies, 9 Dec
 
 ### A14: E5, thinking on, all 15 main queries  (run `20261209_1147_e5_thinking_on_answers`, 30 recipes, no judge)
-- Symptom: 11 of 15 queries got no route and a fallback line ("The vision's blurry on that one"). Route exact 0.133 (baseline 0.40), section hit@3 0.133 (baseline 0.867), 375 s per answer (baseline 19 s), 13,533 tokens per answer (baseline 5,199). q_mo01 took 2,005 s.
-- Evidence seen: none for the 11; retrieval never ran because nothing was routed.
+- Symptom: 12 of 15 queries got no route; 7 of those answered with a fallback line ("The vision's blurry on that one") and 5 claimed the recipe wasn't in our files, which is wrong. Route exact 0.133 (baseline 0.40), section hit@3 0.133 (baseline 0.867), 375 s per answer (baseline 19 s), 13,533 tokens per answer (baseline 5,199). q_mo01 took 2,005 s.
+- Evidence seen: none for the 12; retrieval never ran because nothing was routed.
 - Gold chunk rank: not reached.
-- Cause of death: ROUTING. 8 of the 11 used exactly 16,384 tokens: the router's reasoning filled the 8,192-token context, the JSON never came, and the one retry filled it again. The Ollama log shows router calls of 2–3 min and one of 30 min.
+- Cause of death: ROUTING. 7 of the 12 used exactly 16,384 tokens: the router's reasoning filled the 8,192-token context, the JSON never came, and the one retry filled it again. The Ollama log shows router calls of 2–3 min and one of 30 min.
 - Hypothesis: on `qwen3.5:4b` with `num_ctx` 8192, thinking spends the whole budget before the structured output.
 - Fix and re-test: keep `runtime.thinking: false` (the default). Not re-run on the 41-recipe corpus: more recipes can't fix a router that never answers, and it costs ~2.5 h. Related, for Aarya: `ask_json` has no `num_predict` cap, so a JSON call can run to the context limit; with thinking off one call still ran 17 min on 9 Dec (run `20261209_1401_baseline_41r`, q_aa02).
