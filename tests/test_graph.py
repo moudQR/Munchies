@@ -24,7 +24,16 @@ from psychef.graph import (
     run_graph,
     with_jules,
 )
-from psychef.llm import RuntimeDown, call_model, is_local, make_models, on_laptop, runtime_problem
+from psychef.llm import (
+    RuntimeDown,
+    call_model,
+    is_cloud_tag,
+    is_local,
+    make_models,
+    ollama_client_kwargs,
+    on_laptop,
+    runtime_problem,
+)
 
 SETTINGS = load_config()
 
@@ -606,3 +615,43 @@ async def test_a_model_call_that_times_out_is_a_runtime_that_is_down():
 
     with pytest.raises(RuntimeDown):
         await call_model(HungModel(), [])
+
+
+@pytest.mark.parametrize("url", ["http://localhost", "https://127.0.0.1", "127.0.0.1:11434", "ftp://127.0.0.1:11434"])
+def test_an_ollama_url_that_would_reach_another_port_or_scheme_is_refused(url):
+    settings = merge(SETTINGS, {"runtime": {"ollama_url": url, "model_server": None}})
+    assert runtime_problem(settings)
+    assert not on_laptop(settings)
+
+
+def test_the_ollama_client_follows_no_redirect_and_uses_no_proxy():
+    kwargs = ollama_client_kwargs(SETTINGS)
+    assert kwargs["follow_redirects"] is False
+    assert kwargs["trust_env"] is False
+    assert is_cloud_tag("gpt-oss:120b-cloud") and not is_cloud_tag("qwen3.5:4b")
+
+
+async def test_a_model_call_that_keeps_streaming_past_the_limit_is_a_runtime_down():
+    class Slow:
+        client_kwargs = {"timeout": 0.05}
+
+        async def ainvoke(self, messages, config=None, **kwargs):
+            await asyncio.sleep(1)
+
+    with pytest.raises(RuntimeDown, match="longer than"):
+        await call_model(Slow(), [])
+
+
+@pytest.mark.parametrize(
+    ("question", "active", "own"),
+    [
+        ("Scale my cake recipe to 6 servings", "r011", True),
+        ("Scale my recipe to 6 servings", "r011", False),
+        ("Scale my pancake recipe to 6 servings", "r011", False),
+        ("My cake recipe is for a 20 cm tin", None, True),
+        ("Scale the thin pancakes to 6", "r011", False),
+    ],
+)
+def test_the_users_own_recipe_is_never_the_last_dish(question, active, own):
+    state = {"question": question, "active_recipe_id": active}
+    assert graph_module.own_recipe(state, SETTINGS) is own

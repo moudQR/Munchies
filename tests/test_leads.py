@@ -168,6 +168,9 @@ async def test_a_number_the_notes_dont_hold_falls_back_to_the_notes():
         ("Jules found a perfect match for your needs: Syrian green beans.", False),
         ("Green beans, 20 min. A fine choice for you.", True),
         ("A perfect fit for a weeknight.", True),
+        ("This dish is safe for them.", False),
+        ("*Note: The recipe file lists sesame and soybeans as allergens.*", False),
+        ("Its allergens are eggs and milk. It serves 4.", True),
     ],
 )
 def test_the_models_own_allergy_safety_claims_are_cut_by_code(text, kept):
@@ -451,3 +454,13 @@ def test_a_diet_said_this_turn_shows_in_the_prompt_but_is_not_saved():
     state["case"] = {"profile_change": {"action": "add", "kind": "diet", "item": "vegan", "scope": "always"}}
     assert leads.turn_profile(state)["diets"] == ["vegan"]
     assert state["profile"]["diets"] == []
+
+
+async def test_a_filtered_dishs_reason_reaches_the_user_word_for_word():
+    line = personas.RECIPE_LEFT_OUT.format(title="Shakshuka", why="it isn't dairy free, it contains milk (feta)")
+    jules = sourced_note("jules", line, ["r018"])
+    state = {**turn("A friend can't have dairy. Is the shakshuka ok for them?"), "notes": [jules], "evidence": []}
+    model = ScriptedModel(responses=[lead_reply("Yes, this dish is safe for them.", ["jules"])])
+    update = await leads.answer(state, model, SETTINGS)
+    assert update["answer"]["answer"] == f"Jules: {line}"
+    assert model.calls == 0

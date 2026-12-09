@@ -1,3 +1,4 @@
+import asyncio
 import os
 import re
 from urllib.parse import urlparse
@@ -32,27 +33,42 @@ async def drop_credentials_async(request):
     drop_credentials(request)
 
 
+def endpoint(url):
+    parsed = urlparse(str(url))
+    if parsed.scheme not in ("http", "https") or not parsed.hostname:
+        return None, None
+    # ollama-python reads a URL with a scheme and no port as 80 or 443, not 11434 (Codex, 9 Dec)
+    return parsed.hostname, parsed.port or (443 if parsed.scheme == "https" else 80)
+
+
 def runtime_problem(settings):
     runtime = settings["runtime"]
-    url = urlparse(runtime["ollama_url"])
+    host, port = endpoint(runtime["ollama_url"])
     server = runtime["model_server"]
     if server and runtime["provider"] != "ollama":
         return "runtime.model_server is set, so runtime.provider must be ollama: typed turns would go to a hosted model"
     if runtime["provider"] != "ollama":
         return None
+    if host is None:
+        return "runtime.ollama_url must be an http:// URL with a host and port, like http://127.0.0.1:11434"
     # Ollama has no login, so it is only ever reached on 127.0.0.1: its own or our server's through the tunnel (D21)
-    if url.hostname not in LOOPBACK:
+    if host not in LOOPBACK:
         return "Ollama on a network address has no login: reach it through the SSH tunnel on 127.0.0.1"
-    if url.port not in (None, OLLAMA_PORT) and not server:
+    if port != OLLAMA_PORT and not server:
         return "an Ollama URL on another local port is a tunnel: name it in runtime.model_server"
     return None
 
 
 def on_laptop(settings):
     runtime = settings["runtime"]
-    url = urlparse(runtime["ollama_url"])
-    local = url.hostname in LOOPBACK and url.port in (None, OLLAMA_PORT)
+    host, port = endpoint(runtime["ollama_url"])
+    local = host in LOOPBACK and port == OLLAMA_PORT
     return runtime["provider"] == "ollama" and local and not runtime["model_server"]
+
+
+def ollama_client_kwargs(settings):
+    # no proxy, no redirect (it would carry the prompt to another address), a time limit per call (Codex, 8-9 Dec)
+    return {"trust_env": False, "follow_redirects": False, "timeout": settings["limits"]["max_turn_seconds"]}
 
 
 def make_model(model_name, settings):
@@ -67,9 +83,7 @@ def make_model(model_name, settings):
             keep_alive=runtime["keep_alive"],
             seed=runtime["seed"],
             reasoning=runtime["thinking"],
-            # local means local: an HTTP_PROXY set for the rest of the laptop would otherwise see every prompt
-            # a hung model or tunnel ends the call instead of the turn waiting forever (Codex, 8 Dec)
-            client_kwargs={"trust_env": False, "timeout": settings["limits"]["max_turn_seconds"]},
+            client_kwargs=ollama_client_kwargs(settings),
             # ollama-python sends OLLAMA_API_KEY as a bearer token; our Ollama needs none, the tunnel mustn't carry it
             sync_client_kwargs={"event_hooks": {"request": [drop_credentials]}},
             async_client_kwargs={"event_hooks": {"request": [drop_credentials_async]}},
@@ -115,8 +129,12 @@ def validation_summary(error):
 
 
 async def call_model(model, messages, run_config=None, **kwargs):
+    # httpx's timeout restarts with every streamed chunk, so the whole call gets its own limit (Codex, 9 Dec)
+    limit = (getattr(model, "client_kwargs", None) or {}).get("timeout")
     try:
-        return await model.ainvoke(messages, config=run_config, **kwargs)
+        return await asyncio.wait_for(model.ainvoke(messages, config=run_config, **kwargs), limit)
+    except TimeoutError as error:
+        raise RuntimeDown(f"the model call took longer than {limit} s") from error
     except RUNTIME_ERRORS as error:
         raise RuntimeDown(str(error)) from error
     except ValueError as error:
@@ -149,7 +167,11 @@ async def ask_json(model, messages, schema, run_config=None, retries=1, max_toke
 
 def is_local(settings):
     runtime = settings["runtime"]
-    loopback = urlparse(runtime["ollama_url"]).hostname in LOOPBACK
+    loopback = endpoint(runtime["ollama_url"])[0] in LOOPBACK
     names = [str(settings["models"][role]) for role in ("lead_shawn", "lead_gus", "specialists")]
     # a network URL or a "-cloud" tag leaves the laptop; our GPU server counts only through an SSH tunnel (D21)
-    return runtime["provider"] == "ollama" and loopback and not any(re.search(r"[-:]cloud$", n) for n in names)
+    return runtime["provider"] == "ollama" and loopback and not any(is_cloud_tag(n) for n in names)
+
+
+def is_cloud_tag(name):
+    return bool(re.search(r"[-:]cloud$", str(name)))

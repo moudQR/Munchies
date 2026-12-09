@@ -1512,3 +1512,73 @@ async def test_a_quick_search_fetches_more_and_keeps_only_quick_recipes(monkeypa
     prompt = " ".join(str(message.content) for message in model.prompts[-1])
     assert "Code already removed every recipe that contains peanuts or sesame" in prompt
     assert "isn't vegan, or that takes more than 20 minutes in total" in prompt
+
+
+@pytest.mark.parametrize(
+    ("question", "temp", "mode", "runs"),
+    [
+        ("Convert 200 g flour to cups", 200, "c", False),
+        ("My recipe says 350°F, what is that in Celsius?", 350, "c", False),
+        ("My recipe says 350°F, what is that in Celsius?", 350, "f", True),
+        ("What is gas mark 4 in Celsius?", 4, "gas", True),
+    ],
+)
+async def test_an_oven_temperature_must_be_written_with_its_scale(monkeypatch, question, temp, mode, runs):
+    ran = []
+    retrieval_returns(monkeypatch, [])
+    monkeypatch.setattr(specialists, "open_server", server_with([oven_tool(ran)]))
+    call = {"name": "oven_convert", "args": {"temp": temp, "from_mode": mode, "to_mode": "c"}, "id": "c1"}
+    model = ScriptedModel(responses=[AIMessage("", tool_calls=[call]), "done", *[reply_json("Done.")] * 3])
+    await run("woody", state_for(question), model)
+    assert bool(ran) is runs
+
+
+async def test_a_cut_claim_cannot_lend_its_tool_number_to_what_is_left(monkeypatch):
+    retrieval_returns(monkeypatch, [])
+    monkeypatch.setattr(specialists, "open_server", server_with([convert_tool()]))
+    call = {"name": "convert", "args": {"quantity": 2, "from_unit": "cup", "to_unit": "ml"}, "id": "c1"}
+    claim = reply_json("Use oat milk. A 473.2 ml portion is safe for you.")
+    model = ScriptedModel(responses=[AIMessage("", tool_calls=[call]), "done", *[claim] * 4])
+    update = await run("woody", state_for("Convert 2 cups of milk to ml"), model)
+    assert update["notes"][0]["answer"] == personas.NOTHING_FOUND["woody"]
+
+
+async def test_a_scale_with_another_question_still_asks_jules(monkeypatch):
+    retrieval_returns(monkeypatch, [CHUNK])
+    model = ScriptedModel(responses=[reply_json("You need a frying pan.", ["r011:ingredients"])] * 2)
+    question = "Scale the thin pancakes to 6 servings and what equipment do I need?"
+    args = {"recipe_hint": "thin pancakes", "servings": 6}
+    update = await run("jules", routed_to(question, args, "jules", "woody"), model)
+    assert update["notes"][0]["answer"] == "You need a frying pan."
+
+
+async def test_a_scaled_list_stays_next_to_another_tool_result(monkeypatch):
+    retrieval_returns(monkeypatch, [CHUNK])
+
+    async def scale_recipe(recipe_id: str, servings: int, allergens: list[str]) -> str:
+        return scale_result()
+
+    scale = StructuredTool.from_function(coroutine=scale_recipe, name="scale_recipe", description="Scale a recipe.")
+    monkeypatch.setattr(specialists, "open_server", server_with([scale, convert_tool()]))
+    calls = [
+        {"name": "scale_recipe", "args": {"recipe_id": "r011", "servings": 6}, "id": "a"},
+        {"name": "convert", "args": {"quantity": 2, "from_unit": "cup", "to_unit": "ml"}, "id": "b"},
+    ]
+    rest = reply_json("2 cups of milk is 473.2 ml.", ["kitchen_lab/convert"])
+    model = ScriptedModel(responses=[AIMessage("", tool_calls=calls), "done", *[rest] * 3])
+    question = "Scale the thin pancakes to 6 servings and convert 2 cups of milk to ml"
+    state = state_for(
+        question, {"recipe_hint": "thin pancakes"}, [jules_note("r011")], [CHUNK], active_recipe_id="r011"
+    )
+    update = await run("woody", {**state, "active_recipe_hint": "thin pancakes"}, model)
+    answer = update["notes"][0]["answer"]
+    assert answer.startswith("Scaled for 6 servings by the kitchen lab") and answer.endswith("473.2 ml.")
+    assert "leave that list out" in str(model.prompts[-1][0].content)
+
+
+async def test_a_filtered_dish_with_a_swap_question_goes_on_to_woody(monkeypatch):
+    retrieval_returns(monkeypatch, [chunk("r008:ingredients", "r008")])
+    question = "I'm off gluten, what can I put on the silken tofu instead of soy sauce?"
+    state = routed_to(question, {"recipe_hint": "silken tofu", "diet": ["gluten_free"]}, "jules")
+    update = await run("jules", state, ScriptedModel(responses=[]))
+    assert update["notes"][0]["handoff"] == ["woody"]

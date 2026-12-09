@@ -102,6 +102,7 @@ SHOPPING_REFUSED = "Left out because of your allergies: {recipes}."
 SCALED = "Scaled for {servings} servings by the kitchen lab ({title}, x{factor} from {servings_from}):"
 RECIPE_FOUND = "Found it in our files: {title}. {teammate} has the {part}."
 RECIPE_LEFT_OUT = "{title} is in our files, but this turn's filters left it out: {why}."
+LEFT_OUT_MARK = " is in our files, but this turn's filters left it out: "
 RECIPE_SILENT = "{title} is in our files, but I couldn't find that in it."
 HANDED_ON = {"shopping_list": ("Buzz", "list"), "scale": ("Woody", "scaled amounts")}
 
@@ -153,6 +154,10 @@ def is_built_list(text):
     openings += (CAN_MAKE_READY.split("{")[0], CAN_MAKE_SHORT.split("{")[0], CAN_MAKE_NONE, CAN_MAKE_FILTERED)
     openings += (SHOPPING_EXCLUDED, SCALED.split("{")[0])
     return text.startswith(openings)
+
+
+def is_left_out(text):
+    return LEFT_OUT_MARK in text
 
 
 def is_proposal(text):
@@ -212,11 +217,11 @@ def strip_catchphrase(text, lead):
 
 
 ALLERGY_WORDS = r"(?:allerg\w*|intoleran\w*)"
-# rule 4 in code: "safe for your sesame allergy" or "fits your allergy profile" is a guard's line, never ours (A13);
-# "Okay, I'll add your peanut allergy" says nothing about a dish, so it isn't one
+# rule 4 in code: safety claims and allergen lists are the guards' lines, never a model's (A13, A25, Codex 9 Dec)
 SAFETY_CLAIM = re.compile(
     r"\b(?:safe|suitable|fine|ok|okay|perfect)\s+(?:(?:match|fit|choice|option|pick)\s+)?(?:for|with)\s+"
-    r"(?:you|your|anyone|someone|people)\b"
+    r"(?:you|your|anyone|someone|people|them|him|her|everyone|guests?)\b"
+    r"|\b(?:as|its|their|the)\s+allergens?\b|\ballergens?\s*(?::|\b(?:are|is|include|includes)\b)"
     rf"|\b(?:fits?|fitting|suits?|matches)\s+(?:your|the user's)\s+(?:\w+\s+){{0,2}}(?:{ALLERGY_WORDS}|profile)"
     rf"|\b{ALLERGY_WORDS}\b[^.!?\n]*\b(?:safe|suitable|fits?|perfect(?:ly)?)\b"
     rf"|\b(?:safe|suitable)\b[^.!?\n]*\b{ALLERGY_WORDS}"

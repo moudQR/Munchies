@@ -224,9 +224,12 @@ async def answer(state, model, settings, run_config=None, config_hash=None):
     lead = state["lead"]
     passed = [(note, passed_on(note)) for note in state.get("notes", [])]
     sourced = [note["agent"] for note, _ in passed if note["sources"]]
-    # pantry changes and lists built by code reach the user as they are, with no lead call ("added, now live", 6 Dec)
+    # pantry changes, code-built lists and a filtered dish's reason reach the user as they are, with no lead call
     if any(
-        personas.is_proposal(line) or line == personas.PANTRY_NO_CHANGE or personas.is_built_list(line)
+        personas.is_proposal(line)
+        or line == personas.PANTRY_NO_CHANGE
+        or personas.is_built_list(line)
+        or personas.is_left_out(line)
         for _, line in passed
     ):
         # next to Buzz's list, Jules's "found it" adds nothing; an answer to a cooking question asked too stays (Codex)
