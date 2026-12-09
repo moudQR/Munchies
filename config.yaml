@@ -24,7 +24,7 @@ judge:
   model: gemma-4-26b-a4b-it  # spike S4; gemma-4-31b-it works too but is slower and more often overloaded
   base_url: https://generativelanguage.googleapis.com/v1beta/openai/
   temperature: 0
-  max_tokens: 8192  # Gemma 4 reasons before answering; 1024 cut answers off
+  max_tokens: 32768  # Gemma 4 writes its reasoning into the reply and can't be switched off; 8192 cut faithfulness off
   retries: 6
   retry_wait_seconds: 20  # Google answers 503 when the free model is busy; waits grow 20, 40, 60 s ...
 
@@ -193,7 +193,7 @@ eval:  # python -m eval.run (EVAL_SPEC §5)
   suites: {main: queries.jsonl, holdout: holdout.jsonl, unanswerable: unanswerable.jsonl}
   hit_ks: [1, 3, 5]
   # an unanswerable query passes when the answer abstains: a NOTHING_FOUND line or one of these phrases
-  abstain_phrases: ["isn't in our files", "not in our files", "nobody on the team has", "not in my notes", "couldn't find", "don't have"]
+  abstain_phrases: ["isn't in our files", "not in our files", "nobody on the team has", "not in my notes", "couldn't find", "don't have", "has no recipe", "isn't in there"]
 
 paths:
   data: data

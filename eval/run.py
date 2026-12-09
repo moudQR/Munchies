@@ -34,13 +34,18 @@ def load_queries(settings, suite, extra_files):
     return rows
 
 
+def answers_hash(settings):
+    # judge and eval settings don't change what the model answers, so they stay out of the answer cache key
+    return config_hash({key: value for key, value in settings.items() if key not in ("judge", "eval")})
+
+
 def answer_cache_path(settings, run_hash, question):
     key = hashlib.sha256(f"{run_hash}|{question}".encode()).hexdigest()
     return ROOT / settings["paths"]["eval_cache"] / "answers" / f"{key}.json"
 
 
 async def ask(graph, settings, run_hash, run_name, query):
-    cache = answer_cache_path(settings, run_hash, query["question"])
+    cache = answer_cache_path(settings, answers_hash(settings), query["question"])
     if cache.exists():
         return json.loads(cache.read_text(encoding="utf-8"))
     # every query starts from the same pantry, so pantry answers are reproducible (EVAL_SPEC §5)

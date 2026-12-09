@@ -58,3 +58,11 @@ def test_overrides_change_one_setting_and_refuse_unknown_keys():
         assert "not in config.yaml" in str(error)
     else:
         raise AssertionError("an unknown key must be refused")
+
+
+def test_judge_and_eval_settings_do_not_change_the_answer_cache_key():
+    settings = load_config()
+    judged = run.apply_overrides(load_config(), ["judge.max_tokens=1"])
+    assert run.answers_hash(judged) == run.answers_hash(settings)
+    thinking = run.apply_overrides(load_config(), ["runtime.thinking=true"])
+    assert run.answers_hash(thinking) != run.answers_hash(settings)
