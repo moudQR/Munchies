@@ -88,6 +88,24 @@ Every number below is read from a run folder in `eval/runs/` (tables and charts:
 
 Autopsies of every live failure so far: [`eval/ERROR_LOG.md`](eval/ERROR_LOG.md) (A1–A13). Not measured yet: Faithfulness (E9's second half, needs `eval/run.py` and the judge), coverage tests, Mr. Yang's attack success rate.
 
+## Data
+
+How the files get from `data/` to an answer, with both diagrams: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md). Rules for every file: `docs/DATA_SPEC.md` and `docs/KNOWLEDGE_SPEC.md`.
+
+| File | Rows | Source | Terms / licence | Checked |
+|---|---|---|---|---|
+| `recipes/r*.json` | 41 once all branches are merged (r001–r030, r041–r051) | TheMealDB API; the original publisher is in each file's `source.note` | API terms allow copying and changing API content (test key "1": development and educational use). Ingredients kept as listed, steps retyped in our own words, no images stored | `validate.py`: 0 errors, quotas met; `checked_by` still empty on most |
+| `knowledge/henry.jsonl` | 51 | America's Test Kitchen (34), LibreTexts textbooks (7), US university extension services (6), Weber (2), Texas A&M (2) | Facts paraphrased in our own words, one source per entry. The 7 LibreTexts entries adapt **CC BY-NC-SA 4.0** text: authors credited, non-commercial, same licence | Source check 9 Dec (`docs/reports/2026-12-09_henry_source_check.md`); `verified_by` still empty |
+| `knowledge/despereaux.jsonl`, `woody.jsonl` | 35, 13 | source names only, no URLs yet | the same paraphrasing rule | not verified |
+| `knowledge/safety_facts.csv` | 8 | USDA FSIS, EFSA, FAVV-AFSCA | public-sector guidance, quoted with source and date | not verified |
+| `allergens.csv`, `allergen_advisories.csv` | 320, 15 | EU Regulation 1169/2011 Annex II (the 14 allergens); the word lists are ours | — | tested (`tests/test_allergens_csv.py`) |
+| `densities.csv`, `substitutions.csv` | 33, 50 | King Arthur Baking, BBC Good Food | facts (weights, swaps), our wording | not verified |
+| `pantry.json` | 27 | test seed (Aarya) | ours | — |
+
+**Two gates.** `validate.py` recomputes every recipe's allergen and diet tags and refuses a mismatch, and `ingest --knowledge` refuses any entry without `verified_by`. AI may draft an entry; only the teammate who opened the source fills `verified_by`.
+
+**Licence for the repo itself:** there's no `LICENSE` file yet. Because of the CC BY-NC-SA entries, the code licence must not cover `data/knowledge/` (team decision).
+
 ## Repo layout and owners
 
 | Path | What | Owner |
