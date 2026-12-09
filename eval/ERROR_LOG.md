@@ -114,3 +114,13 @@ These come from running the demo questions on the real graph (`qwen3.5:4b`, `num
 - Cause of death: LLM REASONING. The prompts showed the saved profile (no sesame) next to a user saying sesame, and nothing said the evidence was already filtered. With sesame saved in the profile, the same question went right.
 - Hypothesis: say in the prompt what code already did.
 - Fix and re-test: Jules's prompt gets a FILTERED block naming what code removed (this turn's allergens and ingredients, diet, quick), and every prompt shows an allergy said this turn (`leads.turn_profile`; display only, nothing saved). Re-test, typed and spoken: r007 cited, "contains no sesame". Still open: the lead calls it "a safe, vegan option" in its own words; PERSONAS keeps allergy wording to Lassiter's fixed table, and the final gate is still a stub (Willem).
+
+## Experiment autopsies, 9 Dec
+
+### A14: E5, thinking on, all 15 main queries  (run `20261209_1147_e5_thinking_on_answers`, 30 recipes, no judge)
+- Symptom: 11 of 15 queries got no route and a fallback line ("The vision's blurry on that one"). Route exact 0.133 (baseline 0.40), section hit@3 0.133 (baseline 0.867), 375 s per answer (baseline 19 s), 13,533 tokens per answer (baseline 5,199). q_mo01 took 2,005 s.
+- Evidence seen: none for the 11; retrieval never ran because nothing was routed.
+- Gold chunk rank: not reached.
+- Cause of death: ROUTING. 8 of the 11 used exactly 16,384 tokens: the router's reasoning filled the 8,192-token context, the JSON never came, and the one retry filled it again. The Ollama log shows router calls of 2–3 min and one of 30 min.
+- Hypothesis: on `qwen3.5:4b` with `num_ctx` 8192, thinking spends the whole budget before the structured output.
+- Fix and re-test: keep `runtime.thinking: false` (the default). Not re-run on the 41-recipe corpus: more recipes can't fix a router that never answers, and it costs ~2.5 h. Related, for Aarya: `ask_json` has no `num_predict` cap, so a JSON call can run to the context limit; with thinking off one call still ran 17 min on 9 Dec (run `20261209_1401_baseline_41r`, q_aa02).
