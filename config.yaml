@@ -104,7 +104,9 @@ retrieval:
   top_k: 5  # E2: 3 | 5 | 8
   quick_top_k: 20  # a "quick" recipe search fetches this many, drops the slow ones, keeps top_k
   min_score: null  # set from the E1 baseline
-  reranker: false  # E6
+  reranker: false  # E6: re-score the candidates with a cross-encoder, keep the best top_k
+  reranker_model: BAAI/bge-reranker-base
+  rerank_candidates: 20  # filtered vector hits handed to the cross-encoder
   reranker_model: BAAI/bge-reranker-base
   safety_min_score: 0.45
 

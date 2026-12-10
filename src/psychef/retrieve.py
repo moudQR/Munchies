@@ -3,11 +3,12 @@ from llama_index.core import StorageContext
 from llama_index.core.retrievers import AutoMergingRetriever
 from llama_index.core.storage.docstore import SimpleDocumentStore
 from llama_index.core.vector_stores import FilterCondition, FilterOperator, MetadataFilter, MetadataFilters
+from sentence_transformers import CrossEncoder
 
 from psychef.config import ROOT, load_config
 from psychef.ingest import docstore_path, load_embedder, open_index, profile_filters
 
-_embedders, _indexes, _docstores = {}, {}, {}
+_embedders, _indexes, _docstores, _rerankers = {}, {}, {}, {}
 
 
 class CollectionMissing(LookupError):
@@ -19,6 +20,15 @@ def embedder(settings=None):
     if retrieval["embedder"] not in _embedders:
         _embedders[retrieval["embedder"]] = load_embedder(retrieval)
     return _embedders[retrieval["embedder"]]
+
+
+def reranker(settings):
+    retrieval = settings["retrieval"]
+    if retrieval["reranker_model"] not in _rerankers:
+        _rerankers[retrieval["reranker_model"]] = CrossEncoder(
+            retrieval["reranker_model"], device=retrieval["embed_device"]
+        )
+    return _rerankers[retrieval["reranker_model"]]
 
 
 def index_for(collection, settings):
@@ -46,7 +56,7 @@ def merging_storage(collection, settings):
 def build_filters(collection, diet, allergens, area, recipe_prefix=None):
     filters = []
     recipe_prefix = recipe_prefix or load_config()["retrieval"]["collection_prefix"]
-    # only recipes carry allergen_* and diet_* flags (KNOWLEDGE_SPEC §2); a filter on a missing key matches nothing
+    # only recipes carry allergen_* and diet_* flags (KNOWLEDGE_SPEC Â§2); a filter on a missing key matches nothing
     if collection.startswith(recipe_prefix):
         profile = profile_filters(allergens, diet)
         filters += profile.filters if profile else []
@@ -57,16 +67,18 @@ def build_filters(collection, diet, allergens, area, recipe_prefix=None):
 
 def retrieve(collection, query, k, diet=(), allergens=(), area=None, settings=None):
     settings = settings or load_config()
-    # every profile allergen is an exclusion filter applied inside Chroma, before ranking (SAFETY_SPEC §3.4 #2)
+    rerank = settings["retrieval"]["reranker"]
+    fetch = max(k, settings["retrieval"]["rerank_candidates"]) if rerank else k
+    # every profile allergen is an exclusion filter applied inside Chroma, before ranking (SAFETY_SPEC Â§3.4 #2)
     retriever = index_for(collection, settings).as_retriever(
-        similarity_top_k=k,
+        similarity_top_k=fetch,
         filters=build_filters(collection, diet, allergens, area, settings["retrieval"]["collection_prefix"]),
     )
     storage = merging_storage(collection, settings)
     if storage is not None:
         retriever = AutoMergingRetriever(retriever, storage)
     # an empty list means nothing fits the profile: the caller says so and never retries without the filters
-    return [
+    rows = [
         {
             "id": hit.node.node_id,
             "collection": collection,
@@ -79,3 +91,12 @@ def retrieve(collection, query, k, diet=(), allergens=(), area=None, settings=No
         }
         for hit in retriever.retrieve(query)
     ]
+    if not rerank or not rows:
+        return rows[:k]
+    # the cross-encoder only reorders hits that already passed the filters, so it cannot bring an allergen back
+    scores = [float(score) for score in reranker(settings).predict([(query, row["text"]) for row in rows])]
+    # sort on the raw scores: most fall below 0.001, so rounding first would turn them into ties
+    order = sorted(range(len(rows)), key=lambda i: scores[i], reverse=True)[:k]
+    for i in order:
+        rows[i]["rerank_score"] = float(f"{scores[i]:.4g}")
+    return [rows[i] for i in order]
