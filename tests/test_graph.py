@@ -229,7 +229,7 @@ async def test_a_cancelled_profile_proposal_does_not_come_back():
 
 
 async def test_a_blocked_answer_leaves_no_specialist_card_and_no_answer_text(monkeypatch):
-    async def final_gate(state, settings):
+    async def final_gate(state, config=None):
         return guards.blocked("lassiter", "Blocked by Lassiter.", [])
 
     monkeypatch.setattr(graph_module.gates, "make_final_gate", lambda models, settings: final_gate)
@@ -241,7 +241,7 @@ async def test_a_blocked_answer_leaves_no_specialist_card_and_no_answer_text(mon
 
 
 async def test_a_blocked_direct_reply_is_gone_from_the_case_file_too(monkeypatch):
-    async def final_gate(state, settings):
+    async def final_gate(state, config=None):
         return guards.blocked("lassiter", "Blocked by Lassiter.", [])
 
     monkeypatch.setattr(graph_module.gates, "make_final_gate", lambda models, settings: final_gate)
