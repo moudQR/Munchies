@@ -1,0 +1,125 @@
+{
+  "id": "r030",
+  "title": "Chickpea fajitas",
+  "source": {
+    "type": "themealdb",
+    "url": "https://www.themealdb.com/meal/52870",
+    "note": "From TheMealDB (API, test key, educational use). Steps retyped in our own words with Claude Code; diet tags and allergens set by hand; servings and times estimated by the curator because TheMealDB has neither. Original source (https://www.bbcgoodfood.com/recipes/chickpea-fajitas). Corn tortillas are usually gluten-free; check the label. One lime is juiced for the guacamole, one cut into wedges."
+  },
+  "curated_by": "Azaam",
+  "checked_by": null,
+  "cuisine": "Mexican",
+  "course": "main",
+  "servings": 2,
+  "time": {
+    "prep_min": 15,
+    "cook_min": 25,
+    "total_min": 40
+  },
+  "diet": {
+    "vegetarian": true,
+    "vegan": false,
+    "gluten_free": true,
+    "dairy_free": false,
+    "nut_free": true
+  },
+  "allergens": [
+    "milk",
+    "sulphites"
+  ],
+  "ingredients": [
+    {
+      "qty": 400,
+      "unit": "g",
+      "item": "chickpeas",
+      "prep": "drained, from a can"
+    },
+    {
+      "qty": 1,
+      "unit": "tbsp",
+      "item": "olive oil",
+      "prep": null
+    },
+    {
+      "qty": 1,
+      "unit": "pinch",
+      "item": "paprika",
+      "prep": null
+    },
+    {
+      "qty": 2,
+      "unit": "piece",
+      "item": "tomatoes",
+      "prep": "small, cut into chunks"
+    },
+    {
+      "qty": 1,
+      "unit": "piece",
+      "item": "red onion",
+      "prep": "finely sliced"
+    },
+    {
+      "qty": 2,
+      "unit": "tsp",
+      "item": "red wine vinegar",
+      "prep": null
+    },
+    {
+      "qty": 1,
+      "unit": "piece",
+      "item": "avocado",
+      "prep": null
+    },
+    {
+      "qty": 1,
+      "unit": "piece",
+      "item": "lime",
+      "prep": "juice only"
+    },
+    {
+      "qty": 1,
+      "unit": "piece",
+      "item": "lime",
+      "prep": "cut into wedges, to serve"
+    },
+    {
+      "qty": 100,
+      "unit": "g",
+      "item": "soured cream",
+      "prep": null
+    },
+    {
+      "qty": 2,
+      "unit": "tsp",
+      "item": "harissa",
+      "prep": null
+    },
+    {
+      "qty": 4,
+      "unit": "piece",
+      "item": "corn tortillas",
+      "prep": null
+    },
+    {
+      "qty": null,
+      "unit": "to_taste",
+      "item": "coriander",
+      "prep": "to serve"
+    }
+  ],
+  "steps": [
+    "Heat the oven to 200C, fan 180C, gas 6 and line a baking tray with foil.",
+    "Pat the chickpeas dry, toss them with the oil and paprika on the tray and roast for 20 to 25 minutes until crisp, shaking halfway.",
+    "Mix the tomatoes and onion with the vinegar and leave to pickle.",
+    "Mash the avocado with a fork, leaving some chunks, stir in the lime juice and season.",
+    "Mix the soured cream with the harissa.",
+    "Char the tortillas one at a time in a very hot griddle pan.",
+    "Spread harissa cream on each tortilla, top with chickpeas, guacamole, salsa and coriander, and serve with lime wedges."
+  ],
+  "equipment": [
+    "baking tray",
+    "griddle pan"
+  ],
+  "tips": [],
+  "substitutions": []
+}

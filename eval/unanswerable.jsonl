@@ -1,0 +1,5 @@
+{"id": "u_az01", "question": "How do I make beef Wellington?", "why": "no Wellington recipe in the corpus", "author": "Azaam"}
+{"id": "u_az02", "question": "Can you give me your waterzooi recipe?", "why": "no waterzooi recipe in the corpus", "author": "Azaam"}
+{"id": "u_az03", "question": "How long do I bake the sourdough loaf from your recipes?", "why": "no sourdough recipe; the baking pack isn't verified or indexed", "author": "Azaam"}
+{"id": "u_az04", "question": "How many calories are in one slice of the Bakewell tart?", "why": "no nutrition data for recipes yet (kb_nutrition is empty)", "author": "Azaam"}
+{"id": "u_az05", "question": "What's in your lamb tagine?", "why": "the lamb tagine was dropped from the corpus (CURATION_LOG)", "author": "Azaam"}

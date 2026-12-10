@@ -1,0 +1,89 @@
+{
+  "id": "r029",
+  "title": "Cacik (Turkish yoghurt and cucumber dip)",
+  "source": {
+    "type": "themealdb",
+    "url": "https://www.themealdb.com/meal/53256",
+    "note": "From TheMealDB (API, test key, educational use). Steps retyped in our own words with Claude Code; diet tags and allergens set by hand; servings and times estimated by the curator because TheMealDB has neither. Original source (https://www.bbcgoodfood.com/recipes/cacik). The total time includes straining the yoghurt for at least 12 hours. The salt amount is garbled in TheMealDB ('? tsp'); half a teaspoon is our reading, check the original page."
+  },
+  "curated_by": "Azaam",
+  "checked_by": null,
+  "cuisine": "Turkish",
+  "course": "side",
+  "servings": 6,
+  "time": {
+    "prep_min": 20,
+    "cook_min": 720,
+    "total_min": 740
+  },
+  "diet": {
+    "vegetarian": true,
+    "vegan": false,
+    "gluten_free": true,
+    "dairy_free": false,
+    "nut_free": true
+  },
+  "allergens": [
+    "milk"
+  ],
+  "ingredients": [
+    {
+      "qty": 500,
+      "unit": "g",
+      "item": "natural yoghurt",
+      "prep": null
+    },
+    {
+      "qty": 2,
+      "unit": "tsp",
+      "item": "lemon juice",
+      "prep": null
+    },
+    {
+      "qty": 1,
+      "unit": "tbsp",
+      "item": "extra virgin olive oil",
+      "prep": "plus a drizzle to serve"
+    },
+    {
+      "qty": 1,
+      "unit": "tbsp",
+      "item": "dried mint",
+      "prep": "plus a pinch to serve"
+    },
+    {
+      "qty": 1,
+      "unit": "piece",
+      "item": "cucumber",
+      "prep": null
+    },
+    {
+      "qty": 2,
+      "unit": "clove",
+      "item": "garlic",
+      "prep": "minced"
+    },
+    {
+      "qty": 0.5,
+      "unit": "tsp",
+      "item": "flaky salt",
+      "prep": null
+    }
+  ],
+  "steps": [
+    "Line a sieve with kitchen paper or muslin over a large bowl, spoon in the yoghurt, cover and leave to strain in the fridge for at least 12 hours.",
+    "Stir the lemon juice, most of the olive oil and the dried mint in a bowl so the mint softens.",
+    "Mix in the strained yoghurt; pour away the liquid that drained off and keep that bowl.",
+    "Halve the cucumber lengthways, scoop out the seeds and coarsely grate it into the empty bowl.",
+    "Squeeze as much liquid out of the cucumber as you can.",
+    "Add the cucumber, garlic and salt to the yoghurt and mix well.",
+    "Finish with a drizzle of olive oil and a pinch of dried mint."
+  ],
+  "equipment": [
+    "sieve",
+    "muslin or kitchen paper",
+    "grater"
+  ],
+  "tips": [],
+  "substitutions": []
+}

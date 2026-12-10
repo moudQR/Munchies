@@ -1,0 +1,86 @@
+{
+  "id": "r026",
+  "title": "Fettuccine Alfredo with heavy cream",
+  "source": {
+    "type": "themealdb",
+    "url": "https://www.themealdb.com/meal/53064",
+    "note": "From TheMealDB (API, test key, educational use). Steps retyped in our own words with Claude Code; diet tags and allergens set by hand; servings and times estimated by the curator because TheMealDB has neither. Original source (https://www.delish.com/cooking/recipe-ideas/a55312/best-homemade-fettuccine-alfredo-recipe/). Near-duplicate of r027: US cups and heavy cream here, grams and clotted cream there. Not marked vegetarian: traditional parmesan uses animal rennet."
+  },
+  "curated_by": "Azaam",
+  "checked_by": null,
+  "cuisine": "American",
+  "course": "main",
+  "servings": 4,
+  "time": {
+    "prep_min": 5,
+    "cook_min": 15,
+    "total_min": 20
+  },
+  "diet": {
+    "vegetarian": false,
+    "vegan": false,
+    "gluten_free": false,
+    "dairy_free": false,
+    "nut_free": true
+  },
+  "allergens": [
+    "gluten",
+    "milk"
+  ],
+  "ingredients": [
+    {
+      "qty": 1,
+      "unit": "lb",
+      "item": "fettuccine pasta",
+      "prep": null
+    },
+    {
+      "qty": 0.5,
+      "unit": "cup",
+      "item": "heavy cream",
+      "prep": null
+    },
+    {
+      "qty": 0.5,
+      "unit": "cup",
+      "item": "butter",
+      "prep": null
+    },
+    {
+      "qty": 0.5,
+      "unit": "cup",
+      "item": "parmesan",
+      "prep": "grated"
+    },
+    {
+      "qty": 2,
+      "unit": "tbsp",
+      "item": "parsley",
+      "prep": "chopped"
+    },
+    {
+      "qty": null,
+      "unit": "to_taste",
+      "item": "salt",
+      "prep": null
+    },
+    {
+      "qty": null,
+      "unit": "to_taste",
+      "item": "black pepper",
+      "prep": null
+    }
+  ],
+  "steps": [
+    "Cook the fettuccine in a large pot of salted boiling water following the pack instructions.",
+    "Heat the cream and butter in a large skillet over medium heat until the cream bubbles and the butter melts.",
+    "Whisk in the parmesan and season with salt and black pepper.",
+    "Let the sauce thicken slightly, then add the pasta and toss until coated.",
+    "Garnish with parsley and serve."
+  ],
+  "equipment": [
+    "large skillet"
+  ],
+  "tips": [],
+  "substitutions": []
+}

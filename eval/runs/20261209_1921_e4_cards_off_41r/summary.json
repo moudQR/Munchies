@@ -1,0 +1,41 @@
+{
+  "meta": {
+    "tag": "e4_cards_off_41r",
+    "suite": "main",
+    "config_hash": "759c0be26631",
+    "lead": "shawn",
+    "model": "qwen3.5:4b",
+    "judge": "gemma-4-26b-a4b-it",
+    "chunking": "c2",
+    "top_k": 5,
+    "files": [
+      "queries.jsonl"
+    ],
+    "overrides": [
+      "personas.cards=false"
+    ],
+    "judge_errors": [
+      "q_az02: InstructorRetryException: Request timed out.",
+      "q_aa05: InstructorRetryException: Error code: 503",
+      "q_mo01: InstructorRetryException: Request timed out.",
+      "q_mo05: InstructorRetryException: Request timed out."
+    ]
+  },
+  "summary": {
+    "queries": 15,
+    "route_exact": 0.333,
+    "mean_seconds": 11.863,
+    "mean_tokens": 5433.933,
+    "section_hit@1": 0.667,
+    "section_hit@3": 0.8,
+    "section_hit@5": 0.8,
+    "recipe_mrr": 0.8,
+    "section_mrr": 0.733,
+    "context_precision": 0.659,
+    "context_precision_scored": 11,
+    "context_recall": 0.818,
+    "context_recall_scored": 11,
+    "faithfulness": 0.485,
+    "faithfulness_scored": 11
+  }
+}

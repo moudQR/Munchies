@@ -1,0 +1,38 @@
+{
+  "meta": {
+    "tag": "baseline",
+    "suite": "main",
+    "config_hash": "8e084b6ae1c6",
+    "lead": "shawn",
+    "model": "qwen3.5:4b",
+    "judge": "gemma-4-26b-a4b-it",
+    "chunking": "c2",
+    "top_k": 5,
+    "files": [
+      "queries.jsonl"
+    ],
+    "overrides": [],
+    "judge_errors": [
+      "q_aa04: IncompleteOutputException: The output is incomplete due to a max_tokens length limit.",
+      "q_mo03: IncompleteOutputException: The output is incomplete due to a max_tokens length limit.",
+      "q_mo05: IncompleteOutputException: The output is incomplete due to a max_tokens length limit."
+    ]
+  },
+  "summary": {
+    "queries": 15,
+    "route_exact": 0.4,
+    "mean_seconds": 19.044,
+    "mean_tokens": 5198.533,
+    "section_hit@1": 0.667,
+    "section_hit@3": 0.867,
+    "section_hit@5": 0.867,
+    "recipe_mrr": 0.867,
+    "section_mrr": 0.767,
+    "context_precision": 0.755,
+    "context_precision_scored": 12,
+    "context_recall": 1.0,
+    "context_recall_scored": 12,
+    "faithfulness": 0.377,
+    "faithfulness_scored": 12
+  }
+}
