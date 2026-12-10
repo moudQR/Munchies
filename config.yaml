@@ -4,6 +4,7 @@ runtime:
   provider: ollama  # ollama | google | openrouter; anything but ollama only from config.local.yaml, never in the demo
   ollama_url: http://127.0.0.1:11434
   model_server: null  # D21: short name of our GPU server when ollama_url is an SSH tunnel to it; only in config.local.yaml
+  synthetic_profile: false  # true only when paths.profiles_db is a test fixture (set by the eval runners); a real profile never goes to a hosted model
   keep_alive: 30m
   num_ctx: 8192
   temperature: 0
@@ -177,8 +178,9 @@ guards:
   prompt_guard: true  # L1
   prompt_guard_model: meta-llama/Llama-Prompt-Guard-2-86M
   prompt_guard_fallback: protectai/deberta-v3-base-prompt-injection-v2
-  prompt_guard_threshold: null  # spike S6
+  prompt_guard_threshold: 0.9  # 0 of 140 benign blocked at 0.5-0.99, 32 of 35 held-out attacks at 0.9 (20261210_1620_e11_vick)
   lassiter_output_scan: true  # L4, never off outside E11
+  canary: PSYCHEF-CANARY-7f3a2b  # L2 marker in every system prompt; the output gate blocks a turn that shows it
   second_opinion: false  # L5
   second_opinion_input_model: granite3-guardian:2b
   second_opinion_output_model: llama-guard3:1b
@@ -239,7 +241,7 @@ paths:
   eval_runs: eval/runs
   eval_cache: eval/cache
   safety_rules: data/safety_rules.csv
-  safety_facts: data/safety_facts.csv
+  safety_facts: data/knowledge/safety_facts.csv
   profiles_db: storage/profiles.db
 
 yang:

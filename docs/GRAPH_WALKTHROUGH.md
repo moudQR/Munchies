@@ -17,14 +17,14 @@ flowchart LR
 
 | Node | Reads | Writes | Notes |
 |---|---|---|---|
-| `turn_start` | last message | `turn_id`, `lead`, `question`, `profile`, empty per-turn lists | Profile is reloaded every turn (`stubs.load_profile` until Willem's `profiles.db` lands). "Gus, take over" is matched by code. A voice turn on a hosted provider is blocked and its transcript replaced in the history. |
-| `vick_gate` | question | `gate` | Stub today (Willem): the input guard goes here. |
-| `lead_route` | question, last turns, profile | `case` = specialists, args, reply, profile_change | One JSON call. No specialists → the reply is the answer (it may not carry a number). Code drops Jules from a pure substitution question (swap words, no recipe asked for) when Woody is routed, no dish is named and no recipe is active (`without_idle_jules`, A15). A profile change only becomes `pending_profile_change`. |
+| `turn_start` | last message | `turn_id`, `lead`, `question`, `profile`, empty per-turn lists | Profile is reloaded every turn from Willem's `storage/profiles.db` (`profile.load_profile`). "Gus, take over" is matched by code. A voice turn on a hosted provider is blocked and its transcript replaced in the history. On a hosted provider a turn is also blocked while the real profile has anything in it (`runtime.synthetic_profile` is true only for the eval runners' test DBs). |
+| `vick_gate` | question | `gate` or a cleaned `question`, `guard_events` | First the emergency check: "my throat is closing" gets Lassiter's fixed 112 line before any refusal or classifier. Then `vick.check` (port of Willem's notebook 02): length limit, unicode clean-up (invisible characters, mixed scripts), rule patterns on the cleaned, de-spaced, leetspeak and base64-decoded text, then the injection classifier on CPU, in overlapping 500-token windows. A block ends the turn with a fixed line; the model never sees it, not later as history either. If no classifier loads, every turn gets Vick's "scanner is down" line. A cleaned message replaces the raw one in the history. |
+| `lead_route` | question, last turns, profile | `case` = specialists, args, reply, profile_change | One JSON call. No specialists → the reply is the answer (it may not carry a number), except on a food-safety question, which goes to Lassiter anyway. Code drops Jules from a pure substitution question (swap words, no recipe asked for) when Woody is routed, no dish is named and no recipe is active (`without_idle_jules`, A15). A profile change only becomes `pending_profile_change`. |
 | `dispatch` | `case`, `queue`, notes | `queue`, `stage`, `done` | First visit plans the stages; later visits add handoffs. Ends when the queue is empty. |
 | specialist nodes | state | `evidence`, `tool_events`, `notes`, maybe `active_recipe_id`, `pending_pantry_change` | All six share one skeleton (§3). Each stage runs in parallel with `Send`. |
-| `lead_answer` | notes | `answer` = lead, flair, answer, credits | One JSON call, then code checks (§4). |
-| `final_gate` | answer | `gate` | Stub today (Willem): the final allergen scan goes here. |
-| `close_turn` | gate, answer | the AI message, counters | A blocked turn shows only the gate's fixed line: no notes, no card. |
+| `lead_answer` | notes | `answer` = lead, flair, answer, credits; cleaned `notes` and `evidence` | `gates.safe_cards` first: card text is sanitised (no HTML, links or images), a card or retrieved chunk that names a profile allergen is dropped (Lassiter's own card excepted), and on a profile question Madeleine's card is the profile read from the database (saved rows only, not this turn's proposal). If Lassiter has a card, the answer is the cards as they are, his first, with no lead call: safety text only comes from fixed tables. Otherwise one JSON call, then code checks (§4). |
+| `final_gate` | answer | `answer` with `warnings`, `gate` on a leak, `guard_events` | `gates.make_final_gate` (§4b). |
+| `close_turn` | gate, answer | the AI message, counters | A blocked turn shows only the gate's fixed line: no notes, no card. A message Vick blocked is replaced in the history by a fixed placeholder. |
 
 ## 2. Dispatch rules (`plan_stages`, `with_jules`, `add_handoffs`)
 
@@ -55,6 +55,14 @@ In that notes list every note is shown, give-ups included, except Jules's "Found
 
 Credits list only specialists with a sourced note.
 
+## 4b. The final gate (`gates.make_final_gate`, Willem's `lassiter.py` and `safety.py`)
+
+1. **Leak check**: the canary (`guards.canary`, a marker in every system prompt) or any 8-word run from our prompts in the answer or any card → the whole turn is blocked with Vick's fixed line.
+2. **Allergen scan** (`lassiter.find_violations`) over answer and flair, with the profile's allergens and their synonyms from `allergens.csv`. A compound item ("sesame and banana") is scanned part by part. Lines that code wrote (a "left out: contains peanuts" line, Buzz's refused shopping list rebuilt from the tool's own result) are trusted only when code can rebuild them exactly. A hit → one regenerate with the reason. The regenerated answer gets every check again (HTML, leak, allergens, numbers, safety claims); any failure → Lassiter's fixed fallback line.
+3. **Food-safety turn**: with Lassiter routed, `lead_answer` already published the cards, so this is the backstop for any other safety-worded question. An answer that says "yes / it's fine / you can eat it" is replaced by the cards.
+4. **Warnings**, written by code: an allergy warning when the question names something on the profile (the part of a message that only states an allergy, "I have a peanut allergy", is skipped, decided by code), and the safety rules triggered by the question, the answer or the cited evidence. The app shows them as Lassiter's lines under the answer and speaks them. A one-time session notice per thread. If the gate changed a direct reply, `case.reply` is changed too, so the Case file tab shows what was published.
+5. Every step adds a `guard_events` row (layer, check, verdict, ms) for the Guards tab and for E11.
+
 ## 5. What code guarantees, and what only the prompt asks
 
 | In code (tested) | Only in the prompt |
@@ -64,6 +72,7 @@ Credits list only specialists with a sourced note.
 | numbers in notes and answers come from tools, evidence or the question (by value, not unit) | which specialist the router picks (E3 measures it) |
 | recipe ids only from this turn's search; servings only as the user said them, filled in when they said one; an oven temperature only from the user or the evidence; `substitute` results, knowledge chunks and pantry aliases checked against allergies outside the EU 14 | staying inside a coverage map |
 | allergy or safety claims in model text: one correction, then cut; the lead's falls back to the cards (a pattern list, so not complete) | that a desk leaves a teammate's part alone ("leave the list out") |
+| Vick's input block, the canary and prompt-fragment leak check, the final allergen scan with one regenerate then a fixed line, Lassiter's rule texts and warnings, HTML and links stripped from cards | that the lead doesn't name teammates in the answer (credits go in `credits`, E4) |
 | shopping lists, "what can I make" lists and scaled recipes are copied from the tool's JSON | |
 | a voice transcript, and every later turn of its thread, only goes to Ollama on 127.0.0.1: this laptop's, or our GPU server's through an SSH tunnel (D21); no proxy, no `-cloud` model | |
 
@@ -71,8 +80,8 @@ Never call it jailbreak-proof: quote Mr. Yang's measured attack success rate whe
 
 ## 6. The two click paths
 
-- **Profile chip**: `pending_profile_change` → app Confirm → Willem's profile API saves it → `graph.drop_profile_proposal(thread_id)`; Cancel calls the same drop.
-- **Pantry**: `pending_pantry_change` (with an `id`) → app Confirm → `graph.apply_pantry_change(thread_id, id)` runs exactly those calls on the pantry server; Cancel → `graph.drop_pantry_change(thread_id, id)`. A click for an older proposal does nothing. Not wired in the app yet (Azaam).
+- **Profile chip**: `pending_profile_change` (with an `id` and `source` chat or voice) → app Confirm → `graph.apply_profile_change(thread_id, id)` saves exactly that item with Willem's `profile.propose` + `profile.confirm` (a compound allergy as one row per part) and clears the chip only once the database has it; Cancel → `graph.drop_profile_proposal(thread_id, id)`. A click for an older proposal saves and clears nothing. Chat can only add: removing is `profile.remove_via_settings`, called only from the profile panel's Save.
+- **Pantry**: `pending_pantry_change` (with an `id`) → app Confirm → `graph.apply_pantry_change(thread_id, id)` runs exactly those calls on the pantry server; Cancel → `graph.drop_pantry_change(thread_id, id)`. A click for an older proposal does nothing.
 
 ## 7. When a turn goes wrong
 

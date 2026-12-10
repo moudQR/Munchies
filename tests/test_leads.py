@@ -78,7 +78,9 @@ async def test_profile_change_is_only_a_proposal():
     change = {"action": "add", "kind": "allergy", "item": "sesame", "scope": "this_session"}
     model = ScriptedModel(responses=[route_json([], reply="Noted.", profile_change=change)])
     update = await leads.route(turn("my friend can't have sesame"), model, SETTINGS)
-    assert update["pending_profile_change"] == change
+    pending = update["pending_profile_change"]
+    assert {key: pending[key] for key in change} == change
+    assert pending["source"] == "chat"
     assert "profile" not in update
 
 
