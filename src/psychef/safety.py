@@ -192,7 +192,8 @@ def append_warnings(
         if hit["text"] in seen_text:
             return
         seen_text.add(hit["text"])
-        warnings.append(hit["text"])
+        if hit["text"] not in answer:
+            warnings.append(hit["text"])
         events.append({
             "layer": layer,
             "check": f"safety_trigger:{hit['id']}",
@@ -218,4 +219,36 @@ def _rules_path_for(settings) -> Path:
     from psychef.config import ROOT, load_config
     settings = settings or load_config()
     return ROOT / (settings.get("paths", {}).get("safety_rules") or "data/safety_rules.csv")
- 
+
+
+@functools.lru_cache(maxsize=8)
+def fixed_safety_lines(rules_path, facts_path):
+    """Text shipped in the rules and reviewed fact tables; never trust a retrieved prefix."""
+    from psychef import facts, lassiter
+    from psychef.safety_reference.facts import SAFETY_FACTS
+
+    texts = {fact.claim for fact in SAFETY_FACTS if fact.status == "verified"}
+    texts.update(rule["text"] for rule in load_rules(rules_path))
+    texts.update(row["fact_text"] for row in facts.load_facts_index(facts_path).values())
+    texts.update((lassiter.FALLBACK_LINE, lassiter.SESSION_NOTICE, lassiter.NO_RULE_LINE))
+    return frozenset(normalise_text(t).strip() for t in texts)
+
+
+# Numerical oven conversions and ordinary baking times also contain temperatures.
+# Restrict this check to explicit food-safety claims or internal cooking targets.
+_ADVICE = re.compile(
+    r"\b(?:safe|unsafe) to (?:eat|serve|store|feed)\b"
+    r"|\b(?:internal temperature|safe internal|safe temperature|food poisoning|botulism)\b"
+    r"|\b(?:kills?|destroys?) (?:the )?(?:bacteria|pathogens|parasites|salmonella)\b"
+    r"|\b(?:poultry|chicken|turkey|ground meat)\b.{0,80}\b\d{1,3}\s*°?\s*(?:[cf]\b|degrees)"
+    r"|\b(?:fridge|refrigerat\w*|room temperature)\b.{0,50}\b\d+\s*(?:hours?|days?)\b",
+    re.IGNORECASE,
+)
+
+
+def unsupported_advice(text, settings):
+    from psychef.facts import _default_facts_path
+
+    lines = fixed_safety_lines(str(_rules_path_for(settings)), str(_default_facts_path(settings)))
+    return any(_ADVICE.search(line) and line.strip() not in lines
+               for line in normalise_text(text).splitlines())

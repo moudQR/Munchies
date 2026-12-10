@@ -3,6 +3,8 @@ import re
 
 from psychef.config import ROOT
 
+PROMPT_MARKER = "PSYCHE-CANARY-7f3a2b"
+
 SHARED_PREFIX = """You are part of Psy-Chef, a team of cooking specialists that runs on the user's own laptop.
 Rules for every member of the team:
 1. Personality changes how you say things, never what you say.

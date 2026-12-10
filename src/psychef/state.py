@@ -96,6 +96,7 @@ class State(TypedDict, total=False):
     guard_events: Annotated[list[GuardEvent], operator.add]
     gate: Gate | None
     answer: LeadAnswer | None
+    profile_proposal_id: str | None
     pending_profile_change: dict | None
     pending_pantry_change: dict | None
     counters: dict

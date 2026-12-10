@@ -9,10 +9,13 @@ from urllib.parse import urlparse
 import gradio as gr
 import pandas as pd
 
+
+from psychef.recipe import EU14
 from psychef import profile, telemetry, vick
 from psychef.config import config_hash, load_config
 from psychef.graph import LOCAL_USER, profiles_db
 from psychef.specialists import describe
+
 from psychef.voice import VoiceTooLong, speak, transcribe
 
 CONFIG = load_config()
@@ -35,22 +38,6 @@ PERSONAS = {
     "vick": ("Chief Vick", "guard", "#332288"),
     "lassiter": ("Lassiter", "food safety", "#D55E00"),
 }
-EU14 = [
-    "gluten",
-    "crustaceans",
-    "eggs",
-    "fish",
-    "peanuts",
-    "soybeans",
-    "milk",
-    "tree_nuts",
-    "celery",
-    "mustard",
-    "sesame",
-    "sulphites",
-    "lupin",
-    "molluscs",
-]
 RUNTIME_DOWN = "The local model isn't answering. Check that Ollama is running, then try again."
 
 
@@ -237,6 +224,7 @@ async def respond(text, audio_path, history, lead, voice_reply, thread_id):
         calls,
         voice,
         session,
+        session,
         gr.update(visible=profile_change is not None),
         profile_text(profile_change),
         profile_change,
@@ -400,7 +388,6 @@ def warm_up():
             print(f"Vick's classifier ready in {time.perf_counter() - started:.1f} s")
         except Exception as error:
             print("Vick's classifier not loaded (download it once, see README):", repr(error))
-
 
 def build_app():
     with gr.Blocks(title="Psy-Chef") as app:

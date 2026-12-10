@@ -440,4 +440,14 @@ def log_text(
             (user_id, limit),
         ).fetchall()
     return [dict(row) for row in rows]
- 
+
+
+def proposal_owner(user_id, thread_id, change):
+    """Guest preferences belong to the open case. Permanent preferences belong to the user."""
+    return f"{user_id}/case/{thread_id}" if change["scope"] == "this_session" else user_id
+
+
+def for_thread(user_id, thread_id, *, path=None):
+    saved = load_profile(user_id, path=path)
+    guest = load_profile(proposal_owner(user_id, thread_id, {"scope": "this_session"}), path=path)
+    return {key: sorted(set(items) | set(guest[key])) for key, items in saved.items()}

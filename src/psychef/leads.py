@@ -72,7 +72,7 @@ class RouteArgs(BaseModel):
 class ProfileChange(BaseModel):
     action: Literal["add"]
     kind: Literal["allergy", "intolerance", "diet", "dislike"]
-    item: str
+    item: str = Field(min_length=1, max_length=100, pattern=r"\S")
     scope: Literal["always", "this_session"]
 
 
@@ -238,7 +238,9 @@ async def answer(state, model, settings, run_config=None, config_hash=None):
     lead = state["lead"]
     passed = [(note, passed_on(note)) for note in state.get("notes", [])]
     sourced = [note["agent"] for note, _ in passed if note["sources"]]
-    # pantry changes, code-built lists and a filtered dish's reason reach the user as they are, with no lead call
+    if len(passed) == 1 and passed[0][0]["agent"] == "lassiter":
+        return {"answer": {**fixed_answer(lead, passed[0][1]), "credits": sourced}}
+    # pantry changes and lists built by code reach the user as they are, with no lead call ("added, now live", 6 Dec)
     if any(
         personas.is_proposal(line)
         or line == personas.PANTRY_NO_CHANGE
