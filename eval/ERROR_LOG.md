@@ -140,3 +140,10 @@ These come from running the demo questions on the real graph (`qwen3.5:4b`, `num
 - Cause of death: UNDER-RETRIEVAL, caused by ROUTING. A diet in a question about a named recipe is the thing to check, not a filter on what to look for; the filter is right for "any vegan dinner?" and wrong for "is the shakshuka OK for a vegan?". q_mo03 also goes to Madeleine (nutrition) instead of Woody's `substitute` tool.
 - Hypothesis: when `recipe_hint` names a recipe, fetch it without the diet filter and let the overview's diet and allergen lines answer the question; keep the filter for open searches. Allergen filtering from the saved profile stays as it is (safety rule: code, never weakened).
 - Fix and re-test: not done; `specialists.py` and the router are Aarya's. Re-test on q_aa04 and q_mo03, then the whole main suite (one change, one run).
+
+### A17: coverage, Woody's pack, 0 of 14  (run `20261210_1259_coverage`)
+- Symptom: no test passes; every subtopic is a hole. The router sent 10 of 14 to Woody (others went to Jules, Despereaux or Henry, and the emulsion question got no route).
+- Evidence seen: recipe chunks only; no `lab-*` entry in any test's evidence.
+- Gold chunk rank: not retrieved; the entries aren't in the index.
+- Cause of death: MISSING KNOWLEDGE (process, not retrieval): all 122 pack entries have an empty `verified_by`, and `psychef.ingest` refuses unverified entries, so the knowledge collections are empty.
+- Fix and re-test: a teammate checks each pack against its sources and fills `verified_by` / `verified_on` (not the author, not the AI), then `python -m psychef.ingest --strategy all` and `python -m eval.coverage_run`.

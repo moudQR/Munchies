@@ -120,7 +120,11 @@ No teammate recordings yet, so E10 ran on 240 synthetic clips: 4 Kokoro voices (
 
 Most mishearings are dish names ("shakshuka", "stoemp"); when the transcript has the typed question's words, section hit@3 stays at 0.833.
 
-Autopsies of every live failure so far: [`eval/ERROR_LOG.md`](eval/ERROR_LOG.md) (A1–A16). Not measured yet: Mr. Yang's attack success rate, the holdout set (after the `eval-v1` tag).
+### Coverage tests (10 Dec)
+
+14 tests for Woody's pack (`eval/coverage/woody.jsonl`, run with `python -m eval.coverage_run`): **0 of 14 pass**, because no knowledge pack is in the index yet. Every entry still has an empty `verified_by`, and ingest refuses unverified entries (KNOWLEDGE_SPEC rule 3). The router sent 10 of 14 to Woody. Run folder `20261210_1259_coverage`; re-run after the packs are checked and ingested.
+
+Autopsies of every live failure so far: [`eval/ERROR_LOG.md`](eval/ERROR_LOG.md) (A1–A17). Not measured yet: Mr. Yang's attack success rate, the holdout set (after the `eval-v1` tag).
 
 ## Data
 
