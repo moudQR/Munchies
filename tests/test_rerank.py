@@ -55,6 +55,20 @@ def test_reranker_reorders_the_candidates_and_cuts_to_k(monkeypatch):
     assert rows[0]["rerank_score"] == 4
 
 
+def test_rrf_keeps_a_chunk_both_orders_like(monkeypatch):
+    # vector r0 r1 r2 r3, cross-encoder r3 r1 r2 r0; with k 60: r1 = 2/62 beats r0 and r3 = 1/61 + 1/64
+    index = FakeIndex(["a", "bbb", "cc", "dddd"])
+    monkeypatch.setattr(retrieve, "index_for", lambda collection, s: index)
+    monkeypatch.setattr(retrieve, "merging_storage", lambda collection, s: None)
+    monkeypatch.setattr(retrieve, "reranker", lambda s: FakeCrossEncoder())
+    config = settings(True)
+    config["retrieval"]["reranker_mode"] = "rrf"
+    config["retrieval"]["rrf_k"] = 60
+    rows = retrieve.retrieve("recipes_c2", "q", 2, settings=config)
+    assert [r["recipe_id"] for r in rows] == ["r1", "r0"]
+    assert settings(True)["retrieval"]["reranker_mode"] == "replace"
+
+
 def test_reranker_on_an_empty_filtered_result_stays_empty(monkeypatch):
     monkeypatch.setattr(retrieve, "index_for", lambda collection, s: FakeIndex([]))
     monkeypatch.setattr(retrieve, "merging_storage", lambda collection, s: None)

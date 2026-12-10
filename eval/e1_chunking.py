@@ -101,9 +101,12 @@ def main():
     parser.add_argument("--label", default="e1_chunking")
     parser.add_argument("--strategy", nargs="+", help="only these strategies, e.g. c2 for E2 (default: all)")
     parser.add_argument("--reranker", action="store_true", help="E6: turn the cross-encoder on for this run only")
+    parser.add_argument("--reranker-mode", choices=["replace", "rrf"], help="E6b: how the re-ranker order is used")
     args = parser.parse_args()
     if args.reranker:
         config["retrieval"]["reranker"] = True
+    if args.reranker_mode:
+        config["retrieval"]["reranker_mode"] = args.reranker_mode
 
     strategies = args.strategy or strategy_names(config["retrieval"])
     unknown = set(strategies) - set(strategy_names(config["retrieval"]))
@@ -137,6 +140,7 @@ def main():
         "config_hash": config_hash(config),
         "embedder": config["retrieval"]["embedder"],
         "reranker": config["retrieval"]["reranker_model"] if config["retrieval"]["reranker"] else None,
+        "reranker_mode": config["retrieval"]["reranker_mode"] if config["retrieval"]["reranker"] else None,
         "top_k": args.top_k,
         "k_values": k_values,
         # fails for a file outside the repo: a run must be repeatable from git

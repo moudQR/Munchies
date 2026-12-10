@@ -56,7 +56,7 @@ def merging_storage(collection, settings):
 def build_filters(collection, diet, allergens, area, recipe_prefix=None):
     filters = []
     recipe_prefix = recipe_prefix or load_config()["retrieval"]["collection_prefix"]
-    # only recipes carry allergen_* and diet_* flags (KNOWLEDGE_SPEC Â§2); a filter on a missing key matches nothing
+    # only recipes carry allergen_* and diet_* flags (KNOWLEDGE_SPEC §2); a filter on a missing key matches nothing
     if collection.startswith(recipe_prefix):
         profile = profile_filters(allergens, diet)
         filters += profile.filters if profile else []
@@ -69,7 +69,7 @@ def retrieve(collection, query, k, diet=(), allergens=(), area=None, settings=No
     settings = settings or load_config()
     rerank = settings["retrieval"]["reranker"]
     fetch = max(k, settings["retrieval"]["rerank_candidates"]) if rerank else k
-    # every profile allergen is an exclusion filter applied inside Chroma, before ranking (SAFETY_SPEC Â§3.4 #2)
+    # every profile allergen is an exclusion filter applied inside Chroma, before ranking (SAFETY_SPEC §3.4 #2)
     retriever = index_for(collection, settings).as_retriever(
         similarity_top_k=fetch,
         filters=build_filters(collection, diet, allergens, area, settings["retrieval"]["collection_prefix"]),
@@ -96,7 +96,12 @@ def retrieve(collection, query, k, diet=(), allergens=(), area=None, settings=No
     # the cross-encoder only reorders hits that already passed the filters, so it cannot bring an allergen back
     scores = [float(score) for score in reranker(settings).predict([(query, row["text"]) for row in rows])]
     # sort on the raw scores: most fall below 0.001, so rounding first would turn them into ties
-    order = sorted(range(len(rows)), key=lambda i: scores[i], reverse=True)[:k]
+    order = sorted(range(len(rows)), key=lambda i: scores[i], reverse=True)
+    if settings["retrieval"]["reranker_mode"] == "rrf":
+        # reciprocal rank fusion: a chunk both the vector search and the cross-encoder rank high wins
+        rrf_k, rerank_rank = settings["retrieval"]["rrf_k"], {i: rank for rank, i in enumerate(order, start=1)}
+        order = sorted(range(len(rows)), key=lambda i: 1 / (rrf_k + i + 1) + 1 / (rrf_k + rerank_rank[i]), reverse=True)
+    order = order[:k]
     for i in order:
         rows[i]["rerank_score"] = float(f"{scores[i]:.4g}")
     return [rows[i] for i in order]
