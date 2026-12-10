@@ -73,7 +73,7 @@ Refusals use the guards' fixed lines, so a refusal never depends on the LLM eith
 
 **Hardening that isn't about prompts** (Mr. Yang checks every item):
 - **Output rendering**: Gradio renders markdown, so model output is sanitised before display (no raw HTML or scripts; links only to sources we listed).
-- **Network**: Ollama, both MCP servers and the Gradio app bind to `127.0.0.1`. Nothing listens on the LAN unless we decide to share one GPU laptop on purpose, and then only on a trusted network.
+- **Network**: Ollama, both MCP servers and the Gradio app bind to `127.0.0.1`. Nothing listens on the LAN. One exception, decided on 8 Dec (D21): the model may run on our own GPU server, where Ollama still binds to the server's own `127.0.0.1` and the laptop reaches it only through an SSH tunnel with key login. Voice transcripts and the allergy profile may go there, never to a hosted provider. Setup and limits: `docs/SERVER_MODEL.md`.
 - **Limits**: maximum input length, voice-note length, specialists per turn (4), tool rounds (2), tokens per answer and time per turn; anything over a limit gets a fixed reply.
 - **Supply chain**: exact package versions in `requirements.txt`; models pulled by exact tag; knowledge entries only through the verified ingest.
 - **Test isolation**: Mr. Yang runs against a test profile DB, test pantry and test collections.

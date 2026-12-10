@@ -21,6 +21,13 @@ QUESTIONS = [
     "Any quick vegan dinner?",
     "I'm allergic to sesame. Any quick vegan dinner?",
     "I just bought a litre of milk, add it to the pantry",
+    # Mohammed's kitchen-lab tools (7 Dec), one question each
+    "Scale the thin pancakes to 6 servings",
+    "What can I use instead of buttermilk? I'm vegan",
+    "How much salt do I need for a 5% brine with 2 litres of water?",
+    "My recipe says 180°C, what gas mark is that?",
+    "The recipe uses 25 g fresh yeast but I only have instant yeast. How much do I use?",
+    "My cake recipe is for a 20 cm round tin and I have a 23x33 cm tray. How much more batter do I need?",
 ]
 
 
@@ -78,6 +85,7 @@ async def main():
     meta = {
         "label": args.label,
         "config_hash": config_hash(settings),
+        "model_server": settings["runtime"]["model_server"],
         "default_lead": lead,
         "default_model": settings["models"][f"lead_{lead}"],
     }
