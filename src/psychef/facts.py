@@ -74,7 +74,7 @@ def load_facts_index(path: str) -> "dict[str, dict]":
     with open(path, encoding="utf-8") as f:
         for row in csv.DictReader(f):
             row = {k: (v or "").strip() for k, v in row.items()}
-            if row.get("id"):
+            if row.get("id") and row.get("verified_by"):
                 by_id[row["id"]] = row
     return by_id
  
@@ -82,7 +82,7 @@ def load_facts_index(path: str) -> "dict[str, dict]":
 def _default_facts_path(settings=None) -> Path:
     from psychef.config import ROOT, load_config
     settings = settings or load_config()
-    return ROOT / (settings.get("paths", {}).get("safety_facts") or "data/safety_facts.csv")
+    return ROOT / (settings.get("paths", {}).get("safety_facts") or "data/knowledge/safety_facts.csv")
  
  
 async def find_safety_facts(
@@ -195,7 +195,7 @@ async def answer_safety_question(
                 "score": None,
             })
             continue
-        verified.append(chunk)
+        verified.append({**chunk, "text": text})
         if text not in seen:
             seen.add(text)
             lines.append(text)

@@ -1,6 +1,6 @@
 import pytest
-import allergens as A
-from allergens import allergen_hits as h
+from psychef.safety_reference import allergens as A
+from psychef.safety_reference.allergens import allergen_hits as h
 
 def test_whole_word():
     assert h("Cook until golden brown", ["sesame"]) == []

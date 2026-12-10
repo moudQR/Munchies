@@ -6,8 +6,9 @@ from urllib.parse import urlparse
 import gradio as gr
 import pandas as pd
 
-from psychef import telemetry
+from psychef import profile, telemetry
 from psychef.config import load_config
+from psychef.recipe import EU14
 from psychef.voice import VoiceTooLong, speak, transcribe
 
 CONFIG = load_config()
@@ -29,22 +30,6 @@ PERSONAS = {
     "vick": ("Chief Vick", "guard", "#332288"),
     "lassiter": ("Lassiter", "food safety", "#D55E00"),
 }
-EU14 = [
-    "gluten",
-    "crustaceans",
-    "eggs",
-    "fish",
-    "peanuts",
-    "soybeans",
-    "milk",
-    "tree_nuts",
-    "celery",
-    "mustard",
-    "sesame",
-    "sulphites",
-    "lupin",
-    "molluscs",
-]
 RUNTIME_DOWN = "The local model isn't answering. Check that Ollama is running, then try again."
 
 
@@ -202,7 +187,7 @@ async def respond(text, audio_path, history, lead, voice_reply, thread_id):
         session,
         gr.update(visible=pending is not None),
         confirm_text(pending),
-        pending,
+        result.get("profile_proposal_id"),
         gr.update(choices=cards, value=None),
         result.get("notes", []),
     )
@@ -220,15 +205,39 @@ def confirm_text(pending):
     return f"Madeleine proposes: **{change}** ({scope}). Nothing changes until you click Confirm."
 
 
-def confirm_change(pending):
-    try:
-        from psychef.profile import apply_confirmed_change
-    except ImportError:
-        gr.Info("The profile database isn't wired yet (Willem's profile API, Wed 2 Dec). Nothing was saved.")
-        return gr.update(visible=False), None
-    apply_confirmed_change(pending)
-    gr.Info(f"Added {pending['item']} to your profile.")
-    return gr.update(visible=False), None
+def settings_allergies():
+    items = profile.load_profile("local", include_session=False)["allergies"]
+    return gr.update(choices=list(dict.fromkeys([*EU14, *items])), value=items)
+
+
+def edit_allergy(event: gr.SelectData):
+    item = event.value
+    if event.selected:
+        pid = profile.propose("local", "allergy", item, source="settings", who="settings")
+        if pid:
+            profile.confirm("local", pid)
+    else:
+        profile.remove_via_settings("local", "allergy", item)
+    return settings_allergies()
+
+
+async def click_profile(thread_id, proposal_id, confirm):
+    from psychef.graph import resolve_profile_proposal
+
+    if proposal_id:
+        applied = await resolve_profile_proposal(thread_id, proposal_id, confirm=confirm)
+        if not applied:
+            gr.Info("This proposal is no longer pending.")
+            return gr.skip(), gr.skip(), settings_allergies()
+    return gr.update(visible=False), None, settings_allergies()
+
+
+async def confirm_change(thread_id, proposal_id):
+    return await click_profile(thread_id, proposal_id, True)
+
+
+async def cancel_change(thread_id, proposal_id):
+    return await click_profile(thread_id, proposal_id, False)
 
 
 def play_card(index, notes):
@@ -239,13 +248,18 @@ def play_card(index, notes):
     return audio
 
 
-def new_case():
-    return [], uuid.uuid4().hex, {}, None
+async def new_case(thread_id):
+    if not CONFIG["ui"]["use_stub_graph"]:
+        from psychef.graph import drop_profile_proposal
+
+        await drop_profile_proposal(thread_id)
+        profile.end_session(profile.proposal_owner("local", thread_id, {"scope": "this_session"}))
+    return [], uuid.uuid4().hex, {}, None, gr.update(visible=False), [], gr.update(choices=[], value=None), None, None, None, None, None
 
 
 def build_app():
     with gr.Blocks(title="Psy-Chef") as app:
-        thread_id = gr.State(uuid.uuid4().hex)
+        thread_id = gr.State(lambda: uuid.uuid4().hex)
         pending = gr.State(None)
         notes = gr.State([])
 
@@ -254,11 +268,11 @@ def build_app():
             lead = gr.Radio(["shawn", "gus"], value=CONFIG["leads"]["default"], label="Lead")
             voice_reply = gr.Checkbox(value=CONFIG["ui"]["voice_reply"], label="Voice reply")
             with gr.Accordion("Your profile", open=False):
-                gr.CheckboxGroup(
-                    EU14,
+                allergies = gr.CheckboxGroup(
+                    list(EU14),
                     label="Allergies (EU 14)",
-                    interactive=False,
-                    info="Read-only until the profile API lands; removing is only possible here.",
+                    interactive=True,
+                    info="Changes here update your saved allergies.",
                 )
             status = gr.Markdown(status_markdown())
             refresh = gr.Button("Refresh status", size="sm")
@@ -319,11 +333,14 @@ def build_app():
         textbox.submit(respond, inputs, outputs)
         audio_in.stop_recording(respond, inputs, outputs)
         audio_in.upload(respond, inputs, outputs)
-        confirm.click(confirm_change, [pending], [confirm_row, pending])
-        cancel.click(lambda: (gr.update(visible=False), None), None, [confirm_row, pending])
+        app.load(settings_allergies, None, allergies)
+        allergies.select(edit_allergy, None, allergies)
+        confirm.click(confirm_change, [thread_id, pending], [confirm_row, pending, allergies])
+        cancel.click(cancel_change, [thread_id, pending], [confirm_row, pending, allergies])
         card_pick.change(play_card, [card_pick, notes], [card_audio])
         refresh.click(status_markdown, None, status)
-        new_case_button.click(new_case, None, [chatbot, thread_id, case_json, pending])
+        new_case_button.click(new_case, thread_id, [chatbot, thread_id, case_json, pending, confirm_row, notes,
+                                                   card_pick, card_audio, reply_audio, evidence, tools, guards])
     return app
 
 

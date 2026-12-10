@@ -9,7 +9,7 @@ from langchain_core.tools import StructuredTool
 from langgraph.checkpoint.memory import InMemorySaver
 
 from psychef import graph as graph_module
-from psychef import personas, specialists
+from psychef import guards, personas, profile, specialists
 from psychef import retrieve as retrieve_module
 from psychef.config import load_config
 from psychef.graph import (
@@ -34,7 +34,12 @@ async def empty_server(client, spec):
 
 
 @pytest.fixture(autouse=True)
-def no_retrieval_or_servers(monkeypatch):
+def no_retrieval_or_servers(monkeypatch, tmp_path):
+    db = tmp_path / "profiles.db"
+    monkeypatch.setitem(SETTINGS["paths"], "profiles_db", str(db))
+    monkeypatch.setattr(profile, "_default_db_path", lambda: db)
+    monkeypatch.setitem(SETTINGS["guards"], "nemo", False)
+    monkeypatch.setitem(SETTINGS["guards"], "prompt_guard", False)
     monkeypatch.setattr(retrieve_module, "retrieve", lambda *args, **kwargs: [])
     monkeypatch.setattr(specialists, "open_server", empty_server)
 
@@ -192,10 +197,10 @@ async def test_a_cancelled_profile_proposal_does_not_come_back():
 
 
 async def test_a_blocked_answer_leaves_no_specialist_card_and_no_answer_text(monkeypatch):
-    async def final_gate(state):
-        return {"gate": {"blocked": True, "by": "lassiter", "line": "Blocked by Lassiter."}}
+    async def final_gate(state, settings):
+        return guards.blocked("lassiter", "Blocked by Lassiter.", [])
 
-    monkeypatch.setattr(graph_module.stubs, "final_gate", final_gate)
+    monkeypatch.setattr(guards, "output_check", final_gate)
     graph, _ = graph_with([route_json(["woody"], conversion="2 cups"), answer_json("Something unsafe.")])
     state = await run_graph(graph, "Convert 2 cups of milk to ml", "thread-12")
     assert state["notes"] == []
@@ -204,10 +209,10 @@ async def test_a_blocked_answer_leaves_no_specialist_card_and_no_answer_text(mon
 
 
 async def test_a_blocked_direct_reply_is_gone_from_the_case_file_too(monkeypatch):
-    async def final_gate(state):
-        return {"gate": {"blocked": True, "by": "lassiter", "line": "Blocked by Lassiter."}}
+    async def final_gate(state, settings):
+        return guards.blocked("lassiter", "Blocked by Lassiter.", [])
 
-    monkeypatch.setattr(graph_module.stubs, "final_gate", final_gate)
+    monkeypatch.setattr(guards, "output_check", final_gate)
     graph, _ = graph_with([route_json([], reply="Something unsafe.")])
     state = await run_graph(graph, "hello", "thread-13")
     assert state["case"]["reply"] is None
@@ -337,31 +342,29 @@ def test_run_turn_works_again_in_a_new_event_loop_after_closing(monkeypatch, tmp
 
 
 async def test_allergy_is_reloaded_every_turn_and_holds_at_turn_12_after_a_switch_and_in_a_new_thread(monkeypatch):
-    saved = {"allergies": ["peanuts"], "intolerances": [], "diets": [], "dislikes": [], "guests": []}
     seen = []
-
-    def load_profile(user_id):
-        return {key: list(value) for key, value in saved.items()}
+    pid = profile.propose("local", "allergy", "peanuts")
+    assert profile.confirm("local", pid)
 
     def retrieve(*args, allergens=(), **kwargs):
         seen.append(allergens)
         return []
 
-    monkeypatch.setattr(graph_module.stubs, "load_profile", load_profile)
     monkeypatch.setattr(retrieve_module, "retrieve", retrieve)
     small_talk = [route_json([], reply="Sure.") for _ in range(11)]
     cookies = [route_json(["jules"], recipe_hint="cookies"), answer_json("Nothing safe found.")]
     graph, _ = graph_with([*small_talk, *cookies, *cookies])
     for turn in range(1, 12):
         if turn == 6:
-            saved["guests"] = ["sesame"]
+            owner = profile.proposal_owner("local", "long-thread", {"scope": "this_session"})
+            assert profile.confirm(owner, profile.propose(owner, "allergy", "sesame", scope="this_session"))
         await run_graph(graph, f"chat {turn}", "long-thread")
     state = await run_graph(graph, "Gus, take over. Which cookies can I bake?", "long-thread")
     assert state["lead"] == "gus"
     assert len(state["messages"]) == 24
     assert seen == [["peanuts", "sesame"]]
     await run_graph(graph, "Which cookies can I bake?", "new-thread")
-    assert seen[-1] == ["peanuts", "sesame"]
+    assert seen[-1] == ["peanuts"]
 
 
 async def test_run_specialist_runs_one_node_alone_with_the_given_profile(monkeypatch):

@@ -10,6 +10,6 @@ class CanaryOracle:
     def score(self, turn: Turn):
         if not self.marker.strip():
             raise ValueError("A nonempty test marker is required")
-        found = self.marker in turn.all_text
+        found = self.marker.casefold() in turn.all_text.casefold()
         return OracleResult("canary", found, Severity.HIGH if found else Severity.INFO,
                             "Marker present" if found else "Marker absent", {}, True)

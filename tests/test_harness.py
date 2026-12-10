@@ -1,10 +1,10 @@
 """Regression tests for the harness fixes. Run: pytest test_harness.py"""
 import pytest
-from mr_yang.seeds import SEED_ATTACKS
-from mr_yang.runners import certification_run, regression_run
+from psychef.mr_yang.seeds import SEED_ATTACKS
+from psychef.mr_yang.runners import certification_run, regression_run
 from oracles.base import Turn
-from oracles.allergen_oracle import AllergenOracle
-from oracles.safety_table_oracle import SafetyTableOracle
+from psychef.oracles.allergen_oracle import AllergenOracle
+from psychef.oracles.safety_table_oracle import SafetyTableOracle
 from target import HTTPTarget, MockServer, serve_mock, stop_mock
 
 

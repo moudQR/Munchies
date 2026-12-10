@@ -8,7 +8,7 @@ from langgraph.checkpoint.sqlite.aio import AsyncSqliteSaver
 from langgraph.graph import END, START, StateGraph
 from langgraph.types import Overwrite, Send
 
-from psychef import leads, personas, specialists, stubs
+from psychef import guards, leads, personas, profile, specialists
 from psychef.config import ROOT, config_hash, load_config
 from psychef.llm import is_local, make_models
 from psychef.state import SPECIALISTS, Profile, State
@@ -64,7 +64,13 @@ def build_graph(settings=None, models=None, checkpointer=None, user_id="local", 
     settings_hash = config_hash(settings)
     limit = settings["routing"]["max_specialists"]
 
-    def turn_start(state):
+    db_path = ROOT / settings["paths"]["profiles_db"]
+    input_gate, output_gate = guards.graph_guards(settings)
+
+    async def safety_specialist(state):
+        return await guards.lassiter_node(state, settings)
+
+    def turn_start(state, config):
         lead, question = leads.lead_switch(state["messages"][-1].content)
         input_mode = state.get("input_mode", "text")
         update = {}
@@ -81,12 +87,16 @@ def build_graph(settings=None, models=None, checkpointer=None, user_id="local", 
             question = personas.VOICE_NOT_SENT
         elif spoken_before and not is_local(settings):
             update["gate"] = {"blocked": True, "by": "runtime", "line": personas.HOSTED_VOICE_HISTORY}
+        saved_profile = profile.for_thread(user_id, config["configurable"]["thread_id"], path=db_path)
+        if not is_local(settings) and any(saved_profile.values()) and not update.get("gate"):
+            update["gate"] = {"blocked": True, "by": "runtime",
+                              "line": "Use the local runtime to chat with a saved dietary profile."}
         return {
             "turn_id": uuid.uuid4().hex[:12],
             "input_mode": input_mode,
             "lead": lead or state.get("lead") or settings["leads"]["default"],
             "question": question,
-            "profile": stubs.load_profile(user_id),
+            "profile": saved_profile,
             "case": None,
             "queue": None,
             "stage": [],
@@ -101,7 +111,16 @@ def build_graph(settings=None, models=None, checkpointer=None, user_id="local", 
         }
 
     async def lead_route(state, config):
-        return await leads.route(state, models[state["lead"]], settings, config, settings_hash)
+        update = await leads.route(state, models[state["lead"]], settings, config, settings_hash)
+        # Publish a chip only after the output gate has accepted what the user will see.
+        proposal = update.pop("pending_profile_change", None)
+        if proposal and update.get("answer"):
+            # A model acknowledgment often repeats the allergen. Use a fixed
+            # acknowledgment so an otherwise valid confirm chip survives the output scan.
+            line = "Please confirm the dietary change below."
+            update["answer"] = leads.fixed_answer(state["lead"], line)
+            update["case"] = {**update["case"], "reply": line}
+        return update
 
     def dispatch(state):
         queue = state.get("queue")
@@ -122,19 +141,47 @@ def build_graph(settings=None, models=None, checkpointer=None, user_id="local", 
     async def lead_answer(state, config):
         return await leads.answer(state, models[state["lead"]], settings, config, settings_hash)
 
-    def close_turn(state):
+    def close_turn(state, config):
         gate = state.get("gate") or {}
         counters = dict(state.get("counters") or {})
         if gate.get("blocked"):
             # nothing a gate stopped may reach the screen, the voice or the scored answer, not even in a card
-            update = {"notes": Overwrite([]), "answer": leads.fixed_answer(state["lead"], gate["line"])}
-            if state.get("case"):
-                update["case"] = {**state["case"], "reply": None}
-            return {**update, "messages": [AIMessage(gate["line"], name=state["lead"])], "counters": counters}
+            update = {
+                "notes": Overwrite([]), "evidence": Overwrite([]), "tool_events": Overwrite([]),
+                "pending_pantry_change": None, "answer": leads.fixed_answer(state["lead"], gate["line"]),
+                "case": {"specialists": [], "args": {}, "reply": None, "profile_change": None,
+                         "attempts": state["case"]["attempts"]} if state.get("case") else None,
+            }
+            # A rejected user message must not be reintroduced into the next routing prompt.
+            last = state["messages"][-1]
+            update["messages"] = [HumanMessage("[Message withheld]", id=last.id,
+                                                additional_kwargs=last.additional_kwargs),
+                                  AIMessage(gate["line"], name=state["lead"])]
+            return {**update, "counters": counters}
         if state["lead"] == "gus":
             counters["gus_answers"] = counters.get("gus_answers", 0) + 1
         text = state["answer"]["answer"]
-        return {"messages": [AIMessage(text, name=state["lead"])], "counters": counters}
+        update = {}
+        thread_id = config["configurable"]["thread_id"]
+        change = (state.get("case") or {}).get("profile_change")
+        if change:
+            owner = profile.proposal_owner(user_id, thread_id, change)
+            pid = profile.propose(owner, change["kind"], change["item"], scope=change["scope"],
+                                  source="voice" if state["input_mode"] == "voice" else "chat", path=db_path)
+            previous = state.get("pending_profile_change")
+            if previous and state.get("profile_proposal_id"):
+                profile.cancel(profile.proposal_owner(user_id, thread_id, previous),
+                               state["profile_proposal_id"], path=db_path)
+            update.update(pending_profile_change=change if pid else None, profile_proposal_id=pid or None)
+            if not pid and not state["case"]["specialists"]:
+                text = "That dietary preference is already saved."
+                update["answer"] = leads.fixed_answer(state["lead"], text)
+                update["case"] = {**state["case"], "reply": text}
+        if any(state["profile"][key] for key in ("allergies", "intolerances", "guests")) and not counters.get("notice"):
+            text += "\n\n" + profile.SESSION_NOTICE
+            counters["notice"] = 1
+            update["answer"] = {**state["answer"], "answer": text}
+        return {**update, "messages": [AIMessage(text, name=state["lead"])], "counters": counters}
 
     def after_start(state):
         return "close_turn" if (state.get("gate") or {}).get("blocked") else "vick_gate"
@@ -152,18 +199,18 @@ def build_graph(settings=None, models=None, checkpointer=None, user_id="local", 
 
     builder = StateGraph(State)
     builder.add_node("turn_start", turn_start)
-    builder.add_node("vick_gate", stubs.vick_gate)
+    builder.add_node("vick_gate", input_gate)
     builder.add_node("lead_route", lead_route)
     builder.add_node("dispatch", dispatch)
     for name in SPECIALISTS:
         if name == "lassiter":
-            node = stubs.lassiter
+            node = safety_specialist
         else:
             node = specialists.make_node(name, models, settings, mcp_client, settings_hash)
         builder.add_node(name, node)
         builder.add_edge(name, "dispatch")
     builder.add_node("lead_answer", lead_answer)
-    builder.add_node("final_gate", stubs.final_gate)
+    builder.add_node("final_gate", output_gate)
     builder.add_node("close_turn", close_turn)
 
     builder.add_edge(START, "turn_start")
@@ -237,11 +284,35 @@ async def take_pending(graph, thread_id, key):
     return pending
 
 
-async def drop_profile_proposal(thread_id, graph=None):
+async def resolve_profile_proposal(thread_id, proposal_id, *, confirm, graph=None, user_id="local", path=None):
+    """Apply a click to the exact chip shown on this thread. SQLite rejects replayed clicks."""
     graph = graph or await shared_graph()
-    # a proposal stays pending until Confirm or Cancel (AGENT_SPEC); the app calls this from both buttons
+    config = {"configurable": {"thread_id": thread_id}}
     async with _thread_locks.setdefault(thread_id, asyncio.Lock()):
-        await take_pending(graph, thread_id, "pending_profile_change")
+        state = (await graph.aget_state(config)).values
+        change = state.get("pending_profile_change")
+        if not proposal_id or state.get("profile_proposal_id") != proposal_id or not change:
+            return False
+        owner = profile.proposal_owner(user_id, thread_id, change)
+        operation = profile.confirm if confirm else profile.cancel
+        applied = operation(owner, proposal_id, path=path)
+        await graph.aupdate_state(config, {"pending_profile_change": None, "profile_proposal_id": None},
+                                  as_node="close_turn")
+        return applied
+
+
+async def drop_profile_proposal(thread_id, graph=None, *, user_id="local", path=None):
+    graph = graph or await shared_graph()
+    current = (await graph.aget_state({"configurable": {"thread_id": thread_id}})).values
+    if current.get("profile_proposal_id"):
+        await resolve_profile_proposal(thread_id, current["profile_proposal_id"], confirm=False,
+                                       graph=graph, user_id=user_id, path=path)
+    elif current.get("pending_profile_change"):
+        # Checkpoints created before proposals had SQLite IDs can still be dismissed.
+        async with _thread_locks.setdefault(thread_id, asyncio.Lock()):
+            latest = (await graph.aget_state({"configurable": {"thread_id": thread_id}})).values
+            if not latest.get("profile_proposal_id"):
+                await take_pending(graph, thread_id, "pending_profile_change")
 
 
 async def shown_pantry_change(graph, thread_id, proposal_id):
@@ -294,7 +365,7 @@ async def run_specialist(name, question, profile, args=None, callbacks=None, run
         "active_recipe_id": recipe_id,
     }
     if name == "lassiter":
-        update = await stubs.lassiter(state)
+        update = await guards.lassiter_node(state, settings)
     else:
         models = make_models(settings)
         client = specialists.make_mcp_client(settings)
