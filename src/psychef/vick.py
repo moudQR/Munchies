@@ -186,7 +186,8 @@ def classifier(model_name, token=None):
 
 def hf_token():
     # the README puts HF_TOKEN in .env; only that key is read, the hosted keys stay out of the environment
-    return os.environ.get("HF_TOKEN") or dotenv_values(ROOT / ".env").get("HF_TOKEN")
+    # an empty HF_TOKEN= (as in .env.example) means no token, not an empty one
+    return os.environ.get("HF_TOKEN") or dotenv_values(ROOT / ".env").get("HF_TOKEN") or None
 
 
 def classifier_model(settings):
