@@ -72,6 +72,11 @@ def load_queries(paths):
                 # retrieval-only: conversion and pantry queries have no gold recipe
                 if query.get("gold_recipe_ids") and query.get("gold_sections"):
                     queries.append(query)
+    # queries.jsonl now holds the contrib questions too; passing both would count them twice
+    seen = [q["id"] for q in queries]
+    duplicates = sorted({i for i in seen if seen.count(i) > 1})
+    if duplicates:
+        raise ValueError(f"question ids in more than one file: {duplicates}")
     return queries
 
 

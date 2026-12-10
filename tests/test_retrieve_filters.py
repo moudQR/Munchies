@@ -1,5 +1,7 @@
 import importlib.util
 
+import pytest
+
 from psychef.config import ROOT
 from psychef.retrieve import build_filters
 
@@ -15,6 +17,14 @@ def keys(filters):
 def test_allergen_filter_follows_the_configured_prefix():
     assert "allergen_peanuts" in keys(build_filters("menu_c2", [], ["peanuts"], None, "menu_"))
     assert "allergen_peanuts" not in keys(build_filters("recipes_c2", [], ["peanuts"], None, "menu_"))
+
+
+def test_e1_refuses_a_question_loaded_twice(tmp_path):
+    row = '{"id": "q_x01", "gold_recipe_ids": ["r001"], "gold_sections": ["steps"]}\n'
+    (tmp_path / "a.jsonl").write_text(row, encoding="utf-8")
+    (tmp_path / "b.jsonl").write_text(row, encoding="utf-8")
+    with pytest.raises(ValueError, match="q_x01"):
+        e1.load_queries([tmp_path / "a.jsonl", tmp_path / "b.jsonl"])
 
 
 def test_e1_counts_both_multi_chunk_tag_names():
