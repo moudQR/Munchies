@@ -88,7 +88,24 @@ Every number below is read from a run folder in `eval/runs/` (tables and charts:
 | Voice, network blocked in-process | 6 spoken questions (the 5 E7 demo questions + a sesame allergy): WER 0 on 5, 0.29 on one where "two ... millilitres" came back as "2 ... milliliters"; `large-v3-turbo` int8 on GPU, 0.5–1.2 s per clip; all answered by the local graph. Whisper next to the LLM: 5.6 GB of 6 GB VRAM. Not yet done: the same with Wi-Fi off, through the app | `20261206_2053_voice_check_offline` |
 | Demo check, 8 questions | all 8 answers right: both "quick" questions get a recipe of 20 min or less (silken tofu, 5 min; with the sesame allergy, Syrian green beans, 20 min), the pantry list doesn't promise amounts, the milk add is a proposal waiting for Confirm. Open: the flour and the plain vegan question route one specialist too many (`eval/ERROR_LOG.md` A9, A10), and the lead calls the green beans "safe" in its own words (A13). 2.6k–7.3k tokens and 3.6–19.3 s per turn | `20261206_2051_demo_check` |
 
-Autopsies of every live failure so far: [`eval/ERROR_LOG.md`](eval/ERROR_LOG.md) (A1–A13). Not measured yet: Faithfulness (E9's second half, needs `eval/run.py` and the judge), coverage tests, Mr. Yang's attack success rate.
+### Main suite with the Ragas judge (9 Dec, still before the freeze)
+
+15 main queries and 5 unanswerable ones, `qwen3.5:4b` on Azaam's RTX 4050 6 GB laptop, `num_ctx` 8192, thinking off unless said. Judge: Ragas 0.4.4 with `gemma-4-26b-a4b-it` (Google AI Studio free tier, a different family than the generator), scoring the `answer` field only. The free tier often returns 500/503 or times out; a row it couldn't score is left blank, not counted as 0, so "scored" says how many of the 15 a mean is over. Tables and per-query detail: [`notebooks/04_ragas_eval.ipynb`](notebooks/04_ragas_eval.ipynb); timings: [`notebooks/06_telemetry.ipynb`](notebooks/06_telemetry.ipynb).
+
+| Run | Route exact | Section hit@3 | Context precision | Context recall | Faithfulness (scored) | Seconds per turn, median / mean | Run folder |
+|---|---|---|---|---|---|---|---|
+| Baseline, 30 recipes | 0.400 | 0.867 | 0.671 | 0.833 | 0.369 (15) | 13.1 / 19.0 | `20261209_1333_baseline` |
+| Baseline, 41 recipes | 0.400 | 0.867 | 0.654 | 0.773 | 0.311 (11) | 10.9 / 91.4 | `20261209_1401_baseline_41r` |
+| E4 persona cards off, 41 recipes | 0.333 | 0.800 | 0.659 | 0.818 | 0.485 (11) | 11.3 / 11.9 | `20261209_1921_e4_cards_off_41r` |
+| E5 thinking on, 30 recipes (no judge) | 0.133 | 0.133 | – | – | – | 331.8 / 374.8 | `20261209_1147_e5_thinking_on_answers` |
+| Unanswerable, 30 and 41 recipes | declined 5 of 5 on both | | | | | | `20261209_1349_baseline`, `20261209_2133_baseline_41r` |
+
+- The 41-recipe baseline's mean is pulled up by one GPU stall (q_aa02, 1,045 s for 78 tokens); the median is the usual turn.
+- E4: on the 9 queries scored in both runs, faithfulness is 0.157 with the cards and 0.426 without, with the same retrieval. The cards make the lead write credits ("confirmed by Woody") into the answer, and no evidence backs those. Without the cards routing drops and one answer is wrong but scores higher (A15), so the plan is to keep the cards and move the credits out of `answer`.
+- E5 is dropped: the router's thinking fills the context before it writes the JSON (A14).
+- Two misses come from one cause: a diet the user asks about ("is the shakshuka OK for someone off dairy?") becomes a filter that removes the recipe they named (A16).
+
+Autopsies of every live failure so far: [`eval/ERROR_LOG.md`](eval/ERROR_LOG.md) (A1–A16). Not measured yet: coverage tests, Mr. Yang's attack success rate, the holdout set (after the `eval-v1` tag).
 
 ## Data
 
