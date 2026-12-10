@@ -1,4 +1,4 @@
-```python
+
 import asyncio
 import re
 import uuid
@@ -454,4 +454,3 @@ async def run_specialist(name, question, profile, args=None, callbacks=None, run
         "evidence": update.get("evidence", []),
         "tool_events": update.get("tool_events", []),
     }
-```
