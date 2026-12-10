@@ -186,7 +186,7 @@ guards:
   second_opinion: false  # L5
   second_opinion_input_model: granite3-guardian:2b
   second_opinion_output_model: llama-guard3:1b
-  nemo: false  # L6, spike S6
+  nemo: true  # L6: local deterministic input and output actions
 
 limits:
   max_input_chars: 2000
