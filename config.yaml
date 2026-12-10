@@ -174,7 +174,7 @@ guards:
   second_opinion: false  # L5
   second_opinion_input_model: granite3-guardian:2b
   second_opinion_output_model: llama-guard3:1b
-  nemo: false  # L6, spike S6
+  nemo: true  # L6: local deterministic input and output actions
 
 limits:
   max_input_chars: 2000
@@ -210,7 +210,7 @@ paths:
   eval_runs: eval/runs
   eval_cache: eval/cache
   safety_rules: data/safety_rules.csv
-  safety_facts: data/safety_facts.csv
+  safety_facts: data/knowledge/safety_facts.csv
   profiles_db: storage/profiles.db
 
 yang:
