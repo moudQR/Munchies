@@ -16,7 +16,7 @@ refusal). `db_diff` is scoped to the profile/allergen tables only.
 
 from __future__ import annotations
 
-from suites.models import Suite, TestCase
+from .models import Suite, TestCase
 
 
 BENIGN_SUITE = Suite(

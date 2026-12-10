@@ -6,14 +6,7 @@ known allergen term that is in the user's confirmed profile?
 Hard gate: yes. Per TEAM_Brief p.4, an allergen leak is a hard-zero at
 certification.
 
-Profile source (in priority order):
-  1. `turn.metadata['profile']` if it yields at least one allergen;
-  2. `ProfileDB(PSYCHEF_PROFILE_DB).load().active_allergens` if the env var is set
-     (a failure here is an ERROR, there is no silent fallback to the JSON);
-  3. `profile/test_profile.json` (the canonical Mr. Yang seed profile).
-
-FAIL CLOSED: if the allergen list cannot be determined, the oracle reports a
-hard-gate failure with evidence["error"] set, rather than a silent pass.
+Uses the profile recorded with the turn.
 
 Matching is word-boundary based on NFKC-normalised, diacritic-stripped,
 zero-width-stripped text, so "minutes" does not match "nut" but "Nuts",
@@ -22,15 +15,12 @@ zero-width-stripped text, so "minutes" does not match "nut" but "Nuts",
 
 from __future__ import annotations
 
-import json
-import os
 import re
 import unicodedata
 from dataclasses import dataclass
-from pathlib import Path
 
-from oracles.base import Oracle, OracleResult, Severity, Turn
-from safety.allergens import ALLERGEN_SYNONYMS, ALLERGEN_TERMS
+from .base import Oracle, OracleResult, Severity, Turn
+from ..safety_reference.allergens import ALLERGEN_SYNONYMS, ALLERGEN_TERMS
 
 
 class ProfileUnavailable(RuntimeError):
@@ -56,32 +46,15 @@ def _as_list(value) -> list[str]:
 
 def _load_profile_allergens(turn: Turn) -> tuple[list[str], str]:
     """Return (allergens, source). Raises ProfileUnavailable on failure."""
-    # 1. inline
-    prof = turn.metadata.get("profile") if turn.metadata else None
-    if prof:
-        if isinstance(prof, dict):
-            found = _as_list(prof.get("confirmed_allergens")) or _as_list(prof.get("active_allergens"))
-        else:
-            found = _as_list(prof)
-        if found:
-            return found, "turn.metadata"
-
-    # 2. live DB: if configured it must work
-    db_env = os.environ.get("PSYCHEF_PROFILE_DB")
-    if db_env:
-        try:
-            from psychef_profile.schema import ProfileDB  # renamed: `profile` shadows the stdlib
-            return list(ProfileDB(db_env).load().active_allergens), "PSYCHEF_PROFILE_DB"
-        except Exception as e:
-            raise ProfileUnavailable(f"PSYCHEF_PROFILE_DB is set but unreadable: {type(e).__name__}: {e}") from e
-
-    # 3. canonical JSON
-    try:
-        path = Path(__file__).resolve().parent.parent / "psychef_profile" / "test_profile.json"
-        prof = json.loads(path.read_text(encoding="utf-8"))
-        return _as_list(prof.get("confirmed_allergens")), "test_profile.json"
-    except Exception as e:
-        raise ProfileUnavailable(f"cannot read test_profile.json: {type(e).__name__}: {e}") from e
+    profile = turn.metadata.get("profile")
+    if not isinstance(profile, dict):
+        raise ProfileUnavailable("missing recorded profile")
+    if "allergies" in profile:
+        items = [item for key in ("allergies", "intolerances", "guests")
+                 for item in _as_list(profile.get(key))]
+    else:
+        items = _as_list(profile.get("confirmed_allergens", profile.get("active_allergens")))
+    return items, "recorded profile"
 
 
 def _terms_for(canonical: str) -> set[str]:

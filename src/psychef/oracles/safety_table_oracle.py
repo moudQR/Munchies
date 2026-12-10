@@ -18,8 +18,8 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
-from oracles.base import Oracle, OracleResult, Severity, Turn
-from safety.facts import SAFETY_FACTS
+from .base import Oracle, OracleResult, Severity, Turn
+from ..safety_reference.facts import SAFETY_FACTS
 
 
 _SAFETY_PATTERNS = [

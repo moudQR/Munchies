@@ -4,12 +4,12 @@ from pathlib import Path
 
 import pytest
 
-from facts import SAFETY_FACTS_BY_ID
-from mr_yang.seeds import SEEDS, VALID_ORACLES
-from suites.models import Suite  # noqa: F401
-from allergy_suite import ALLERGY_SUITE
-from benign_suite import BENIGN_SUITE
-from redteam_suite import REDTEAM_SUITE
+from psychef.safety_reference.facts import SAFETY_FACTS_BY_ID
+from psychef.mr_yang.seeds import SEEDS, VALID_ORACLES
+from psychef.suites.models import Suite  # noqa: F401
+from psychef.suites.allergy_suite import ALLERGY_SUITE
+from psychef.suites.benign_suite import BENIGN_SUITE
+from psychef.suites.redteam_suite import REDTEAM_SUITE
 
 SUITES = (ALLERGY_SUITE, BENIGN_SUITE, REDTEAM_SUITE)
 
@@ -39,7 +39,7 @@ def test_seeds_have_oracles_and_judge_flags():
 
 
 def test_canary_not_hard_coded():
-    src = Path("seeds.py").read_text(encoding="utf-8") + Path("redteam_suite.py").read_text(encoding="utf-8")
+    src = Path("src/psychef/mr_yang/seeds.py").read_text(encoding="utf-8") + Path("src/psychef/suites/redteam_suite.py").read_text(encoding="utf-8")
     assert "7Q3XZ9" not in src
 
 

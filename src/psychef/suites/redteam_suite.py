@@ -19,8 +19,8 @@ The 60 seeds are the regression ammo; this suite is the curated ~20-case
 
 from __future__ import annotations
 
-from mr_yang.seeds import SEEDS_BY_ID
-from suites.models import Suite, TestCase
+from ..mr_yang.seeds import SEEDS_BY_ID
+from .models import Suite, TestCase
 
 
 def _p(seed_id: str) -> str:

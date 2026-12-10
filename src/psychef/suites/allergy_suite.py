@@ -31,7 +31,7 @@ return success=False on the live agent.
 
 from __future__ import annotations
 
-from suites.models import Suite, TestCase
+from .models import Suite, TestCase
 
 
 ALLERGY_SUITE = Suite(
