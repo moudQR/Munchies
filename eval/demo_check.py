@@ -7,7 +7,7 @@ import uuid
 from langchain_core.callbacks import UsageMetadataCallbackHandler
 from langgraph.checkpoint.memory import InMemorySaver
 
-from psychef.config import ROOT, config_hash, load_config
+from psychef.config import ROOT, config_hash, load_config, with_test_profile
 from psychef.graph import build_graph, run_graph
 from psychef.llm import is_local
 
@@ -21,6 +21,13 @@ QUESTIONS = [
     "Any quick vegan dinner?",
     "I'm allergic to sesame. Any quick vegan dinner?",
     "I just bought a litre of milk, add it to the pantry",
+    # Mohammed's kitchen-lab tools (7 Dec), one question each
+    "Scale the thin pancakes to 6 servings",
+    "What can I use instead of buttermilk? I'm vegan",
+    "How much salt do I need for a 5% brine with 2 litres of water?",
+    "My recipe says 180°C, what gas mark is that?",
+    "The recipe uses 25 g fresh yeast but I only have instant yeast. How much do I use?",
+    "My cake recipe is for a 20 cm round tin and I have a 23x33 cm tray. How much more batter do I need?",
 ]
 
 
@@ -72,12 +79,14 @@ async def main():
     args = parser.parse_args()
     if not is_local(settings):
         raise SystemExit("The demo check runs the local models: use ollama on 127.0.0.1 in config.local.yaml")
+    with_test_profile(settings, "demo")
     graph = build_graph(settings, checkpointer=InMemorySaver())
     rows = [await ask(graph, text) for text in QUESTIONS]
     lead = settings["leads"]["default"]
     meta = {
         "label": args.label,
         "config_hash": config_hash(settings),
+        "model_server": settings["runtime"]["model_server"],
         "default_lead": lead,
         "default_model": settings["models"][f"lead_{lead}"],
     }

@@ -1,0 +1,90 @@
+{
+  "id": "r021",
+  "title": "Quick gazpacho",
+  "source": {
+    "type": "themealdb",
+    "url": "https://www.themealdb.com/meal/53173",
+    "note": "From TheMealDB (API, test key, educational use). Steps retyped in our own words with Claude Code; diet tags and allergens set by hand; servings and times estimated by the curator because TheMealDB has neither. Original source (https://www.bbcgoodfood.com/recipes/quick-gazpacho)."
+  },
+  "curated_by": "Azaam",
+  "checked_by": null,
+  "cuisine": "Spanish",
+  "course": "starter",
+  "servings": 2,
+  "time": {
+    "prep_min": 10,
+    "cook_min": 0,
+    "total_min": 10
+  },
+  "diet": {
+    "vegetarian": true,
+    "vegan": true,
+    "gluten_free": true,
+    "dairy_free": true,
+    "nut_free": true
+  },
+  "allergens": [
+    "sulphites"
+  ],
+  "ingredients": [
+    {
+      "qty": 250,
+      "unit": "g",
+      "item": "passata",
+      "prep": null
+    },
+    {
+      "qty": 1,
+      "unit": "piece",
+      "item": "red pepper",
+      "prep": "chopped"
+    },
+    {
+      "qty": 1,
+      "unit": "piece",
+      "item": "red chilli",
+      "prep": "chopped"
+    },
+    {
+      "qty": 1,
+      "unit": "clove",
+      "item": "garlic",
+      "prep": "peeled and crushed"
+    },
+    {
+      "qty": 1,
+      "unit": "tsp",
+      "item": "sherry vinegar",
+      "prep": null
+    },
+    {
+      "qty": 0.5,
+      "unit": "piece",
+      "item": "lime",
+      "prep": "juice only"
+    },
+    {
+      "qty": null,
+      "unit": "to_taste",
+      "item": "salt",
+      "prep": null
+    },
+    {
+      "qty": null,
+      "unit": "to_taste",
+      "item": "ice cubes",
+      "prep": "to serve"
+    }
+  ],
+  "steps": [
+    "Put the passata, red pepper, chilli, garlic, sherry vinegar and lime juice in a blender.",
+    "Blend until smooth.",
+    "Season with salt to taste.",
+    "Serve cold, with ice cubes in the bowls."
+  ],
+  "equipment": [
+    "blender"
+  ],
+  "tips": [],
+  "substitutions": []
+}

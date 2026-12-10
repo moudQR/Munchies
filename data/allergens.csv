@@ -301,3 +301,21 @@ soybeans,soy yogurt,en,dairy-free: soy only; without this row "yogurt" also flag
 soybeans,soya yogurt,en,dairy-free: soy only
 none,sunflower seed butter,en,look-alike: no milk (seed spread)
 none,sunflower butter,en,look-alike: no milk (seed spread)
+celery,stock,en,hard flag since 9 Dec: most stock and stock cubes contain celery (was a may-contain note)
+celery,stock cube,en,hard flag since 9 Dec (was a may-contain note)
+celery,bouillon,en,hard flag since 9 Dec (was a may-contain note)
+milk,chocolate,en,hard flag since 9 Dec: milk fat or milk traces in most chocolate (was a may-contain note)
+milk,dark chocolate,en,hard flag since 9 Dec (was a may-contain note)
+milk,chocolate chips,en,hard flag since 9 Dec (was a may-contain note)
+gluten,fettuccine,en,wheat pasta shape (added 9 Dec: the fettuccine and penne recipes slipped through)
+gluten,tagliatelle,en,wheat pasta shape
+gluten,linguine,en,wheat pasta shape
+gluten,penne,en,wheat pasta shape
+gluten,rigatoni,en,wheat pasta shape
+gluten,fusilli,en,wheat pasta shape
+gluten,farfalle,en,wheat pasta shape
+gluten,macaroni,en,wheat pasta shape
+gluten,orzo,en,wheat pasta shape
+gluten,ravioli,en,wheat pasta shape
+gluten,tortellini,en,wheat pasta shape
+none,gluten-free pasta,en,look-alike: no gluten

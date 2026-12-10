@@ -1,0 +1,100 @@
+{
+  "id": "r027",
+  "title": "Fettuccine Alfredo with clotted cream",
+  "source": {
+    "type": "themealdb",
+    "url": "https://www.themealdb.com/meal/52835",
+    "note": "From TheMealDB (API, test key, educational use). Steps retyped in our own words with Claude Code; diet tags and allergens set by hand; servings and times estimated by the curator because TheMealDB has neither. Original source (https://www.bbcgoodfood.com/recipes/fettucine-alfredo). Near-duplicate of r026: grams, clotted cream and cornflour here. The 3-4 minute cooking time means fresh fettuccine. The 2 tsp salt is for the pasta water (from the steps). Not marked vegetarian: traditional parmesan uses animal rennet."
+  },
+  "curated_by": "Azaam",
+  "checked_by": null,
+  "cuisine": "Italian",
+  "course": "main",
+  "servings": 2,
+  "time": {
+    "prep_min": 5,
+    "cook_min": 10,
+    "total_min": 15
+  },
+  "diet": {
+    "vegetarian": false,
+    "vegan": false,
+    "gluten_free": false,
+    "dairy_free": false,
+    "nut_free": true
+  },
+  "allergens": [
+    "gluten",
+    "milk"
+  ],
+  "ingredients": [
+    {
+      "qty": 227,
+      "unit": "g",
+      "item": "clotted cream",
+      "prep": null
+    },
+    {
+      "qty": 25,
+      "unit": "g",
+      "item": "butter",
+      "prep": null
+    },
+    {
+      "qty": 1,
+      "unit": "tsp",
+      "item": "cornflour",
+      "prep": null
+    },
+    {
+      "qty": 100,
+      "unit": "g",
+      "item": "parmesan",
+      "prep": "grated"
+    },
+    {
+      "qty": null,
+      "unit": "to_taste",
+      "item": "nutmeg",
+      "prep": "grated"
+    },
+    {
+      "qty": 250,
+      "unit": "g",
+      "item": "fettuccine pasta",
+      "prep": "fresh"
+    },
+    {
+      "qty": 2,
+      "unit": "tsp",
+      "item": "salt",
+      "prep": "for the pasta water"
+    },
+    {
+      "qty": null,
+      "unit": "to_taste",
+      "item": "black pepper",
+      "prep": null
+    },
+    {
+      "qty": null,
+      "unit": "to_taste",
+      "item": "parsley",
+      "prep": "chopped, to serve"
+    }
+  ],
+  "steps": [
+    "Stir the clotted cream, butter and cornflour in a medium saucepan over a low heat and bring to a low simmer, then turn off the heat and keep warm.",
+    "Mix the parmesan and nutmeg with a good grinding of black pepper; add no salt yet.",
+    "Cook the pasta in boiling water with the 2 tsp salt following the pack instructions, usually 3 to 4 minutes.",
+    "Keep a mug of the cooking water, then drain the pasta loosely.",
+    "Add the pasta to the cream, sprinkle over the cheese mixture and fold together over a low heat.",
+    "Add 3 tbsp of the cooking water and keep stirring until it is absorbed and the sauce is glossy.",
+    "Check the seasoning, scatter over the parsley and serve at once in warm bowls."
+  ],
+  "equipment": [
+    "medium saucepan"
+  ],
+  "tips": [],
+  "substitutions": []
+}

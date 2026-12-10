@@ -1,0 +1,16 @@
+id,category,recipe_rank,section_rank,recipe_mrr,section_mrr,section_hit@1,section_hit@3,section_hit@5
+q_az01,ingredient_lookup,,,0.0,0.0,0,0,0
+q_az02,ingredient_lookup,1,1,1.0,1.0,1,1,1
+q_az03,ingredient_lookup,,,0.0,0.0,0,0,0
+q_az04,ingredient_lookup,,,0.0,0.0,0,0,0
+q_az05,ingredient_lookup,,,0.0,0.0,0,0,0
+q_aa01,ingredient_lookup,,,0.0,0.0,0,0,0
+q_aa02,conversion_scaling,,,0.0,0.0,0,0,0
+q_aa03,conversion_scaling,,,0.0,0.0,0,0,0
+q_aa04,dietary,,,0.0,0.0,0,0,0
+q_aa05,pantry,,,0.0,0.0,0,0,0
+q_mo01,ingredient_lookup,,,0.0,0.0,0,0,0
+q_mo02,ingredient_lookup,1,1,1.0,1.0,1,1,1
+q_mo03,substitution,,,0.0,0.0,0,0,0
+q_mo04,ingredient_lookup,,,0.0,0.0,0,0,0
+q_mo05,dietary,,,0.0,0.0,0,0,0

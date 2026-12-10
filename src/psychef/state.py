@@ -1,5 +1,5 @@
 import operator
-from typing import Annotated, Literal, TypedDict
+from typing import Annotated, Literal, NotRequired, TypedDict
 
 from langgraph.graph.message import add_messages
 
@@ -43,6 +43,7 @@ class GuardEvent(TypedDict):
     check: str
     verdict: str
     score: float | None
+    ms: NotRequired[float]
 
 
 class Gate(TypedDict):
@@ -72,6 +73,7 @@ class LeadAnswer(TypedDict):
     flair: str
     answer: str
     credits: list[str]
+    warnings: NotRequired[list[str]]  # Lassiter's fixed lines, written by the final gate's code
 
 
 class State(TypedDict, total=False):

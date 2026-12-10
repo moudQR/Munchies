@@ -1,0 +1,74 @@
+{
+  "id": "r041",
+  "title": "Garlicky prawns with sherry",
+  "source": {
+    "type": "themealdb",
+    "url": "https://www.themealdb.com/meal/53180",
+    "note": "From TheMealDB (API, test key, educational use). Steps retyped in our own words with Claude Code; diet tags and allergens set by hand; servings and times estimated by the curator because TheMealDB has neither. Original source (https://www.bbcgoodfood.com/recipes/garlicky-prawns-sherry). The source's 'handful' of parsley is kept as to_taste."
+  },
+  "curated_by": "Mohammed",
+  "checked_by": null,
+  "cuisine": "Spanish",
+  "course": "starter",
+  "servings": 4,
+  "time": {
+    "prep_min": 5,
+    "cook_min": 5,
+    "total_min": 10
+  },
+  "diet": {
+    "vegetarian": false,
+    "vegan": false,
+    "gluten_free": true,
+    "dairy_free": true,
+    "nut_free": true
+  },
+  "allergens": [
+    "crustaceans",
+    "sulphites"
+  ],
+  "ingredients": [
+    {
+      "qty": 3,
+      "unit": "tbsp",
+      "item": "olive oil",
+      "prep": null
+    },
+    {
+      "qty": 3,
+      "unit": "clove",
+      "item": "garlic",
+      "prep": "sliced"
+    },
+    {
+      "qty": 400,
+      "unit": "g",
+      "item": "prawns",
+      "prep": "raw, peeled"
+    },
+    {
+      "qty": 2,
+      "unit": "tbsp",
+      "item": "dry sherry",
+      "prep": null
+    },
+    {
+      "qty": null,
+      "unit": "to_taste",
+      "item": "parsley",
+      "prep": "a handful, chopped"
+    }
+  ],
+  "steps": [
+    "Warm the olive oil in a large frying pan.",
+    "Add the garlic and let it sizzle for a few seconds.",
+    "Stir in the prawns and cook for about 2 minutes, until they begin to turn pink.",
+    "Pour in the sherry and cook a few minutes more, only until the prawns are cooked through.",
+    "Scatter over the parsley and serve."
+  ],
+  "equipment": [
+    "large frying pan"
+  ],
+  "tips": [],
+  "substitutions": []
+}
