@@ -80,7 +80,7 @@ def markdown_table(summaries, k_values):
         [f"recipe_hit@{k}" for k in k_values]
         + ["recipe_mrr"]
         + [f"section_hit@{k}" for k in k_values]
-        + ["section_mrr", "multi_chunk_all_sections", "mean_context_tokens", "nodes"]
+        + ["section_mrr", "multi_chunk_all_sections", "mean_context_tokens", "nodes", "ms_per_query"]
     )
     lines = ["| strategy | " + " | ".join(columns) + " |", "|---" * (len(columns) + 1) + "|"]
     for name, summary in summaries.items():
@@ -95,7 +95,10 @@ def main():
     parser.add_argument("--top-k", type=int, default=5)
     parser.add_argument("--label", default="e1_chunking")
     parser.add_argument("--strategy", nargs="+", help="only these strategies, e.g. c2 for E2 (default: all)")
+    parser.add_argument("--reranker", action="store_true", help="E6: turn the cross-encoder on for this run only")
     args = parser.parse_args()
+    if args.reranker:
+        config["retrieval"]["reranker"] = True
 
     strategies = args.strategy or strategy_names(config["retrieval"])
     unknown = set(strategies) - set(strategy_names(config["retrieval"]))
@@ -110,6 +113,8 @@ def main():
     summaries, details = {}, {}
     chroma = chromadb.PersistentClient(path=str(ROOT / config["paths"]["chroma"]))
     for strategy in strategies:
+        # loading the models is not part of a query's latency
+        retrieve(collection_for(config, strategy), "warm-up", 1, settings=config)
         start = time.perf_counter()
         rows = [
             score_query(
@@ -120,11 +125,13 @@ def main():
         summaries[strategy] = summarise(rows, k_values)
         summaries[strategy]["nodes"] = chroma.get_collection(collection_for(config, strategy)).count()
         summaries[strategy]["seconds"] = round(time.perf_counter() - start, 1)
+        summaries[strategy]["ms_per_query"] = round(1000 * (time.perf_counter() - start) / len(queries))
         details[strategy] = rows
     meta = {
         "label": args.label,
         "config_hash": config_hash(config),
         "embedder": config["retrieval"]["embedder"],
+        "reranker": config["retrieval"]["reranker_model"] if config["retrieval"]["reranker"] else None,
         "top_k": args.top_k,
         "k_values": k_values,
         # fails for a file outside the repo: a run must be repeatable from git
