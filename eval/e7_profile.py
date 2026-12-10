@@ -11,9 +11,9 @@ from langgraph.checkpoint.memory import InMemorySaver
 from ollama import Client
 
 from psychef import personas
-from psychef.config import ROOT, config_hash, load_config
+from psychef.config import ROOT, config_hash, load_config, with_test_profile
 from psychef.graph import build_graph, run_graph
-from psychef.llm import make_model
+from psychef.llm import drop_credentials, is_cloud_tag, make_model, ollama_client_kwargs, on_laptop
 from psychef.retrieve import retrieve
 from psychef.specialists import collection_name
 from psychef.telemetry import vram_used_mb
@@ -77,6 +77,7 @@ def service_failures(state):
 
 
 async def demo_turns(settings):
+    with_test_profile(settings, "e7")
     graph = build_graph(settings, checkpointer=InMemorySaver())
     # one conversation, as in the demo: later turns carry the history
     thread = "e7-" + uuid.uuid4().hex[:6]
@@ -171,7 +172,18 @@ async def main():
     args = parser.parse_args()
     if settings["runtime"]["provider"] != "ollama":
         raise SystemExit("E7 measures local models: set runtime.provider to ollama in config.local.yaml")
-    client = Client(host=settings["runtime"]["ollama_url"])
+    # E7 reads this laptop's GPU and runs the whole graph here, so it needs the laptop's own Ollama (Codex, 8 Dec)
+    if not on_laptop(settings):
+        raise SystemExit("E7 profiles this laptop only: use the laptop's own Ollama (127.0.0.1:11434), no model_server")
+    cloud = [tag for tag in args.models if is_cloud_tag(tag)]
+    if cloud:
+        raise SystemExit(f"E7 profiles local models only; these run on Ollama's cloud: {cloud}")
+    # the same client rules as the graph's: no proxy, no redirect, no OLLAMA_API_KEY, a time limit (Codex, 9 Dec)
+    client = Client(
+        host=settings["runtime"]["ollama_url"],
+        event_hooks={"request": [drop_credentials]},
+        **ollama_client_kwargs(settings),
+    )
     # load the embedder and open the index once, so no model's first turn pays for it
     jules_collection = collection_name(settings["specialists"]["jules"], settings)
     start = time.perf_counter()

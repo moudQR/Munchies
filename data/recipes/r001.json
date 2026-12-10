@@ -24,6 +24,7 @@
     "nut_free": true
   },
   "allergens": [
+    "celery",
     "gluten",
     "milk",
     "mustard",

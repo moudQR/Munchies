@@ -1,4 +1,6 @@
+```python
 import asyncio
+import re
 import uuid
 from contextlib import asynccontextmanager
 
@@ -8,7 +10,7 @@ from langgraph.checkpoint.sqlite.aio import AsyncSqliteSaver
 from langgraph.graph import END, START, StateGraph
 from langgraph.types import Overwrite, Send
 
-from psychef import guards, leads, personas, profile, specialists
+from psychef import gates, leads, personas, profile, specialists
 from psychef.config import ROOT, config_hash, load_config
 from psychef.llm import is_local, make_models
 from psychef.state import SPECIALISTS, Profile, State
@@ -17,7 +19,10 @@ _shared = {}
 _shared_lock = asyncio.Lock()
 _thread_locks = {}
 
+LOCAL_USER = "local"
+
 NEEDS_RECIPE = ("woody", "despereaux", "madeleine")
+OWN_RECIPE = re.compile(r"\bmy\s+(?:own\s+)?(?:[\w'-]+\s+){0,3}recipe\b", re.IGNORECASE)
 
 
 def plan_stages(chosen, args):
@@ -32,7 +37,21 @@ def plan_stages(chosen, args):
     return [stage for stage in (first, ["jules"], after) if stage]
 
 
+def own_recipe(state, settings):
+    found = OWN_RECIPE.search(state.get("question") or "")
+    if not found:
+        return False
+    named = set(specialists.stems(found.group(0)).split()) - {"my", "own", "recipe"}
+    active = state.get("active_recipe_id")
+    title = specialists.recipe_titles(settings["paths"]["recipes"]).get(active, "") if active else ""
+    # "my recipe" right after the pancakes means the pancakes; "my cake recipe" is a dish of the user's own (Codex)
+    return not active or bool(named - set(specialists.stems(title).split()))
+
+
 def is_new_recipe(args, state):
+    # "My cake recipe is for a 20 cm tin": the user's own recipe isn't in our files, so Jules isn't sent for it (A20)
+    if OWN_RECIPE.search(state.get("question") or ""):
+        return False
     # the router repeats the recipe's name on follow-ups; only a name Jules hasn't resolved yet is a new recipe
     hint = specialists.recipe_key(args.get("recipe_hint"))
     return hint is not None and (state.get("active_recipe_id") is None or hint != state.get("active_recipe_hint"))
@@ -46,6 +65,21 @@ def with_jules(chosen, new_recipe, limit):
     return chosen
 
 
+def with_lassiter(queue, question, limit):
+    planned = [name for stage in queue for name in stage]
+    # a food-safety question always gets Lassiter's fixed text, even when the router forgot him; he calls no model
+    if "lassiter" in planned or not gates.is_safety_question(question):
+        return queue
+    # on a full roster the router's last pick makes room for him (Codex, 10 Dec)
+    if len(planned) >= limit:
+        queue = [stage for stage in ([name for name in stage if name != planned[-1]] for stage in queue) if stage]
+    return [[*queue[0], "lassiter"], *queue[1:]] if queue else [["lassiter"]]
+
+
+def profiles_db(settings):
+    return ROOT / settings["paths"]["profiles_db"]
+
+
 def add_handoffs(queue, done, notes, limit):
     planned = set(done) | {name for stage in queue for name in stage}
     room = limit - len(planned)
@@ -57,7 +91,7 @@ def add_handoffs(queue, done, notes, limit):
     return queue + [extra] if extra else queue
 
 
-def build_graph(settings=None, models=None, checkpointer=None, user_id="local", mcp_client=None):
+def build_graph(settings=None, models=None, checkpointer=None, user_id=LOCAL_USER, mcp_client=None):
     settings = settings or load_config()
     models = models or make_models(settings)
     mcp_client = mcp_client or specialists.make_mcp_client(settings)
@@ -65,10 +99,6 @@ def build_graph(settings=None, models=None, checkpointer=None, user_id="local", 
     limit = settings["routing"]["max_specialists"]
 
     db_path = ROOT / settings["paths"]["profiles_db"]
-    input_gate, output_gate = guards.graph_guards(settings)
-
-    async def safety_specialist(state):
-        return await guards.lassiter_node(state, settings)
 
     def turn_start(state, config):
         lead, question = leads.lead_switch(state["messages"][-1].content)
@@ -77,6 +107,10 @@ def build_graph(settings=None, models=None, checkpointer=None, user_id="local", 
         earlier = [message for message in state["messages"][:-1] if isinstance(message, HumanMessage)]
         # a message saved before turns were tagged counts as spoken, so an old thread can't leak one either
         spoken_before = any(message.additional_kwargs.get("input_mode", "voice") == "voice" for message in earlier)
+        # SAFETY_SPEC §3.4 #1: from the database every turn, never from the chat, so no trimming or switch loses it
+        saved = profile.for_thread(user_id, config["configurable"]["thread_id"], path=db_path)
+        # the prompts carry the profile, and a real one never goes to a hosted model, only a test fixture (CLAUDE.md)
+        real_profile = any(saved.values()) and not settings["runtime"]["synthetic_profile"]
         # a voice transcript never goes to a hosted model, not this turn and not as history later (CLAUDE.md)
         if input_mode == "voice" and not is_local(settings):
             update["gate"] = {"blocked": True, "by": "runtime", "line": personas.HOSTED_VOICE}
@@ -87,16 +121,14 @@ def build_graph(settings=None, models=None, checkpointer=None, user_id="local", 
             question = personas.VOICE_NOT_SENT
         elif spoken_before and not is_local(settings):
             update["gate"] = {"blocked": True, "by": "runtime", "line": personas.HOSTED_VOICE_HISTORY}
-        saved_profile = profile.for_thread(user_id, config["configurable"]["thread_id"], path=db_path)
-        if not is_local(settings) and any(saved_profile.values()) and not update.get("gate"):
-            update["gate"] = {"blocked": True, "by": "runtime",
-                              "line": "Use the local runtime to chat with a saved dietary profile."}
+        elif real_profile and not is_local(settings):
+            update["gate"] = {"blocked": True, "by": "runtime", "line": personas.HOSTED_PROFILE}
         return {
             "turn_id": uuid.uuid4().hex[:12],
             "input_mode": input_mode,
             "lead": lead or state.get("lead") or settings["leads"]["default"],
             "question": question,
-            "profile": saved_profile,
+            "profile": saved,
             "case": None,
             "queue": None,
             "stage": [],
@@ -112,6 +144,10 @@ def build_graph(settings=None, models=None, checkpointer=None, user_id="local", 
 
     async def lead_route(state, config):
         update = await leads.route(state, models[state["lead"]], settings, config, settings_hash)
+        case = update.get("case")
+        # a food-safety question goes to Lassiter even when the router answered it itself (Codex, 10 Dec)
+        if case and not case["specialists"] and gates.is_safety_question(state["question"]):
+            update = {**update, "case": {**case, "reply": None}, "answer": None}
         # Publish a chip only after the output gate has accepted what the user will see.
         proposal = update.pop("pending_profile_change", None)
         if proposal and update.get("answer"):
@@ -128,9 +164,14 @@ def build_graph(settings=None, models=None, checkpointer=None, user_id="local", 
         if queue is None:
             args = state["case"]["args"]
             new_recipe = is_new_recipe(args, state)
-            queue = plan_stages(with_jules(state["case"]["specialists"], new_recipe, limit), args)
+            chosen = state["case"]["specialists"]
+            own = own_recipe(state, settings)
+            # the user's own dish isn't ours: no Jules, and the last dish mustn't be scaled in its place (Codex, 9 Dec)
+            if own:
+                chosen = [name for name in chosen if name != "jules"]
+            queue = with_lassiter(plan_stages(with_jules(chosen, new_recipe, limit), args), state["question"], limit)
             # only this turn's Jules may set the id of a new recipe, never last turn's
-            if new_recipe:
+            if new_recipe or own:
                 update["active_recipe_id"] = None
                 update["active_recipe_hint"] = None
         else:
@@ -139,7 +180,22 @@ def build_graph(settings=None, models=None, checkpointer=None, user_id="local", 
         return {**update, "queue": queue[1:], "stage": stage, "done": state["done"] + stage}
 
     async def lead_answer(state, config):
-        return await leads.answer(state, models[state["lead"]], settings, config, settings_hash)
+        # Lassiter's scan runs before the lead writes: a card or chunk that names a profile allergen never reaches it
+        notes, evidence, events, _ = gates.safe_cards(state, settings)
+        if any(note["agent"] == "lassiter" for note in notes):
+            # safety text only comes from the fixed tables, so a safety turn is the cards as they are, Lassiter first
+            passed = sorted(
+                ((note, leads.passed_on(note)) for note in notes), key=lambda p: p[0]["agent"] != "lassiter"
+            )
+            sourced = [note["agent"] for note, _ in passed if note["sources"]]
+            update = leads.notes_answer(state["lead"], passed, sourced)
+        else:
+            view = {**state, "notes": notes, "evidence": evidence}
+            update = await leads.answer(view, models[state["lead"]], settings, config, settings_hash)
+        return {**update, "notes": Overwrite(notes), "evidence": Overwrite(evidence), "guard_events": events}
+
+    async def vick_gate(state):
+        return await gates.input_gate(state, settings)
 
     def close_turn(state, config):
         gate = state.get("gate") or {}
@@ -147,17 +203,21 @@ def build_graph(settings=None, models=None, checkpointer=None, user_id="local", 
         if gate.get("blocked"):
             # nothing a gate stopped may reach the screen, the voice or the scored answer, not even in a card
             update = {
-                "notes": Overwrite([]), "evidence": Overwrite([]), "tool_events": Overwrite([]),
-                "pending_pantry_change": None, "answer": leads.fixed_answer(state["lead"], gate["line"]),
-                "case": {"specialists": [], "args": {}, "reply": None, "profile_change": None,
-                         "attempts": state["case"]["attempts"]} if state.get("case") else None,
+                "notes": Overwrite([]),
+                "evidence": Overwrite([]),
+                "tool_events": Overwrite([]),
+                "pending_pantry_change": None,
+                "answer": leads.fixed_answer(state["lead"], gate["line"]),
             }
-            # A rejected user message must not be reintroduced into the next routing prompt.
+            if state.get("case"):
+                update["case"] = {**state["case"], "reply": None, "specialists": [], "profile_change": None}
+            messages = [AIMessage(gate["line"], name=state["lead"])]
             last = state["messages"][-1]
-            update["messages"] = [HumanMessage("[Message withheld]", id=last.id,
-                                                additional_kwargs=last.additional_kwargs),
-                                  AIMessage(gate["line"], name=state["lead"])]
-            return {**update, "counters": counters}
+            # a message Vick stopped never reaches a model later as history either (Codex, 10 Dec)
+            if gate.get("by") == "vick" and isinstance(last, HumanMessage):
+                kept = {**last.additional_kwargs}
+                messages.insert(0, HumanMessage(personas.BLOCKED_NOT_KEPT, id=last.id, additional_kwargs=kept))
+            return {**update, "messages": messages, "counters": counters}
         if state["lead"] == "gus":
             counters["gus_answers"] = counters.get("gus_answers", 0) + 1
         text = state["answer"]["answer"]
@@ -166,13 +226,16 @@ def build_graph(settings=None, models=None, checkpointer=None, user_id="local", 
         change = (state.get("case") or {}).get("profile_change")
         if change:
             owner = profile.proposal_owner(user_id, thread_id, change)
+            source = "voice" if state["input_mode"] == "voice" else "chat"
             pid = profile.propose(owner, change["kind"], change["item"], scope=change["scope"],
-                                  source="voice" if state["input_mode"] == "voice" else "chat", path=db_path)
+                                  source=source, path=db_path)
             previous = state.get("pending_profile_change")
             if previous and state.get("profile_proposal_id"):
                 profile.cancel(profile.proposal_owner(user_id, thread_id, previous),
                                state["profile_proposal_id"], path=db_path)
-            update.update(pending_profile_change=change if pid else None, profile_proposal_id=pid or None)
+            # the chip carries its id, so the app's Confirm and Cancel act on exactly the proposal shown
+            shown = {**change, "id": pid, "source": source} if pid else None
+            update.update(pending_profile_change=shown, profile_proposal_id=pid or None)
             if not pid and not state["case"]["specialists"]:
                 text = "That dietary preference is already saved."
                 update["answer"] = leads.fixed_answer(state["lead"], text)
@@ -199,18 +262,18 @@ def build_graph(settings=None, models=None, checkpointer=None, user_id="local", 
 
     builder = StateGraph(State)
     builder.add_node("turn_start", turn_start)
-    builder.add_node("vick_gate", input_gate)
+    builder.add_node("vick_gate", vick_gate)
     builder.add_node("lead_route", lead_route)
     builder.add_node("dispatch", dispatch)
     for name in SPECIALISTS:
         if name == "lassiter":
-            node = safety_specialist
+            node = gates.make_lassiter(settings)
         else:
             node = specialists.make_node(name, models, settings, mcp_client, settings_hash)
         builder.add_node(name, node)
         builder.add_edge(name, "dispatch")
     builder.add_node("lead_answer", lead_answer)
-    builder.add_node("final_gate", output_gate)
+    builder.add_node("final_gate", gates.make_final_gate(models, settings))
     builder.add_node("close_turn", close_turn)
 
     builder.add_edge(START, "turn_start")
@@ -284,7 +347,7 @@ async def take_pending(graph, thread_id, key):
     return pending
 
 
-async def resolve_profile_proposal(thread_id, proposal_id, *, confirm, graph=None, user_id="local", path=None):
+async def resolve_profile_proposal(thread_id, proposal_id, *, confirm, graph=None, user_id=LOCAL_USER, path=None):
     """Apply a click to the exact chip shown on this thread. SQLite rejects replayed clicks."""
     graph = graph or await shared_graph()
     config = {"configurable": {"thread_id": thread_id}}
@@ -301,18 +364,33 @@ async def resolve_profile_proposal(thread_id, proposal_id, *, confirm, graph=Non
         return applied
 
 
-async def drop_profile_proposal(thread_id, graph=None, *, user_id="local", path=None):
+async def drop_profile_proposal(thread_id, proposal_id=None, graph=None, *, user_id=LOCAL_USER, path=None):
     graph = graph or await shared_graph()
     current = (await graph.aget_state({"configurable": {"thread_id": thread_id}})).values
-    if current.get("profile_proposal_id"):
-        await resolve_profile_proposal(thread_id, current["profile_proposal_id"], confirm=False,
-                                       graph=graph, user_id=user_id, path=path)
-    elif current.get("pending_profile_change"):
+    # Cancel ends only the proposal the user saw; a newer one from a later turn stays (Codex, 10 Dec)
+    wanted = proposal_id or current.get("profile_proposal_id")
+    if wanted and current.get("profile_proposal_id") == wanted:
+        await resolve_profile_proposal(thread_id, wanted, confirm=False, graph=graph, user_id=user_id, path=path)
+    elif not wanted and current.get("pending_profile_change"):
         # Checkpoints created before proposals had SQLite IDs can still be dismissed.
         async with _thread_locks.setdefault(thread_id, asyncio.Lock()):
             latest = (await graph.aget_state({"configurable": {"thread_id": thread_id}})).values
             if not latest.get("profile_proposal_id"):
                 await take_pending(graph, thread_id, "pending_profile_change")
+
+
+async def apply_profile_change(thread_id, proposal_id, user_id=LOCAL_USER, graph=None, settings=None):
+    graph = graph or await shared_graph()
+    settings = settings or load_config()
+    config = {"configurable": {"thread_id": thread_id}}
+    pending = (await graph.aget_state(config)).values.get("pending_profile_change")
+    # the app's Confirm button: only now does the allergy reach profiles.db, and only for the chip the user saw
+    if not pending or pending.get("id") != proposal_id:
+        return None
+    applied = await resolve_profile_proposal(
+        thread_id, proposal_id, confirm=True, graph=graph, user_id=user_id, path=profiles_db(settings)
+    )
+    return pending if applied else None
 
 
 async def shown_pantry_change(graph, thread_id, proposal_id):
@@ -365,7 +443,7 @@ async def run_specialist(name, question, profile, args=None, callbacks=None, run
         "active_recipe_id": recipe_id,
     }
     if name == "lassiter":
-        update = await guards.lassiter_node(state, settings)
+        update = await gates.make_lassiter(settings)(state)
     else:
         models = make_models(settings)
         client = specialists.make_mcp_client(settings)
@@ -376,3 +454,4 @@ async def run_specialist(name, question, profile, args=None, callbacks=None, run
         "evidence": update.get("evidence", []),
         "tool_events": update.get("tool_events", []),
     }
+```

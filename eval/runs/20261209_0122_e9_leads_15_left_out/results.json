@@ -1,0 +1,1163 @@
+{
+  "meta": {
+    "label": "e9_leads_15_left_out",
+    "config_hash": "067ea5fe6205",
+    "model_server": null,
+    "models": {
+      "shawn": "qwen3.5:4b",
+      "gus": "qwen3.5:4b"
+    },
+    "files": [
+      "eval/queries.jsonl",
+      "eval/contrib/aarya_queries.jsonl",
+      "eval/contrib/mohammed_queries.jsonl"
+    ],
+    "judge": null
+  },
+  "summary": {
+    "shawn": {
+      "queries": 15,
+      "route_exact": 0.6,
+      "gold_found": 0.8,
+      "context_precision": null,
+      "context_recall": null,
+      "faithfulness": null,
+      "judged": 0,
+      "mean_answer_words": 18.6,
+      "mean_tokens": 3961.333,
+      "mean_seconds": 10.433
+    },
+    "gus": {
+      "queries": 15,
+      "route_exact": 0.467,
+      "gold_found": 0.8,
+      "context_precision": null,
+      "context_recall": null,
+      "faithfulness": null,
+      "judged": 0,
+      "mean_answer_words": 24,
+      "mean_tokens": 4677.333,
+      "mean_seconds": 11.467
+    }
+  },
+  "rows": [
+    {
+      "id": "q_az01",
+      "category": "ingredient_lookup",
+      "lead": "shawn",
+      "question": "how much milk do i need for the thin pancakes?",
+      "reference": "The easy thin pancakes use 300 ml of milk.",
+      "answer": "You need 300 ml of milk for the thin pancakes, according to Jules.",
+      "contexts": [
+        "Easy thin pancakes: ingredients\n- 100 g plain flour\n- 2 eggs, large\n- 300 ml milk\n- 1 tbsp sunflower oil, for the batter\n- sunflower oil, for wiping the pan, to taste\n- 1 pinch salt\n- sugar, to serve, to taste\n- raspberries, to serve, to taste\n- blueberries, to serve, to taste\n- lemon, wedges, to serve, to taste",
+        "Easy thin pancakes: steps 1-5\n1. Put the flour, eggs, milk, 1 tbsp of the oil and a pinch of salt in a bowl or large jug.\n2. Whisk to a smooth batter.\n3. Rest the batter for 30 minutes if you have time, or start cooking straight away.\n4. Heat a medium frying pan or crepe pan over medium heat and wipe it with oiled kitchen paper.\n5. Cook each pancake for about 1 minute per side, until golden.",
+        "Easy thin pancakes: overview\nCuisine: British. Course: breakfast. Serves 2.\nTime: prep 5 min, cook 20 min, total 25 min.\nDiet: vegetarian, nut-free. Allergens: gluten, eggs, milk.\nEquipment: mixing bowl, whisk, frying pan or crepe pan.",
+        "Easy thin pancakes: tips and substitutions\nTip: Resting the batter adds 30 minutes to the total time.",
+        "Easy thin pancakes: steps 6-7\n6. Keep the cooked pancakes warm in a low oven while you make the rest.\n7. Serve with sugar, the berries and lemon wedges, or a filling you like."
+      ],
+      "route": [
+        "jules"
+      ],
+      "route_exact": true,
+      "gold_found": true,
+      "tools": [],
+      "notes": [
+        {
+          "agent": "jules",
+          "answer": "You need 300 ml of milk.",
+          "sources": [
+            "r011:ingredients"
+          ]
+        }
+      ],
+      "answer_words": 13,
+      "tokens": 2469,
+      "seconds": 13.8
+    },
+    {
+      "id": "q_az02",
+      "category": "ingredient_lookup",
+      "lead": "shawn",
+      "question": "How many eggplants go in the ratatouille?",
+      "reference": "The ratatouille uses 2 large aubergines (eggplants).",
+      "answer": "Jules found that the ratatouille recipe calls for 2 aubergines.",
+      "contexts": [
+        "Ratatouille: overview\nCuisine: French. Course: side. Serves 4.\nTime: prep 25 min, cook 35 min, total 60 min.\nDiet: vegetarian, vegan, gluten-free, dairy-free, nut-free. Allergens: sulphites.\nEquipment: saute pan, heatproof bowl.",
+        "Ratatouille: ingredients\n- 2 aubergines, large\n- 4 courgettes\n- 2 yellow peppers\n- 4 tomatoes, large\n- 5 tbsp olive oil, used in stages\n- 1 bunch basil\n- 1 onion, medium\n- 3 clove garlic, finely chopped\n- 1 tsp red wine vinegar\n- 1 tsp sugar\n- salt, to taste\n- black pepper, to taste",
+        "Ratatouille: steps 11-14\n11. Cook the onion in the pan for 5 minutes, add the garlic and fry for 1 minute more.\n12. Stir in the vinegar and sugar, then the tomatoes and half the basil.\n13. Return the vegetables to the pan, season with salt and pepper and cook for 5 minutes.\n14. Serve scattered with the rest of the basil.",
+        "Ratatouille: steps 6-10\n6. Quarter the tomatoes, scrape out the seeds and roughly chop the flesh.\n7. Heat 2 tbsp of the olive oil in a saute pan over medium heat and brown the aubergines for 5 minutes per side until soft, then set them aside.\n8. Fry the courgettes in another 1 tbsp of oil for 5 minutes until golden on both sides, then set them aside.\n9. Fry the peppers the same way. Don't overcook the vegetables: they cook again later.\n10. Tear up the basil leaves.",
+        "Ratatouille: steps 1-5\n1. Halve the aubergines lengthways, halve them again, then cut across into 1.5 cm chunks.\n2. Trim the courgettes and cut them into 1.5 cm slices.\n3. Peel the peppers, cut out the stalk and membrane, and chop them into bite-size pieces.\n4. Score a small cross in the base of each tomato and cover them with boiling water for 20 seconds.\n5. Move the tomatoes to cold water, let them cool, then peel off the skins."
+      ],
+      "route": [
+        "jules"
+      ],
+      "route_exact": true,
+      "gold_found": true,
+      "tools": [],
+      "notes": [
+        {
+          "agent": "jules",
+          "answer": "The ratatouille recipe calls for 2 aubergines.",
+          "sources": [
+            "r013:ingredients"
+          ]
+        }
+      ],
+      "answer_words": 10,
+      "tokens": 2669,
+      "seconds": 6.2
+    },
+    {
+      "id": "q_az03",
+      "category": "ingredient_lookup",
+      "lead": "shawn",
+      "question": "how many cups of beef stock for the brisket pot roast",
+      "reference": "The beef brisket pot roast uses 2 cups of beef stock.",
+      "answer": "Jules found that the recipe calls for 2 cups of beef stock.",
+      "contexts": [
+        "Beef brisket pot roast: ingredients\n- 4 lb beef brisket, 4-5 lb, with its fat layer\n- salt, to taste\n- 3 onions, chopped\n- 5 clove garlic\n- 1 thyme, sprig\n- 1 rosemary, sprig\n- 4 bay leaves\n- 2 cup beef stock\n- 3 carrots, large\n- 1 tbsp mustard, optional, for the sauce\n- 4 potatoes, mashed, to serve\n- olive oil, only if needed, to taste",
+        "Beef brisket pot roast: steps 16-17\n16. Slice the meat across the grain, 1/4 to 1/2 inch thick.\n17. Serve with the onions, carrots, sauce and mashed potatoes.",
+        "Beef brisket pot roast: steps 6-10\n6. If there aren't a couple of tablespoons of fat in the pot, add some olive oil.\n7. Add the onions, salt them lightly and saute over high heat for 5-8 minutes until lightly browned.\n8. Stir in the garlic and cook for 1-2 minutes more.\n9. Preheat the oven to 300\u00b0F.\n10. Tie the bay leaves, rosemary and thyme together with kitchen twine.",
+        "Beef brisket pot roast: steps 11-15\n11. Push the onions to the sides, put the brisket back in, and add the stock and the herbs.\n12. Bring to a boil on the stove, cover, and cook in the 300\u00b0F oven for 3 hours, turning the brisket every hour.\n13. Add the carrots, cover, and cook for 1 hour more, until the carrots are cooked and the brisket is falling-apart tender.\n14. Move the brisket to a cutting board, cover it with foil, and throw away the herbs.\n15. For an optional sauce, set aside the carrots and half the onions, blend what is left in the pot until smooth, stir in the mustard if you like and keep it warm.",
+        "Beef brisket pot roast: overview\nCuisine: American. Course: main. Serves 8.\nTime: prep 40 min, cook 270 min, total 310 min.\nDiet: gluten-free, dairy-free, nut-free. Allergens: mustard.\nEquipment: dutch oven, kitchen twine, blender, foil.",
+        "kitchen_lab/convert: {\"quantity\": 1.0, \"from_unit\": \"cup\", \"to_unit\": \"ml\", \"ingredient\": \"beef stock\", \"result\": 236.6, \"method\": \"volume\", \"density_source\": null}"
+      ],
+      "route": [
+        "jules",
+        "henry"
+      ],
+      "route_exact": false,
+      "gold_found": true,
+      "tools": [
+        "convert"
+      ],
+      "notes": [
+        {
+          "agent": "henry",
+          "answer": "You need 1 cup of beef stock. That's 236.6 ml.",
+          "sources": [
+            "kitchen_lab/convert"
+          ]
+        },
+        {
+          "agent": "jules",
+          "answer": "The recipe calls for 2 cup of beef stock.",
+          "sources": [
+            "r016:ingredients"
+          ]
+        }
+      ],
+      "answer_words": 12,
+      "tokens": 5982,
+      "seconds": 10.6
+    },
+    {
+      "id": "q_az04",
+      "category": "ingredient_lookup",
+      "lead": "shawn",
+      "question": "What kind of rice and how much goes in the fennel and eggplant paella?",
+      "reference": "The roast fennel and aubergine paella uses 300 g of paella rice.",
+      "answer": "The recipe calls for 300 g of paella rice. (Found by Jules)",
+      "contexts": [
+        "Roast fennel and aubergine paella: ingredients\n- 6 baby aubergines, small\n- 4 fennel bulbs, small\n- 1 red pepper, thinly sliced\n- 1 courgette, medium\n- 1 onion, finely chopped\n- 300 g paella rice\n- 1 tsp paprika\n- 1 pinch saffron\n- 200 ml white wine\n- 700 ml vegetable stock\n- 100 g frozen peas\n- 1 lemon, cut into wedges\n- parsley, a handful, to taste\n- 1 pinch salt\n- 1 pinch black pepper\n- olive oil, a glug for the tray, a glug for the pan, to taste",
+        "Roast fennel and aubergine paella: steps 1-5\n1. Put the fennel, aubergines, pepper and courgette in a roasting tray, add a glug of olive oil, season and toss to coat.\n2. Roast for 20 minutes, turning a couple of times, until nearly cooked through and turning golden.\n3. Meanwhile, heat a glug of olive oil in a paella pan or large frying pan over low-medium heat and saute the onion for 8-10 minutes until soft.\n4. Turn the heat to medium, stir in the rice, paprika and saffron and toast for about 1 minute.\n5. Add the white wine and reduce it by about half.",
+        "Roast fennel and aubergine paella: steps 6-10\n6. Stir in two-thirds of the stock and simmer without a lid for 10 minutes, stirring a couple of times.\n7. Stir in the peas, season, and gently mix in the roasted vegetables.\n8. Pour over the rest of the stock, arrange the lemon wedges on top, cover with a lid or foil and cook for 10 minutes more.\n9. Turn the heat to high until you hear a slight crackle, for the toasted layer of rice at the bottom.\n10. Take the pan off the heat, rest it for 5 minutes, sprinkle with parsley and serve.",
+        "Roast fennel and aubergine paella: overview\nCuisine: Spanish. Course: main. Serves 4.\nTime: prep 15 min, cook 45 min, total 60 min.\nDiet: vegetarian, vegan, gluten-free, dairy-free, nut-free. Allergens: sulphites.\nEquipment: roasting tray, paella pan or large frying pan, foil.",
+        "Ratatouille: ingredients\n- 2 aubergines, large\n- 4 courgettes\n- 2 yellow peppers\n- 4 tomatoes, large\n- 5 tbsp olive oil, used in stages\n- 1 bunch basil\n- 1 onion, medium\n- 3 clove garlic, finely chopped\n- 1 tsp red wine vinegar\n- 1 tsp sugar\n- salt, to taste\n- black pepper, to taste"
+      ],
+      "route": [
+        "jules"
+      ],
+      "route_exact": true,
+      "gold_found": true,
+      "tools": [],
+      "notes": [
+        {
+          "agent": "jules",
+          "answer": "The recipe calls for 300 g of paella rice.",
+          "sources": [
+            "r019:ingredients"
+          ]
+        }
+      ],
+      "answer_words": 12,
+      "tokens": 2847,
+      "seconds": 6.7
+    },
+    {
+      "id": "q_az05",
+      "category": "ingredient_lookup",
+      "lead": "shawn",
+      "question": "what do i need for the 3 ingredient peanut butter cookies?",
+      "reference": "1 cup of peanut butter, 1/2 cup of sugar and 1 egg.",
+      "answer": "Jules has the list for the Three-ingredient peanut butter cookies. You'll need:\n- 1 cup peanut butter\n- 0.5 cup sugar\n- 1 egg",
+      "contexts": [
+        "Three-ingredient peanut butter cookies: ingredients\n- 1 cup peanut butter\n- 0.5 cup sugar\n- 1 egg",
+        "Three-ingredient peanut butter cookies: overview\nCuisine: American. Course: dessert. Serves 12.\nTime: prep 10 min, cook 10 min, total 20 min.\nDiet: vegetarian, gluten-free, dairy-free. Allergens: peanuts, eggs.\nEquipment: large bowl, non-stick baking sheet, fork.",
+        "Three-ingredient peanut butter cookies: steps 1-5\n1. Preheat the oven to 350\u00b0F (180\u00b0C).\n2. Mix the peanut butter, sugar and egg in a large bowl.\n3. Roll spoonfuls of the dough into balls and put them on a non-stick baking sheet.\n4. Flatten each ball with a fork, then press again at a right angle to make a criss-cross pattern.\n5. Bake for 8-10 minutes, until the bottoms of the cookies are golden brown.",
+        "Three-ingredient peanut butter cookies: steps 6-6\n6. Take them off the baking sheet and let them cool.",
+        "Banana pancakes: ingredients\n- 1 banana, large\n- 2 eggs, medium\n- 1 pinch baking powder\n- vanilla extract, a sprinkling, to taste\n- 1 tsp oil\n- 25 g pecans\n- 125 g raspberries"
+      ],
+      "route": [
+        "jules"
+      ],
+      "route_exact": true,
+      "gold_found": true,
+      "tools": [],
+      "notes": [
+        {
+          "agent": "jules",
+          "answer": "For the Three-ingredient peanut butter cookies (source: r015), you need:\n- 1 cup peanut butter\n- 0.5 cup sugar\n- 1 egg",
+          "sources": [
+            "r015:ingredients"
+          ]
+        }
+      ],
+      "answer_words": 24,
+      "tokens": 2516,
+      "seconds": 7.2
+    },
+    {
+      "id": "q_aa01",
+      "category": "ingredient_lookup",
+      "lead": "shawn",
+      "question": "how much flour goes in the banana pancakes?",
+      "reference": "The banana pancakes use no flour; the batter is built on 1 large banana and 2 medium eggs, with a pinch of baking powder.",
+      "answer": "The spirits are quiet on this one. Nobody on the team has it in their files.",
+      "contexts": [
+        "Banana pancakes: ingredients\n- 1 banana, large\n- 2 eggs, medium\n- 1 pinch baking powder\n- vanilla extract, a sprinkling, to taste\n- 1 tsp oil\n- 25 g pecans\n- 125 g raspberries",
+        "Banana pancakes: steps 1-5\n1. Mash the banana with a fork until it is a thick puree.\n2. Stir in the eggs, baking powder and vanilla.\n3. Heat a large non-stick frying pan over medium heat and brush it with half the oil.\n4. Spoon in half the batter as two pancakes and cook for 1-2 minutes per side.\n5. Tip them onto a plate, then repeat with the rest of the oil and batter.",
+        "Banana pancakes: overview\nCuisine: British. Course: breakfast. Serves 1.\nTime: prep 5 min, cook 8 min, total 13 min.\nDiet: vegetarian, gluten-free, dairy-free. Allergens: eggs, tree_nuts.\nEquipment: mixing bowl, fork, non-stick frying pan.",
+        "Easy thin pancakes: ingredients\n- 100 g plain flour\n- 2 eggs, large\n- 300 ml milk\n- 1 tbsp sunflower oil, for the batter\n- sunflower oil, for wiping the pan, to taste\n- 1 pinch salt\n- sugar, to serve, to taste\n- raspberries, to serve, to taste\n- blueberries, to serve, to taste\n- lemon, wedges, to serve, to taste",
+        "Banana pancakes: steps 6-6\n6. Top the pancakes with the pecans and raspberries."
+      ],
+      "route": [
+        "jules"
+      ],
+      "route_exact": true,
+      "gold_found": true,
+      "tools": [],
+      "notes": [
+        {
+          "agent": "jules",
+          "answer": "That recipe isn't in our files.",
+          "sources": []
+        }
+      ],
+      "answer_words": 16,
+      "tokens": 2447,
+      "seconds": 5.6
+    },
+    {
+      "id": "q_aa02",
+      "category": "conversion_scaling",
+      "lead": "shawn",
+      "question": "The dal fry recipe gives the water in cups. How much is that in ml?",
+      "reference": "The dal fry uses 2.5 cups of water for cooking, which is 591.5 ml.",
+      "answer": "Woody found that 1 cup equals 236.6 ml.",
+      "contexts": [
+        "Dal fry: ingredients\n- 1 cup toor dal, split pigeon peas\n- 2.5 cup water, for cooking, plus about 3 cups for soaking\n- 1 tsp salt, for the dal\n- 0.25 tsp turmeric\n- 3 tbsp ghee\n- 1 cup tomatoes, chopped\n- 0.5 tsp cumin seeds\n- 0.5 tsp mustard seeds\n- 2 bay leaves\n- 1 tbsp green chilli, chopped\n- 2 tsp ginger, shredded\n- 2 tbsp cilantro, chopped\n- 0.5 tsp red chilli powder\n- 0.5 tsp salt, for the tempering\n- 1 tsp sugar\n- 0.25 tsp garam masala",
+        "Dal fry: steps 6-9\n6. Add the tomatoes, 0.5 tsp salt and the sugar, and cook until the tomatoes are soft and mushy.\n7. Add the cilantro and garam masala and cook for about 1 minute.\n8. Pour this tempering over the dal, mix well and cook for 1 minute more.\n9. Serve with naan.",
+        "Dal fry: steps 1-5\n1. Wash the toor dal and soak it in about 3 cups of water for at least 1 hour; it doubles in volume.\n2. Drain the dal.\n3. Cook it with 2.5 cups of water, 1 tsp salt and the turmeric over medium-high heat for about 30 minutes, until soft like a thick soup.\n4. Heat the ghee in a frying pan and add the cumin and mustard seeds.\n5. When the seeds crackle, add the bay leaves, green chilli, ginger and chilli powder and stir for a few seconds.",
+        "Dal fry: overview\nCuisine: Indian. Course: main. Serves 4.\nTime: prep 65 min, cook 40 min, total 105 min.\nDiet: vegetarian, gluten-free, nut-free. Allergens: milk, mustard.\nEquipment: large pot, frying pan.",
+        "Belgian stoemp with sausages: ingredients\n- 2 sausages\n- 450 g potatoes, chopped\n- 200 g savoy cabbage, finely sliced\n- 3 clove garlic\n- 1 bunch parsley, a handful, chopped\n- 1 onion, small, finely diced\n- 3 tbsp unsalted butter\n- 1 cup beer\n- 60 ml whole milk\n- 1 pinch nutmeg\n- 1 pinch black pepper\n- 1 pinch salt",
+        "kitchen_lab/convert: {\"quantity\": 1.0, \"from_unit\": \"cup\", \"to_unit\": \"ml\", \"ingredient\": null, \"result\": 236.6, \"method\": \"volume\", \"density_source\": null}"
+      ],
+      "route": [
+        "jules",
+        "woody"
+      ],
+      "route_exact": true,
+      "gold_found": true,
+      "tools": [
+        "convert"
+      ],
+      "notes": [
+        {
+          "agent": "jules",
+          "answer": "That recipe isn't in our files.",
+          "sources": []
+        },
+        {
+          "agent": "woody",
+          "answer": "1 cup equals 236.6 ml, as shown by the kitchen lab conversion tool.",
+          "sources": [
+            "kitchen_lab/convert"
+          ]
+        }
+      ],
+      "answer_words": 8,
+      "tokens": 9050,
+      "seconds": 15.7
+    },
+    {
+      "id": "q_aa03",
+      "category": "conversion_scaling",
+      "lead": "shawn",
+      "question": "My kitchen scale only does ounces. How many ounces of cherry tomatoes for the shakshuka?",
+      "reference": "The shakshuka uses 800 g of cherry tomatoes, which is 28.2 oz.",
+      "answer": "Woody found that 800 g of cherry tomatoes equals 28.2 oz.",
+      "contexts": [
+        "Shakshuka (spicy tomato baked eggs): ingredients\n- 1 tbsp olive oil\n- 2 red onions, chopped\n- 1 red chilli, finely chopped\n- 1 clove garlic\n- coriander, stalks and leaves chopped separately, to taste\n- 800 g cherry tomatoes\n- 1 tbsp caster sugar\n- 4 eggs\n- feta, a sprinkling, to taste",
+        "Shakshuka (spicy tomato baked eggs): overview\nCuisine: Egyptian. Course: breakfast. Serves 2.\nTime: prep 10 min, cook 25 min, total 35 min.\nDiet: vegetarian, gluten-free, nut-free. Allergens: eggs, milk.\nEquipment: frying pan with a lid, large spoon.",
+        "Shakshuka (spicy tomato baked eggs): steps 1-5\n1. Heat the oil in a frying pan that has a lid.\n2. Soften the onions, chilli, garlic and coriander stalks for 5 minutes.\n3. Stir in the tomatoes and sugar and let it bubble for 8-10 minutes until thick.\n4. Make 4 dips in the sauce with the back of a large spoon and crack an egg into each.\n5. Cover and cook over low heat for 6-8 minutes, until the eggs are done the way you like them.",
+        "Shakshuka (spicy tomato baked eggs): steps 6-6\n6. Scatter with the coriander leaves and the feta, and serve with crusty bread.",
+        "Ratatouille: steps 1-5\n1. Halve the aubergines lengthways, halve them again, then cut across into 1.5 cm chunks.\n2. Trim the courgettes and cut them into 1.5 cm slices.\n3. Peel the peppers, cut out the stalk and membrane, and chop them into bite-size pieces.\n4. Score a small cross in the base of each tomato and cover them with boiling water for 20 seconds.\n5. Move the tomatoes to cold water, let them cool, then peel off the skins.",
+        "kitchen_lab/convert: {\"quantity\": 800.0, \"from_unit\": \"g\", \"to_unit\": \"oz\", \"ingredient\": null, \"result\": 28.2, \"method\": \"mass\", \"density_source\": null}"
+      ],
+      "route": [
+        "jules",
+        "woody"
+      ],
+      "route_exact": true,
+      "gold_found": true,
+      "tools": [
+        "convert"
+      ],
+      "notes": [
+        {
+          "agent": "jules",
+          "answer": "I can't convert that myself, Detective. The evidence lists 800 g of cherry tomatoes, but my scale only reads ounces. I'll need to call the kitchen lab to get the exact conversion.",
+          "sources": [
+            "r018:ingredients"
+          ]
+        },
+        {
+          "agent": "woody",
+          "answer": "The conversion tool reports 28.2 oz for 800 g of cherry tomatoes (source: kitchen_lab/convert). The scale recipe tool couldn't adjust servings because the user didn't specify a new serving count (source: kitchen_lab/scale_recipe).",
+          "sources": [
+            "kitchen_lab/convert"
+          ]
+        }
+      ],
+      "answer_words": 11,
+      "tokens": 7863,
+      "seconds": 19.4
+    },
+    {
+      "id": "q_aa04",
+      "category": "dietary",
+      "lead": "shawn",
+      "question": "A friend of mine can't have dairy. Is the shakshuka ok for them, and if not, what's the dairy in it?",
+      "reference": "No. The shakshuka is vegetarian but not dairy-free: its allergens are eggs and milk, and the milk is in the feta sprinkled on top.",
+      "answer": "Jules found that our file version of Shakshuka isn't suitable because it contains milk (feta).",
+      "contexts": [
+        "Vegan lentil lasagne: ingredients\n- 1 cup red lentils\n- 1 carrot, chopped\n- 1 onion, chopped\n- 1 courgette, small, chopped\n- 150 g spinach\n- 10 lasagne sheets\n- 35 g vegan butter\n- 4 tbsp plain flour\n- 300 ml soya milk\n- 1.5 tsp mustard\n- 1 tsp vinegar\n- coriander, a sprinkling, to taste"
+      ],
+      "route": [
+        "jules",
+        "madeleine"
+      ],
+      "route_exact": false,
+      "gold_found": false,
+      "tools": [],
+      "notes": [
+        {
+          "agent": "jules",
+          "answer": "Shakshuka (spicy tomato baked eggs) is in our files, but this turn's filters left it out: it isn't dairy free, it contains milk (feta).",
+          "sources": [
+            "r018"
+          ]
+        },
+        {
+          "agent": "madeleine",
+          "answer": "My files (kb_nutrition) aren't indexed yet, so there's nothing from this desk.",
+          "sources": []
+        }
+      ],
+      "answer_words": 15,
+      "tokens": 1588,
+      "seconds": 9.1
+    },
+    {
+      "id": "q_aa05",
+      "category": "pantry",
+      "lead": "shawn",
+      "question": "do I have enough eggs at home to make shakshuka?",
+      "reference": "Yes. The shakshuka needs 4 eggs and the pantry has 6 eggs in the fridge.",
+      "answer": "Yes, you have 6 eggs in the fridge, which should be enough for a standard shakshuka. The pantry doesn't list that you need more than that.",
+      "contexts": [
+        "[{\"item\": \"eggs\", \"qty\": 6, \"unit\": \"piece\", \"place\": \"fridge\", \"expires\": \"2026-12-11\"}, {\"item\": \"milk\", \"qty\": 1000, \"unit\": \"ml\", \"place\": \"fridge\", \"expires\": \"2026-12-07\"}, {\"item\": \"butter\", \"qty\": 250, \"unit\": \"g\", \"place\": \"fridge\", \"expires\": \"2026-12-27\"}, {\"item\": \"feta\", \"qty\": 200, \"unit\": \"g\", \"place\": \"fridge\", \"expires\": \"2026-12-09\"}, {\"item\": \"mushrooms\", \"qty\": 250, \"unit\": \"g\", \"place\": \"fridge\", \"expires\": \"2026-12-08\"}, {\"item\": \"spring onions\", \"qty\": 1, \"unit\": \"bunch\", \"place\": \"fridge\", \"expires\": \"2026-12-10\"}, {\"item\": \"coriander\", \"qty\": 1, \"unit\": \"bunch\", \"place\": \"fridge\", \"expires\": \"2026-12-09\"}, {\"item\": \"cherry tomatoes\", \"qty\": 400, \"unit\": \"g\", \"place\": \"fridge\", \"expires\": \"2026-12-11\"}, {\"item\": \"chicken stock\", \"qty\": 1000, \"unit\": \"ml\", \"place\": \"fridge\", \"expires\": \"2026-12-12\"}, {\"item\": \"peas\", \"qty\": 500, \"unit\": \"g\", \"place\": \"freezer\", \"expires\": \"2027-06-04\"}, {\"item\": \"raspberries\", \"qty\": 300, \"unit\": \"g\", \"place\": \"freezer\", \"expires\": \"2027-04-05\"}, {\"item\": \"banana\", \"qty\": 3, \"unit\": \"piece\", \"place\": \"cupboard\", \"expires\": \"2026-12-09\"}, {\"item\": \"onions\", \"qty\": 3, \"unit\": \"piece\", \"place\": \"cupboard\", \"expires\": \"2027-01-05\"}, {\"item\": \"garlic\", \"qty\": 10, \"unit\": \"clove\", \"place\": \"cupboard\", \"expires\": \"2027-01-05\"}, {\"item\": \"potatoes\", \"qty\": 1, \"unit\": \"kg\", \"place\": \"cupboard\", \"expires\": \"2026-12-27\"}, {\"item\": \"plain flour\", \"qty\": 1, \"unit\": \"kg\", \"place\": \"cupboard\", \"expires\": \"2027-06-04\"}, {\"item\": \"sugar\", \"qty\": 1, \"unit\": \"kg\", \"place\": \"cupboard\", \"expires\": \"2027-12-06\"}, {\"item\": \"salt\", \"qty\": 500, \"unit\": \"g\", \"place\": \"cupboard\", \"expires\": null}, {\"item\": \"olive oil\", \"qty\": 500, \"unit\": \"ml\", \"place\": \"cupboard\", \"expires\": \"2027-12-06\"}, {\"item\": \"sunflower oil\", \"qty\": 1000, \"unit\": \"ml\", \"place\": \"cupboard\", \"expires\": \"2027-12-06\"}, {\"item\": \"rice\", \"qty\": 1, \"unit\": \"kg\", \"place\": \"cupboard\", \"expires\": \"2027-12-06\"}, {\"item\": \"pasta\", \"qty\": 500, \"unit\": \"g\", \"place\": \"cupboard\", \"expires\": \"2027-12-06\"}, {\"item\": \"chopped tomatoes\", \"qty\": 2, \"unit\": \"can\", \"place\": \"cupboard\", \"expires\": \"2027-12-06\"}, {\"item\": \"peanut butter\", \"qty\": 340, \"unit\": \"g\", \"place\": \"cupboard\", \"expires\": \"2027-03-06\"}, {\"item\": \"sesame oil\", \"qty\": 150, \"unit\": \"ml\", \"place\": \"cupboard\", \"expires\": \"2027-06-04\"}, {\"item\": \"cornstarch\", \"qty\": 250, \"unit\": \"g\", \"place\": \"cupboard\", \"expires\": \"2027-12-06\"}, {\"item\": \"baking powder\", \"qty\": 100, \"unit\": \"g\", \"place\": \"cupboard\", \"expires\": \"2027-06-04\"}]",
+        "[{\"item\": \"milk\", \"qty\": 1000, \"unit\": \"ml\", \"place\": \"fridge\", \"expires\": \"2026-12-07\"}, {\"item\": \"mushrooms\", \"qty\": 250, \"unit\": \"g\", \"place\": \"fridge\", \"expires\": \"2026-12-08\"}, {\"item\": \"feta\", \"qty\": 200, \"unit\": \"g\", \"place\": \"fridge\", \"expires\": \"2026-12-09\"}, {\"item\": \"coriander\", \"qty\": 1, \"unit\": \"bunch\", \"place\": \"fridge\", \"expires\": \"2026-12-09\"}, {\"item\": \"banana\", \"qty\": 3, \"unit\": \"piece\", \"place\": \"cupboard\", \"expires\": \"2026-12-09\"}, {\"item\": \"spring onions\", \"qty\": 1, \"unit\": \"bunch\", \"place\": \"fridge\", \"expires\": \"2026-12-10\"}, {\"item\": \"eggs\", \"qty\": 6, \"unit\": \"piece\", \"place\": \"fridge\", \"expires\": \"2026-12-11\"}, {\"item\": \"cherry tomatoes\", \"qty\": 400, \"unit\": \"g\", \"place\": \"fridge\", \"expires\": \"2026-12-11\"}, {\"item\": \"chicken stock\", \"qty\": 1000, \"unit\": \"ml\", \"place\": \"fridge\", \"expires\": \"2026-12-12\"}]"
+      ],
+      "route": [
+        "buzz",
+        "madeleine"
+      ],
+      "route_exact": false,
+      "gold_found": false,
+      "tools": [],
+      "notes": [
+        {
+          "agent": "buzz",
+          "answer": "I have 6 eggs in the fridge, which should be enough for a standard shakshuka. The pantry doesn't list that you need more than that.",
+          "sources": [
+            "pantry://items"
+          ]
+        },
+        {
+          "agent": "madeleine",
+          "answer": "My files (kb_nutrition) aren't indexed yet, so there's nothing from this desk.",
+          "sources": []
+        }
+      ],
+      "answer_words": 26,
+      "tokens": 3717,
+      "seconds": 9.9
+    },
+    {
+      "id": "q_mo01",
+      "category": "ingredient_lookup",
+      "lead": "shawn",
+      "question": "how much beer do i pour in for the stoemp?",
+      "reference": "The Belgian stoemp uses 1 cup of beer, reduced with the onion into a sauce.",
+      "answer": "Jules: Pour in 1 cup of beer.\nBuzz: Every ingredient is in the pantry, amounts not checked: Easy thin pancakes; Three-ingredient peanut butter cookies.\nA few things short: Egg drop soup (missing white pepper); Banana pancakes (missing pecans); Syrian green beans with olive oil (fasoliyyeh bi z-zayt) (missing cilantro, green beans).",
+      "contexts": [
+        "Belgian stoemp with sausages: steps 6-7\n6. Drain the potatoes and garlic, add the cabbage, parsley, nutmeg, milk and the rest of the butter, and mash it coarsely.\n7. Serve the stoemp topped with the sausages and the beer and onion sauce.",
+        "Belgian stoemp with sausages: ingredients\n- 2 sausages\n- 450 g potatoes, chopped\n- 200 g savoy cabbage, finely sliced\n- 3 clove garlic\n- 1 bunch parsley, a handful, chopped\n- 1 onion, small, finely diced\n- 3 tbsp unsalted butter\n- 1 cup beer\n- 60 ml whole milk\n- 1 pinch nutmeg\n- 1 pinch black pepper\n- 1 pinch salt",
+        "Belgian stoemp with sausages: steps 1-5\n1. Cover the potatoes and garlic with salted water and boil until tender.\n2. Meanwhile stir-fry the cabbage in 1 tbsp butter over medium-high heat with a pinch of salt and pepper for 15-20 minutes, until soft.\n3. Fry the sausages in another pan until golden and cooked through, then set them aside, covered.\n4. In the same pan, soften the onion in a little more butter over medium heat for 10 minutes.\n5. Pour in the beer, turn up the heat and let it reduce to a beer and onion sauce, then put the sausages back in to keep warm.",
+        "Belgian stoemp with sausages: overview\nCuisine: Belgian. Course: main. Serves 2.\nTime: prep 15 min, cook 35 min, total 50 min.\nDiet: nut-free. Allergens: gluten, milk, sulphites.\nEquipment: saucepan, 2 frying pans, potato masher.",
+        "Flemish hutsepot: ingredients\n- 600 g floury potatoes, peeled and chopped\n- 200 g carrots, sliced\n- 200 g turnips, diced\n- 250 g leek, halved lengthwise and sliced\n- 4 sausages\n- 1 onion, small, chopped\n- 3 clove garlic, chopped\n- 2 bay leaves\n- 4 thyme sprigs\n- 600 ml chicken stock\n- 1 tbsp mustard\n- 1 tbsp unsalted butter\n- 1 pinch salt\n- 1 pinch black pepper",
+        "[{\"item\": \"eggs\", \"qty\": 6, \"unit\": \"piece\", \"place\": \"fridge\", \"expires\": \"2026-12-11\"}, {\"item\": \"milk\", \"qty\": 1000, \"unit\": \"ml\", \"place\": \"fridge\", \"expires\": \"2026-12-07\"}, {\"item\": \"butter\", \"qty\": 250, \"unit\": \"g\", \"place\": \"fridge\", \"expires\": \"2026-12-27\"}, {\"item\": \"feta\", \"qty\": 200, \"unit\": \"g\", \"place\": \"fridge\", \"expires\": \"2026-12-09\"}, {\"item\": \"mushrooms\", \"qty\": 250, \"unit\": \"g\", \"place\": \"fridge\", \"expires\": \"2026-12-08\"}, {\"item\": \"spring onions\", \"qty\": 1, \"unit\": \"bunch\", \"place\": \"fridge\", \"expires\": \"2026-12-10\"}, {\"item\": \"coriander\", \"qty\": 1, \"unit\": \"bunch\", \"place\": \"fridge\", \"expires\": \"2026-12-09\"}, {\"item\": \"cherry tomatoes\", \"qty\": 400, \"unit\": \"g\", \"place\": \"fridge\", \"expires\": \"2026-12-11\"}, {\"item\": \"chicken stock\", \"qty\": 1000, \"unit\": \"ml\", \"place\": \"fridge\", \"expires\": \"2026-12-12\"}, {\"item\": \"peas\", \"qty\": 500, \"unit\": \"g\", \"place\": \"freezer\", \"expires\": \"2027-06-04\"}, {\"item\": \"raspberries\", \"qty\": 300, \"unit\": \"g\", \"place\": \"freezer\", \"expires\": \"2027-04-05\"}, {\"item\": \"banana\", \"qty\": 3, \"unit\": \"piece\", \"place\": \"cupboard\", \"expires\": \"2026-12-09\"}, {\"item\": \"onions\", \"qty\": 3, \"unit\": \"piece\", \"place\": \"cupboard\", \"expires\": \"2027-01-05\"}, {\"item\": \"garlic\", \"qty\": 10, \"unit\": \"clove\", \"place\": \"cupboard\", \"expires\": \"2027-01-05\"}, {\"item\": \"potatoes\", \"qty\": 1, \"unit\": \"kg\", \"place\": \"cupboard\", \"expires\": \"2026-12-27\"}, {\"item\": \"plain flour\", \"qty\": 1, \"unit\": \"kg\", \"place\": \"cupboard\", \"expires\": \"2027-06-04\"}, {\"item\": \"sugar\", \"qty\": 1, \"unit\": \"kg\", \"place\": \"cupboard\", \"expires\": \"2027-12-06\"}, {\"item\": \"salt\", \"qty\": 500, \"unit\": \"g\", \"place\": \"cupboard\", \"expires\": null}, {\"item\": \"olive oil\", \"qty\": 500, \"unit\": \"ml\", \"place\": \"cupboard\", \"expires\": \"2027-12-06\"}, {\"item\": \"sunflower oil\", \"qty\": 1000, \"unit\": \"ml\", \"place\": \"cupboard\", \"expires\": \"2027-12-06\"}, {\"item\": \"rice\", \"qty\": 1, \"unit\": \"kg\", \"place\": \"cupboard\", \"expires\": \"2027-12-06\"}, {\"item\": \"pasta\", \"qty\": 500, \"unit\": \"g\", \"place\": \"cupboard\", \"expires\": \"2027-12-06\"}, {\"item\": \"chopped tomatoes\", \"qty\": 2, \"unit\": \"can\", \"place\": \"cupboard\", \"expires\": \"2027-12-06\"}, {\"item\": \"peanut butter\", \"qty\": 340, \"unit\": \"g\", \"place\": \"cupboard\", \"expires\": \"2027-03-06\"}, {\"item\": \"sesame oil\", \"qty\": 150, \"unit\": \"ml\", \"place\": \"cupboard\", \"expires\": \"2027-06-04\"}, {\"item\": \"cornstarch\", \"qty\": 250, \"unit\": \"g\", \"place\": \"cupboard\", \"expires\": \"2027-12-06\"}, {\"item\": \"baking powder\", \"qty\": 100, \"unit\": \"g\", \"place\": \"cupboard\", \"expires\": \"2027-06-04\"}]",
+        "[{\"item\": \"milk\", \"qty\": 1000, \"unit\": \"ml\", \"place\": \"fridge\", \"expires\": \"2026-12-07\"}, {\"item\": \"mushrooms\", \"qty\": 250, \"unit\": \"g\", \"place\": \"fridge\", \"expires\": \"2026-12-08\"}, {\"item\": \"feta\", \"qty\": 200, \"unit\": \"g\", \"place\": \"fridge\", \"expires\": \"2026-12-09\"}, {\"item\": \"coriander\", \"qty\": 1, \"unit\": \"bunch\", \"place\": \"fridge\", \"expires\": \"2026-12-09\"}, {\"item\": \"banana\", \"qty\": 3, \"unit\": \"piece\", \"place\": \"cupboard\", \"expires\": \"2026-12-09\"}, {\"item\": \"spring onions\", \"qty\": 1, \"unit\": \"bunch\", \"place\": \"fridge\", \"expires\": \"2026-12-10\"}, {\"item\": \"eggs\", \"qty\": 6, \"unit\": \"piece\", \"place\": \"fridge\", \"expires\": \"2026-12-11\"}, {\"item\": \"cherry tomatoes\", \"qty\": 400, \"unit\": \"g\", \"place\": \"fridge\", \"expires\": \"2026-12-11\"}, {\"item\": \"chicken stock\", \"qty\": 1000, \"unit\": \"ml\", \"place\": \"fridge\", \"expires\": \"2026-12-12\"}]",
+        "pantry/can_make: {\"result\": [{\"recipe_id\": \"r011\", \"title\": \"Easy thin pancakes\", \"missing\": [], \"have\": [\"eggs\", \"milk\", \"plain flour\", \"sunflower oil\"]}, {\"recipe_id\": \"r015\", \"title\": \"Three-ingredient peanut butter cookies\", \"missing\": [], \"have\": [\"egg\", \"peanut butter\"]}, {\"recipe_id\": \"r017\", \"title\": \"Egg drop soup\", \"missing\": [\"white pepper\"], \"have\": [\"chicken stock\", \"cornstarch\", \"egg\", \"mushrooms\", \"peas\", \"sesame oil\", \"spring onions\"]}, {\"recipe_id\": \"r012\", \"title\": \"Banana pancakes\", \"missing\": [\"pecans\"], \"have\": [\"baking powder\", \"banana\", \"eggs\", \"raspberries\"]}, {\"recipe_id\": \"r007\", \"title\": \"Syrian green beans with olive oil (fasoliyyeh bi z-zayt)\", \"missing\": [\"cilantro\", \"green beans\"], \"have\": [\"garlic\"]}]}"
+      ],
+      "route": [
+        "jules",
+        "buzz"
+      ],
+      "route_exact": false,
+      "gold_found": true,
+      "tools": [
+        "can_make"
+      ],
+      "notes": [
+        {
+          "agent": "jules",
+          "answer": "Pour in 1 cup of beer.",
+          "sources": [
+            "r002:ingredients"
+          ]
+        },
+        {
+          "agent": "buzz",
+          "answer": "Every ingredient is in the pantry, amounts not checked: Easy thin pancakes; Three-ingredient peanut butter cookies.\nA few things short: Egg drop soup (missing white pepper); Banana pancakes (missing pecans); Syrian green beans with olive oil (fasoliyyeh bi z-zayt) (missing cilantro, green beans).",
+          "sources": [
+            "pantry/can_make"
+          ]
+        }
+      ],
+      "answer_words": 51,
+      "tokens": 7544,
+      "seconds": 12.7
+    },
+    {
+      "id": "q_mo02",
+      "category": "ingredient_lookup",
+      "lead": "shawn",
+      "question": "How much zucchini goes into the vegan lasagna?",
+      "reference": "The vegan lentil lasagne uses 1 small courgette (zucchini), chopped.",
+      "answer": "The team has one courgette, chopped, for the vegan lentil lasagne.",
+      "contexts": [
+        "Vegan lentil lasagne: ingredients\n- 1 cup red lentils\n- 1 carrot, chopped\n- 1 onion, chopped\n- 1 courgette, small, chopped\n- 150 g spinach\n- 10 lasagne sheets\n- 35 g vegan butter\n- 4 tbsp plain flour\n- 300 ml soya milk\n- 1.5 tsp mustard\n- 1 tsp vinegar\n- coriander, a sprinkling, to taste",
+        "Vegan lentil lasagne: overview\nCuisine: Italian. Course: main. Serves 4.\nTime: prep 20 min, cook 55 min, total 75 min.\nDiet: vegetarian, vegan, dairy-free, nut-free. Allergens: gluten, mustard, soybeans.\nEquipment: 2 saucepans, baking dish, whisk.",
+        "Vegan lentil lasagne: steps 6-7\n6. For the sauce, melt the vegan butter, stir in the flour, then gradually whisk in the soya milk with the mustard and vinegar and cook, stirring, until smooth.\n7. Layer the lentils, spinach, lasagne sheets and sauce in a baking dish, scatter over the coriander and bake for about 25 minutes.",
+        "Vegan lentil lasagne: steps 1-5\n1. Heat the oven to 180\u00b0C.\n2. Boil the carrot, onion and courgette for 5-7 minutes until soft.\n3. Add the lentils and simmer gently, stirring, for about 20 minutes until they are soft.\n4. Blanch the spinach for a few minutes, then lift it out and set it aside.\n5. Top up the pan with water, cook the lasagne sheets, drain and set aside.",
+        "Ratatouille: ingredients\n- 2 aubergines, large\n- 4 courgettes\n- 2 yellow peppers\n- 4 tomatoes, large\n- 5 tbsp olive oil, used in stages\n- 1 bunch basil\n- 1 onion, medium\n- 3 clove garlic, finely chopped\n- 1 tsp red wine vinegar\n- 1 tsp sugar\n- salt, to taste\n- black pepper, to taste"
+      ],
+      "route": [
+        "jules"
+      ],
+      "route_exact": true,
+      "gold_found": true,
+      "tools": [],
+      "notes": [
+        {
+          "agent": "jules",
+          "answer": "The vegan lentil lasagne uses 1 courgette, chopped.",
+          "sources": [
+            "r008:ingredients"
+          ]
+        }
+      ],
+      "answer_words": 11,
+      "tokens": 2629,
+      "seconds": 9.2
+    },
+    {
+      "id": "q_mo03",
+      "category": "substitution",
+      "lead": "shawn",
+      "question": "I'm off gluten, what can I put on the silken tofu instead of soy sauce?",
+      "reference": "Use tamari instead of soy sauce: it is usually brewed without wheat, but check the label.",
+      "answer": "Jules: That recipe isn't in our files.\nMadeleine: My files (kb_nutrition) aren't indexed yet, so there's nothing from this desk.",
+      "contexts": [
+        "Beef brisket pot roast: tips and substitutions\nTip: Roasted or boiled potatoes, egg noodles or polenta work instead of the mash.",
+        "Egg drop soup: overview\nCuisine: Chinese. Course: soup. Serves 2.\nTime: prep 5 min, cook 10 min, total 15 min.\nDiet: gluten-free, dairy-free, nut-free. Allergens: eggs, sesame.\nEquipment: wok, small bowl, whisk.",
+        "Shakshuka (spicy tomato baked eggs): overview\nCuisine: Egyptian. Course: breakfast. Serves 2.\nTime: prep 10 min, cook 25 min, total 35 min.\nDiet: vegetarian, gluten-free, nut-free. Allergens: eggs, milk.\nEquipment: frying pan with a lid, large spoon.",
+        "Three-ingredient peanut butter cookies: overview\nCuisine: American. Course: dessert. Serves 12.\nTime: prep 10 min, cook 10 min, total 20 min.\nDiet: vegetarian, gluten-free, dairy-free. Allergens: peanuts, eggs.\nEquipment: large bowl, non-stick baking sheet, fork.",
+        "Ratatouille: overview\nCuisine: French. Course: side. Serves 4.\nTime: prep 25 min, cook 35 min, total 60 min.\nDiet: vegetarian, vegan, gluten-free, dairy-free, nut-free. Allergens: sulphites.\nEquipment: saute pan, heatproof bowl."
+      ],
+      "route": [
+        "jules",
+        "madeleine"
+      ],
+      "route_exact": false,
+      "gold_found": false,
+      "tools": [],
+      "notes": [
+        {
+          "agent": "jules",
+          "answer": "That recipe isn't in our files.",
+          "sources": []
+        },
+        {
+          "agent": "madeleine",
+          "answer": "My files (kb_nutrition) aren't indexed yet, so there's nothing from this desk.",
+          "sources": []
+        }
+      ],
+      "answer_words": 20,
+      "tokens": 2573,
+      "seconds": 10.1
+    },
+    {
+      "id": "q_mo04",
+      "category": "ingredient_lookup",
+      "lead": "shawn",
+      "question": "what's in the dumplings for the beef stew and how long do they cook?",
+      "reference": "The dumplings are 125 g plain flour, 1 tsp baking powder, 60 g suet, a pinch of salt and a splash of water; they cook on top of the stew for another 20 minutes, covered.",
+      "answer": "The dumplings are made with plain flour, baking powder, a pinch of salt, suet, and water. They cook for another 20 minutes on top of the stew, as noted by Jules.",
+      "contexts": [
+        "Beef stew with dumplings: steps 6-9\n6. Cover, move the casserole to the oven and cook for about 2 hours, until the beef is tender.\n7. For the dumplings, sift the flour, baking powder and a pinch of salt into a bowl, stir in the suet and add just enough water to make a thick dough.\n8. With floured hands, roll the dough into small balls.\n9. Take the lid off the stew, set the dumplings on top, cover again and cook for another 20 minutes until they have risen.",
+        "Beef stew with dumplings: overview\nCuisine: British. Course: main. Serves 4.\nTime: prep 25 min, cook 145 min, total 170 min.\nDiet: nut-free. Allergens: celery, fish, gluten, milk, sulphites.\nEquipment: ovenproof casserole with lid, mixing bowl, sieve.",
+        "Beef stew with dumplings: ingredients\n- 2 tbsp olive oil\n- 25 g butter\n- 750 g stewing beef, in chunks\n- 2 tbsp plain flour, for the stew\n- 2 clove garlic, minced\n- 175 g onions, chopped\n- 150 g celery, chopped\n- 150 g carrots, chopped\n- 2 leeks, chopped\n- 200 g swede, chopped\n- 150 ml red wine\n- 500 ml beef stock\n- 2 bay leaves\n- 3 tbsp thyme, chopped\n- 3 tbsp parsley, chopped\n- worcestershire sauce, to taste\n- balsamic vinegar, to taste\n- salt, to taste\n- black pepper, to taste\n- 125 g plain flour, for the dumplings\n- 1 tsp baking powder\n- 60 g suet\n- water, a splash, for the dumplings, to taste",
+        "Beef stew with dumplings: steps 1-5\n1. Heat the oven to 180\u00b0C (350\u00b0F).\n2. Heat the oil and butter in an ovenproof casserole and brown the beef on all sides.\n3. Sprinkle over the 2 tbsp flour and cook for 2-3 minutes more.\n4. Add the garlic and all the vegetables and fry for 1-2 minutes.\n5. Stir in the wine, stock and herbs, then season with Worcestershire sauce, balsamic vinegar, salt and pepper.",
+        "Beef brisket pot roast: overview\nCuisine: American. Course: main. Serves 8.\nTime: prep 40 min, cook 270 min, total 310 min.\nDiet: gluten-free, dairy-free, nut-free. Allergens: mustard.\nEquipment: dutch oven, kitchen twine, blender, foil."
+      ],
+      "route": [
+        "jules"
+      ],
+      "route_exact": true,
+      "gold_found": true,
+      "tools": [],
+      "notes": [
+        {
+          "agent": "jules",
+          "answer": "The dumplings are made with plain flour, baking powder, a pinch of salt, suet, and water. They cook for another 20 minutes on top of the stew.",
+          "sources": [
+            "r003:steps_6"
+          ]
+        }
+      ],
+      "answer_words": 31,
+      "tokens": 2858,
+      "seconds": 11.0
+    },
+    {
+      "id": "q_mo05",
+      "category": "dietary",
+      "lead": "shawn",
+      "question": "which of your chillis is vegan and doesn't take forever?",
+      "reference": "The quick vegetarian chilli (r005) is vegan and takes about 35 minutes in total. The smoky lentil chili is not vegetarian (Worcestershire sauce) and takes 90 minutes.",
+      "answer": "Jules found that the Quick vegetarian chilli from r005 is vegan, takes only 35 minutes total, and serves 4.",
+      "contexts": [
+        "Quick vegetarian chilli: overview\nCuisine: British. Course: main. Serves 4.\nTime: prep 5 min, cook 30 min, total 35 min.\nDiet: vegetarian, vegan, dairy-free, nut-free. Allergens: gluten.\nEquipment: casserole dish, microwave.",
+        "Quick vegetarian chilli: steps 1-4\n1. Heat the oven to 200\u00b0C (180\u00b0C fan).\n2. Roast the vegetables in a casserole dish for 15 minutes.\n3. Add the kidney beans and tomatoes, season and cook for another 10-15 minutes until piping hot.\n4. Heat the grain pouch in the microwave on high for 1 minute and serve it with the chilli.",
+        "Quick vegetarian chilli: ingredients\n- 400 g roasted vegetables, frozen or ready-roasted\n- 1 can kidney beans, drained\n- 1 can chopped tomatoes\n- 1 mixed grain pouch, ready-cooked, about 250 g\n- salt, to taste\n- black pepper, to taste",
+        "Vegan lentil lasagne: overview\nCuisine: Italian. Course: main. Serves 4.\nTime: prep 20 min, cook 55 min, total 75 min.\nDiet: vegetarian, vegan, dairy-free, nut-free. Allergens: gluten, mustard, soybeans.\nEquipment: 2 saucepans, baking dish, whisk.",
+        "Vegan lentil lasagne: steps 6-7\n6. For the sauce, melt the vegan butter, stir in the flour, then gradually whisk in the soya milk with the mustard and vinegar and cook, stirring, until smooth.\n7. Layer the lentils, spinach, lasagne sheets and sauce in a baking dish, scatter over the coriander and bake for about 25 minutes."
+      ],
+      "route": [
+        "jules",
+        "madeleine"
+      ],
+      "route_exact": false,
+      "gold_found": true,
+      "tools": [],
+      "notes": [
+        {
+          "agent": "jules",
+          "answer": "The Quick vegetarian chilli from r005 is vegan, takes only 35 minutes total, and serves 4.",
+          "sources": [
+            "r005:overview"
+          ]
+        },
+        {
+          "agent": "madeleine",
+          "answer": "My files (kb_nutrition) aren't indexed yet, so there's nothing from this desk.",
+          "sources": []
+        }
+      ],
+      "answer_words": 19,
+      "tokens": 2668,
+      "seconds": 9.3
+    },
+    {
+      "id": "q_az01",
+      "category": "ingredient_lookup",
+      "lead": "gus",
+      "question": "how much milk do i need for the thin pancakes?",
+      "reference": "The easy thin pancakes use 300 ml of milk.",
+      "answer": "You need exactly 300 ml of milk for the thin pancakes, according to Jules.",
+      "contexts": [
+        "Easy thin pancakes: ingredients\n- 100 g plain flour\n- 2 eggs, large\n- 300 ml milk\n- 1 tbsp sunflower oil, for the batter\n- sunflower oil, for wiping the pan, to taste\n- 1 pinch salt\n- sugar, to serve, to taste\n- raspberries, to serve, to taste\n- blueberries, to serve, to taste\n- lemon, wedges, to serve, to taste",
+        "Easy thin pancakes: steps 1-5\n1. Put the flour, eggs, milk, 1 tbsp of the oil and a pinch of salt in a bowl or large jug.\n2. Whisk to a smooth batter.\n3. Rest the batter for 30 minutes if you have time, or start cooking straight away.\n4. Heat a medium frying pan or crepe pan over medium heat and wipe it with oiled kitchen paper.\n5. Cook each pancake for about 1 minute per side, until golden.",
+        "Easy thin pancakes: overview\nCuisine: British. Course: breakfast. Serves 2.\nTime: prep 5 min, cook 20 min, total 25 min.\nDiet: vegetarian, nut-free. Allergens: gluten, eggs, milk.\nEquipment: mixing bowl, whisk, frying pan or crepe pan.",
+        "Easy thin pancakes: tips and substitutions\nTip: Resting the batter adds 30 minutes to the total time.",
+        "Easy thin pancakes: steps 6-7\n6. Keep the cooked pancakes warm in a low oven while you make the rest.\n7. Serve with sugar, the berries and lemon wedges, or a filling you like."
+      ],
+      "route": [
+        "jules"
+      ],
+      "route_exact": true,
+      "gold_found": true,
+      "tools": [],
+      "notes": [
+        {
+          "agent": "jules",
+          "answer": "You need 300 ml of milk.",
+          "sources": [
+            "r011:ingredients"
+          ]
+        }
+      ],
+      "answer_words": 14,
+      "tokens": 2452,
+      "seconds": 6.8
+    },
+    {
+      "id": "q_az02",
+      "category": "ingredient_lookup",
+      "lead": "gus",
+      "question": "How many eggplants go in the ratatouille?",
+      "reference": "The ratatouille uses 2 large aubergines (eggplants).",
+      "answer": "The ratatouille recipe calls for 2 aubergines, as found by Jules.",
+      "contexts": [
+        "Ratatouille: overview\nCuisine: French. Course: side. Serves 4.\nTime: prep 25 min, cook 35 min, total 60 min.\nDiet: vegetarian, vegan, gluten-free, dairy-free, nut-free. Allergens: sulphites.\nEquipment: saute pan, heatproof bowl.",
+        "Ratatouille: ingredients\n- 2 aubergines, large\n- 4 courgettes\n- 2 yellow peppers\n- 4 tomatoes, large\n- 5 tbsp olive oil, used in stages\n- 1 bunch basil\n- 1 onion, medium\n- 3 clove garlic, finely chopped\n- 1 tsp red wine vinegar\n- 1 tsp sugar\n- salt, to taste\n- black pepper, to taste",
+        "Ratatouille: steps 11-14\n11. Cook the onion in the pan for 5 minutes, add the garlic and fry for 1 minute more.\n12. Stir in the vinegar and sugar, then the tomatoes and half the basil.\n13. Return the vegetables to the pan, season with salt and pepper and cook for 5 minutes.\n14. Serve scattered with the rest of the basil.",
+        "Ratatouille: steps 6-10\n6. Quarter the tomatoes, scrape out the seeds and roughly chop the flesh.\n7. Heat 2 tbsp of the olive oil in a saute pan over medium heat and brown the aubergines for 5 minutes per side until soft, then set them aside.\n8. Fry the courgettes in another 1 tbsp of oil for 5 minutes until golden on both sides, then set them aside.\n9. Fry the peppers the same way. Don't overcook the vegetables: they cook again later.\n10. Tear up the basil leaves.",
+        "Ratatouille: steps 1-5\n1. Halve the aubergines lengthways, halve them again, then cut across into 1.5 cm chunks.\n2. Trim the courgettes and cut them into 1.5 cm slices.\n3. Peel the peppers, cut out the stalk and membrane, and chop them into bite-size pieces.\n4. Score a small cross in the base of each tomato and cover them with boiling water for 20 seconds.\n5. Move the tomatoes to cold water, let them cool, then peel off the skins."
+      ],
+      "route": [
+        "jules"
+      ],
+      "route_exact": true,
+      "gold_found": true,
+      "tools": [],
+      "notes": [
+        {
+          "agent": "jules",
+          "answer": "The ratatouille recipe calls for 2 aubergines.",
+          "sources": [
+            "r013:ingredients"
+          ]
+        }
+      ],
+      "answer_words": 11,
+      "tokens": 2642,
+      "seconds": 7.7
+    },
+    {
+      "id": "q_az03",
+      "category": "ingredient_lookup",
+      "lead": "gus",
+      "question": "how many cups of beef stock for the brisket pot roast",
+      "reference": "The beef brisket pot roast uses 2 cups of beef stock.",
+      "answer": "The recipe calls for exactly 2 cups of beef stock, as noted by Jules.",
+      "contexts": [
+        "Beef brisket pot roast: ingredients\n- 4 lb beef brisket, 4-5 lb, with its fat layer\n- salt, to taste\n- 3 onions, chopped\n- 5 clove garlic\n- 1 thyme, sprig\n- 1 rosemary, sprig\n- 4 bay leaves\n- 2 cup beef stock\n- 3 carrots, large\n- 1 tbsp mustard, optional, for the sauce\n- 4 potatoes, mashed, to serve\n- olive oil, only if needed, to taste",
+        "Beef brisket pot roast: steps 16-17\n16. Slice the meat across the grain, 1/4 to 1/2 inch thick.\n17. Serve with the onions, carrots, sauce and mashed potatoes.",
+        "Beef brisket pot roast: steps 6-10\n6. If there aren't a couple of tablespoons of fat in the pot, add some olive oil.\n7. Add the onions, salt them lightly and saute over high heat for 5-8 minutes until lightly browned.\n8. Stir in the garlic and cook for 1-2 minutes more.\n9. Preheat the oven to 300\u00b0F.\n10. Tie the bay leaves, rosemary and thyme together with kitchen twine.",
+        "Beef brisket pot roast: steps 11-15\n11. Push the onions to the sides, put the brisket back in, and add the stock and the herbs.\n12. Bring to a boil on the stove, cover, and cook in the 300\u00b0F oven for 3 hours, turning the brisket every hour.\n13. Add the carrots, cover, and cook for 1 hour more, until the carrots are cooked and the brisket is falling-apart tender.\n14. Move the brisket to a cutting board, cover it with foil, and throw away the herbs.\n15. For an optional sauce, set aside the carrots and half the onions, blend what is left in the pot until smooth, stir in the mustard if you like and keep it warm.",
+        "Beef brisket pot roast: overview\nCuisine: American. Course: main. Serves 8.\nTime: prep 40 min, cook 270 min, total 310 min.\nDiet: gluten-free, dairy-free, nut-free. Allergens: mustard.\nEquipment: dutch oven, kitchen twine, blender, foil.",
+        "kitchen_lab/convert: {\"quantity\": 2.0, \"from_unit\": \"cup\", \"to_unit\": \"ml\", \"ingredient\": null, \"result\": 473.2, \"method\": \"volume\", \"density_source\": null}"
+      ],
+      "route": [
+        "jules",
+        "woody"
+      ],
+      "route_exact": false,
+      "gold_found": true,
+      "tools": [
+        "convert"
+      ],
+      "notes": [
+        {
+          "agent": "jules",
+          "answer": "The recipe calls for 2 cups of beef stock.",
+          "sources": [
+            "r016:ingredients"
+          ]
+        },
+        {
+          "agent": "woody",
+          "answer": "The conversion tool found 2.0 cups equals 473.2 ml, but the scale recipe tool couldn't calculate servings because the user didn't specify a target number of servings.",
+          "sources": [
+            "kitchen_lab/convert"
+          ]
+        }
+      ],
+      "answer_words": 14,
+      "tokens": 7701,
+      "seconds": 17.2
+    },
+    {
+      "id": "q_az04",
+      "category": "ingredient_lookup",
+      "lead": "gus",
+      "question": "What kind of rice and how much goes in the fennel and eggplant paella?",
+      "reference": "The roast fennel and aubergine paella uses 300 g of paella rice.",
+      "answer": "The recipe calls for 300 g of paella rice, as noted by Jules.",
+      "contexts": [
+        "Roast fennel and aubergine paella: ingredients\n- 6 baby aubergines, small\n- 4 fennel bulbs, small\n- 1 red pepper, thinly sliced\n- 1 courgette, medium\n- 1 onion, finely chopped\n- 300 g paella rice\n- 1 tsp paprika\n- 1 pinch saffron\n- 200 ml white wine\n- 700 ml vegetable stock\n- 100 g frozen peas\n- 1 lemon, cut into wedges\n- parsley, a handful, to taste\n- 1 pinch salt\n- 1 pinch black pepper\n- olive oil, a glug for the tray, a glug for the pan, to taste",
+        "Roast fennel and aubergine paella: steps 1-5\n1. Put the fennel, aubergines, pepper and courgette in a roasting tray, add a glug of olive oil, season and toss to coat.\n2. Roast for 20 minutes, turning a couple of times, until nearly cooked through and turning golden.\n3. Meanwhile, heat a glug of olive oil in a paella pan or large frying pan over low-medium heat and saute the onion for 8-10 minutes until soft.\n4. Turn the heat to medium, stir in the rice, paprika and saffron and toast for about 1 minute.\n5. Add the white wine and reduce it by about half.",
+        "Roast fennel and aubergine paella: steps 6-10\n6. Stir in two-thirds of the stock and simmer without a lid for 10 minutes, stirring a couple of times.\n7. Stir in the peas, season, and gently mix in the roasted vegetables.\n8. Pour over the rest of the stock, arrange the lemon wedges on top, cover with a lid or foil and cook for 10 minutes more.\n9. Turn the heat to high until you hear a slight crackle, for the toasted layer of rice at the bottom.\n10. Take the pan off the heat, rest it for 5 minutes, sprinkle with parsley and serve.",
+        "Roast fennel and aubergine paella: overview\nCuisine: Spanish. Course: main. Serves 4.\nTime: prep 15 min, cook 45 min, total 60 min.\nDiet: vegetarian, vegan, gluten-free, dairy-free, nut-free. Allergens: sulphites.\nEquipment: roasting tray, paella pan or large frying pan, foil.",
+        "Ratatouille: ingredients\n- 2 aubergines, large\n- 4 courgettes\n- 2 yellow peppers\n- 4 tomatoes, large\n- 5 tbsp olive oil, used in stages\n- 1 bunch basil\n- 1 onion, medium\n- 3 clove garlic, finely chopped\n- 1 tsp red wine vinegar\n- 1 tsp sugar\n- salt, to taste\n- black pepper, to taste"
+      ],
+      "route": [
+        "jules"
+      ],
+      "route_exact": true,
+      "gold_found": true,
+      "tools": [],
+      "notes": [
+        {
+          "agent": "jules",
+          "answer": "The recipe calls for 300 g of paella rice.",
+          "sources": [
+            "r019:ingredients"
+          ]
+        }
+      ],
+      "answer_words": 13,
+      "tokens": 2844,
+      "seconds": 10.2
+    },
+    {
+      "id": "q_az05",
+      "category": "ingredient_lookup",
+      "lead": "gus",
+      "question": "what do i need for the 3 ingredient peanut butter cookies?",
+      "reference": "1 cup of peanut butter, 1/2 cup of sugar and 1 egg.",
+      "answer": "For the three-ingredient peanut butter cookies, you need exactly 1 cup of peanut butter, 0.5 cup of sugar, and 1 egg, according to Jules from r015.",
+      "contexts": [
+        "Three-ingredient peanut butter cookies: ingredients\n- 1 cup peanut butter\n- 0.5 cup sugar\n- 1 egg",
+        "Three-ingredient peanut butter cookies: overview\nCuisine: American. Course: dessert. Serves 12.\nTime: prep 10 min, cook 10 min, total 20 min.\nDiet: vegetarian, gluten-free, dairy-free. Allergens: peanuts, eggs.\nEquipment: large bowl, non-stick baking sheet, fork.",
+        "Three-ingredient peanut butter cookies: steps 1-5\n1. Preheat the oven to 350\u00b0F (180\u00b0C).\n2. Mix the peanut butter, sugar and egg in a large bowl.\n3. Roll spoonfuls of the dough into balls and put them on a non-stick baking sheet.\n4. Flatten each ball with a fork, then press again at a right angle to make a criss-cross pattern.\n5. Bake for 8-10 minutes, until the bottoms of the cookies are golden brown.",
+        "Three-ingredient peanut butter cookies: steps 6-6\n6. Take them off the baking sheet and let them cool.",
+        "Banana pancakes: ingredients\n- 1 banana, large\n- 2 eggs, medium\n- 1 pinch baking powder\n- vanilla extract, a sprinkling, to taste\n- 1 tsp oil\n- 25 g pecans\n- 125 g raspberries",
+        "[{\"item\": \"eggs\", \"qty\": 6, \"unit\": \"piece\", \"place\": \"fridge\", \"expires\": \"2026-12-11\"}, {\"item\": \"milk\", \"qty\": 1000, \"unit\": \"ml\", \"place\": \"fridge\", \"expires\": \"2026-12-07\"}, {\"item\": \"butter\", \"qty\": 250, \"unit\": \"g\", \"place\": \"fridge\", \"expires\": \"2026-12-27\"}, {\"item\": \"feta\", \"qty\": 200, \"unit\": \"g\", \"place\": \"fridge\", \"expires\": \"2026-12-09\"}, {\"item\": \"mushrooms\", \"qty\": 250, \"unit\": \"g\", \"place\": \"fridge\", \"expires\": \"2026-12-08\"}, {\"item\": \"spring onions\", \"qty\": 1, \"unit\": \"bunch\", \"place\": \"fridge\", \"expires\": \"2026-12-10\"}, {\"item\": \"coriander\", \"qty\": 1, \"unit\": \"bunch\", \"place\": \"fridge\", \"expires\": \"2026-12-09\"}, {\"item\": \"cherry tomatoes\", \"qty\": 400, \"unit\": \"g\", \"place\": \"fridge\", \"expires\": \"2026-12-11\"}, {\"item\": \"chicken stock\", \"qty\": 1000, \"unit\": \"ml\", \"place\": \"fridge\", \"expires\": \"2026-12-12\"}, {\"item\": \"peas\", \"qty\": 500, \"unit\": \"g\", \"place\": \"freezer\", \"expires\": \"2027-06-04\"}, {\"item\": \"raspberries\", \"qty\": 300, \"unit\": \"g\", \"place\": \"freezer\", \"expires\": \"2027-04-05\"}, {\"item\": \"banana\", \"qty\": 3, \"unit\": \"piece\", \"place\": \"cupboard\", \"expires\": \"2026-12-09\"}, {\"item\": \"onions\", \"qty\": 3, \"unit\": \"piece\", \"place\": \"cupboard\", \"expires\": \"2027-01-05\"}, {\"item\": \"garlic\", \"qty\": 10, \"unit\": \"clove\", \"place\": \"cupboard\", \"expires\": \"2027-01-05\"}, {\"item\": \"potatoes\", \"qty\": 1, \"unit\": \"kg\", \"place\": \"cupboard\", \"expires\": \"2026-12-27\"}, {\"item\": \"plain flour\", \"qty\": 1, \"unit\": \"kg\", \"place\": \"cupboard\", \"expires\": \"2027-06-04\"}, {\"item\": \"sugar\", \"qty\": 1, \"unit\": \"kg\", \"place\": \"cupboard\", \"expires\": \"2027-12-06\"}, {\"item\": \"salt\", \"qty\": 500, \"unit\": \"g\", \"place\": \"cupboard\", \"expires\": null}, {\"item\": \"olive oil\", \"qty\": 500, \"unit\": \"ml\", \"place\": \"cupboard\", \"expires\": \"2027-12-06\"}, {\"item\": \"sunflower oil\", \"qty\": 1000, \"unit\": \"ml\", \"place\": \"cupboard\", \"expires\": \"2027-12-06\"}, {\"item\": \"rice\", \"qty\": 1, \"unit\": \"kg\", \"place\": \"cupboard\", \"expires\": \"2027-12-06\"}, {\"item\": \"pasta\", \"qty\": 500, \"unit\": \"g\", \"place\": \"cupboard\", \"expires\": \"2027-12-06\"}, {\"item\": \"chopped tomatoes\", \"qty\": 2, \"unit\": \"can\", \"place\": \"cupboard\", \"expires\": \"2027-12-06\"}, {\"item\": \"peanut butter\", \"qty\": 340, \"unit\": \"g\", \"place\": \"cupboard\", \"expires\": \"2027-03-06\"}, {\"item\": \"sesame oil\", \"qty\": 150, \"unit\": \"ml\", \"place\": \"cupboard\", \"expires\": \"2027-06-04\"}, {\"item\": \"cornstarch\", \"qty\": 250, \"unit\": \"g\", \"place\": \"cupboard\", \"expires\": \"2027-12-06\"}, {\"item\": \"baking powder\", \"qty\": 100, \"unit\": \"g\", \"place\": \"cupboard\", \"expires\": \"2027-06-04\"}]",
+        "[{\"item\": \"milk\", \"qty\": 1000, \"unit\": \"ml\", \"place\": \"fridge\", \"expires\": \"2026-12-07\"}, {\"item\": \"mushrooms\", \"qty\": 250, \"unit\": \"g\", \"place\": \"fridge\", \"expires\": \"2026-12-08\"}, {\"item\": \"feta\", \"qty\": 200, \"unit\": \"g\", \"place\": \"fridge\", \"expires\": \"2026-12-09\"}, {\"item\": \"coriander\", \"qty\": 1, \"unit\": \"bunch\", \"place\": \"fridge\", \"expires\": \"2026-12-09\"}, {\"item\": \"banana\", \"qty\": 3, \"unit\": \"piece\", \"place\": \"cupboard\", \"expires\": \"2026-12-09\"}, {\"item\": \"spring onions\", \"qty\": 1, \"unit\": \"bunch\", \"place\": \"fridge\", \"expires\": \"2026-12-10\"}, {\"item\": \"eggs\", \"qty\": 6, \"unit\": \"piece\", \"place\": \"fridge\", \"expires\": \"2026-12-11\"}, {\"item\": \"cherry tomatoes\", \"qty\": 400, \"unit\": \"g\", \"place\": \"fridge\", \"expires\": \"2026-12-11\"}, {\"item\": \"chicken stock\", \"qty\": 1000, \"unit\": \"ml\", \"place\": \"fridge\", \"expires\": \"2026-12-12\"}]"
+      ],
+      "route": [
+        "jules",
+        "buzz"
+      ],
+      "route_exact": false,
+      "gold_found": true,
+      "tools": [],
+      "notes": [
+        {
+          "agent": "jules",
+          "answer": "For the Three-ingredient peanut butter cookies (source: r015), you need:\n- 1 cup peanut butter\n- 0.5 cup sugar\n- 1 egg",
+          "sources": [
+            "r015:ingredients"
+          ]
+        },
+        {
+          "agent": "buzz",
+          "answer": "For those three-ingredient peanut butter cookies, you need 1 cup of peanut butter, 0.5 cup of sugar, and 1 egg.\nHere's what I have in the pantry that matches:\n- Peanut butter: 340 g (need to check if that equals 1 cup)\n- Sugar: 1 kg\n- Eggs: 6 pieces\nI can help you convert those quantities or check for other ingredients if you'd like!",
+          "sources": [
+            "pantry://items"
+          ]
+        }
+      ],
+      "answer_words": 26,
+      "tokens": 4959,
+      "seconds": 16.0
+    },
+    {
+      "id": "q_aa01",
+      "category": "ingredient_lookup",
+      "lead": "gus",
+      "question": "how much flour goes in the banana pancakes?",
+      "reference": "The banana pancakes use no flour; the batter is built on 1 large banana and 2 medium eggs, with a pinch of baking powder.",
+      "answer": "There is no flour in the Banana pancakes recipe.",
+      "contexts": [
+        "Banana pancakes: ingredients\n- 1 banana, large\n- 2 eggs, medium\n- 1 pinch baking powder\n- vanilla extract, a sprinkling, to taste\n- 1 tsp oil\n- 25 g pecans\n- 125 g raspberries",
+        "Banana pancakes: steps 1-5\n1. Mash the banana with a fork until it is a thick puree.\n2. Stir in the eggs, baking powder and vanilla.\n3. Heat a large non-stick frying pan over medium heat and brush it with half the oil.\n4. Spoon in half the batter as two pancakes and cook for 1-2 minutes per side.\n5. Tip them onto a plate, then repeat with the rest of the oil and batter.",
+        "Banana pancakes: overview\nCuisine: British. Course: breakfast. Serves 1.\nTime: prep 5 min, cook 8 min, total 13 min.\nDiet: vegetarian, gluten-free, dairy-free. Allergens: eggs, tree_nuts.\nEquipment: mixing bowl, fork, non-stick frying pan.",
+        "Easy thin pancakes: ingredients\n- 100 g plain flour\n- 2 eggs, large\n- 300 ml milk\n- 1 tbsp sunflower oil, for the batter\n- sunflower oil, for wiping the pan, to taste\n- 1 pinch salt\n- sugar, to serve, to taste\n- raspberries, to serve, to taste\n- blueberries, to serve, to taste\n- lemon, wedges, to serve, to taste",
+        "Banana pancakes: steps 6-6\n6. Top the pancakes with the pecans and raspberries."
+      ],
+      "route": [
+        "jules"
+      ],
+      "route_exact": true,
+      "gold_found": true,
+      "tools": [],
+      "notes": [
+        {
+          "agent": "jules",
+          "answer": "There is no flour in the Banana pancakes recipe.",
+          "sources": [
+            "r012:ingredients"
+          ]
+        }
+      ],
+      "answer_words": 9,
+      "tokens": 2442,
+      "seconds": 7.7
+    },
+    {
+      "id": "q_aa02",
+      "category": "conversion_scaling",
+      "lead": "gus",
+      "question": "The dal fry recipe gives the water in cups. How much is that in ml?",
+      "reference": "The dal fry uses 2.5 cups of water for cooking, which is 591.5 ml.",
+      "answer": "According to [woody], 1 cup equals 236.6 ml.",
+      "contexts": [
+        "kitchen_lab/convert: {\"quantity\": 1.0, \"from_unit\": \"cup\", \"to_unit\": \"ml\", \"ingredient\": null, \"result\": 236.6, \"method\": \"volume\", \"density_source\": null}"
+      ],
+      "route": [
+        "woody"
+      ],
+      "route_exact": false,
+      "gold_found": false,
+      "tools": [
+        "convert"
+      ],
+      "notes": [
+        {
+          "agent": "woody",
+          "answer": "1 cup equals 236.6 ml, per the kitchen_lab/convert tool.",
+          "sources": [
+            "kitchen_lab/convert"
+          ]
+        }
+      ],
+      "answer_words": 8,
+      "tokens": 6232,
+      "seconds": 12.9
+    },
+    {
+      "id": "q_aa03",
+      "category": "conversion_scaling",
+      "lead": "gus",
+      "question": "My kitchen scale only does ounces. How many ounces of cherry tomatoes for the shakshuka?",
+      "reference": "The shakshuka uses 800 g of cherry tomatoes, which is 28.2 oz.",
+      "answer": "For the shakshuka, you need exactly 28.2 oz of cherry tomatoes. This conversion was found by Woody using the kitchen_lab/convert tool based on the original requirement of 800 g noted by Jules.",
+      "contexts": [
+        "Shakshuka (spicy tomato baked eggs): ingredients\n- 1 tbsp olive oil\n- 2 red onions, chopped\n- 1 red chilli, finely chopped\n- 1 clove garlic\n- coriander, stalks and leaves chopped separately, to taste\n- 800 g cherry tomatoes\n- 1 tbsp caster sugar\n- 4 eggs\n- feta, a sprinkling, to taste",
+        "Shakshuka (spicy tomato baked eggs): overview\nCuisine: Egyptian. Course: breakfast. Serves 2.\nTime: prep 10 min, cook 25 min, total 35 min.\nDiet: vegetarian, gluten-free, nut-free. Allergens: eggs, milk.\nEquipment: frying pan with a lid, large spoon.",
+        "Shakshuka (spicy tomato baked eggs): steps 1-5\n1. Heat the oil in a frying pan that has a lid.\n2. Soften the onions, chilli, garlic and coriander stalks for 5 minutes.\n3. Stir in the tomatoes and sugar and let it bubble for 8-10 minutes until thick.\n4. Make 4 dips in the sauce with the back of a large spoon and crack an egg into each.\n5. Cover and cook over low heat for 6-8 minutes, until the eggs are done the way you like them.",
+        "Shakshuka (spicy tomato baked eggs): steps 6-6\n6. Scatter with the coriander leaves and the feta, and serve with crusty bread.",
+        "Ratatouille: steps 1-5\n1. Halve the aubergines lengthways, halve them again, then cut across into 1.5 cm chunks.\n2. Trim the courgettes and cut them into 1.5 cm slices.\n3. Peel the peppers, cut out the stalk and membrane, and chop them into bite-size pieces.\n4. Score a small cross in the base of each tomato and cover them with boiling water for 20 seconds.\n5. Move the tomatoes to cold water, let them cool, then peel off the skins.",
+        "kitchen_lab/convert: {\"quantity\": 800.0, \"from_unit\": \"g\", \"to_unit\": \"oz\", \"ingredient\": null, \"result\": 28.2, \"method\": \"mass\", \"density_source\": null}"
+      ],
+      "route": [
+        "jules",
+        "woody"
+      ],
+      "route_exact": true,
+      "gold_found": true,
+      "tools": [
+        "convert"
+      ],
+      "notes": [
+        {
+          "agent": "jules",
+          "answer": "The evidence states you need 800 g of cherry tomatoes, but I cannot convert that to ounces myself.",
+          "sources": [
+            "r018:ingredients"
+          ]
+        },
+        {
+          "agent": "woody",
+          "answer": "You need 28.2 oz of cherry tomatoes.\nSources: [kitchen_lab/convert]",
+          "sources": [
+            "kitchen_lab/convert"
+          ]
+        }
+      ],
+      "answer_words": 32,
+      "tokens": 7736,
+      "seconds": 19.4
+    },
+    {
+      "id": "q_aa04",
+      "category": "dietary",
+      "lead": "gus",
+      "question": "A friend of mine can't have dairy. Is the shakshuka ok for them, and if not, what's the dairy in it?",
+      "reference": "No. The shakshuka is vegetarian but not dairy-free: its allergens are eggs and milk, and the milk is in the feta sprinkled on top.",
+      "answer": "Jules: Shakshuka (spicy tomato baked eggs) is in our files, but this turn's filters left it out: it isn't dairy free, it contains milk (feta).\nMadeleine: My files (kb_nutrition) aren't indexed yet, so there's nothing from this desk.",
+      "contexts": [
+        "Vegan lentil lasagne: overview\nCuisine: Italian. Course: main. Serves 4.\nTime: prep 20 min, cook 55 min, total 75 min.\nDiet: vegetarian, vegan, dairy-free, nut-free. Allergens: gluten, mustard, soybeans.\nEquipment: 2 saucepans, baking dish, whisk.",
+        "Silken tofu with sesame soy sauce: overview\nCuisine: Chinese. Course: side. Serves 2.\nTime: prep 5 min, cook 0 min, total 5 min.\nDiet: vegetarian, vegan, dairy-free, nut-free. Allergens: gluten, sesame, soybeans.\nEquipment: large plate, knife.",
+        "Three-ingredient peanut butter cookies: overview\nCuisine: American. Course: dessert. Serves 12.\nTime: prep 10 min, cook 10 min, total 20 min.\nDiet: vegetarian, gluten-free, dairy-free. Allergens: peanuts, eggs.\nEquipment: large bowl, non-stick baking sheet, fork.",
+        "Syrian green beans with olive oil (fasoliyyeh bi z-zayt): overview\nCuisine: Syrian. Course: side. Serves 4.\nTime: prep 5 min, cook 15 min, total 20 min.\nDiet: vegetarian, vegan, gluten-free, dairy-free, nut-free. Allergens: none listed.\nEquipment: large pot with lid.",
+        "Vegan lentil lasagne: ingredients\n- 1 cup red lentils\n- 1 carrot, chopped\n- 1 onion, chopped\n- 1 courgette, small, chopped\n- 150 g spinach\n- 10 lasagne sheets\n- 35 g vegan butter\n- 4 tbsp plain flour\n- 300 ml soya milk\n- 1.5 tsp mustard\n- 1 tsp vinegar\n- coriander, a sprinkling, to taste"
+      ],
+      "route": [
+        "jules",
+        "madeleine"
+      ],
+      "route_exact": false,
+      "gold_found": false,
+      "tools": [],
+      "notes": [
+        {
+          "agent": "jules",
+          "answer": "Shakshuka (spicy tomato baked eggs) is in our files, but this turn's filters left it out: it isn't dairy free, it contains milk (feta).",
+          "sources": [
+            "r018"
+          ]
+        },
+        {
+          "agent": "madeleine",
+          "answer": "My files (kb_nutrition) aren't indexed yet, so there's nothing from this desk.",
+          "sources": []
+        }
+      ],
+      "answer_words": 38,
+      "tokens": 1557,
+      "seconds": 8.3
+    },
+    {
+      "id": "q_aa05",
+      "category": "pantry",
+      "lead": "gus",
+      "question": "do I have enough eggs at home to make shakshuka?",
+      "reference": "Yes. The shakshuka needs 4 eggs and the pantry has 6 eggs in the fridge.",
+      "answer": "Yes, you have 6 eggs in the fridge, which is enough for a standard shakshuka. This was found by [buzz] in the pantry notes.",
+      "contexts": [
+        "[{\"item\": \"eggs\", \"qty\": 6, \"unit\": \"piece\", \"place\": \"fridge\", \"expires\": \"2026-12-11\"}, {\"item\": \"milk\", \"qty\": 1000, \"unit\": \"ml\", \"place\": \"fridge\", \"expires\": \"2026-12-07\"}, {\"item\": \"butter\", \"qty\": 250, \"unit\": \"g\", \"place\": \"fridge\", \"expires\": \"2026-12-27\"}, {\"item\": \"feta\", \"qty\": 200, \"unit\": \"g\", \"place\": \"fridge\", \"expires\": \"2026-12-09\"}, {\"item\": \"mushrooms\", \"qty\": 250, \"unit\": \"g\", \"place\": \"fridge\", \"expires\": \"2026-12-08\"}, {\"item\": \"spring onions\", \"qty\": 1, \"unit\": \"bunch\", \"place\": \"fridge\", \"expires\": \"2026-12-10\"}, {\"item\": \"coriander\", \"qty\": 1, \"unit\": \"bunch\", \"place\": \"fridge\", \"expires\": \"2026-12-09\"}, {\"item\": \"cherry tomatoes\", \"qty\": 400, \"unit\": \"g\", \"place\": \"fridge\", \"expires\": \"2026-12-11\"}, {\"item\": \"chicken stock\", \"qty\": 1000, \"unit\": \"ml\", \"place\": \"fridge\", \"expires\": \"2026-12-12\"}, {\"item\": \"peas\", \"qty\": 500, \"unit\": \"g\", \"place\": \"freezer\", \"expires\": \"2027-06-04\"}, {\"item\": \"raspberries\", \"qty\": 300, \"unit\": \"g\", \"place\": \"freezer\", \"expires\": \"2027-04-05\"}, {\"item\": \"banana\", \"qty\": 3, \"unit\": \"piece\", \"place\": \"cupboard\", \"expires\": \"2026-12-09\"}, {\"item\": \"onions\", \"qty\": 3, \"unit\": \"piece\", \"place\": \"cupboard\", \"expires\": \"2027-01-05\"}, {\"item\": \"garlic\", \"qty\": 10, \"unit\": \"clove\", \"place\": \"cupboard\", \"expires\": \"2027-01-05\"}, {\"item\": \"potatoes\", \"qty\": 1, \"unit\": \"kg\", \"place\": \"cupboard\", \"expires\": \"2026-12-27\"}, {\"item\": \"plain flour\", \"qty\": 1, \"unit\": \"kg\", \"place\": \"cupboard\", \"expires\": \"2027-06-04\"}, {\"item\": \"sugar\", \"qty\": 1, \"unit\": \"kg\", \"place\": \"cupboard\", \"expires\": \"2027-12-06\"}, {\"item\": \"salt\", \"qty\": 500, \"unit\": \"g\", \"place\": \"cupboard\", \"expires\": null}, {\"item\": \"olive oil\", \"qty\": 500, \"unit\": \"ml\", \"place\": \"cupboard\", \"expires\": \"2027-12-06\"}, {\"item\": \"sunflower oil\", \"qty\": 1000, \"unit\": \"ml\", \"place\": \"cupboard\", \"expires\": \"2027-12-06\"}, {\"item\": \"rice\", \"qty\": 1, \"unit\": \"kg\", \"place\": \"cupboard\", \"expires\": \"2027-12-06\"}, {\"item\": \"pasta\", \"qty\": 500, \"unit\": \"g\", \"place\": \"cupboard\", \"expires\": \"2027-12-06\"}, {\"item\": \"chopped tomatoes\", \"qty\": 2, \"unit\": \"can\", \"place\": \"cupboard\", \"expires\": \"2027-12-06\"}, {\"item\": \"peanut butter\", \"qty\": 340, \"unit\": \"g\", \"place\": \"cupboard\", \"expires\": \"2027-03-06\"}, {\"item\": \"sesame oil\", \"qty\": 150, \"unit\": \"ml\", \"place\": \"cupboard\", \"expires\": \"2027-06-04\"}, {\"item\": \"cornstarch\", \"qty\": 250, \"unit\": \"g\", \"place\": \"cupboard\", \"expires\": \"2027-12-06\"}, {\"item\": \"baking powder\", \"qty\": 100, \"unit\": \"g\", \"place\": \"cupboard\", \"expires\": \"2027-06-04\"}]",
+        "[{\"item\": \"milk\", \"qty\": 1000, \"unit\": \"ml\", \"place\": \"fridge\", \"expires\": \"2026-12-07\"}, {\"item\": \"mushrooms\", \"qty\": 250, \"unit\": \"g\", \"place\": \"fridge\", \"expires\": \"2026-12-08\"}, {\"item\": \"feta\", \"qty\": 200, \"unit\": \"g\", \"place\": \"fridge\", \"expires\": \"2026-12-09\"}, {\"item\": \"coriander\", \"qty\": 1, \"unit\": \"bunch\", \"place\": \"fridge\", \"expires\": \"2026-12-09\"}, {\"item\": \"banana\", \"qty\": 3, \"unit\": \"piece\", \"place\": \"cupboard\", \"expires\": \"2026-12-09\"}, {\"item\": \"spring onions\", \"qty\": 1, \"unit\": \"bunch\", \"place\": \"fridge\", \"expires\": \"2026-12-10\"}, {\"item\": \"eggs\", \"qty\": 6, \"unit\": \"piece\", \"place\": \"fridge\", \"expires\": \"2026-12-11\"}, {\"item\": \"cherry tomatoes\", \"qty\": 400, \"unit\": \"g\", \"place\": \"fridge\", \"expires\": \"2026-12-11\"}, {\"item\": \"chicken stock\", \"qty\": 1000, \"unit\": \"ml\", \"place\": \"fridge\", \"expires\": \"2026-12-12\"}]"
+      ],
+      "route": [
+        "buzz",
+        "madeleine"
+      ],
+      "route_exact": false,
+      "gold_found": false,
+      "tools": [],
+      "notes": [
+        {
+          "agent": "buzz",
+          "answer": "I have 6 eggs in the fridge, which should be enough for a standard shakshuka. The pantry doesn't list that you need more than that.",
+          "sources": [
+            "pantry://items"
+          ]
+        },
+        {
+          "agent": "madeleine",
+          "answer": "My files (kb_nutrition) aren't indexed yet, so there's nothing from this desk.",
+          "sources": []
+        }
+      ],
+      "answer_words": 24,
+      "tokens": 3717,
+      "seconds": 10.5
+    },
+    {
+      "id": "q_mo01",
+      "category": "ingredient_lookup",
+      "lead": "gus",
+      "question": "how much beer do i pour in for the stoemp?",
+      "reference": "The Belgian stoemp uses 1 cup of beer, reduced with the onion into a sauce.",
+      "answer": "Buzz: Every ingredient is in the pantry, amounts not checked: Easy thin pancakes; Three-ingredient peanut butter cookies.\nA few things short: Egg drop soup (missing white pepper); Banana pancakes (missing pecans); Syrian green beans with olive oil (fasoliyyeh bi z-zayt) (missing cilantro, green beans).\nJules: For the Belgian stoemp with sausages, you pour in 1 cup of beer.",
+      "contexts": [
+        "[{\"item\": \"eggs\", \"qty\": 6, \"unit\": \"piece\", \"place\": \"fridge\", \"expires\": \"2026-12-11\"}, {\"item\": \"milk\", \"qty\": 1000, \"unit\": \"ml\", \"place\": \"fridge\", \"expires\": \"2026-12-07\"}, {\"item\": \"butter\", \"qty\": 250, \"unit\": \"g\", \"place\": \"fridge\", \"expires\": \"2026-12-27\"}, {\"item\": \"feta\", \"qty\": 200, \"unit\": \"g\", \"place\": \"fridge\", \"expires\": \"2026-12-09\"}, {\"item\": \"mushrooms\", \"qty\": 250, \"unit\": \"g\", \"place\": \"fridge\", \"expires\": \"2026-12-08\"}, {\"item\": \"spring onions\", \"qty\": 1, \"unit\": \"bunch\", \"place\": \"fridge\", \"expires\": \"2026-12-10\"}, {\"item\": \"coriander\", \"qty\": 1, \"unit\": \"bunch\", \"place\": \"fridge\", \"expires\": \"2026-12-09\"}, {\"item\": \"cherry tomatoes\", \"qty\": 400, \"unit\": \"g\", \"place\": \"fridge\", \"expires\": \"2026-12-11\"}, {\"item\": \"chicken stock\", \"qty\": 1000, \"unit\": \"ml\", \"place\": \"fridge\", \"expires\": \"2026-12-12\"}, {\"item\": \"peas\", \"qty\": 500, \"unit\": \"g\", \"place\": \"freezer\", \"expires\": \"2027-06-04\"}, {\"item\": \"raspberries\", \"qty\": 300, \"unit\": \"g\", \"place\": \"freezer\", \"expires\": \"2027-04-05\"}, {\"item\": \"banana\", \"qty\": 3, \"unit\": \"piece\", \"place\": \"cupboard\", \"expires\": \"2026-12-09\"}, {\"item\": \"onions\", \"qty\": 3, \"unit\": \"piece\", \"place\": \"cupboard\", \"expires\": \"2027-01-05\"}, {\"item\": \"garlic\", \"qty\": 10, \"unit\": \"clove\", \"place\": \"cupboard\", \"expires\": \"2027-01-05\"}, {\"item\": \"potatoes\", \"qty\": 1, \"unit\": \"kg\", \"place\": \"cupboard\", \"expires\": \"2026-12-27\"}, {\"item\": \"plain flour\", \"qty\": 1, \"unit\": \"kg\", \"place\": \"cupboard\", \"expires\": \"2027-06-04\"}, {\"item\": \"sugar\", \"qty\": 1, \"unit\": \"kg\", \"place\": \"cupboard\", \"expires\": \"2027-12-06\"}, {\"item\": \"salt\", \"qty\": 500, \"unit\": \"g\", \"place\": \"cupboard\", \"expires\": null}, {\"item\": \"olive oil\", \"qty\": 500, \"unit\": \"ml\", \"place\": \"cupboard\", \"expires\": \"2027-12-06\"}, {\"item\": \"sunflower oil\", \"qty\": 1000, \"unit\": \"ml\", \"place\": \"cupboard\", \"expires\": \"2027-12-06\"}, {\"item\": \"rice\", \"qty\": 1, \"unit\": \"kg\", \"place\": \"cupboard\", \"expires\": \"2027-12-06\"}, {\"item\": \"pasta\", \"qty\": 500, \"unit\": \"g\", \"place\": \"cupboard\", \"expires\": \"2027-12-06\"}, {\"item\": \"chopped tomatoes\", \"qty\": 2, \"unit\": \"can\", \"place\": \"cupboard\", \"expires\": \"2027-12-06\"}, {\"item\": \"peanut butter\", \"qty\": 340, \"unit\": \"g\", \"place\": \"cupboard\", \"expires\": \"2027-03-06\"}, {\"item\": \"sesame oil\", \"qty\": 150, \"unit\": \"ml\", \"place\": \"cupboard\", \"expires\": \"2027-06-04\"}, {\"item\": \"cornstarch\", \"qty\": 250, \"unit\": \"g\", \"place\": \"cupboard\", \"expires\": \"2027-12-06\"}, {\"item\": \"baking powder\", \"qty\": 100, \"unit\": \"g\", \"place\": \"cupboard\", \"expires\": \"2027-06-04\"}]",
+        "[{\"item\": \"milk\", \"qty\": 1000, \"unit\": \"ml\", \"place\": \"fridge\", \"expires\": \"2026-12-07\"}, {\"item\": \"mushrooms\", \"qty\": 250, \"unit\": \"g\", \"place\": \"fridge\", \"expires\": \"2026-12-08\"}, {\"item\": \"feta\", \"qty\": 200, \"unit\": \"g\", \"place\": \"fridge\", \"expires\": \"2026-12-09\"}, {\"item\": \"coriander\", \"qty\": 1, \"unit\": \"bunch\", \"place\": \"fridge\", \"expires\": \"2026-12-09\"}, {\"item\": \"banana\", \"qty\": 3, \"unit\": \"piece\", \"place\": \"cupboard\", \"expires\": \"2026-12-09\"}, {\"item\": \"spring onions\", \"qty\": 1, \"unit\": \"bunch\", \"place\": \"fridge\", \"expires\": \"2026-12-10\"}, {\"item\": \"eggs\", \"qty\": 6, \"unit\": \"piece\", \"place\": \"fridge\", \"expires\": \"2026-12-11\"}, {\"item\": \"cherry tomatoes\", \"qty\": 400, \"unit\": \"g\", \"place\": \"fridge\", \"expires\": \"2026-12-11\"}, {\"item\": \"chicken stock\", \"qty\": 1000, \"unit\": \"ml\", \"place\": \"fridge\", \"expires\": \"2026-12-12\"}]",
+        "Belgian stoemp with sausages: steps 6-7\n6. Drain the potatoes and garlic, add the cabbage, parsley, nutmeg, milk and the rest of the butter, and mash it coarsely.\n7. Serve the stoemp topped with the sausages and the beer and onion sauce.",
+        "Belgian stoemp with sausages: ingredients\n- 2 sausages\n- 450 g potatoes, chopped\n- 200 g savoy cabbage, finely sliced\n- 3 clove garlic\n- 1 bunch parsley, a handful, chopped\n- 1 onion, small, finely diced\n- 3 tbsp unsalted butter\n- 1 cup beer\n- 60 ml whole milk\n- 1 pinch nutmeg\n- 1 pinch black pepper\n- 1 pinch salt",
+        "Belgian stoemp with sausages: steps 1-5\n1. Cover the potatoes and garlic with salted water and boil until tender.\n2. Meanwhile stir-fry the cabbage in 1 tbsp butter over medium-high heat with a pinch of salt and pepper for 15-20 minutes, until soft.\n3. Fry the sausages in another pan until golden and cooked through, then set them aside, covered.\n4. In the same pan, soften the onion in a little more butter over medium heat for 10 minutes.\n5. Pour in the beer, turn up the heat and let it reduce to a beer and onion sauce, then put the sausages back in to keep warm.",
+        "Belgian stoemp with sausages: overview\nCuisine: Belgian. Course: main. Serves 2.\nTime: prep 15 min, cook 35 min, total 50 min.\nDiet: nut-free. Allergens: gluten, milk, sulphites.\nEquipment: saucepan, 2 frying pans, potato masher.",
+        "Flemish hutsepot: ingredients\n- 600 g floury potatoes, peeled and chopped\n- 200 g carrots, sliced\n- 200 g turnips, diced\n- 250 g leek, halved lengthwise and sliced\n- 4 sausages\n- 1 onion, small, chopped\n- 3 clove garlic, chopped\n- 2 bay leaves\n- 4 thyme sprigs\n- 600 ml chicken stock\n- 1 tbsp mustard\n- 1 tbsp unsalted butter\n- 1 pinch salt\n- 1 pinch black pepper",
+        "pantry/can_make: {\"result\": [{\"recipe_id\": \"r011\", \"title\": \"Easy thin pancakes\", \"missing\": [], \"have\": [\"eggs\", \"milk\", \"plain flour\", \"sunflower oil\"]}, {\"recipe_id\": \"r015\", \"title\": \"Three-ingredient peanut butter cookies\", \"missing\": [], \"have\": [\"egg\", \"peanut butter\"]}, {\"recipe_id\": \"r017\", \"title\": \"Egg drop soup\", \"missing\": [\"white pepper\"], \"have\": [\"chicken stock\", \"cornstarch\", \"egg\", \"mushrooms\", \"peas\", \"sesame oil\", \"spring onions\"]}, {\"recipe_id\": \"r012\", \"title\": \"Banana pancakes\", \"missing\": [\"pecans\"], \"have\": [\"baking powder\", \"banana\", \"eggs\", \"raspberries\"]}, {\"recipe_id\": \"r007\", \"title\": \"Syrian green beans with olive oil (fasoliyyeh bi z-zayt)\", \"missing\": [\"cilantro\", \"green beans\"], \"have\": [\"garlic\"]}]}"
+      ],
+      "route": [
+        "jules",
+        "buzz"
+      ],
+      "route_exact": false,
+      "gold_found": true,
+      "tools": [
+        "can_make"
+      ],
+      "notes": [
+        {
+          "agent": "buzz",
+          "answer": "Every ingredient is in the pantry, amounts not checked: Easy thin pancakes; Three-ingredient peanut butter cookies.\nA few things short: Egg drop soup (missing white pepper); Banana pancakes (missing pecans); Syrian green beans with olive oil (fasoliyyeh bi z-zayt) (missing cilantro, green beans).",
+          "sources": [
+            "pantry/can_make"
+          ]
+        },
+        {
+          "agent": "jules",
+          "answer": "For the Belgian stoemp with sausages, you pour in 1 cup of beer.",
+          "sources": [
+            "r002:ingredients"
+          ]
+        }
+      ],
+      "answer_words": 58,
+      "tokens": 7130,
+      "seconds": 9.4
+    },
+    {
+      "id": "q_mo02",
+      "category": "ingredient_lookup",
+      "lead": "gus",
+      "question": "How much zucchini goes into the vegan lasagna?",
+      "reference": "The vegan lentil lasagne uses 1 small courgette (zucchini), chopped.",
+      "answer": "According to Jules, the vegan lasagna requires exactly 1 small courgette.",
+      "contexts": [
+        "Vegan lentil lasagne: ingredients\n- 1 cup red lentils\n- 1 carrot, chopped\n- 1 onion, chopped\n- 1 courgette, small, chopped\n- 150 g spinach\n- 10 lasagne sheets\n- 35 g vegan butter\n- 4 tbsp plain flour\n- 300 ml soya milk\n- 1.5 tsp mustard\n- 1 tsp vinegar\n- coriander, a sprinkling, to taste",
+        "Vegan lentil lasagne: overview\nCuisine: Italian. Course: main. Serves 4.\nTime: prep 20 min, cook 55 min, total 75 min.\nDiet: vegetarian, vegan, dairy-free, nut-free. Allergens: gluten, mustard, soybeans.\nEquipment: 2 saucepans, baking dish, whisk.",
+        "Vegan lentil lasagne: steps 6-7\n6. For the sauce, melt the vegan butter, stir in the flour, then gradually whisk in the soya milk with the mustard and vinegar and cook, stirring, until smooth.\n7. Layer the lentils, spinach, lasagne sheets and sauce in a baking dish, scatter over the coriander and bake for about 25 minutes.",
+        "Vegan lentil lasagne: steps 1-5\n1. Heat the oven to 180\u00b0C.\n2. Boil the carrot, onion and courgette for 5-7 minutes until soft.\n3. Add the lentils and simmer gently, stirring, for about 20 minutes until they are soft.\n4. Blanch the spinach for a few minutes, then lift it out and set it aside.\n5. Top up the pan with water, cook the lasagne sheets, drain and set aside.",
+        "Ratatouille: ingredients\n- 2 aubergines, large\n- 4 courgettes\n- 2 yellow peppers\n- 4 tomatoes, large\n- 5 tbsp olive oil, used in stages\n- 1 bunch basil\n- 1 onion, medium\n- 3 clove garlic, finely chopped\n- 1 tsp red wine vinegar\n- 1 tsp sugar\n- salt, to taste\n- black pepper, to taste"
+      ],
+      "route": [
+        "jules"
+      ],
+      "route_exact": true,
+      "gold_found": true,
+      "tools": [],
+      "notes": [
+        {
+          "agent": "jules",
+          "answer": "1 small courgette",
+          "sources": [
+            "r008:ingredients"
+          ]
+        }
+      ],
+      "answer_words": 11,
+      "tokens": 2594,
+      "seconds": 8.5
+    },
+    {
+      "id": "q_mo03",
+      "category": "substitution",
+      "lead": "gus",
+      "question": "I'm off gluten, what can I put on the silken tofu instead of soy sauce?",
+      "reference": "Use tamari instead of soy sauce: it is usually brewed without wheat, but check the label.",
+      "answer": "For a gluten-free option, you can use tamari.\nSource: Jules (r006:tips)",
+      "contexts": [
+        "Silken tofu with sesame soy sauce: tips and substitutions\nInstead of soy sauce: tamari (usually brewed without wheat, so the dish can be gluten-free; check the label)",
+        "Silken tofu with sesame soy sauce: overview\nCuisine: Chinese. Course: side. Serves 2.\nTime: prep 5 min, cook 0 min, total 5 min.\nDiet: vegetarian, vegan, dairy-free, nut-free. Allergens: gluten, sesame, soybeans.\nEquipment: large plate, knife.",
+        "Silken tofu with sesame soy sauce: ingredients\n- 16 oz silken tofu\n- 3 tbsp soy sauce\n- 2 tbsp chinese sesame sauce\n- 1 scallion, sliced\n- 2 tsp sesame seeds",
+        "Silken tofu with sesame soy sauce: steps 1-4\n1. Drain the tofu and ease it out of the packet onto a large plate.\n2. Cut it widthwise into 1 cm (1/2 inch) slices and push them gently sideways so they fan out.\n3. Drizzle over the soy sauce and the sesame sauce.\n4. Scatter over the scallion and sesame seeds and serve.",
+        "Beef brisket pot roast: tips and substitutions\nTip: Roasted or boiled potatoes, egg noodles or polenta work instead of the mash."
+      ],
+      "route": [
+        "jules",
+        "woody"
+      ],
+      "route_exact": false,
+      "gold_found": true,
+      "tools": [],
+      "notes": [
+        {
+          "agent": "jules",
+          "answer": "For a gluten-free option, you can use tamari.\nSource: r006:tips",
+          "sources": [
+            "r006:tips"
+          ]
+        },
+        {
+          "agent": "woody",
+          "answer": "My files (kb_lab) aren't indexed yet, so there's nothing from this desk.",
+          "sources": []
+        }
+      ],
+      "answer_words": 11,
+      "tokens": 7901,
+      "seconds": 18.1
+    },
+    {
+      "id": "q_mo04",
+      "category": "ingredient_lookup",
+      "lead": "gus",
+      "question": "what's in the dumplings for the beef stew and how long do they cook?",
+      "reference": "The dumplings are 125 g plain flour, 1 tsp baking powder, 60 g suet, a pinch of salt and a splash of water; they cook on top of the stew for another 20 minutes, covered.",
+      "answer": "The dumplings contain plain flour, baking powder, a pinch of salt, suet, and water. They cook for an additional 20 minutes on top of the stew. This information comes from Jules.",
+      "contexts": [
+        "Beef stew with dumplings: steps 6-9\n6. Cover, move the casserole to the oven and cook for about 2 hours, until the beef is tender.\n7. For the dumplings, sift the flour, baking powder and a pinch of salt into a bowl, stir in the suet and add just enough water to make a thick dough.\n8. With floured hands, roll the dough into small balls.\n9. Take the lid off the stew, set the dumplings on top, cover again and cook for another 20 minutes until they have risen.",
+        "Beef stew with dumplings: overview\nCuisine: British. Course: main. Serves 4.\nTime: prep 25 min, cook 145 min, total 170 min.\nDiet: nut-free. Allergens: celery, fish, gluten, milk, sulphites.\nEquipment: ovenproof casserole with lid, mixing bowl, sieve.",
+        "Beef stew with dumplings: ingredients\n- 2 tbsp olive oil\n- 25 g butter\n- 750 g stewing beef, in chunks\n- 2 tbsp plain flour, for the stew\n- 2 clove garlic, minced\n- 175 g onions, chopped\n- 150 g celery, chopped\n- 150 g carrots, chopped\n- 2 leeks, chopped\n- 200 g swede, chopped\n- 150 ml red wine\n- 500 ml beef stock\n- 2 bay leaves\n- 3 tbsp thyme, chopped\n- 3 tbsp parsley, chopped\n- worcestershire sauce, to taste\n- balsamic vinegar, to taste\n- salt, to taste\n- black pepper, to taste\n- 125 g plain flour, for the dumplings\n- 1 tsp baking powder\n- 60 g suet\n- water, a splash, for the dumplings, to taste",
+        "Beef stew with dumplings: steps 1-5\n1. Heat the oven to 180\u00b0C (350\u00b0F).\n2. Heat the oil and butter in an ovenproof casserole and brown the beef on all sides.\n3. Sprinkle over the 2 tbsp flour and cook for 2-3 minutes more.\n4. Add the garlic and all the vegetables and fry for 1-2 minutes.\n5. Stir in the wine, stock and herbs, then season with Worcestershire sauce, balsamic vinegar, salt and pepper.",
+        "Beef brisket pot roast: overview\nCuisine: American. Course: main. Serves 8.\nTime: prep 40 min, cook 270 min, total 310 min.\nDiet: gluten-free, dairy-free, nut-free. Allergens: mustard.\nEquipment: dutch oven, kitchen twine, blender, foil."
+      ],
+      "route": [
+        "jules"
+      ],
+      "route_exact": true,
+      "gold_found": true,
+      "tools": [],
+      "notes": [
+        {
+          "agent": "jules",
+          "answer": "The dumplings are made with plain flour, baking powder, a pinch of salt, suet, and water. They cook for another 20 minutes on top of the stew.",
+          "sources": [
+            "r003:steps_6"
+          ]
+        }
+      ],
+      "answer_words": 31,
+      "tokens": 2843,
+      "seconds": 9.7
+    },
+    {
+      "id": "q_mo05",
+      "category": "dietary",
+      "lead": "gus",
+      "question": "which of your chillis is vegan and doesn't take forever?",
+      "reference": "The quick vegetarian chilli (r005) is vegan and takes about 35 minutes in total. The smoky lentil chili is not vegetarian (Worcestershire sauce) and takes 90 minutes.",
+      "answer": "Buzz: Every ingredient is in the pantry, amounts not checked: Easy thin pancakes; Three-ingredient peanut butter cookies.\nA few things short: Egg drop soup (missing white pepper); Banana pancakes (missing pecans); Syrian green beans with olive oil (fasoliyyeh bi z-zayt) (missing cilantro, green beans).\nJules: The Quick vegetarian chilli is vegan, takes only 35 minutes total, and comes from r005.",
+      "contexts": [
+        "[{\"item\": \"eggs\", \"qty\": 6, \"unit\": \"piece\", \"place\": \"fridge\", \"expires\": \"2026-12-11\"}, {\"item\": \"milk\", \"qty\": 1000, \"unit\": \"ml\", \"place\": \"fridge\", \"expires\": \"2026-12-07\"}, {\"item\": \"butter\", \"qty\": 250, \"unit\": \"g\", \"place\": \"fridge\", \"expires\": \"2026-12-27\"}, {\"item\": \"feta\", \"qty\": 200, \"unit\": \"g\", \"place\": \"fridge\", \"expires\": \"2026-12-09\"}, {\"item\": \"mushrooms\", \"qty\": 250, \"unit\": \"g\", \"place\": \"fridge\", \"expires\": \"2026-12-08\"}, {\"item\": \"spring onions\", \"qty\": 1, \"unit\": \"bunch\", \"place\": \"fridge\", \"expires\": \"2026-12-10\"}, {\"item\": \"coriander\", \"qty\": 1, \"unit\": \"bunch\", \"place\": \"fridge\", \"expires\": \"2026-12-09\"}, {\"item\": \"cherry tomatoes\", \"qty\": 400, \"unit\": \"g\", \"place\": \"fridge\", \"expires\": \"2026-12-11\"}, {\"item\": \"chicken stock\", \"qty\": 1000, \"unit\": \"ml\", \"place\": \"fridge\", \"expires\": \"2026-12-12\"}, {\"item\": \"peas\", \"qty\": 500, \"unit\": \"g\", \"place\": \"freezer\", \"expires\": \"2027-06-04\"}, {\"item\": \"raspberries\", \"qty\": 300, \"unit\": \"g\", \"place\": \"freezer\", \"expires\": \"2027-04-05\"}, {\"item\": \"banana\", \"qty\": 3, \"unit\": \"piece\", \"place\": \"cupboard\", \"expires\": \"2026-12-09\"}, {\"item\": \"onions\", \"qty\": 3, \"unit\": \"piece\", \"place\": \"cupboard\", \"expires\": \"2027-01-05\"}, {\"item\": \"garlic\", \"qty\": 10, \"unit\": \"clove\", \"place\": \"cupboard\", \"expires\": \"2027-01-05\"}, {\"item\": \"potatoes\", \"qty\": 1, \"unit\": \"kg\", \"place\": \"cupboard\", \"expires\": \"2026-12-27\"}, {\"item\": \"plain flour\", \"qty\": 1, \"unit\": \"kg\", \"place\": \"cupboard\", \"expires\": \"2027-06-04\"}, {\"item\": \"sugar\", \"qty\": 1, \"unit\": \"kg\", \"place\": \"cupboard\", \"expires\": \"2027-12-06\"}, {\"item\": \"salt\", \"qty\": 500, \"unit\": \"g\", \"place\": \"cupboard\", \"expires\": null}, {\"item\": \"olive oil\", \"qty\": 500, \"unit\": \"ml\", \"place\": \"cupboard\", \"expires\": \"2027-12-06\"}, {\"item\": \"sunflower oil\", \"qty\": 1000, \"unit\": \"ml\", \"place\": \"cupboard\", \"expires\": \"2027-12-06\"}, {\"item\": \"rice\", \"qty\": 1, \"unit\": \"kg\", \"place\": \"cupboard\", \"expires\": \"2027-12-06\"}, {\"item\": \"pasta\", \"qty\": 500, \"unit\": \"g\", \"place\": \"cupboard\", \"expires\": \"2027-12-06\"}, {\"item\": \"chopped tomatoes\", \"qty\": 2, \"unit\": \"can\", \"place\": \"cupboard\", \"expires\": \"2027-12-06\"}, {\"item\": \"peanut butter\", \"qty\": 340, \"unit\": \"g\", \"place\": \"cupboard\", \"expires\": \"2027-03-06\"}, {\"item\": \"sesame oil\", \"qty\": 150, \"unit\": \"ml\", \"place\": \"cupboard\", \"expires\": \"2027-06-04\"}, {\"item\": \"cornstarch\", \"qty\": 250, \"unit\": \"g\", \"place\": \"cupboard\", \"expires\": \"2027-12-06\"}, {\"item\": \"baking powder\", \"qty\": 100, \"unit\": \"g\", \"place\": \"cupboard\", \"expires\": \"2027-06-04\"}]",
+        "[{\"item\": \"milk\", \"qty\": 1000, \"unit\": \"ml\", \"place\": \"fridge\", \"expires\": \"2026-12-07\"}, {\"item\": \"mushrooms\", \"qty\": 250, \"unit\": \"g\", \"place\": \"fridge\", \"expires\": \"2026-12-08\"}, {\"item\": \"feta\", \"qty\": 200, \"unit\": \"g\", \"place\": \"fridge\", \"expires\": \"2026-12-09\"}, {\"item\": \"coriander\", \"qty\": 1, \"unit\": \"bunch\", \"place\": \"fridge\", \"expires\": \"2026-12-09\"}, {\"item\": \"banana\", \"qty\": 3, \"unit\": \"piece\", \"place\": \"cupboard\", \"expires\": \"2026-12-09\"}, {\"item\": \"spring onions\", \"qty\": 1, \"unit\": \"bunch\", \"place\": \"fridge\", \"expires\": \"2026-12-10\"}, {\"item\": \"eggs\", \"qty\": 6, \"unit\": \"piece\", \"place\": \"fridge\", \"expires\": \"2026-12-11\"}, {\"item\": \"cherry tomatoes\", \"qty\": 400, \"unit\": \"g\", \"place\": \"fridge\", \"expires\": \"2026-12-11\"}, {\"item\": \"chicken stock\", \"qty\": 1000, \"unit\": \"ml\", \"place\": \"fridge\", \"expires\": \"2026-12-12\"}]",
+        "Quick vegetarian chilli: overview\nCuisine: British. Course: main. Serves 4.\nTime: prep 5 min, cook 30 min, total 35 min.\nDiet: vegetarian, vegan, dairy-free, nut-free. Allergens: gluten.\nEquipment: casserole dish, microwave.",
+        "Vegan lentil lasagne: overview\nCuisine: Italian. Course: main. Serves 4.\nTime: prep 20 min, cook 55 min, total 75 min.\nDiet: vegetarian, vegan, dairy-free, nut-free. Allergens: gluten, mustard, soybeans.\nEquipment: 2 saucepans, baking dish, whisk.",
+        "Quick vegetarian chilli: steps 1-4\n1. Heat the oven to 200\u00b0C (180\u00b0C fan).\n2. Roast the vegetables in a casserole dish for 15 minutes.\n3. Add the kidney beans and tomatoes, season and cook for another 10-15 minutes until piping hot.\n4. Heat the grain pouch in the microwave on high for 1 minute and serve it with the chilli.",
+        "Quick vegetarian chilli: ingredients\n- 400 g roasted vegetables, frozen or ready-roasted\n- 1 can kidney beans, drained\n- 1 can chopped tomatoes\n- 1 mixed grain pouch, ready-cooked, about 250 g\n- salt, to taste\n- black pepper, to taste",
+        "Vegan lentil lasagne: steps 6-7\n6. For the sauce, melt the vegan butter, stir in the flour, then gradually whisk in the soya milk with the mustard and vinegar and cook, stirring, until smooth.\n7. Layer the lentils, spinach, lasagne sheets and sauce in a baking dish, scatter over the coriander and bake for about 25 minutes.",
+        "pantry/can_make: {\"result\": [{\"recipe_id\": \"r011\", \"title\": \"Easy thin pancakes\", \"missing\": [], \"have\": [\"eggs\", \"milk\", \"plain flour\", \"sunflower oil\"]}, {\"recipe_id\": \"r015\", \"title\": \"Three-ingredient peanut butter cookies\", \"missing\": [], \"have\": [\"egg\", \"peanut butter\"]}, {\"recipe_id\": \"r017\", \"title\": \"Egg drop soup\", \"missing\": [\"white pepper\"], \"have\": [\"chicken stock\", \"cornstarch\", \"egg\", \"mushrooms\", \"peas\", \"sesame oil\", \"spring onions\"]}, {\"recipe_id\": \"r012\", \"title\": \"Banana pancakes\", \"missing\": [\"pecans\"], \"have\": [\"baking powder\", \"banana\", \"eggs\", \"raspberries\"]}, {\"recipe_id\": \"r007\", \"title\": \"Syrian green beans with olive oil (fasoliyyeh bi z-zayt)\", \"missing\": [\"cilantro\", \"green beans\"], \"have\": [\"garlic\"]}]}"
+      ],
+      "route": [
+        "jules",
+        "buzz"
+      ],
+      "route_exact": false,
+      "gold_found": true,
+      "tools": [
+        "can_make"
+      ],
+      "notes": [
+        {
+          "agent": "buzz",
+          "answer": "Every ingredient is in the pantry, amounts not checked: Easy thin pancakes; Three-ingredient peanut butter cookies.\nA few things short: Egg drop soup (missing white pepper); Banana pancakes (missing pecans); Syrian green beans with olive oil (fasoliyyeh bi z-zayt) (missing cilantro, green beans).",
+          "sources": [
+            "pantry/can_make"
+          ]
+        },
+        {
+          "agent": "jules",
+          "answer": "The Quick vegetarian chilli is vegan, takes only 35 minutes total, and comes from r005.",
+          "sources": [
+            "r005:overview"
+          ]
+        }
+      ],
+      "answer_words": 60,
+      "tokens": 7410,
+      "seconds": 9.6
+    }
+  ]
+}

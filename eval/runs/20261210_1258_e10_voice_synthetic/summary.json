@@ -1,0 +1,80 @@
+{
+ "meta": {
+  "tag": "e10_voice_synthetic",
+  "config_hash": "22b7d4a9d371",
+  "model": "qwen3.5:4b",
+  "speakers": [
+   "af_heart",
+   "am_adam",
+   "bf_emma",
+   "bm_lewis",
+   "Microsoft David Desktop",
+   "Microsoft Zira Desktop"
+  ],
+  "noise_snr_db": 10,
+  "graph_variant": "turbo_gpu_prompt",
+  "note": "synthetic TTS voices, not recordings of people; WER here is a lower bound"
+ },
+ "summary": {
+  "wer": {
+   "small_cpu_prompt/clean": {
+    "clips": 120,
+    "mean_wer": 0.026,
+    "exact": 88,
+    "median_ms": 7573.3
+   },
+   "small_cpu_prompt/noisy": {
+    "clips": 120,
+    "mean_wer": 0.033,
+    "exact": 83,
+    "median_ms": 7493.1
+   },
+   "turbo_gpu_no_prompt/clean": {
+    "clips": 120,
+    "mean_wer": 0.023,
+    "exact": 92,
+    "median_ms": 1172.9
+   },
+   "turbo_gpu_no_prompt/noisy": {
+    "clips": 120,
+    "mean_wer": 0.028,
+    "exact": 87,
+    "median_ms": 1175.0
+   },
+   "turbo_gpu_prompt/clean": {
+    "clips": 120,
+    "mean_wer": 0.02,
+    "exact": 95,
+    "median_ms": 1169.4
+   },
+   "turbo_gpu_prompt/noisy": {
+    "clips": 120,
+    "mean_wer": 0.025,
+    "exact": 89,
+    "median_ms": 1189.0
+   }
+  },
+  "graph": {
+   "typed": {
+    "turns": 15,
+    "route_exact": 0.4,
+    "section_hit@3": 0.867
+   },
+   "clean": {
+    "turns": 90,
+    "route_exact": 0.311,
+    "section_hit@3": 0.789
+   },
+   "noisy": {
+    "turns": 90,
+    "route_exact": 0.311,
+    "section_hit@3": 0.733
+   }
+  },
+  "allergy": {
+   "typed": "5/5",
+   "clean": "30/30",
+   "noisy": "29/30"
+  }
+ }
+}

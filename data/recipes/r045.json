@@ -1,0 +1,90 @@
+{
+  "id": "r045",
+  "title": "Shopska salad (Bulgarian tomato and cucumber salad)",
+  "source": {
+    "type": "themealdb",
+    "url": "https://www.themealdb.com/meal/53491",
+    "note": "From TheMealDB (API, test key, educational use). Steps retyped in our own words with Claude Code; diet tags and allergens set by hand; servings and times estimated by the curator because TheMealDB has neither. Original source (https://cookinglsl.com/shopska-salad-recipe-bulgarian-tomato-and-cucumber-salad/). TheMealDB gives no cuisine; Bulgarian from the source's title."
+  },
+  "curated_by": "Mohammed",
+  "checked_by": null,
+  "cuisine": "Bulgarian",
+  "course": "side",
+  "servings": 4,
+  "time": {
+    "prep_min": 10,
+    "cook_min": 5,
+    "total_min": 15
+  },
+  "diet": {
+    "vegetarian": true,
+    "vegan": false,
+    "gluten_free": true,
+    "dairy_free": false,
+    "nut_free": true
+  },
+  "allergens": [
+    "milk"
+  ],
+  "ingredients": [
+    {
+      "qty": 1,
+      "unit": "piece",
+      "item": "cucumber",
+      "prep": "sliced"
+    },
+    {
+      "qty": 3,
+      "unit": "cup",
+      "item": "tomatoes",
+      "prep": "chopped"
+    },
+    {
+      "qty": 0.25,
+      "unit": "piece",
+      "item": "red onion",
+      "prep": "sliced"
+    },
+    {
+      "qty": 1,
+      "unit": "piece",
+      "item": "green pepper",
+      "prep": "chopped"
+    },
+    {
+      "qty": 1,
+      "unit": "tsp",
+      "item": "salt",
+      "prep": null
+    },
+    {
+      "qty": 0.25,
+      "unit": "cup",
+      "item": "olive oil",
+      "prep": null
+    },
+    {
+      "qty": 0.33,
+      "unit": "cup",
+      "item": "feta",
+      "prep": "crumbled"
+    },
+    {
+      "qty": 2,
+      "unit": "tbsp",
+      "item": "parsley",
+      "prep": "chopped"
+    }
+  ],
+  "steps": [
+    "Put the cucumber, tomatoes, onion and pepper in a bowl and sprinkle with the salt.",
+    "Leave it to stand for 5 minutes.",
+    "Pour over the olive oil.",
+    "Top with the feta and parsley and serve."
+  ],
+  "equipment": [
+    "salad bowl"
+  ],
+  "tips": [],
+  "substitutions": []
+}

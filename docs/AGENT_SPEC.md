@@ -121,9 +121,9 @@ Two **FastMCP** servers over **streamable HTTP**, each its own process. Descript
 | `substitute(ingredient, diet=None, allergens=[])` | list of substitute, ratio, why, source | Woody, Despereaux |
 | `brine_calc(water_ml \| meat_g, percent)` | salt grams | Woody |
 | `bakers_percent(ingredients)` / `formula_from_percent(flour_g, percents)` | percentages / grams | Despereaux |
-| `yeast_convert(qty_g, from_type, to_type)` | grams | Despereaux |
+| `yeast_convert(qty_g, from_type, to_type)` | grams | Despereaux, Woody (8 Dec: the router sends "fresh to instant yeast" to the conversion desk) |
 | `pan_scale(from_pan, to_pan)` | area factor | Despereaux |
-| `oven_convert(temp, from_mode, to_mode)` | °C / °F / fan / gas mark | Despereaux, Henry |
+| `oven_convert(temp, from_mode, to_mode)` | °C / °F / fan / gas mark | Despereaux, Henry, Woody (8 Dec: `convert` has no temperatures, and his coverage map asks for °F ↔ °C) |
 | `nutrition_lookup(ingredient, grams)` / `recipe_nutrition(recipe_id, servings)` | kcal, protein, fat, carbs, fibre, salt (local USDA subset) | Madeleine |
 
 Unknown unit, missing density or missing nutrition data → a tool **error**, and the specialist says so. Unit tests: `tests/test_kitchen_lab.py`.
@@ -211,7 +211,7 @@ One `gr.Blocks` app in `app/gradio_app.py`, bound to `127.0.0.1`, calling the sa
 
 The app runs **fully local**: no Groq and no cloud model in the demo configuration. That is also the brief's **Zero-Cloud extension track** ("replace the API entirely with a locally running model; profile VRAM, tokens/sec, quantization").
 
-**Runtime**: **Ollama** (native Windows installer, NVIDIA driver ≥ 551.61, serves on `127.0.0.1:11434`), called through `langchain-ollama`'s `ChatOllama` (tools via `bind_tools`, JSON schema via `format`). Not through Ollama's OpenAI-compatible endpoint: it lacks `tool_choice` and doesn't document JSON-schema output. vLLM has no native Windows support; llama.cpp's `llama-server` and LM Studio are backups if Ollama misbehaves.
+**Runtime**: **Ollama** (native Windows installer, NVIDIA driver ≥ 551.61, serves on `127.0.0.1:11434`), called through `langchain-ollama`'s `ChatOllama` (tools via `bind_tools`, JSON schema via `format`). Not through Ollama's OpenAI-compatible endpoint: it lacks `tool_choice` and doesn't document JSON-schema output. vLLM has no native Windows support; llama.cpp's `llama-server` and LM Studio are backups if Ollama misbehaves. Since 8 Dec (D21) Ollama may also run on our own GPU server, reached through an SSH tunnel: `docs/SERVER_MODEL.md`.
 
 **One model family on every tier (Qwen3.5)**, so prompts behave the same everywhere. All of them are tagged for tool use in Ollama. **Thinking off** by default; E5 turns it on.
 

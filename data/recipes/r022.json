@@ -1,0 +1,60 @@
+{
+  "id": "r022",
+  "title": "Padron peppers",
+  "source": {
+    "type": "themealdb",
+    "url": "https://www.themealdb.com/meal/53150",
+    "note": "From TheMealDB (API, test key, educational use). Steps retyped in our own words with Claude Code; diet tags and allergens set by hand; servings and times estimated by the curator because TheMealDB has neither. Original source (https://www.bbcgoodfood.com/recipes/padron-peppers)."
+  },
+  "curated_by": "Azaam",
+  "checked_by": null,
+  "cuisine": "Spanish",
+  "course": "starter",
+  "servings": 4,
+  "time": {
+    "prep_min": 2,
+    "cook_min": 8,
+    "total_min": 10
+  },
+  "diet": {
+    "vegetarian": true,
+    "vegan": true,
+    "gluten_free": true,
+    "dairy_free": true,
+    "nut_free": true
+  },
+  "allergens": [],
+  "ingredients": [
+    {
+      "qty": 1,
+      "unit": "tbsp",
+      "item": "olive oil",
+      "prep": null
+    },
+    {
+      "qty": 500,
+      "unit": "g",
+      "item": "padron peppers",
+      "prep": null
+    },
+    {
+      "qty": null,
+      "unit": "to_taste",
+      "item": "sea salt",
+      "prep": null
+    }
+  ],
+  "steps": [
+    "Heat the olive oil in a large frying pan over a high heat.",
+    "Fry the peppers for 5 minutes, stirring often, until blistered, wilted and slightly charred.",
+    "Tip them onto a serving plate and season with sea salt.",
+    "Serve as tapas or with dips."
+  ],
+  "equipment": [
+    "large frying pan"
+  ],
+  "tips": [
+    "In an air fryer: heat it to 205C for 3 minutes, then cook the peppers until blistered."
+  ],
+  "substitutions": []
+}

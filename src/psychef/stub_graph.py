@@ -7,7 +7,7 @@ LEAD_SWITCH = {r"\bgus,? take over\b": "gus", r"\bshawn,? you'?re up\b": "shawn"
 ALLERGY = re.compile(r"\b(?:i'?m|i am|my \w+ is) allergic to (\w+)", re.IGNORECASE)
 
 
-async def run_turn(text, thread_id, input_mode="text", lead=None):
+async def run_turn(text, thread_id, input_mode="text", lead=None, callbacks=None, run_id=None):
     lead = lead or "shawn"
     for pattern, new_lead in LEAD_SWITCH.items():
         if re.search(pattern, text, re.IGNORECASE):
@@ -78,4 +78,21 @@ async def run_turn(text, thread_id, input_mode="text", lead=None):
         ],
         "gate": {"blocked": False, "line": None},
         "pending_profile_change": pending,
+        "pending_pantry_change": None,
     }
+
+
+async def drop_profile_proposal(thread_id, proposal_id=None, graph=None):
+    return None
+
+
+async def drop_pantry_change(thread_id, proposal_id, graph=None):
+    return None
+
+
+async def apply_pantry_change(thread_id, proposal_id, graph=None, client=None):
+    return []
+
+
+async def close_shared_graph():
+    return None

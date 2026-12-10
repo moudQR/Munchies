@@ -1,7 +1,10 @@
 import asyncio
 import json
+import tempfile
 from contextlib import asynccontextmanager
+from pathlib import Path
 
+import httpx
 import pytest
 from fakes import ScriptedModel
 from langchain_core.messages import AIMessage, HumanMessage
@@ -11,7 +14,7 @@ from langgraph.checkpoint.memory import InMemorySaver
 from psychef import graph as graph_module
 from psychef import guards, personas, profile, specialists
 from psychef import retrieve as retrieve_module
-from psychef.config import load_config
+from psychef.config import load_config, merge
 from psychef.graph import (
     add_handoffs,
     apply_pantry_change,
@@ -23,9 +26,21 @@ from psychef.graph import (
     run_graph,
     with_jules,
 )
-from psychef.llm import is_local, make_models
+from psychef.llm import (
+    RuntimeDown,
+    call_model,
+    is_cloud_tag,
+    is_local,
+    make_models,
+    ollama_client_kwargs,
+    on_laptop,
+    runtime_problem,
+)
 
 SETTINGS = load_config()
+# tests never touch the real profiles.db, and the classifier has its own test (test_gates.py)
+SETTINGS["paths"]["profiles_db"] = str(Path(tempfile.mkdtemp()) / "profiles.db")
+SETTINGS["guards"]["prompt_guard"] = False
 
 
 @asynccontextmanager
@@ -107,6 +122,19 @@ def test_only_a_recipe_name_jules_has_not_resolved_is_new(args, state, new):
     assert is_new_recipe(args, state) is new
 
 
+@pytest.mark.parametrize(
+    ("question", "new"),
+    [
+        ("My cake recipe is for a 20 cm round tin and I have a 23x33 cm tray. How much more batter?", False),
+        ("Can I double my grandma's apple pie recipe?", False),
+        ("Scale the cake recipe to a 23x33 cm tray", True),
+        ("Is there a recipe for my lunch?", True),
+    ],
+)
+def test_the_users_own_recipe_does_not_send_jules_to_our_files(question, new):
+    assert is_new_recipe({"recipe_hint": "20 cm round tin cake recipe"}, {"question": question}) is new
+
+
 def test_handoffs_never_go_past_the_limit():
     notes = [{"handoff": ["woody", "buzz", "lassiter", "jules"]}]
     queue = add_handoffs([], ["henry", "despereaux"], notes, limit=4)
@@ -184,13 +212,17 @@ async def test_an_unanswered_profile_proposal_stays_pending():
     graph, _ = graph_with([PROPOSING, route_json([], reply="Sesame seeds and tahini.")])
     await run_graph(graph, "I'm allergic to sesame", "thread-11")
     state = await run_graph(graph, "what counts as sesame?", "thread-11")
-    assert state["pending_profile_change"] == PROPOSAL
+    pending = state["pending_profile_change"]
+    assert {key: pending[key] for key in PROPOSAL} == PROPOSAL
+    assert pending["source"] == "chat" and len(pending["id"]) == 8
 
 
 async def test_a_cancelled_profile_proposal_does_not_come_back():
     graph, _ = graph_with([PROPOSING, route_json([], reply="Sure.")])
-    await run_graph(graph, "I'm allergic to sesame", "thread-12")
-    await drop_profile_proposal("thread-12", graph)
+    first = await run_graph(graph, "I'm allergic to sesame", "thread-12")
+    await drop_profile_proposal("thread-12", "not-the-shown-one", graph)
+    assert (await graph.aget_state({"configurable": {"thread_id": "thread-12"}})).values["pending_profile_change"]
+    await drop_profile_proposal("thread-12", first["pending_profile_change"]["id"], graph)
     state = await run_graph(graph, "ok", "thread-12")
     assert state["pending_profile_change"] is None
     assert state["messages"][-1].content == "Sure."
@@ -200,7 +232,7 @@ async def test_a_blocked_answer_leaves_no_specialist_card_and_no_answer_text(mon
     async def final_gate(state, settings):
         return guards.blocked("lassiter", "Blocked by Lassiter.", [])
 
-    monkeypatch.setattr(guards, "output_check", final_gate)
+    monkeypatch.setattr(graph_module.gates, "make_final_gate", lambda models, settings: final_gate)
     graph, _ = graph_with([route_json(["woody"], conversion="2 cups"), answer_json("Something unsafe.")])
     state = await run_graph(graph, "Convert 2 cups of milk to ml", "thread-12")
     assert state["notes"] == []
@@ -212,7 +244,7 @@ async def test_a_blocked_direct_reply_is_gone_from_the_case_file_too(monkeypatch
     async def final_gate(state, settings):
         return guards.blocked("lassiter", "Blocked by Lassiter.", [])
 
-    monkeypatch.setattr(guards, "output_check", final_gate)
+    monkeypatch.setattr(graph_module.gates, "make_final_gate", lambda models, settings: final_gate)
     graph, _ = graph_with([route_json([], reply="Something unsafe.")])
     state = await run_graph(graph, "hello", "thread-13")
     assert state["case"]["reply"] is None
@@ -346,10 +378,14 @@ async def test_allergy_is_reloaded_every_turn_and_holds_at_turn_12_after_a_switc
     pid = profile.propose("local", "allergy", "peanuts")
     assert profile.confirm("local", pid)
 
+    def load_profile(user_id, path=None):
+        return {key: list(value) for key, value in saved.items()}
+
     def retrieve(*args, allergens=(), **kwargs):
         seen.append(allergens)
         return []
 
+    monkeypatch.setattr(graph_module.profile, "load_profile", load_profile)
     monkeypatch.setattr(retrieve_module, "retrieve", retrieve)
     small_talk = [route_json([], reply="Sure.") for _ in range(11)]
     cookies = [route_json(["jules"], recipe_hint="cookies"), answer_json("Nothing safe found.")]
@@ -398,8 +434,16 @@ async def test_run_specialist_runs_one_node_alone_with_the_given_profile(monkeyp
 
 async def test_run_specialist_reaches_lassiter_without_a_model():
     result = await graph_module.run_specialist("lassiter", "How long does cooked rice keep?", {})
-    assert result["note"]["answer"] == personas.NOTHING_FOUND["lassiter"]
+    # kb_safety isn't indexed, so the fixed trigger table answers, word for word with its source
+    assert result["note"]["answer"].startswith("Cool cooked rice quickly and refrigerate within 1 hour.")
+    assert result["note"]["sources"] == ["SR-010 (USDA FSIS)"]
     assert result["tool_events"] == []
+
+
+async def test_run_specialist_lassiter_without_a_rule_says_so():
+    result = await graph_module.run_specialist("lassiter", "How long can I keep jam open?", {})
+    assert result["note"]["answer"] == "No verified rule for that. When in doubt, throw it out."
+    assert result["note"]["sources"] == []
 
 
 async def test_specialist_without_evidence_answers_with_its_fixed_line_and_no_model_call():
@@ -499,8 +543,9 @@ async def test_a_batch_cut_off_halfway_keeps_only_the_calls_that_never_ran(monke
     assert (await graph.aget_state(config)).values["pending_pantry_change"]["calls"] == [eggs]
 
 
-async def test_a_voice_turn_never_reaches_an_ollama_on_another_machine():
-    remote = {**SETTINGS, "runtime": {**SETTINGS["runtime"], "ollama_url": "http://10.0.0.5:11434"}}
+async def test_a_voice_turn_never_reaches_an_ollama_at_a_network_address_even_our_server():
+    direct = {"ollama_url": "http://10.0.0.5:11434", "model_server": "gpu-server"}
+    remote = {**SETTINGS, "runtime": {**SETTINGS["runtime"], **direct}}
     model = ScriptedModel(responses=[route_json([], reply="Hi!")])
     graph = build_graph(remote, {"shawn": model, "gus": model, "specialist": model}, InMemorySaver())
     state = await run_graph(graph, "I'm allergic to sesame", "thread-remote", input_mode="voice")
@@ -540,9 +585,97 @@ def test_a_cloud_model_behind_the_local_ollama_is_not_local():
     assert not is_local(cloud)
 
 
+def test_our_gpu_server_counts_as_local_only_through_the_ssh_tunnel():
+    tunnel = {**SETTINGS, "runtime": {**SETTINGS["runtime"], "ollama_url": "http://127.0.0.1:11435"}}
+    assert is_local(merge(tunnel, {"runtime": {"model_server": "gpu-server"}}))
+    direct = merge(tunnel, {"runtime": {"ollama_url": "http://192.168.1.20:11434", "model_server": "gpu-server"}})
+    assert not is_local(direct)
+
+
 def test_the_local_model_ignores_proxy_settings(monkeypatch):
     monkeypatch.setenv("HTTPS_PROXY", "http://proxy.example:8080")
     monkeypatch.setenv("HTTP_PROXY", "http://proxy.example:8080")
     client = make_models(SETTINGS)["shawn"]._async_client._client
     assert not client.trust_env
     assert not client._mounts
+    assert client.timeout.read == SETTINGS["limits"]["max_turn_seconds"]
+
+
+async def test_the_local_model_never_sends_an_ollama_api_key(monkeypatch):
+    monkeypatch.setenv("OLLAMA_API_KEY", "dummy-key")
+    model = make_models(SETTINGS)["shawn"]
+    for http in (model._client._client, model._async_client._client):
+        request = http.build_request("POST", "/api/chat")
+        assert request.headers["authorization"] == "Bearer dummy-key"
+        for hook in http.event_hooks["request"]:
+            done = hook(request)
+            if asyncio.iscoroutine(done):
+                await done
+        assert "authorization" not in request.headers
+
+
+def test_runtime_settings_that_cross_the_line_are_refused_at_start():
+    server = {"model_server": "gpu-server", "ollama_url": "http://127.0.0.1:11435"}
+    assert runtime_problem(merge(SETTINGS, {"runtime": server})) is None
+    hosted = merge(SETTINGS, {"runtime": {**server, "provider": "google"}})
+    assert "provider must be ollama" in runtime_problem(hosted)
+    for name in ("gpu-server", None):
+        direct = merge(SETTINGS, {"runtime": {"ollama_url": "http://192.168.1.20:11434", "model_server": name}})
+        assert "network address has no login" in runtime_problem(direct)
+        assert not on_laptop(direct)
+    unnamed = merge(SETTINGS, {"runtime": {"ollama_url": "http://127.0.0.1:11435", "model_server": None}})
+    assert "name it in runtime.model_server" in runtime_problem(unnamed)
+    with pytest.raises(ValueError, match="provider must be ollama"):
+        make_models(hosted)
+    laptop = merge(SETTINGS, {"runtime": {"ollama_url": "http://127.0.0.1:11434", "model_server": None}})
+    assert on_laptop(laptop)
+    assert not on_laptop(merge(SETTINGS, {"runtime": server}))
+
+
+async def test_a_model_call_that_times_out_is_a_runtime_that_is_down():
+    class HungModel:
+        async def ainvoke(self, messages, config=None, **kwargs):
+            raise httpx.ReadTimeout("no answer in time")
+
+    with pytest.raises(RuntimeDown):
+        await call_model(HungModel(), [])
+
+
+@pytest.mark.parametrize("url", ["http://localhost", "https://127.0.0.1", "127.0.0.1:11434", "ftp://127.0.0.1:11434"])
+def test_an_ollama_url_that_would_reach_another_port_or_scheme_is_refused(url):
+    settings = merge(SETTINGS, {"runtime": {"ollama_url": url, "model_server": None}})
+    assert runtime_problem(settings)
+    assert not on_laptop(settings)
+
+
+def test_the_ollama_client_follows_no_redirect_and_uses_no_proxy():
+    kwargs = ollama_client_kwargs(SETTINGS)
+    assert kwargs["follow_redirects"] is False
+    assert kwargs["trust_env"] is False
+    assert is_cloud_tag("gpt-oss:120b-cloud") and not is_cloud_tag("qwen3.5:4b")
+
+
+async def test_a_model_call_that_keeps_streaming_past_the_limit_is_a_runtime_down():
+    class Slow:
+        client_kwargs = {"timeout": 0.05}
+
+        async def ainvoke(self, messages, config=None, **kwargs):
+            await asyncio.sleep(1)
+
+    with pytest.raises(RuntimeDown, match="longer than"):
+        await call_model(Slow(), [])
+
+
+@pytest.mark.parametrize(
+    ("question", "active", "own"),
+    [
+        ("Scale my cake recipe to 6 servings", "r011", True),
+        ("Scale my recipe to 6 servings", "r011", False),
+        ("Scale my pancake recipe to 6 servings", "r011", False),
+        ("My cake recipe is for a 20 cm tin", None, True),
+        ("Scale the thin pancakes to 6", "r011", False),
+    ],
+)
+def test_the_users_own_recipe_is_never_the_last_dish(question, active, own):
+    state = {"question": question, "active_recipe_id": active}
+    assert graph_module.own_recipe(state, SETTINGS) is own

@@ -1,22 +1,30 @@
+import asyncio
 import json
 import socket
+import time
+import urllib.request
 import uuid
 from urllib.parse import urlparse
 
 import gradio as gr
 import pandas as pd
 
-from psychef import profile, telemetry
-from psychef.config import load_config
+
 from psychef.recipe import EU14
+from psychef import profile, telemetry, vick
+from psychef.config import config_hash, load_config
+from psychef.graph import LOCAL_USER, profiles_db
+from psychef.specialists import describe
+
 from psychef.voice import VoiceTooLong, speak, transcribe
 
 CONFIG = load_config()
+CONFIG_HASH = config_hash(CONFIG)
 
 if CONFIG["ui"]["use_stub_graph"]:
-    from psychef.stub_graph import run_turn
+    from psychef import stub_graph as graph
 else:
-    from psychef.graph import run_turn
+    from psychef import graph
 
 PERSONAS = {
     "shawn": ("Shawn", "lead", "#E69F00"),
@@ -62,11 +70,14 @@ def card_title(agent):
 def lead_message(result):
     gate = result.get("gate") or {}
     if gate.get("blocked"):
-        return gate["line"]
+        return f"**{PERSONAS.get(gate.get('by'), ('Chief Vick',))[0]}:** {gate['line']}"
     answer = result["answer"]
     parts = [f"*{answer['flair']}*" if answer.get("flair") else "", answer["answer"]]
+    # Lassiter's fixed lines come from code, never from the model, so they are shown apart from the answer
+    parts += [f"**Lassiter:** {line}" for line in answer.get("warnings", [])]
     if answer.get("credits"):
-        parts.append(f"_{answer['credits']}_")
+        names = ", ".join(PERSONAS.get(name, (name.title(),))[0] for name in answer["credits"])
+        parts.append(f"_Credits: {names}_")
     return "\n\n".join(p for p in parts if p)
 
 
@@ -102,8 +113,16 @@ def tool_table(result):
 
 
 def guard_table(result):
-    rows = [{k: g.get(k) for k in ("layer", "check", "verdict", "score")} for g in result.get("guard_events", [])]
-    return pd.DataFrame(rows, columns=["layer", "check", "verdict", "score"])
+    keys = ("layer", "check", "verdict", "score", "ms")
+    rows = [{k: g.get(k) for k in keys} for g in result.get("guard_events", [])]
+    return pd.DataFrame(rows, columns=list(keys))
+
+
+def spoken_text(result):
+    answer = result.get("answer") or {}
+    # the warnings are said too, and a blocked turn says its fixed line, the 112 one above all (Codex, 10 Dec)
+    lines = [answer.get("answer") or "", *(answer.get("warnings") or [])]
+    return "\n".join(dict.fromkeys(line for line in lines if line))
 
 
 def telemetry_tables(turn_id, thread_id):
@@ -146,8 +165,10 @@ async def respond(text, audio_path, history, lead, voice_reply, thread_id):
         return skip_update(history, lead)
 
     history.append({"role": "user", "content": f"🎙 {text}" if input_mode == "voice" else text})
+    started = time.perf_counter()
     try:
-        result = await run_turn(text, thread_id, input_mode=input_mode, lead=lead)
+        callbacks = [telemetry.TelemetryCallback(CONFIG)]
+        result = await graph.run_turn(text, thread_id, input_mode=input_mode, lead=lead, callbacks=callbacks)
     except Exception as error:
         history.append({"role": "assistant", "content": RUNTIME_DOWN})
         print("run_turn failed:", repr(error))
@@ -161,15 +182,33 @@ async def respond(text, audio_path, history, lead, voice_reply, thread_id):
     for note in result.get("notes", []):
         history.append(card_message(note))
 
+    case = result.get("case") or {}
+    telemetry.log_turn(
+        turn_id,
+        thread_id,
+        new_lead,
+        input_mode,
+        text,
+        case.get("specialists") or [],
+        (result.get("answer") or {}).get("answer"),
+        (time.perf_counter() - started) * 1000,
+        CONFIG_HASH,
+        CONFIG,
+    )
+    for guard in result.get("guard_events", []):
+        score, ms = guard.get("score"), guard.get("ms") or 0.0
+        telemetry.log_guard(turn_id, guard["layer"], guard["check"], guard["verdict"], score, ms, CONFIG)
+
     reply_audio = None
-    if voice_reply and CONFIG["voice"]["tts"] and not (result.get("gate") or {}).get("blocked"):
+    if voice_reply and CONFIG["voice"]["tts"]:
         try:
-            reply_audio, tts_stats = speak(result["answer"]["answer"], new_lead, CONFIG)
+            reply_audio, tts_stats = speak(spoken_text(result), new_lead, CONFIG)
             telemetry.log_voice(turn_id, tts_stats, CONFIG)
         except Exception as error:
             print("TTS failed:", repr(error))
 
-    pending = result.get("pending_profile_change")
+    profile_change = result.get("pending_profile_change")
+    pantry_change = result.get("pending_pantry_change")
     calls, voice, session = telemetry_tables(turn_id, thread_id)
     cards = [(card_title(n["agent"]), i) for i, n in enumerate(result.get("notes", []))]
     return (
@@ -178,26 +217,30 @@ async def respond(text, audio_path, history, lead, voice_reply, thread_id):
         None,
         new_lead,
         reply_audio,
-        result.get("case", {}),
+        case,
         evidence_table(result),
         tool_table(result),
         guard_table(result),
         calls,
         voice,
         session,
-        gr.update(visible=pending is not None),
-        confirm_text(pending),
-        result.get("profile_proposal_id"),
+        session,
+        gr.update(visible=profile_change is not None),
+        profile_text(profile_change),
+        profile_change,
+        gr.update(visible=pantry_change is not None),
+        pantry_text(pantry_change),
+        pantry_change,
         gr.update(choices=cards, value=None),
         result.get("notes", []),
     )
 
 
 def skip_update(history, lead):
-    return (history, gr.update(), None, lead) + (gr.update(),) * 13
+    return (history, gr.update(), None, lead) + (gr.update(),) * 16
 
 
-def confirm_text(pending):
+def profile_text(pending):
     if not pending:
         return ""
     change = f"{pending['action']} {pending['kind']}: {pending['item']}"
@@ -205,39 +248,76 @@ def confirm_text(pending):
     return f"Madeleine proposes: **{change}** ({scope}). Nothing changes until you click Confirm."
 
 
-def settings_allergies():
-    items = profile.load_profile("local", include_session=False)["allergies"]
-    return gr.update(choices=list(dict.fromkeys([*EU14, *items])), value=items)
+def pantry_text(pending):
+    if not pending:
+        return ""
+    change = "; ".join(describe(call) for call in pending["calls"])
+    return f"Buzz proposes: **{change}**. Nothing changes until you click Confirm."
 
 
-def edit_allergy(event: gr.SelectData):
-    item = event.value
-    if event.selected:
-        pid = profile.propose("local", "allergy", item, source="settings", who="settings")
-        if pid:
-            profile.confirm("local", pid)
-    else:
-        profile.remove_via_settings("local", "allergy", item)
-    return settings_allergies()
+async def confirm_profile(pending, thread_id):
+    if not pending:
+        return gr.update(visible=False), None, *profile_fields()
+    stub = CONFIG["ui"]["use_stub_graph"]
+    if not stub and await graph.apply_profile_change(thread_id, pending.get("id")):
+        gr.Info(f"Added {pending['item']} to your profile.")
+        return gr.update(visible=False), None, *profile_fields()
+    # an old chip changes nothing, and a newer proposal on screen stays where it is (Codex, 10 Dec)
+    gr.Warning("That proposal is no longer current. Nothing was saved.")
+    return gr.update(), gr.update(), *profile_fields()
 
 
-async def click_profile(thread_id, proposal_id, confirm):
-    from psychef.graph import resolve_profile_proposal
-
-    if proposal_id:
-        applied = await resolve_profile_proposal(thread_id, proposal_id, confirm=confirm)
-        if not applied:
-            gr.Info("This proposal is no longer pending.")
-            return gr.skip(), gr.skip(), settings_allergies()
-    return gr.update(visible=False), None, settings_allergies()
-
-
-async def confirm_change(thread_id, proposal_id):
-    return await click_profile(thread_id, proposal_id, True)
+def profile_fields():
+    path = profiles_db(CONFIG)
+    # the panel edits saved allergies only; a guest's allergy is shown, never made permanent here (Codex, 10 Dec)
+    saved = profile.load_profile(LOCAL_USER, include_session=False, path=path)
+    guests = profile.load_profile(LOCAL_USER, path=path)["guests"]
+    others = [item for item in saved["allergies"] if item not in EU14]
+    extra = f"Intolerances: {', '.join(saved['intolerances']) or 'none'}. Guests this session: "
+    extra += ", ".join(guests) or "none"
+    checked = [item for item in EU14 if item in saved["allergies"]]
+    return checked, ", ".join(others), extra, sorted(saved["allergies"])
 
 
-async def cancel_change(thread_id, proposal_id):
-    return await click_profile(thread_id, proposal_id, False)
+def save_profile(checked, others, shown):
+    path = profiles_db(CONFIG)
+    wanted = set(checked) | {item.strip().lower() for item in (others or "").split(",") if item.strip()}
+    # only what this panel changed since it loaded: an allergy confirmed in another tab is never removed (Codex)
+    removed, added = set(shown or []) - wanted, wanted - set(shown or [])
+    # the profile panel is the only place an allergy can be removed (SAFETY_SPEC §3.2)
+    for item in removed:
+        profile.remove_via_settings(LOCAL_USER, "allergy", item, path=path)
+    for item in added:
+        proposal = profile.propose(LOCAL_USER, "allergy", item, source="settings", who="settings", path=path)
+        if proposal:
+            profile.confirm(LOCAL_USER, proposal, path=path)
+    gr.Info("Profile saved. It applies from your next message.")
+    return profile_fields()
+
+
+async def cancel_profile(pending, thread_id):
+    if pending:
+        await graph.drop_profile_proposal(thread_id, pending.get("id"))
+    return gr.update(visible=False), None
+
+
+async def confirm_pantry(pending, thread_id):
+    if pending:
+        events = await graph.apply_pantry_change(thread_id, pending["id"])
+        failed = [event for event in events if not event["ok"]]
+        if not events:
+            gr.Warning("That proposal is no longer current. Nothing was changed.")
+        elif failed:
+            gr.Warning(f"{len(failed)} of {len(events)} pantry changes failed; see the Tool calls tab next turn.")
+        else:
+            gr.Info("Pantry updated.")
+    return gr.update(visible=False), None
+
+
+async def cancel_pantry(pending, thread_id):
+    if pending:
+        await graph.drop_pantry_change(thread_id, pending["id"])
+    return gr.update(visible=False), None
 
 
 def play_card(index, notes):
@@ -248,19 +328,73 @@ def play_card(index, notes):
     return audio
 
 
-async def new_case(thread_id):
-    if not CONFIG["ui"]["use_stub_graph"]:
-        from psychef.graph import drop_profile_proposal
+def new_thread_id():
+    return uuid.uuid4().hex
 
-        await drop_profile_proposal(thread_id)
-        profile.end_session(profile.proposal_owner("local", thread_id, {"scope": "this_session"}))
-    return [], uuid.uuid4().hex, {}, None, gr.update(visible=False), [], gr.update(choices=[], value=None), None, None, None, None, None
 
+def new_case():
+    # a new case is a new session: a guest's allergy from the last one is dropped (SAFETY_SPEC, guests)
+    profile.end_session(LOCAL_USER, path=profiles_db(CONFIG))
+    empty = pd.DataFrame()
+    hidden = gr.update(visible=False)
+    return (
+        [],
+        new_thread_id(),
+        {},
+        empty,
+        empty,
+        empty,
+        empty,
+        empty,
+        "",
+        hidden,
+        None,
+        hidden,
+        None,
+        None,
+        gr.update(choices=[], value=None),
+        None,
+        [],
+    )
+
+
+def warm_up():
+    if CONFIG["ui"]["use_stub_graph"]:
+        return
+    from psychef import retrieve, specialists
+
+    started = time.perf_counter()
+    try:
+        # an empty request makes Ollama load the model into the GPU; the first question timed out without it
+        body = json.dumps({"model": CONFIG["models"]["lead_shawn"], "keep_alive": CONFIG["runtime"]["keep_alive"]})
+        request = urllib.request.Request(CONFIG["runtime"]["ollama_url"] + "/api/generate", data=body.encode())
+        urllib.request.urlopen(request, timeout=CONFIG["limits"]["max_turn_seconds"]).read()
+        print(f"Model loaded in {time.perf_counter() - started:.1f} s")
+    except Exception as error:
+        print("Model warm-up skipped:", repr(error))
+    started = time.perf_counter()
+    try:
+        # the first question would otherwise pay ~12 s to load the embedder and open the recipe index
+        collection = specialists.collection_name(CONFIG["specialists"]["jules"], CONFIG)
+        retrieve.index_for(collection, CONFIG)
+        print(f"Recipe index ready in {time.perf_counter() - started:.1f} s")
+    except Exception as error:
+        print("Warm-up skipped:", repr(error))
+    if CONFIG["guards"]["prompt_guard"]:
+        started = time.perf_counter()
+        try:
+            # Vick's classifier runs on the CPU; loading it here keeps ~3 s off the first message
+            vick.injection_score("warm up", CONFIG)
+            print(f"Vick's classifier ready in {time.perf_counter() - started:.1f} s")
+        except Exception as error:
+            print("Vick's classifier not loaded (download it once, see README):", repr(error))
 
 def build_app():
     with gr.Blocks(title="Psy-Chef") as app:
-        thread_id = gr.State(lambda: uuid.uuid4().hex)
-        pending = gr.State(None)
+        # a callable runs once per browser session, so every tab gets its own conversation
+        thread_id = gr.State(new_thread_id)
+        profile_pending = gr.State(None)
+        pantry_pending = gr.State(None)
         notes = gr.State([])
 
         with gr.Sidebar():
@@ -268,12 +402,14 @@ def build_app():
             lead = gr.Radio(["shawn", "gus"], value=CONFIG["leads"]["default"], label="Lead")
             voice_reply = gr.Checkbox(value=CONFIG["ui"]["voice_reply"], label="Voice reply")
             with gr.Accordion("Your profile", open=False):
+                checked, others, guests, shown = profile_fields()
+                profile_shown = gr.State(shown)
                 allergies = gr.CheckboxGroup(
-                    list(EU14),
-                    label="Allergies (EU 14)",
-                    interactive=True,
-                    info="Changes here update your saved allergies.",
+                    EU14, value=checked, label="Allergies (EU 14)", info="Removing an allergy is only possible here."
                 )
+                other_items = gr.Textbox(value=others, label="Other ingredients you avoid (comma-separated)")
+                guests_md = gr.Markdown(guests)
+                save = gr.Button("Save profile", size="sm")
             status = gr.Markdown(status_markdown())
             refresh = gr.Button("Refresh status", size="sm")
             new_case_button = gr.Button("New case")
@@ -281,10 +417,14 @@ def build_app():
         with gr.Row():
             with gr.Column(scale=3):
                 chatbot = gr.Chatbot(label="Case", height=560)
-                with gr.Row(visible=False) as confirm_row:
-                    confirm_md = gr.Markdown()
-                    confirm = gr.Button("Confirm", variant="primary", scale=0)
-                    cancel = gr.Button("Cancel", scale=0)
+                with gr.Row(visible=False) as profile_row:
+                    profile_md = gr.Markdown()
+                    profile_confirm = gr.Button("Confirm", variant="primary", scale=0)
+                    profile_cancel = gr.Button("Cancel", scale=0)
+                with gr.Row(visible=False) as pantry_row:
+                    pantry_md = gr.Markdown()
+                    pantry_confirm = gr.Button("Confirm", variant="primary", scale=0)
+                    pantry_cancel = gr.Button("Cancel", scale=0)
                 with gr.Row():
                     textbox = gr.Textbox(placeholder="Ask Shawn anything about cooking...", show_label=False, scale=4)
                     send = gr.Button("Send", variant="primary", scale=1)
@@ -322,9 +462,12 @@ def build_app():
             llm_calls,
             voice_calls,
             session_md,
-            confirm_row,
-            confirm_md,
-            pending,
+            profile_row,
+            profile_md,
+            profile_pending,
+            pantry_row,
+            pantry_md,
+            pantry_pending,
             card_pick,
             notes,
         ]
@@ -333,16 +476,53 @@ def build_app():
         textbox.submit(respond, inputs, outputs)
         audio_in.stop_recording(respond, inputs, outputs)
         audio_in.upload(respond, inputs, outputs)
-        app.load(settings_allergies, None, allergies)
-        allergies.select(edit_allergy, None, allergies)
-        confirm.click(confirm_change, [thread_id, pending], [confirm_row, pending, allergies])
-        cancel.click(cancel_change, [thread_id, pending], [confirm_row, pending, allergies])
+        profile_fields_out = [allergies, other_items, guests_md, profile_shown]
+        # each browser session loads the profile as it is now, not as it was when the server started
+        app.load(profile_fields, None, profile_fields_out)
+        profile_confirm.click(
+            confirm_profile, [profile_pending, thread_id], [profile_row, profile_pending, *profile_fields_out]
+        )
+        save.click(save_profile, [allergies, other_items, profile_shown], profile_fields_out)
+        profile_cancel.click(cancel_profile, [profile_pending, thread_id], [profile_row, profile_pending])
+        pantry_confirm.click(confirm_pantry, [pantry_pending, thread_id], [pantry_row, pantry_pending])
+        pantry_cancel.click(cancel_pantry, [pantry_pending, thread_id], [pantry_row, pantry_pending])
         card_pick.change(play_card, [card_pick, notes], [card_audio])
         refresh.click(status_markdown, None, status)
-        new_case_button.click(new_case, thread_id, [chatbot, thread_id, case_json, pending, confirm_row, notes,
-                                                   card_pick, card_audio, reply_audio, evidence, tools, guards])
+        new_case_outputs = [
+            chatbot,
+            thread_id,
+            case_json,
+            evidence,
+            tools,
+            guards,
+            llm_calls,
+            voice_calls,
+            session_md,
+            profile_row,
+            profile_pending,
+            pantry_row,
+            pantry_pending,
+            reply_audio,
+            card_pick,
+            card_audio,
+            notes,
+        ]
+        new_case_button.click(new_case, None, new_case_outputs)
     return app
 
 
+async def close_graph():
+    await asyncio.wait_for(graph.close_shared_graph(), timeout=5)
+
+
 if __name__ == "__main__":
-    build_app().launch(server_name=CONFIG["ui"]["host"], server_port=CONFIG["ui"]["port"])
+    warm_up()
+    # a server start is a new session, so no guest's allergy carries over from the last run
+    profile.end_session(LOCAL_USER, path=profiles_db(CONFIG))
+    try:
+        build_app().launch(server_name=CONFIG["ui"]["host"], server_port=CONFIG["ui"]["port"])
+    finally:
+        try:
+            asyncio.run(close_graph())
+        except Exception as error:
+            print("Closing the graph failed:", repr(error))

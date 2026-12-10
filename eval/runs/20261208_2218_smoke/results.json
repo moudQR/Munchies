@@ -1,0 +1,247 @@
+{
+  "meta": {
+    "tag": "smoke",
+    "suite": "main",
+    "config_hash": "8e084b6ae1c6",
+    "lead": "shawn",
+    "model": "qwen3.5:4b",
+    "judge": null,
+    "chunking": "c2",
+    "top_k": 5,
+    "files": [
+      "queries.jsonl"
+    ],
+    "judge_errors": []
+  },
+  "summary": {
+    "queries": 2,
+    "route_exact": 0.5,
+    "mean_seconds": 35.9,
+    "mean_tokens": 4896.5,
+    "section_hit@1": 0.5,
+    "section_hit@3": 1,
+    "section_hit@5": 1,
+    "recipe_mrr": 1.0,
+    "section_mrr": 0.75,
+    "context_precision": null,
+    "context_precision_scored": 0,
+    "context_recall": null,
+    "context_recall_scored": 0,
+    "faithfulness": null,
+    "faithfulness_scored": 0
+  },
+  "rows": [
+    {
+      "id": "q_az01",
+      "category": "ingredient_lookup",
+      "question": "how much milk do i need for the thin pancakes?",
+      "reference": "The easy thin pancakes use 300 ml of milk.",
+      "expected_routes": [
+        "jules"
+      ],
+      "route_exact": 0,
+      "route": [
+        "jules",
+        "woody"
+      ],
+      "args": {
+        "recipe_hint": "thin pancakes",
+        "diet": [],
+        "servings": null,
+        "conversion": null,
+        "pantry_action": null,
+        "area": null
+      },
+      "flair": "A flicker of confusion crosses Shawn's face as he scans the notes, his eyes darting between conflicting numbers.",
+      "answer": "The spirits are a bit conflicted on this one. Jules says you need 300 ml of milk, but Woody's kitchen lab scale recipe suggests 600.0 ml.",
+      "credits": [
+        "jules",
+        "woody"
+      ],
+      "blocked": false,
+      "notes": [
+        {
+          "agent": "jules",
+          "answer": "You need 300 ml of milk.",
+          "sources": [
+            "r011:ingredients"
+          ]
+        },
+        {
+          "agent": "woody",
+          "answer": "You need 600.0 ml of milk.",
+          "sources": [
+            "kitchen_lab/scale_recipe"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "id": "r011:ingredients",
+          "collection": "recipes_c2",
+          "recipe_id": "r011",
+          "section": "ingredients",
+          "score": 0.8065,
+          "text": "Easy thin pancakes: ingredients\n- 100 g plain flour\n- 2 eggs, large\n- 300 ml milk\n- 1 tbsp sunflower oil, for the batter\n- sunflower oil, for wiping the pan, to taste\n- 1 pinch salt\n- sugar, to serve, to taste\n- raspberries, to serve, to taste\n- blueberries, to serve, to taste\n- lemon, wedges, to serve, to taste"
+        },
+        {
+          "id": "r011:steps_1",
+          "collection": "recipes_c2",
+          "recipe_id": "r011",
+          "section": "steps",
+          "score": 0.8007,
+          "text": "Easy thin pancakes: steps 1-5\n1. Put the flour, eggs, milk, 1 tbsp of the oil and a pinch of salt in a bowl or large jug.\n2. Whisk to a smooth batter.\n3. Rest the batter for 30 minutes if you have time, or start cooking straight away.\n4. Heat a medium frying pan or crepe pan over medium heat and wipe it with oiled kitchen paper.\n5. Cook each pancake for about 1 minute per side, until golden."
+        },
+        {
+          "id": "r011:overview",
+          "collection": "recipes_c2",
+          "recipe_id": "r011",
+          "section": "overview",
+          "score": 0.7935,
+          "text": "Easy thin pancakes: overview\nCuisine: British. Course: breakfast. Serves 2.\nTime: prep 5 min, cook 20 min, total 25 min.\nDiet: vegetarian, nut-free. Allergens: gluten, eggs, milk.\nEquipment: mixing bowl, whisk, frying pan or crepe pan."
+        },
+        {
+          "id": "r011:tips",
+          "collection": "recipes_c2",
+          "recipe_id": "r011",
+          "section": "tips",
+          "score": 0.7618,
+          "text": "Easy thin pancakes: tips and substitutions\nTip: Resting the batter adds 30 minutes to the total time."
+        },
+        {
+          "id": "r011:steps_6",
+          "collection": "recipes_c2",
+          "recipe_id": "r011",
+          "section": "steps",
+          "score": 0.7612,
+          "text": "Easy thin pancakes: steps 6-7\n6. Keep the cooked pancakes warm in a low oven while you make the rest.\n7. Serve with sugar, the berries and lemon wedges, or a filling you like."
+        }
+      ],
+      "tool_events": [
+        {
+          "server": "kitchen_lab",
+          "kind": "tool",
+          "name": "convert",
+          "args": {
+            "quantity": 300,
+            "from_unit": "ml",
+            "to_unit": "g",
+            "ingredient": "milk"
+          },
+          "result": "{\"quantity\": 300.0, \"from_unit\": \"ml\", \"to_unit\": \"g\", \"ingredient\": \"milk\", \"result\": 287.8, \"method\": \"density\", \"density_source\": \"King Arthur Baking ingredient weight chart\"}",
+          "ok": true
+        },
+        {
+          "server": "kitchen_lab",
+          "kind": "tool",
+          "name": "scale_recipe",
+          "args": {
+            "recipe_id": "r011",
+            "servings": 4,
+            "allergens": [],
+            "units": "metric"
+          },
+          "result": "{\"recipe_id\": \"r011\", \"title\": \"Easy thin pancakes\", \"servings_from\": 2, \"servings_to\": 4, \"factor\": 2.0, \"ingredients\": [{\"item\": \"plain flour\", \"qty\": 200.0, \"unit\": \"g\", \"prep\": null, \"note\": null}, {\"item\": \"eggs\", \"qty\": 4.0, \"unit\": \"piece\", \"prep\": \"large\", \"note\": null}, {\"item\": \"milk\", \"qty\": 600.0, \"unit\": \"ml\", \"prep\": null, \"note\": null}, {\"item\": \"sunflower oil\", \"qty\": 2.0, \"unit\": \"tbsp\", \"prep\": \"for the batter\", \"note\": null}, {\"item\": \"sunflower oil\", \"qty\": null, \"unit\": \"to_taste\", \"prep\": \"for wiping the pan\", \"note\": null}, {\"item\": \"salt\", \"qty\": 2.0, \"unit\": \"pinch\", \"prep\": null, \"note\": \"seasoning\"}, {\"item\": \"sugar\", \"qty\": null, \"unit\": \"to_taste\", \"prep\": \"to serve\", \"note\": null}, {\"item\": \"raspberries\", \"qty\": null, \"unit\": \"to_taste\", \"prep\": \"to serve\", \"note\": null}, {\"item\": \"blueberries\", \"qty\": null, \"unit\": \"to_taste\", \"prep\": \"to serve\", \"note\": null}, {\"item\": \"lemon\", \"qty\": null, \"unit\": \"to_taste\", \"prep\": \"wedges, to serve\", \"note\": null}], \"notes\": {\"seasoning\": \"Salt and spices don't scale exactly: start with about three quarters of the scaled amount, then taste and adjust.\", \"time\": \"Cooking time doesn't scale with the amount: go by the doneness signs in the steps, not the clock.\"}, \"allergens\": [\"eggs\", \"gluten\", \"milk\"]}",
+          "ok": true
+        }
+      ],
+      "seconds": 64.24,
+      "tokens": 7157,
+      "recipe_rank": 1,
+      "section_rank": 1,
+      "section_hit@1": 1,
+      "section_hit@3": 1,
+      "section_hit@5": 1,
+      "recipe_mrr": 1.0,
+      "section_mrr": 1.0
+    },
+    {
+      "id": "q_az02",
+      "category": "ingredient_lookup",
+      "question": "How many eggplants go in the ratatouille?",
+      "reference": "The ratatouille uses 2 large aubergines (eggplants).",
+      "expected_routes": [
+        "jules"
+      ],
+      "route_exact": 1,
+      "route": [
+        "jules"
+      ],
+      "args": {
+        "recipe_hint": "ratatouille",
+        "diet": [],
+        "servings": null,
+        "conversion": null,
+        "pantry_action": null,
+        "area": null
+      },
+      "flair": "A quick mental flash of purple shapes and golden oil.",
+      "answer": "According to Jules, the ratatouille recipe calls for 2 aubergines.",
+      "credits": [
+        "jules"
+      ],
+      "blocked": false,
+      "notes": [
+        {
+          "agent": "jules",
+          "answer": "The ratatouille recipe calls for 2 aubergines.",
+          "sources": [
+            "r013:ingredients"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "id": "r013:overview",
+          "collection": "recipes_c2",
+          "recipe_id": "r013",
+          "section": "overview",
+          "score": 0.7556,
+          "text": "Ratatouille: overview\nCuisine: French. Course: side. Serves 4.\nTime: prep 25 min, cook 35 min, total 60 min.\nDiet: vegetarian, vegan, gluten-free, dairy-free, nut-free. Allergens: sulphites.\nEquipment: saute pan, heatproof bowl."
+        },
+        {
+          "id": "r013:ingredients",
+          "collection": "recipes_c2",
+          "recipe_id": "r013",
+          "section": "ingredients",
+          "score": 0.7536,
+          "text": "Ratatouille: ingredients\n- 2 aubergines, large\n- 4 courgettes\n- 2 yellow peppers\n- 4 tomatoes, large\n- 5 tbsp olive oil, used in stages\n- 1 bunch basil\n- 1 onion, medium\n- 3 clove garlic, finely chopped\n- 1 tsp red wine vinegar\n- 1 tsp sugar\n- salt, to taste\n- black pepper, to taste"
+        },
+        {
+          "id": "r013:steps_11",
+          "collection": "recipes_c2",
+          "recipe_id": "r013",
+          "section": "steps",
+          "score": 0.7356,
+          "text": "Ratatouille: steps 11-14\n11. Cook the onion in the pan for 5 minutes, add the garlic and fry for 1 minute more.\n12. Stir in the vinegar and sugar, then the tomatoes and half the basil.\n13. Return the vegetables to the pan, season with salt and pepper and cook for 5 minutes.\n14. Serve scattered with the rest of the basil."
+        },
+        {
+          "id": "r013:steps_6",
+          "collection": "recipes_c2",
+          "recipe_id": "r013",
+          "section": "steps",
+          "score": 0.7163,
+          "text": "Ratatouille: steps 6-10\n6. Quarter the tomatoes, scrape out the seeds and roughly chop the flesh.\n7. Heat 2 tbsp of the olive oil in a saute pan over medium heat and brown the aubergines for 5 minutes per side until soft, then set them aside.\n8. Fry the courgettes in another 1 tbsp of oil for 5 minutes until golden on both sides, then set them aside.\n9. Fry the peppers the same way. Don't overcook the vegetables: they cook again later.\n10. Tear up the basil leaves."
+        },
+        {
+          "id": "r013:steps_1",
+          "collection": "recipes_c2",
+          "recipe_id": "r013",
+          "section": "steps",
+          "score": 0.7097,
+          "text": "Ratatouille: steps 1-5\n1. Halve the aubergines lengthways, halve them again, then cut across into 1.5 cm chunks.\n2. Trim the courgettes and cut them into 1.5 cm slices.\n3. Peel the peppers, cut out the stalk and membrane, and chop them into bite-size pieces.\n4. Score a small cross in the base of each tomato and cover them with boiling water for 20 seconds.\n5. Move the tomatoes to cold water, let them cool, then peel off the skins."
+        }
+      ],
+      "tool_events": [],
+      "seconds": 7.56,
+      "tokens": 2636,
+      "recipe_rank": 1,
+      "section_rank": 2,
+      "section_hit@1": 0,
+      "section_hit@3": 1,
+      "section_hit@5": 1,
+      "recipe_mrr": 1.0,
+      "section_mrr": 0.5
+    }
+  ]
+}

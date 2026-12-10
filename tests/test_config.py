@@ -9,6 +9,13 @@ def test_repo_config_loads_and_binds_to_localhost():
     assert config["mcp"]["pantry_url"].startswith("http://127.0.0.1")
 
 
+def test_the_shared_config_names_no_model_server(tmp_path):
+    # the server's name and the tunnel stay in the gitignored config.local.yaml (D21)
+    shared = load_config(local_path=tmp_path / "no_local_file.yaml")
+    assert shared["runtime"]["model_server"] is None
+    assert shared["runtime"]["ollama_url"] == "http://127.0.0.1:11434"
+
+
 def test_local_file_overrides_only_the_keys_it_names(tmp_path):
     base = tmp_path / "config.yaml"
     base.write_text("models:\n  lead_shawn: qwen3.5:4b\n  specialists: qwen3.5:4b\n", encoding="utf-8")

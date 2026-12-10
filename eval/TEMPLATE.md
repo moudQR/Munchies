@@ -21,8 +21,8 @@ Routes are always **specialist names** (`jules`, `despereaux`, `henry`, `woody`,
 ```
 
 - `category`: `ingredient_lookup` (6), `substitution` (4), `conversion_scaling` (4), `dietary` (3), `pantry` (3)
-- `tags`: `near_duplicate` (≥ 3), `alias` (≥ 2), `multi_chunk` (≥ 3), `us_units` (≥ 4)
-- `gold_sections`: `overview`, `ingredients`, `steps`, `notes`, `nutrition`
+- `tags`: `near_duplicate` (≥ 3), `alias` (≥ 2), `fragmentation` (≥ 3, the answer needs 2+ chunks), `us_units` (≥ 4)
+- `gold_sections`: `overview`, `ingredients`, `steps`, `tips` (the sections the chunker makes)
 - `expected_tool`: the kitchen-lab or pantry tool name (`convert_units`, `scale_recipe`, ...) or `null`
 - Write the `reference` **from the recipe JSON**; for conversions, run the kitchen-lab tool once by hand. Phrase the question like a user would, not copied from the recipe.
 - Holdout ids start with `h`.

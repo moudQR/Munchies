@@ -1,0 +1,362 @@
+{
+  "meta": {
+    "label": "coverage_woody_node",
+    "config_hash": "51e2c61a8cd1",
+    "default_model": "qwen3.5:4b",
+    "suite": "eval/coverage/woody.jsonl",
+    "runner": "runner.py (scratch, until eval/run.py exists)",
+    "extras": "extras.json (profile, args, recipe_id, expected_tool; not allowed in the coverage format yet)"
+  },
+  "rows": [
+    {
+      "id": "woody-01",
+      "subtopic": "conversions",
+      "pass": false,
+      "gold_ok": false,
+      "numbers_ok": true,
+      "tool_ok": true,
+      "tools": [
+        "convert"
+      ],
+      "answer": "473.2 ml of milk.",
+      "tool_args": [
+        {
+          "quantity": 2,
+          "from_unit": "cup",
+          "to_unit": "ml",
+          "ingredient": "milk"
+        }
+      ]
+    },
+    {
+      "id": "woody-02",
+      "subtopic": "conversions",
+      "pass": true,
+      "gold_ok": null,
+      "numbers_ok": true,
+      "tool_ok": true,
+      "tools": [
+        "oven_convert"
+      ],
+      "answer": "177°C\nSources: kitchen_lab/oven_convert",
+      "tool_args": [
+        {
+          "temp": 350,
+          "from_mode": "f",
+          "to_mode": "c"
+        }
+      ]
+    },
+    {
+      "id": "woody-03",
+      "subtopic": "conversions",
+      "pass": false,
+      "gold_ok": false,
+      "numbers_ok": true,
+      "tool_ok": true,
+      "tools": [
+        "convert"
+      ],
+      "answer": "1 cup of granulated sugar equals 198.0 g, based on the density method from King Arthur Baking's ingredient weight chart.",
+      "tool_args": [
+        {
+          "quantity": 1,
+          "from_unit": "cup",
+          "to_unit": "g",
+          "ingredient": "granulated sugar"
+        }
+      ]
+    },
+    {
+      "id": "woody-04",
+      "subtopic": "scaling",
+      "pass": false,
+      "gold_ok": false,
+      "numbers_ok": true,
+      "tool_ok": true,
+      "tools": [
+        "scale_recipe",
+        "convert"
+      ],
+      "answer": "For 6 servings of Easy thin pancakes, you need exactly 300.0 g of plain flour.",
+      "tool_args": [
+        {
+          "recipe_id": "r011",
+          "servings": 6,
+          "allergens": [],
+          "units": "metric"
+        },
+        {
+          "quantity": 300,
+          "from_unit": "g",
+          "to_unit": "ml",
+          "ingredient": "plain flour"
+        }
+      ]
+    },
+    {
+      "id": "woody-05",
+      "subtopic": "scaling",
+      "pass": false,
+      "gold_ok": false,
+      "numbers_ok": true,
+      "tool_ok": null,
+      "tools": [
+        "scale_recipe(x)"
+      ],
+      "answer": "My files (kb_lab) aren't indexed yet, so there's nothing from this desk.",
+      "tool_args": [
+        {
+          "recipe_id": "r011",
+          "servings": 6,
+          "allergens": [],
+          "units": "original"
+        }
+      ]
+    },
+    {
+      "id": "woody-06",
+      "subtopic": "substitutions",
+      "pass": false,
+      "gold_ok": false,
+      "numbers_ok": true,
+      "tool_ok": true,
+      "tools": [
+        "substitute",
+        "convert"
+      ],
+      "answer": "To replace 240 ml of buttermilk with milk, you need 15 ml of lemon juice. The acid in the lemon juice curdles the milk and reacts with baking soda just like buttermilk does.",
+      "tool_args": [
+        {
+          "ingredient": "buttermilk",
+          "allergens": []
+        },
+        {
+          "quantity": 15,
+          "from_unit": "ml",
+          "to_unit": "ml"
+        }
+      ]
+    },
+    {
+      "id": "woody-07",
+      "subtopic": "substitutions",
+      "pass": false,
+      "gold_ok": false,
+      "numbers_ok": true,
+      "tool_ok": true,
+      "tools": [
+        "substitute"
+      ],
+      "answer": "For 1 egg in muffins, you can use ground flaxseed + water (1 tbsp ground flaxseed + 3 tbsp water per egg; rest 5 min) or chia seeds + water (1 tbsp chia seeds + 3 tbsp water per egg; rest 10 min). The gel binds like egg in muffins and cookies.",
+      "tool_args": [
+        {
+          "ingredient": "eggs",
+          "allergens": [
+            "eggs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "woody-08",
+      "subtopic": "substitutions",
+      "pass": false,
+      "gold_ok": false,
+      "numbers_ok": true,
+      "tool_ok": true,
+      "tools": [
+        "substitute"
+      ],
+      "answer": "For your vegan cookies, you can use vegetable oil at a ratio of 3/4 of the butter's weight because butter is about 80% fat and oil is all fat; it works well in muffins and quick breads (source: King Arthur Baking: ingredient substitutions). Alternatively, coconut oil at a 1:1 by weight ratio solidifies at room temperature to cream like butter, though it has a slight coconut taste (source: King Arthur Baking: ingredient substitutions).",
+      "tool_args": [
+        {
+          "ingredient": "butter",
+          "allergens": [
+            "crustaceans",
+            "eggs",
+            "fish",
+            "milk",
+            "molluscs"
+          ],
+          "diet": "vegan"
+        }
+      ]
+    },
+    {
+      "id": "woody-09",
+      "subtopic": "brines",
+      "pass": false,
+      "gold_ok": false,
+      "numbers_ok": true,
+      "tool_ok": true,
+      "tools": [
+        "brine_calc"
+      ],
+      "answer": "For 2000 ml of water at 5%, you need exactly 100.0 g of salt.",
+      "tool_args": [
+        {
+          "percent": 5,
+          "water_ml": "2000"
+        }
+      ]
+    },
+    {
+      "id": "woody-10",
+      "subtopic": "brines",
+      "pass": false,
+      "gold_ok": false,
+      "numbers_ok": true,
+      "tool_ok": true,
+      "tools": [
+        "brine_calc"
+      ],
+      "answer": "The lab calculated 15.0 g of salt for your 1.5 kg chicken at 1% brine concentration.",
+      "tool_args": [
+        {
+          "meat_g": "1500",
+          "percent": 1
+        }
+      ]
+    },
+    {
+      "id": "woody-11",
+      "subtopic": "pickling",
+      "pass": false,
+      "gold_ok": false,
+      "numbers_ok": false,
+      "tool_ok": null,
+      "tools": [
+        "convert"
+      ],
+      "answer": "The lab can't run that one, and I won't fake a result.",
+      "tool_args": [
+        {
+          "quantity": 1,
+          "from_unit": "cup",
+          "to_unit": "ml"
+        }
+      ]
+    },
+    {
+      "id": "woody-12",
+      "subtopic": "pickling",
+      "pass": false,
+      "gold_ok": false,
+      "numbers_ok": true,
+      "tool_ok": true,
+      "tools": [
+        "brine_calc",
+        "brine_calc"
+      ],
+      "answer": "For 2500g of meat at 2% brine, you need exactly 50.0g of salt.",
+      "tool_args": [
+        {
+          "percent": 2,
+          "meat_g": "2500"
+        },
+        {
+          "percent": 2,
+          "water_ml": "2500"
+        }
+      ]
+    },
+    {
+      "id": "woody-13",
+      "subtopic": "kitchen_chemistry",
+      "pass": false,
+      "gold_ok": false,
+      "numbers_ok": true,
+      "tool_ok": null,
+      "tools": [
+        "convert",
+        "convert"
+      ],
+      "answer": "The lab can't run that one, and I won't fake a result.",
+      "tool_args": [
+        {
+          "quantity": 1,
+          "from_unit": "cup",
+          "to_unit": "ml",
+          "ingredient": "buttermilk"
+        },
+        {
+          "quantity": 1,
+          "from_unit": "cup",
+          "to_unit": "ml",
+          "ingredient": "baking soda"
+        }
+      ]
+    },
+    {
+      "id": "woody-14",
+      "subtopic": "kitchen_chemistry",
+      "pass": false,
+      "gold_ok": false,
+      "numbers_ok": true,
+      "tool_ok": null,
+      "tools": [
+        "brine_calc(x)"
+      ],
+      "answer": "My files (kb_lab) aren't indexed yet, so there's nothing from this desk.",
+      "tool_args": [
+        {
+          "percent": 5
+        }
+      ]
+    },
+    {
+      "id": "woody-15",
+      "subtopic": "measuring",
+      "pass": false,
+      "gold_ok": false,
+      "numbers_ok": false,
+      "tool_ok": null,
+      "tools": [
+        "convert",
+        "convert"
+      ],
+      "answer": "The lab can't run that one, and I won't fake a result.",
+      "tool_args": [
+        {
+          "quantity": 1,
+          "from_unit": "cup",
+          "to_unit": "g",
+          "ingredient": "flour"
+        },
+        {
+          "quantity": 1,
+          "from_unit": "cup",
+          "to_unit": "ml"
+        }
+      ]
+    },
+    {
+      "id": "woody-16",
+      "subtopic": "measuring",
+      "pass": false,
+      "gold_ok": false,
+      "numbers_ok": true,
+      "tool_ok": null,
+      "tools": [
+        "convert",
+        "convert"
+      ],
+      "answer": "To get the right amount of all-purpose flour without a scale, use exactly 120 grams per cup based on density. [kitchen_lab/convert]",
+      "tool_args": [
+        {
+          "quantity": 1,
+          "from_unit": "cup",
+          "to_unit": "g",
+          "ingredient": "flour"
+        },
+        {
+          "quantity": 1,
+          "from_unit": "g",
+          "to_unit": "cup",
+          "ingredient": "flour"
+        }
+      ]
+    }
+  ]
+}

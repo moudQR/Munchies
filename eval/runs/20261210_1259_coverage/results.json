@@ -1,0 +1,587 @@
+{
+ "meta": {
+  "tag": "coverage",
+  "config_hash": "22b7d4a9d371",
+  "model": "qwen3.5:4b"
+ },
+ "summary": {
+  "tests": 14,
+  "passed": "0/14",
+  "routed": "10/14",
+  "gold_retrieved": "0/14",
+  "per_specialist": {
+   "woody": "0/14"
+  },
+  "per_subtopic": {
+   "woody/brines": "0/2",
+   "woody/conversions": "0/2",
+   "woody/kitchen_chemistry": "0/2",
+   "woody/measuring": "0/1",
+   "woody/pickling": "0/2",
+   "woody/scaling": "0/2",
+   "woody/substitutions": "0/3"
+  },
+  "holes": [
+   "woody/brines",
+   "woody/conversions",
+   "woody/kitchen_chemistry",
+   "woody/measuring",
+   "woody/pickling",
+   "woody/scaling",
+   "woody/substitutions"
+  ]
+ },
+ "rows": [
+  {
+   "id": "cov_wo01",
+   "specialist": "woody",
+   "subtopic": "conversions",
+   "question": "How many millilitres are in a US cup, and how many tablespoons make a cup?",
+   "reference": "A US cup is about 236.6 ml and holds sixteen tablespoons.",
+   "gold_entry_ids": [
+    "lab-001"
+   ],
+   "expected_numbers": [
+    236.6,
+    16
+   ],
+   "author": "Azaam",
+   "route": [
+    "woody"
+   ],
+   "answer": "According to Woody's conversion notes:\n- A US cup is exactly 236.6 ml.\n- One cup equals 16 tablespoons.",
+   "notes": [
+    {
+     "agent": "woody",
+     "answer": "A US cup is exactly 236.6 ml [kitchen_lab/convert]. One cup equals 16 tablespoons [kitchen_lab/convert].",
+     "sources": [
+      "kitchen_lab/convert"
+     ]
+    }
+   ],
+   "evidence_ids": [],
+   "routed": 1,
+   "gold_retrieved": 0,
+   "numbers_missing": [],
+   "passed": 0
+  },
+  {
+   "id": "cov_wo02",
+   "specialist": "woody",
+   "subtopic": "conversions",
+   "question": "Why can't you give me one grams-per-cup number for every ingredient?",
+   "reference": "Volume to weight depends on the ingredient's density: a cup of flour weighs far less than a cup of sugar or honey.",
+   "gold_entry_ids": [
+    "lab-001"
+   ],
+   "expected_numbers": [],
+   "author": "Azaam",
+   "route": [
+    "jules",
+    "woody"
+   ],
+   "answer": "Jules: That recipe isn't in our files.\nWoody: My files (kb_lab) aren't indexed yet, so there's nothing from this desk.",
+   "notes": [
+    {
+     "agent": "jules",
+     "answer": "That recipe isn't in our files.",
+     "sources": []
+    },
+    {
+     "agent": "woody",
+     "answer": "My files (kb_lab) aren't indexed yet, so there's nothing from this desk.",
+     "sources": []
+    }
+   ],
+   "evidence_ids": [
+    "r015:ingredients",
+    "r043:ingredients",
+    "r030:ingredients",
+    "r010:ingredients",
+    "r029:ingredients"
+   ],
+   "routed": 1,
+   "gold_retrieved": 0,
+   "numbers_missing": [],
+   "passed": 0
+  },
+  {
+   "id": "cov_wo03",
+   "specialist": "woody",
+   "subtopic": "scaling",
+   "question": "My recipe serves 4 but I'm cooking for 6. What do I multiply everything by?",
+   "reference": "Divide the servings you want by the servings the recipe makes: 6 / 4 = a factor of 1.5.",
+   "gold_entry_ids": [
+    "lab-002"
+   ],
+   "expected_numbers": [
+    1.5
+   ],
+   "author": "Azaam",
+   "route": [
+    "woody"
+   ],
+   "answer": "The team has no record of your specific recipe or its serving size in our files, so nobody knows what to multiply by.",
+   "notes": [
+    {
+     "agent": "jules",
+     "answer": "That recipe isn't in our files.",
+     "sources": []
+    },
+    {
+     "agent": "woody",
+     "answer": "My files (kb_lab) aren't indexed yet, so there's nothing from this desk.",
+     "sources": []
+    }
+   ],
+   "evidence_ids": [
+    "r011:steps_6",
+    "r015:steps_1",
+    "r030:steps_1",
+    "r001:steps_6",
+    "r015:steps_6"
+   ],
+   "routed": 1,
+   "gold_retrieved": 0,
+   "numbers_missing": [
+    "1.5"
+   ],
+   "passed": 0
+  },
+  {
+   "id": "cov_wo04",
+   "specialist": "woody",
+   "subtopic": "scaling",
+   "question": "If I double a cake recipe, can I just double the salt and bake it in one deep tin?",
+   "reference": "No: salt is tasted against the whole dish, so start with less than double; leaveners work with the pan and batter depth, so bake in batches or two tins of the original size.",
+   "gold_entry_ids": [
+    "lab-003"
+   ],
+   "expected_numbers": [],
+   "author": "Azaam",
+   "route": [
+    "despereaux",
+    "woody"
+   ],
+   "answer": "Jules: That recipe isn't in our files.\nDespereaux: My files (kb_baking) aren't indexed yet, so there's nothing from this desk.\nWoody: The lab can't run that one, and I won't fake a result.",
+   "notes": [
+    {
+     "agent": "jules",
+     "answer": "That recipe isn't in our files.",
+     "sources": []
+    },
+    {
+     "agent": "despereaux",
+     "answer": "My files (kb_baking) aren't indexed yet, so there's nothing from this desk.",
+     "sources": []
+    },
+    {
+     "agent": "woody",
+     "answer": "The lab can't run that one, and I won't fake a result.",
+     "sources": []
+    }
+   ],
+   "evidence_ids": [
+    "r020:steps_1",
+    "r010:steps_6",
+    "r011:steps_1",
+    "r011:steps_6",
+    "r020:steps_11"
+   ],
+   "routed": 1,
+   "gold_retrieved": 0,
+   "numbers_missing": [],
+   "passed": 0
+  },
+  {
+   "id": "cov_wo05",
+   "specialist": "woody",
+   "subtopic": "substitutions",
+   "question": "Can I use oil instead of butter in muffins, and how much?",
+   "reference": "Yes, at about three quarters of the butter's weight, since butter is about four fifths fat; but oil can't be creamed with sugar to trap air.",
+   "gold_entry_ids": [
+    "lab-004"
+   ],
+   "expected_numbers": [],
+   "author": "Azaam",
+   "route": [
+    "jules",
+    "woody"
+   ],
+   "answer": "Yes! Woody found that you can use vegetable oil at a ratio of 3/4 of the butter's weight, since butter is about 80% fat while oil is all fat. You could also try coconut oil at a 1:1 by weight ratio, though it has a slight coconut taste.",
+   "notes": [
+    {
+     "agent": "jules",
+     "answer": "That recipe isn't in our files.",
+     "sources": []
+    },
+    {
+     "agent": "woody",
+     "answer": "Yes! For muffins, you can use vegetable oil at a ratio of 3/4 of the butter's weight because butter is about 80% fat while oil is all fat. You could also try coconut oil at a 1:1 by weight ratio since it's solid at room temperature and creams like butter, though it has a slight coconut taste.\n\nSources:\n- kitchen_lab/substitute",
+     "sources": [
+      "kitchen_lab/substitute"
+     ]
+    }
+   ],
+   "evidence_ids": [
+    "r015:steps_1",
+    "r011:steps_1",
+    "r015:overview",
+    "r020:ingredients",
+    "r011:ingredients"
+   ],
+   "routed": 1,
+   "gold_retrieved": 0,
+   "numbers_missing": [],
+   "passed": 0
+  },
+  {
+   "id": "cov_wo06",
+   "specialist": "woody",
+   "subtopic": "substitutions",
+   "question": "What can I use instead of an egg in muffins?",
+   "reference": "One tablespoon of ground flaxseed or chia in three tablespoons of water, left to gel, replaces one egg; about 60 g of applesauce or mashed banana also works in moist cakes.",
+   "gold_entry_ids": [
+    "lab-005"
+   ],
+   "expected_numbers": [
+    1,
+    3
+   ],
+   "author": "Azaam",
+   "route": [
+    "jules",
+    "despereaux"
+   ],
+   "answer": "Jules: That recipe isn't in our files.\nDespereaux: For muffins, you can use ground flaxseed and water (1 tbsp flax + 3 tbsp water per egg), which binds like egg; or unsweetened applesauce (60 g per egg) for moisture and a denser crumb. I recommend the flax option as it is closest to the original structure.",
+   "notes": [
+    {
+     "agent": "jules",
+     "answer": "That recipe isn't in our files.",
+     "sources": []
+    },
+    {
+     "agent": "despereaux",
+     "answer": "For muffins, you can use ground flaxseed and water (1 tbsp flax + 3 tbsp water per egg), which binds like egg; or unsweetened applesauce (60 g per egg) for moisture and a denser crumb. I recommend the flax option as it is closest to the original structure.",
+     "sources": [
+      "kitchen_lab/substitute"
+     ]
+    }
+   ],
+   "evidence_ids": [
+    "r011:overview",
+    "r011:ingredients",
+    "r011:steps_1",
+    "r016:tips",
+    "r015:ingredients"
+   ],
+   "routed": 0,
+   "gold_retrieved": 0,
+   "numbers_missing": [],
+   "passed": 0
+  },
+  {
+   "id": "cov_wo07",
+   "specialist": "woody",
+   "subtopic": "substitutions",
+   "question": "How much aquafaba replaces one egg?",
+   "reference": "About 45 ml of aquafaba per whole egg.",
+   "gold_entry_ids": [
+    "lab-005"
+   ],
+   "expected_numbers": [
+    45
+   ],
+   "author": "Azaam",
+   "route": [
+    "jules",
+    "woody"
+   ],
+   "answer": "According to Woody's notes, 45 ml of aquafaba replaces one egg. It whips up just like egg white.",
+   "notes": [
+    {
+     "agent": "jules",
+     "answer": "That recipe isn't in our files.",
+     "sources": []
+    },
+    {
+     "agent": "woody",
+     "answer": "45 ml of aquafaba replaces one egg, as it whips like egg white.",
+     "sources": [
+      "kitchen_lab/substitute"
+     ]
+    }
+   ],
+   "evidence_ids": [
+    "r017:ingredients",
+    "r024:tips",
+    "r015:ingredients",
+    "r024:ingredients",
+    "r024:steps_6"
+   ],
+   "routed": 1,
+   "gold_retrieved": 0,
+   "numbers_missing": [],
+   "passed": 0
+  },
+  {
+   "id": "cov_wo08",
+   "specialist": "woody",
+   "subtopic": "brines",
+   "question": "How much salt do I need per litre of water for a 5 percent brine?",
+   "reference": "A 5 percent brine is 50 g of salt per litre of water; home brines usually run from 3 to 6 percent.",
+   "gold_entry_ids": [
+    "lab-006"
+   ],
+   "expected_numbers": [
+    50
+   ],
+   "author": "Azaam",
+   "route": [
+    "woody"
+   ],
+   "answer": "Woody: For 1000 ml of water, you need exactly 50.0 g of salt.",
+   "notes": [
+    {
+     "agent": "woody",
+     "answer": "For 1000 ml of water, you need exactly 50.0 g of salt.",
+     "sources": [
+      "kitchen_lab/brine_calc"
+     ]
+    }
+   ],
+   "evidence_ids": [],
+   "routed": 1,
+   "gold_retrieved": 0,
+   "numbers_missing": [],
+   "passed": 0
+  },
+  {
+   "id": "cov_wo09",
+   "specialist": "woody",
+   "subtopic": "brines",
+   "question": "How much salt should I use to dry brine a kilo of chicken?",
+   "reference": "About 1 percent of the meat's weight: 10 g of salt per kilogram, left at least an hour and often overnight.",
+   "gold_entry_ids": [
+    "lab-007"
+   ],
+   "expected_numbers": [
+    10
+   ],
+   "author": "Azaam",
+   "route": [
+    "jules",
+    "woody"
+   ],
+   "answer": "For 1000g of meat at 1% brine using the dry brine method, you need exactly 10.0g of salt. This was found by Woody.",
+   "notes": [
+    {
+     "agent": "jules",
+     "answer": "That recipe isn't in our files.",
+     "sources": []
+    },
+    {
+     "agent": "woody",
+     "answer": "For 1000g of meat at 1% brine, you need exactly 10.0g of salt using the dry brine method.",
+     "sources": [
+      "kitchen_lab/brine_calc"
+     ]
+    }
+   ],
+   "evidence_ids": [
+    "r024:tips",
+    "r017:steps_1",
+    "r017:ingredients",
+    "r001:steps_1",
+    "r043:ingredients"
+   ],
+   "routed": 1,
+   "gold_retrieved": 0,
+   "numbers_missing": [],
+   "passed": 0
+  },
+  {
+   "id": "cov_wo10",
+   "specialist": "woody",
+   "subtopic": "pickling",
+   "question": "What vinegar should I use for quick fridge pickles?",
+   "reference": "Vinegar of at least 5 percent acidity, not watered down below the recipe's ratio.",
+   "gold_entry_ids": [
+    "lab-008"
+   ],
+   "expected_numbers": [
+    5
+   ],
+   "author": "Azaam",
+   "route": [
+    "jules",
+    "henry"
+   ],
+   "answer": "The spirits are quiet on this one. Nobody on the team has it in their files.",
+   "notes": [
+    {
+     "agent": "henry",
+     "answer": "I don't teach what I can't show you. Not in my notes.",
+     "sources": []
+    },
+    {
+     "agent": "jules",
+     "answer": "That recipe isn't in our files.",
+     "sources": []
+    }
+   ],
+   "evidence_ids": [
+    "r021:steps_1",
+    "r029:steps_1",
+    "r013:ingredients",
+    "r045:steps_1",
+    "r005:overview"
+   ],
+   "routed": 0,
+   "gold_retrieved": 0,
+   "numbers_missing": [
+    "5"
+   ],
+   "passed": 0
+  },
+  {
+   "id": "cov_wo11",
+   "specialist": "woody",
+   "subtopic": "pickling",
+   "question": "How much salt do I need to make sauerkraut from a kilo of cabbage?",
+   "reference": "About 2 to 2.5 percent of the cabbage's weight: 20 to 25 g of salt per kilogram.",
+   "gold_entry_ids": [
+    "lab-009"
+   ],
+   "expected_numbers": [
+    20,
+    25
+   ],
+   "author": "Azaam",
+   "route": [
+    "jules",
+    "woody"
+   ],
+   "answer": "Jules: That recipe isn't in our files.\nWoody: My files (kb_lab) aren't indexed yet, so there's nothing from this desk.",
+   "notes": [
+    {
+     "agent": "jules",
+     "answer": "That recipe isn't in our files.",
+     "sources": []
+    },
+    {
+     "agent": "woody",
+     "answer": "My files (kb_lab) aren't indexed yet, so there's nothing from this desk.",
+     "sources": []
+    }
+   ],
+   "evidence_ids": [
+    "r005:ingredients",
+    "r024:tips",
+    "r004:steps_1",
+    "r013:steps_11",
+    "r004:steps_6"
+   ],
+   "routed": 1,
+   "gold_retrieved": 0,
+   "numbers_missing": [
+    "20",
+    "25"
+   ],
+   "passed": 0
+  },
+  {
+   "id": "cov_wo12",
+   "specialist": "woody",
+   "subtopic": "kitchen_chemistry",
+   "question": "Why does my pancake batter with baking soda need buttermilk?",
+   "reference": "Baking soda is a base that needs an acid such as buttermilk to release carbon dioxide; without enough acid it tastes soapy and metallic.",
+   "gold_entry_ids": [
+    "lab-010"
+   ],
+   "expected_numbers": [],
+   "author": "Azaam",
+   "route": [
+    "despereaux"
+   ],
+   "answer": "The team has found that the acid in buttermilk reacts with the baking soda to create carbon dioxide bubbles that lift the pancake. This was discovered by Despereaux.",
+   "notes": [
+    {
+     "agent": "jules",
+     "answer": "That recipe isn't in our files.",
+     "sources": []
+    },
+    {
+     "agent": "despereaux",
+     "answer": "The acid in buttermilk reacts with the baking soda to create carbon dioxide bubbles that lift the pancake. [kitchen_lab/substitute]",
+     "sources": [
+      "kitchen_lab/substitute"
+     ]
+    }
+   ],
+   "evidence_ids": [
+    "r011:ingredients",
+    "r011:steps_1",
+    "r011:tips",
+    "r011:steps_6",
+    "r012:ingredients"
+   ],
+   "routed": 0,
+   "gold_retrieved": 0,
+   "numbers_missing": [],
+   "passed": 0
+  },
+  {
+   "id": "cov_wo13",
+   "specialist": "woody",
+   "subtopic": "kitchen_chemistry",
+   "question": "Why does mayonnaise not split when oil and water normally separate?",
+   "reference": "Egg yolk is an emulsifier: its lecithin and proteins sit around the oil droplets and stop them joining up.",
+   "gold_entry_ids": [
+    "lab-012"
+   ],
+   "expected_numbers": [],
+   "author": "Azaam",
+   "route": [],
+   "answer": "That's a classic chemistry question, Shawn! The emulsion in mayonnaise works because of an ingredient that loves both oil and water. It's the egg yolk, specifically its lecithin, which acts as an emulsifier to keep them mixed.",
+   "notes": [],
+   "evidence_ids": [],
+   "routed": 0,
+   "gold_retrieved": 0,
+   "numbers_missing": [],
+   "passed": 0
+  },
+  {
+   "id": "cov_wo14",
+   "specialist": "woody",
+   "subtopic": "measuring",
+   "question": "How many grams is one cup of all-purpose flour?",
+   "reference": "About 120 g when the flour is spooned in and levelled (King Arthur's chart); a scooped cup holds more.",
+   "gold_entry_ids": [
+    "lab-013"
+   ],
+   "expected_numbers": [
+    120
+   ],
+   "author": "Azaam",
+   "route": [
+    "woody"
+   ],
+   "answer": "One cup of all-purpose flour equals exactly 120.0 grams, according to the calculation found by Woody using the King Arthur Baking ingredient weight chart.",
+   "notes": [
+    {
+     "agent": "woody",
+     "answer": "One cup of all-purpose flour equals exactly 120.0 grams, calculated using the density method from the King Arthur Baking ingredient weight chart.",
+     "sources": [
+      "kitchen_lab/convert"
+     ]
+    }
+   ],
+   "evidence_ids": [],
+   "routed": 1,
+   "gold_retrieved": 0,
+   "numbers_missing": [],
+   "passed": 0
+  }
+ ]
+}

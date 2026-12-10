@@ -1,9 +1,10 @@
 import json
+import os
 from datetime import date, timedelta
 from pathlib import Path
 
 from psychef import units
-from psychef.recipe import EU14, UNITS
+from psychef.recipe import EU14, UNITS, Diet
 from psychef.validate import match_terms, normalise, recipe_allergens
 
 PLACES = ("fridge", "freezer", "cupboard")
@@ -40,8 +41,26 @@ def load_items(state_path, seed_path):
 
 
 def save_items(state_path, items):
-    Path(state_path).parent.mkdir(parents=True, exist_ok=True)
-    Path(state_path).write_text(json.dumps(items, indent=2, ensure_ascii=False), encoding="utf-8")
+    write_json(state_path, items)
+
+
+def write_json(path, data):
+    # write a temp file next to it, then swap: a crash mid-write leaves the old file, never half a file
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temp = path.with_name(path.name + ".tmp")
+    temp.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
+    os.replace(temp, path)
+
+
+def load_writes(path):
+    return json.loads(Path(path).read_text(encoding="utf-8")) if Path(path).exists() else {}
+
+
+def remember_write(writes, write_id, change, result, keep):
+    writes[write_id] = {"change": change, "result": result}
+    for old in list(writes)[:-keep]:
+        del writes[old]
 
 
 def expiring(items, within_days, today=None):
@@ -120,15 +139,23 @@ def unsafe_for(recipe, allergens, terms):
     return sorted(present & set(allergens))
 
 
-def pantry_match(ingredient_name, items, aliases=None, allergens=(), terms=None):
+def pantry_match(ingredient_name, items, aliases=None, allergens=(), terms=None, excluded=()):
     # exact name or an explicit alias only: substrings let "peanut butter" cover "butter"
     wanted = normalise(ingredient_name)
     accepted = [wanted] + [normalise(a) for a in (aliases or {}).get(wanted, [])]
     for name in accepted:
         for item in items:
-            if normalise(item["item"]) == name and not item_allergens(item["item"], terms) & set(allergens):
+            if normalise(item["item"]) != name or item_allergens(item["item"], terms) & set(allergens):
+                continue
+            if not mentions(item["item"], excluded):
                 return item
     return None
+
+
+def mentions(name, words):
+    # broad on purpose: an excluded "banana" also skips "banana chips" and "bananas"
+    name = normalise(name)
+    return any(normalise(w).rstrip("s") in name for w in words if normalise(w))
 
 
 def item_allergens(name, terms):
@@ -141,24 +168,90 @@ def is_staple(ingredient, staples):
     return ingredient.unit == "to_taste" or normalise(ingredient.item) in {normalise(s) for s in staples}
 
 
-def can_make(recipes, items, allergens, terms, staples, limit, aliases=None):
+def needed_amounts(recipe, staples, factor, groups=None):
+    # one entry per ingredient and unit family: 750 ml and 0.75 l of milk become one 1500 ml need
+    groups = {} if groups is None else groups
+    for ingredient in recipe.ingredients:
+        if is_staple(ingredient, staples):
+            continue
+        entries = groups.setdefault(normalise(ingredient.item), [])
+        qty = ingredient.qty * factor
+        for entry in entries:
+            same = amount_in(qty, ingredient.unit, entry["unit"])
+            if same is not None:
+                entry["qty"] += same
+                break
+        else:
+            entries.append({"item": ingredient.item, "qty": qty, "unit": ingredient.unit})
+    return groups
+
+
+def compare_with_stock(groups, items, aliases, allergens, terms, excluded=()):
+    # each stock item is used up once across all its unit groups, so two groups can't both count the same litre
+    rows = []
+    for entries in groups.values():
+        stock = pantry_match(entries[0]["item"], items, aliases, allergens, terms, excluded)
+        left = stock["qty"] if stock else 0
+        for entry in entries:
+            row = {**entry, "have": 0.0, "status": "missing"}
+            if stock and left > 1e-9:
+                have = amount_in(left, stock["unit"], entry["unit"])
+                if have is None:
+                    row.update(status="check", note=f"pantry has {stock['qty']} {stock['unit']}: check by hand")
+                else:
+                    used = min(have, entry["qty"])
+                    left -= amount_in(used, entry["unit"], stock["unit"]) if used > 0 else 0
+                    row.update(have=used, status="ok" if entry["qty"] - used <= 1e-9 else "short")
+            rows.append(row)
+    return rows
+
+
+def check_diets(diets):
+    unknown = [d for d in diets if d not in Diet.model_fields]
+    if unknown:
+        raise PantryError(f"unknown diet(s) {unknown}; use {', '.join(Diet.model_fields)}")
+
+
+def can_make(
+    recipes, items, allergens, terms, staples, limit, aliases=None, diets=(), exclude_ids=(), exclude_ingredients=()
+):
+    # every filter runs before ranking and the limit, so a vegan dish in 6th place still gets offered
     check_allergens(allergens)
+    check_diets(diets)
     ranked = []
     for recipe in recipes:
-        if unsafe_for(recipe, allergens, terms):
+        if unsafe_for(recipe, allergens, terms) or recipe.id in exclude_ids:
             continue
-        needed = [i for i in recipe.ingredients if not is_staple(i, staples)]
-        found = {i.item: pantry_match(i.item, items, aliases, allergens, terms) for i in needed}
-        missing = sorted(item for item, stock in found.items() if not stock)
-        have = sorted(item for item, stock in found.items() if stock)
-        ranked.append({"recipe_id": recipe.id, "title": recipe.title, "missing": missing, "have": have})
-    ranked.sort(key=lambda r: (len(r["missing"]), -len(r["have"]), r["recipe_id"]))
+        if not all(getattr(recipe.diet, d) for d in diets):
+            continue
+        if mentions(recipe.title, exclude_ingredients) or any(
+            mentions(i.item, exclude_ingredients) for i in recipe.ingredients
+        ):
+            continue
+        rows = compare_with_stock(
+            needed_amounts(recipe, staples, 1), items, aliases, allergens, terms, exclude_ingredients
+        )
+        ranked.append(
+            {
+                "recipe_id": recipe.id,
+                "title": recipe.title,
+                "missing": sorted(r["item"] for r in rows if r["status"] == "missing"),
+                "short": [
+                    {"item": r["item"], "need": round(r["qty"], 1), "have": round(r["have"], 1), "unit": r["unit"]}
+                    for r in rows
+                    if r["status"] == "short"
+                ],
+                "check": sorted(r["item"] for r in rows if r["status"] == "check"),
+                "have": sorted(r["item"] for r in rows if r["status"] == "ok"),
+            }
+        )
+    ranked.sort(key=lambda r: (len(r["missing"]) + len(r["short"]), len(r["check"]), -len(r["have"]), r["recipe_id"]))
     return ranked[:limit]
 
 
 def shopping_list(recipes_by_id, recipe_ids, servings, items, allergens, terms, staples, aliases=None):
     check_allergens(allergens)
-    needed, refused = {}, []
+    groups, refused = {}, []
     for recipe_id in recipe_ids:
         recipe = recipes_by_id.get(recipe_id)
         if recipe is None:
@@ -167,25 +260,11 @@ def shopping_list(recipes_by_id, recipe_ids, servings, items, allergens, terms, 
         if bad:
             refused.append({"recipe_id": recipe_id, "title": recipe.title, "allergens": bad})
             continue
-        factor = (servings or recipe.servings) / recipe.servings
-        for ingredient in recipe.ingredients:
-            if is_staple(ingredient, staples):
-                continue
-            key = (normalise(ingredient.item), ingredient.unit)
-            entry = needed.setdefault(key, {"item": ingredient.item, "qty": 0.0, "unit": ingredient.unit})
-            entry["qty"] += ingredient.qty * factor
+        needed_amounts(recipe, staples, (servings or recipe.servings) / recipe.servings, groups)
     to_buy = []
-    for entry in needed.values():
-        stock = pantry_match(entry["item"], items, aliases, allergens, terms)
-        have = amount_in(stock["qty"], stock["unit"], entry["unit"]) if stock else 0
-        if have is None:
-            to_buy.append(
-                {
-                    **entry,
-                    "qty": round(entry["qty"], 1),
-                    "note": f"pantry has {stock['qty']} {stock['unit']}: check by hand",
-                }
-            )
-        elif entry["qty"] - have > 1e-9:
-            to_buy.append({**entry, "qty": round(entry["qty"] - have, 1), "note": None})
-    return {"items": sorted(to_buy, key=lambda e: e["item"]), "refused": refused}
+    for row in compare_with_stock(groups, items, aliases, allergens, terms):
+        if row["status"] == "ok":
+            continue
+        qty = row["qty"] if row["status"] == "check" else row["qty"] - row["have"]
+        to_buy.append({"item": row["item"], "qty": round(qty, 1), "unit": row["unit"], "note": row.get("note")})
+    return {"items": sorted(to_buy, key=lambda e: e["item"]), "refused": refused, "servings": servings}

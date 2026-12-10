@@ -1,5 +1,11 @@
 # Copy to config.local.yaml (gitignored) and keep only the lines your laptop needs; they override config.yaml.
 
+# 6 GB GPU (Aarya's RTX 4050): 8192 context doesn't fit next to other GPU apps
+# runtime:
+#   num_ctx: 4096
+
+# Demo machine, 8 GB GPU (Willem's PC): the team default qwen3.5:4b with the full 8192 context, nothing to override.
+
 # 8-12 GB GPU: a bigger model for development (reported numbers still come from qwen3.5:4b)
 # models:
 #   lead_shawn: qwen3.5:9b

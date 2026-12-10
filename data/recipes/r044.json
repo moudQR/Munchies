@@ -1,0 +1,85 @@
+{
+  "id": "r044",
+  "title": "Sesame cucumber salad",
+  "source": {
+    "type": "themealdb",
+    "url": "https://www.themealdb.com/meal/53378",
+    "note": "From TheMealDB (API, test key, educational use). Steps retyped in our own words with Claude Code; diet tags and allergens set by hand; servings and times estimated by the curator because TheMealDB has neither. Original source (https://www.simplyrecipes.com/recipes/sesame_cucumber_salad/). The source marks the basil and sesame seeds as optional."
+  },
+  "curated_by": "Mohammed",
+  "checked_by": null,
+  "cuisine": "Chinese",
+  "course": "side",
+  "servings": 4,
+  "time": {
+    "prep_min": 10,
+    "cook_min": 0,
+    "total_min": 10
+  },
+  "diet": {
+    "vegetarian": true,
+    "vegan": true,
+    "gluten_free": true,
+    "dairy_free": true,
+    "nut_free": true
+  },
+  "allergens": [
+    "sesame"
+  ],
+  "ingredients": [
+    {
+      "qty": 2,
+      "unit": "piece",
+      "item": "cucumbers",
+      "prep": "medium"
+    },
+    {
+      "qty": 0.5,
+      "unit": "tsp",
+      "item": "salt",
+      "prep": null
+    },
+    {
+      "qty": 2,
+      "unit": "tsp",
+      "item": "sesame oil",
+      "prep": null
+    },
+    {
+      "qty": 2,
+      "unit": "tbsp",
+      "item": "rice vinegar",
+      "prep": "seasoned"
+    },
+    {
+      "qty": 6,
+      "unit": "piece",
+      "item": "basil leaves",
+      "prep": "optional"
+    },
+    {
+      "qty": 0.5,
+      "unit": "tsp",
+      "item": "red chilli flakes",
+      "prep": null
+    },
+    {
+      "qty": 2,
+      "unit": "tsp",
+      "item": "sesame seeds",
+      "prep": "toasted, optional"
+    }
+  ],
+  "steps": [
+    "Peel the cucumbers and cut each into quarters lengthwise.",
+    "Scrape out the seeds if they taste bitter.",
+    "Cut the quarters across into 1/2-inch pieces and put them in a serving bowl.",
+    "Sprinkle with the salt, then toss with the sesame oil, rice vinegar, basil and chilli flakes.",
+    "Finish with the toasted sesame seeds."
+  ],
+  "equipment": [
+    "serving bowl"
+  ],
+  "tips": [],
+  "substitutions": []
+}

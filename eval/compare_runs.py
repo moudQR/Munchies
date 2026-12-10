@@ -8,17 +8,23 @@ COLUMNS = [
     "section_hit@1",
     "section_hit@3",
     "section_mrr",
-    "fragmentation_all_sections",
+    "multi_chunk_all_sections",
     "mean_context_tokens",
     "queries",
 ]
+
+
+# runs before 9 Dec called the multi-chunk column "fragmentation"
+OLD_NAMES = {"multi_chunk_all_sections": "fragmentation_all_sections"}
 
 
 def rows_for(run_folder):
     results = json.loads((Path(run_folder) / "results.json").read_text(encoding="utf-8"))
     meta = results["meta"]
     for strategy, summary in results["summary"].items():
-        yield [Path(run_folder).name, strategy, meta["top_k"]] + [summary.get(c, "") for c in COLUMNS]
+        yield [Path(run_folder).name, strategy, meta["top_k"]] + [
+            summary.get(c, summary.get(OLD_NAMES.get(c), "")) for c in COLUMNS
+        ]
 
 
 def main():

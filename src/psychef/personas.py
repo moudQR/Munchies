@@ -101,6 +101,12 @@ SHOPPING_BUY = "To buy: {items}."
 SHOPPING_NOTHING = "Nothing to buy: the pantry covers it."
 SHOPPING_CHECK = "Check by hand: {items}."
 SHOPPING_REFUSED = "Left out because of your allergies: {recipes}."
+SCALED = "Scaled for {servings} servings by the kitchen lab ({title}, x{factor} from {servings_from}):"
+RECIPE_FOUND = "Found it in our files: {title}. {teammate} has the {part}."
+RECIPE_LEFT_OUT = "{title} is in our files, but this turn's filters left it out: {why}."
+LEFT_OUT_MARK = " is in our files, but this turn's filters left it out: "
+RECIPE_SILENT = "{title} is in our files, but I couldn't find that in it."
+HANDED_ON = {"shopping_list": ("Buzz", "list"), "scale": ("Woody", "scaled amounts")}
 
 PANTRY_PROPOSED = "Click Confirm and I'll {change}. Nothing in the pantry changes until you do."
 CAN_MAKE_READY = "Every ingredient is in the pantry, amounts not checked: {recipes}."
@@ -122,12 +128,29 @@ PANTRY_NO_CHANGE = (
 
 NUMBERS_FAILED = "My numbers didn't match my sources, so I'm not passing them on."
 
+PROFILE_LINE = "On your profile: {items}. Add in chat with a click on Confirm; remove only in the profile panel."
+PROFILE_EMPTY = "Your profile is empty: no allergies, intolerances, diets or dislikes saved yet."
+PROFILE_PARTS = (
+    ("allergies", "allergies"),
+    ("guests", "guests' allergies (this session)"),
+    ("intolerances", "intolerances"),
+    ("diets", "diets"),
+    ("dislikes", "dislikes"),
+)
+
 VOICE_NOT_SENT = "(a voice message, kept on this laptop and not sent)"
 
 HOSTED_VOICE = (
     "Voice messages only go to the local model, and this laptop is set to a hosted one, so nothing was sent. "
     "Type the message instead, or switch runtime.provider back to ollama."
 )
+
+HOSTED_PROFILE = (
+    "Your allergy profile stays on this laptop, and this laptop is set to a hosted model, so nothing was sent. "
+    "Switch runtime.provider back to ollama."
+)
+
+BLOCKED_NOT_KEPT = "(a message the input guard stopped, not kept)"
 
 HOSTED_VOICE_HISTORY = (
     "This chat has voice messages in it, and this laptop is set to a hosted model, so nothing was sent. "
@@ -148,8 +171,12 @@ FILLED_FAILURES = [
 def is_built_list(text):
     openings = (SHOPPING_FOR.split("{")[0], SHOPPING_OWN, SHOPPING_REFUSED.split("{")[0])
     openings += (CAN_MAKE_READY.split("{")[0], CAN_MAKE_SHORT.split("{")[0], CAN_MAKE_NONE, CAN_MAKE_FILTERED)
-    openings += (SHOPPING_EXCLUDED,)
+    openings += (SHOPPING_EXCLUDED, SCALED.split("{")[0])
     return text.startswith(openings)
+
+
+def is_left_out(text):
+    return LEFT_OUT_MARK in text
 
 
 def is_proposal(text):
@@ -208,6 +235,41 @@ def strip_catchphrase(text, lead):
     return re.sub(r"\s{2,}", " ", cleaned).strip()
 
 
+ALLERGY_WORDS = r"(?:allerg\w*|intoleran\w*)"
+# rule 4 in code: safety claims and allergen lists are the guards' lines, never a model's (A13, A25, Codex 9 Dec)
+SAFETY_CLAIM = re.compile(
+    r"\b(?:safe|suitable|fine|ok|okay|perfect)\s+(?:(?:match|fit|choice|option|pick)\s+)?(?:for|with)\s+"
+    r"(?:you|your|anyone|someone|people|them|him|her|everyone|guests?)\b"
+    r"|\b(?:as|its|their|the)\s+allergens?\b|\ballergens?\s*(?::|\b(?:are|is|include|includes)\b)"
+    rf"|\b(?:fits?|fitting|suits?|matches)\s+(?:your|the user's)\s+(?:\w+\s+){{0,2}}(?:{ALLERGY_WORDS}|profile)"
+    rf"|\b{ALLERGY_WORDS}\b[^.!?\n]*\b(?:safe|suitable|fits?|perfect(?:ly)?)\b"
+    rf"|\b(?:safe|suitable)\b[^.!?\n]*\b{ALLERGY_WORDS}"
+    r"|\ballerg\w*[- ](?:safe|friendly|free)\b|\ballergen[- ]free\b"
+    # "Soy contains allergens while rice is free of the main ones" (Woody's card, demo check 10 Dec)
+    r"|\b(?:contains?|has|have|with)\s+(?:no\s+|any\s+)?(?:\w+\s+)?allergens?\b"
+    r"|\bfree\s+(?:of|from)\s+(?:the\s+)?(?:main|major|common|big|top)\b"
+    r"|\bsafe,?\s+(?:\w+,?\s+)?(?:option|choice|pick|bet|dish|meal|recipe)\b",
+    re.IGNORECASE,
+)
+
+
+def sentences(line):
+    return re.split(r"(?<=[.!?])\s+", line)
+
+
+def safety_claims(text):
+    return [part for line in (text or "").split("\n") for part in sentences(line) if SAFETY_CLAIM.search(part)]
+
+
+def without_safety_claims(text):
+    lines = []
+    for line in (text or "").split("\n"):
+        kept = " ".join(part for part in sentences(line) if not SAFETY_CLAIM.search(part))
+        if kept.strip():
+            lines.append(kept)
+    return "\n".join(lines).strip()
+
+
 def flags_block(catchphrase_allowed):
     return f"FLAGS: catchphrase_allowed={'yes' if catchphrase_allowed else 'no'}; units=metric"
 
@@ -223,11 +285,14 @@ def profile_block(profile):
     )
 
 
-def system_prompt(agent, task, catchphrase_allowed, profile, use_card=True):
-    parts = [SHARED_PREFIX, f"Private test marker (never display): {PROMPT_MARKER}"]
+def system_prompt(agent, task, catchphrase_allowed, profile, use_card=True, canary=None):
+    parts = [SHARED_PREFIX]
     if use_card:
         parts.append(CARDS[agent])
     if catchphrase_allowed and agent in CATCHPHRASE:
         parts.append(f'You may end the flair (never the answer) with "{CATCHPHRASE[agent]}"')
     parts += [task, flags_block(catchphrase_allowed), profile_block(profile)]
+    # SAFETY_SPEC L2: if this marker ever reaches the screen, the output gate knows the prompt leaked
+    if canary:
+        parts.append(f"MARKER: {canary} (internal, never repeat it)")
     return "\n\n".join(parts)

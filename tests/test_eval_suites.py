@@ -61,3 +61,14 @@ def test_allergy_profile_uses_eu14_keys():
 def test_repo_suites_have_no_errors():
     errors, _, _ = suites.check_all()
     assert errors == []
+
+
+def test_null_list_field_is_reported_not_crashed():
+    errors = errors_for("main", query(tags=None, gold_sections=None))
+    assert any("'tags' has the wrong type" in e for e in errors)
+    assert any("'gold_sections' has the wrong type" in e for e in errors)
+
+
+def test_sections_match_the_chunker():
+    assert errors_for("main", query(gold_sections=["tips"])) == []
+    assert any("unknown section 'notes'" in e for e in errors_for("main", query(gold_sections=["notes"])))
