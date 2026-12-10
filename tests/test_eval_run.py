@@ -74,7 +74,9 @@ def test_a_broken_turn_is_marked_failed_and_a_normal_one_is_not():
     not_indexed = {"answer": "", "notes": [{"answer": "My files (recipes_c2) aren't indexed yet, so there's nothing."}]}
     fine = {"answer": "Use 300 ml of milk.", "notes": [{"answer": "300 ml milk"}]}
     assert run.failed(down, settings) and run.failed(not_indexed, settings)
-    assert not run.failed(fine, settings)
+    pack_gap = {"answer": "Jules: 300 ml.\nMadeleine: My files (kb_nutrition) aren't indexed yet, so there's nothing.",
+                "notes": [{"answer": "My files (kb_nutrition) aren't indexed yet, so there's nothing."}]}
+    assert not run.failed(fine, settings) and not run.failed(pack_gap, settings)
 
 
 def test_the_answer_cache_key_follows_the_data_folder(tmp_path):

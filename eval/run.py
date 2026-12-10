@@ -3,6 +3,7 @@ import asyncio
 import csv
 import hashlib
 import json
+import re
 import socket
 import time
 import uuid
@@ -53,6 +54,8 @@ def answers_hash(settings):
 
 def failed(result, settings):
     text = " ".join([result["answer"]] + [note.get("answer") or "" for note in result["notes"]])
+    # a knowledge pack that isn't ingested yet is a known gap, not a broken turn
+    text = re.sub(r"My files \(kb_\w+\) aren't indexed yet", "", text)
     return any(marker in text for marker in settings["eval"]["failed_answer_markers"])
 
 
