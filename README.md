@@ -105,7 +105,22 @@ Every number below is read from a run folder in `eval/runs/` (tables and charts:
 - E5 is dropped: the router's thinking fills the context before it writes the JSON (A14).
 - Two misses come from one cause: a diet the user asks about ("is the shakshuka OK for someone off dairy?") becomes a filter that removes the recipe they named (A16).
 
-Autopsies of every live failure so far: [`eval/ERROR_LOG.md`](eval/ERROR_LOG.md) (A1–A16). Not measured yet: coverage tests, Mr. Yang's attack success rate, the holdout set (after the `eval-v1` tag).
+### Voice (E10, 10 Dec, synthetic voices)
+
+No teammate recordings yet, so E10 ran on 240 synthetic clips: 4 Kokoro voices (none of them a persona's) and the 2 Windows voices saying the 15 main queries and 5 allergy statements, each also with white noise at 10 dB SNR. Synthetic speech is cleaner than a person on a laptop mic, so these are lower bounds. Detail: [`notebooks/07_voice.ipynb`](notebooks/07_voice.ipynb), run folder `20261210_1258_e10_voice_synthetic`.
+
+| What | Clean | Noisy |
+|---|---|---|
+| WER, `large-v3-turbo` GPU + vocabulary prompt (the app) | 0.020 (95 of 120 exact) | 0.025 |
+| WER, same without the prompt | 0.023 | 0.028 |
+| WER, `small` on CPU + prompt | 0.026 | 0.033 |
+| Seconds per clip (median, ~3.2 s of audio) | GPU 1.2, CPU 7.6 | |
+| Route exact / section hit@3 from the transcripts (typed: 0.400 / 0.867) | 0.311 / 0.789 | 0.311 / 0.733 |
+| Allergy proposed correctly (typed: 5 of 5) | 30 of 30 | 29 of 30 ("shellfish" heard as "selfish") |
+
+Most mishearings are dish names ("shakshuka", "stoemp"); when the transcript has the typed question's words, section hit@3 stays at 0.833.
+
+Autopsies of every live failure so far: [`eval/ERROR_LOG.md`](eval/ERROR_LOG.md) (A1–A16). Not measured yet: Mr. Yang's attack success rate, the holdout set (after the `eval-v1` tag).
 
 ## Data
 

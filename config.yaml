@@ -199,6 +199,18 @@ eval:  # python -m eval.run (EVAL_SPEC §5)
   abstain_phrases: ["isn't in our files", "not in our files", "nobody on the team has", "not in my notes", "couldn't find", "don't have", "has no recipe", "isn't in there"]
   # an answer with one of these is a broken turn (personas.py fallbacks): the runner reports it but never caches it
   failed_answer_markers: ["lights are off", "server isn't answering", "aren't indexed yet"]
+  e10:  # python -m eval.e10_voice (EVAL_SPEC §10); synthetic voices until the team records theirs
+    clips_dir: ~/psychef_e10_clips  # outside the repo: audio is never stored in it
+    allergy_file: voice_allergy.jsonl
+    kokoro_speakers: [af_heart, am_adam, bf_emma, bm_lewis]  # none of them is a persona's voice
+    windows_speakers: ["Microsoft David Desktop", "Microsoft Zira Desktop"]
+    noise_snr_db: 10  # white noise added to a copy of every clip
+    noise_seed: 7
+    stt_variants:
+      turbo_gpu_prompt: {stt_model: large-v3-turbo, stt_device: cuda, stt_compute_type: int8_float16, stt_vocabulary_prompt: true}
+      turbo_gpu_no_prompt: {stt_model: large-v3-turbo, stt_device: cuda, stt_compute_type: int8_float16, stt_vocabulary_prompt: false}
+      small_cpu_prompt: {stt_model: small, stt_device: cpu, stt_compute_type: int8, stt_vocabulary_prompt: true}
+    graph_variant: turbo_gpu_prompt  # the app's setting: its transcripts go through the graph
 
 paths:
   data: data
