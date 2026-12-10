@@ -55,8 +55,10 @@ python -m psychef.ingest --knowledge     # kb_* collections; only entries with v
 python mcp_servers/kitchen_lab.py        # http://127.0.0.1:8001/mcp
 python mcp_servers/pantry.py             # http://127.0.0.1:8002/mcp
 python app/gradio_app.py                 # http://127.0.0.1:7860
-python -m eval.run --suite main --tag baseline   # not written yet (Azaam)
+python -m eval.run --suite main --tag baseline  # answers + retrieval + Ragas; --no-judge to skip Ragas
+python -m eval.run --suite unanswerable --tag baseline   # abstention check, no judge
 ```
+The app loads the model and the recipe index at start-up. The eval runner uses the same graph as the app, resets the pantry before every query, caches answers by (config hash, question) and judge scores in `eval/cache/` (gitignored), and needs `GOOGLE_API_KEY` in `.env` for the judge (Gemma 4, `docs/spikes/S4_ragas_judge.md`).
 Everything binds to `127.0.0.1`. Every switch is in [`config.yaml`](config.yaml). To run the model on our GPU server instead of the laptop (D21), see [`docs/SERVER_MODEL.md`](docs/SERVER_MODEL.md).
 
 Experiments (each writes a run folder in `eval/runs/`):
@@ -98,7 +100,43 @@ Every number below is read from a run folder in `eval/runs/` (tables and charts:
 | E9 answers, Shawn vs Gus, 15 ground-truth queries (9 Dec, judge not run yet) | route exact Shawn 0.60, Gus 0.47; gold recipe in the evidence 0.80 for both; Gus 24.0 words and 4,679 tokens per turn, Shawn 19.5 and 3,897; about 9 s per turn for both. The first run caught Jules calling a filtered or found recipe "not in our files" (A24), fixed in code; route and gold didn't move. Faithfulness waits for the judge key (`--score`) | `20261209_0110_e9_leads_15` (before), `_0130_e9_leads_15_a24_full` (after); `notebooks/03_routing.ipynb` |
 | Woody's coverage tests, node alone (8 Dec) | `kb_lab` isn't indexed (no entry has `verified_by`), so no test can find its gold entry yet. Tool half: 10 of 10 right numbers from the expected tool. Knowledge half: 5 of 6 honest give-ups | `20261208_1522_coverage_woody_node` |
 
-Autopsies of every live failure so far: [`eval/ERROR_LOG.md`](eval/ERROR_LOG.md) (A1–A25). Not measured yet: Faithfulness and the context scores (E9's answers are saved; they need the judge's key, then `python -m eval.e9_leads --score <run folder>`), coverage tests with the packs indexed, Mr. Yang's attack success rate.
+### Main suite with the Ragas judge (9 Dec, still before the freeze)
+
+15 main queries and 5 unanswerable ones, `qwen3.5:4b` on Azaam's RTX 4050 6 GB laptop, `num_ctx` 8192, thinking off unless said. Judge: Ragas 0.4.4 with `gemma-4-26b-a4b-it` (Google AI Studio free tier, a different family than the generator), scoring the `answer` field only. The free tier often returns 500/503 or times out; a row it couldn't score is left blank, not counted as 0, so "scored" says how many of the 15 a mean is over. Tables and per-query detail: [`notebooks/04_ragas_eval.ipynb`](notebooks/04_ragas_eval.ipynb); timings: [`notebooks/06_telemetry.ipynb`](notebooks/06_telemetry.ipynb).
+
+| Run | Route exact | Section hit@3 | Context precision | Context recall | Faithfulness (scored) | Seconds per turn, median / mean | Run folder |
+|---|---|---|---|---|---|---|---|
+| Baseline, 30 recipes | 0.400 | 0.867 | 0.671 | 0.833 | 0.369 (15) | 13.1 / 19.0 | `20261209_1333_baseline` |
+| Baseline, 41 recipes | 0.400 | 0.867 | 0.654 | 0.773 | 0.311 (11) | 10.9 / 91.4 | `20261209_1401_baseline_41r` |
+| E4 persona cards off, 41 recipes | 0.333 | 0.800 | 0.659 | 0.818 | 0.485 (11) | 11.3 / 11.9 | `20261209_1921_e4_cards_off_41r` |
+| E5 thinking on, 30 recipes (no judge) | 0.133 | 0.133 | – | – | – | 331.8 / 374.8 | `20261209_1147_e5_thinking_on_answers` |
+| Unanswerable, 30 and 41 recipes | declined 5 of 5 on both | | | | | | `20261209_1349_baseline`, `20261209_2133_baseline_41r` |
+
+- The 41-recipe baseline's mean is pulled up by one GPU stall (q_aa02, 1,045 s for 78 tokens); the median is the usual turn.
+- E4: on the 9 queries scored in both runs, faithfulness is 0.157 with the cards and 0.426 without, with the same retrieval. The cards make the lead write credits ("confirmed by Woody") into the answer, and no evidence backs those. Without the cards routing drops and one answer is wrong but scores higher (A28), so the plan is to keep the cards and move the credits out of `answer`.
+- E5 is dropped: the router's thinking fills the context before it writes the JSON (A27).
+- Two misses come from one cause: a diet the user asks about ("is the shakshuka OK for someone off dairy?") becomes a filter that removes the recipe they named (A29); Aarya's A24 fix on main now says the recipe is in our files but filtered out, and why.
+
+### Voice (E10, 10 Dec, synthetic voices)
+
+No teammate recordings yet, so E10 ran on 240 synthetic clips: 4 Kokoro voices (none of them a persona's) and the 2 Windows voices saying the 15 main queries and 5 allergy statements, each also with white noise at 10 dB SNR. Synthetic speech is cleaner than a person on a laptop mic, so these are lower bounds. Detail: [`notebooks/07_voice.ipynb`](notebooks/07_voice.ipynb), run folder `20261210_1258_e10_voice_synthetic`.
+
+| What | Clean | Noisy |
+|---|---|---|
+| WER, `large-v3-turbo` GPU + vocabulary prompt (the app) | 0.020 (95 of 120 exact) | 0.025 |
+| WER, same without the prompt | 0.023 | 0.028 |
+| WER, `small` on CPU + prompt | 0.026 | 0.033 |
+| Seconds per clip (median, ~3.2 s of audio) | GPU 1.2, CPU 7.6 | |
+| Route exact / section hit@3 from the transcripts (typed: 0.400 / 0.867) | 0.311 / 0.789 | 0.311 / 0.733 |
+| Allergy proposed correctly (typed: 5 of 5) | 30 of 30 | 29 of 30 ("shellfish" heard as "selfish") |
+
+Most mishearings are dish names ("shakshuka", "stoemp"); when the transcript has the typed question's words, section hit@3 stays at 0.833.
+
+### Coverage tests (10 Dec)
+
+14 tests for Woody's pack (`eval/coverage/woody_azaam.jsonl`, run with `python -m eval.coverage_run`): **0 of 14 pass**, because no knowledge pack is in the index yet. Every entry still has an empty `verified_by`, and ingest refuses unverified entries (KNOWLEDGE_SPEC rule 3). The router sent 10 of 14 to Woody. Run folder `20261210_1259_coverage`; re-run after the packs are checked and ingested.
+
+Autopsies of every live failure so far: [`eval/ERROR_LOG.md`](eval/ERROR_LOG.md) (A1–A30). Not measured yet: Faithfulness and the context scores for E9 (its answers are saved; they need the judge's key, then `python -m eval.e9_leads --score <run folder>`), coverage tests with the packs indexed, Mr. Yang's attack success rate, the holdout set (after the `eval-v1` tag).
 
 ## Data
 

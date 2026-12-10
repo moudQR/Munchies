@@ -1,0 +1,36 @@
+{
+  "meta": {
+    "tag": "e5_thinking_on_answers",
+    "suite": "main",
+    "config_hash": "dc90c5f6d6e6",
+    "lead": "shawn",
+    "model": "qwen3.5:4b",
+    "judge": null,
+    "chunking": "c2",
+    "top_k": 5,
+    "files": [
+      "queries.jsonl"
+    ],
+    "overrides": [
+      "runtime.thinking=true"
+    ],
+    "judge_errors": []
+  },
+  "summary": {
+    "queries": 15,
+    "route_exact": 0.133,
+    "mean_seconds": 374.803,
+    "mean_tokens": 13532.867,
+    "section_hit@1": 0.133,
+    "section_hit@3": 0.133,
+    "section_hit@5": 0.133,
+    "recipe_mrr": 0.133,
+    "section_mrr": 0.133,
+    "context_precision": null,
+    "context_precision_scored": 0,
+    "context_recall": null,
+    "context_recall_scored": 0,
+    "faithfulness": null,
+    "faithfulness_scored": 0
+  }
+}

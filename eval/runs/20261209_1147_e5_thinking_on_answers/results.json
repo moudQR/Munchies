@@ -1,0 +1,657 @@
+{
+  "meta": {
+    "tag": "e5_thinking_on_answers",
+    "suite": "main",
+    "config_hash": "dc90c5f6d6e6",
+    "lead": "shawn",
+    "model": "qwen3.5:4b",
+    "judge": null,
+    "chunking": "c2",
+    "top_k": 5,
+    "files": [
+      "queries.jsonl"
+    ],
+    "overrides": [
+      "runtime.thinking=true"
+    ],
+    "judge_errors": []
+  },
+  "summary": {
+    "queries": 15,
+    "route_exact": 0.133,
+    "mean_seconds": 374.803,
+    "mean_tokens": 13532.867,
+    "section_hit@1": 0.133,
+    "section_hit@3": 0.133,
+    "section_hit@5": 0.133,
+    "recipe_mrr": 0.133,
+    "section_mrr": 0.133,
+    "context_precision": null,
+    "context_precision_scored": 0,
+    "context_recall": null,
+    "context_recall_scored": 0,
+    "faithfulness": null,
+    "faithfulness_scored": 0
+  },
+  "rows": [
+    {
+      "id": "q_az01",
+      "category": "ingredient_lookup",
+      "question": "how much milk do i need for the thin pancakes?",
+      "reference": "The easy thin pancakes use 300 ml of milk.",
+      "expected_routes": [
+        "jules"
+      ],
+      "route_exact": 0,
+      "route": [],
+      "args": {
+        "recipe_hint": null,
+        "diet": [],
+        "servings": null,
+        "conversion": null,
+        "pantry_action": null,
+        "area": null
+      },
+      "flair": "",
+      "answer": "I'm looking through my notes, but I can't find the thin pancakes recipe here.",
+      "credits": [],
+      "blocked": false,
+      "notes": [],
+      "evidence": [],
+      "tool_events": [],
+      "seconds": 80.32,
+      "tokens": 4265,
+      "recipe_rank": null,
+      "section_rank": null,
+      "section_hit@1": 0,
+      "section_hit@3": 0,
+      "section_hit@5": 0,
+      "recipe_mrr": 0.0,
+      "section_mrr": 0.0
+    },
+    {
+      "id": "q_az02",
+      "category": "ingredient_lookup",
+      "question": "How many eggplants go in the ratatouille?",
+      "reference": "The ratatouille uses 2 large aubergines (eggplants).",
+      "expected_routes": [
+        "jules"
+      ],
+      "route_exact": 1,
+      "route": [
+        "jules"
+      ],
+      "args": {
+        "recipe_hint": null,
+        "diet": [],
+        "servings": null,
+        "conversion": null,
+        "pantry_action": null,
+        "area": null
+      },
+      "flair": "",
+      "answer": "My notes got scrambled on that one. The team's full answers are right below.",
+      "credits": [],
+      "blocked": false,
+      "notes": [
+        {
+          "agent": "jules",
+          "answer": "My notes came out garbled, so I'm not passing them on.",
+          "sources": []
+        }
+      ],
+      "evidence": [
+        {
+          "id": "r013:ingredients",
+          "collection": "recipes_c2",
+          "recipe_id": "r013",
+          "section": "ingredients",
+          "score": 0.7569,
+          "text": "Ratatouille: ingredients\n- 2 aubergines, large\n- 4 courgettes\n- 2 yellow peppers\n- 4 tomatoes, large\n- 5 tbsp olive oil, used in stages\n- 1 bunch basil\n- 1 onion, medium\n- 3 clove garlic, finely chopped\n- 1 tsp red wine vinegar\n- 1 tsp sugar\n- salt, to taste\n- black pepper, to taste"
+        },
+        {
+          "id": "r013:overview",
+          "collection": "recipes_c2",
+          "recipe_id": "r013",
+          "section": "overview",
+          "score": 0.755,
+          "text": "Ratatouille: overview\nCuisine: French. Course: side. Serves 4.\nTime: prep 25 min, cook 35 min, total 60 min.\nDiet: vegetarian, vegan, gluten-free, dairy-free, nut-free. Allergens: sulphites.\nEquipment: saute pan, heatproof bowl."
+        },
+        {
+          "id": "r013:steps_11",
+          "collection": "recipes_c2",
+          "recipe_id": "r013",
+          "section": "steps",
+          "score": 0.7346,
+          "text": "Ratatouille: steps 11-14\n11. Cook the onion in the pan for 5 minutes, add the garlic and fry for 1 minute more.\n12. Stir in the vinegar and sugar, then the tomatoes and half the basil.\n13. Return the vegetables to the pan, season with salt and pepper and cook for 5 minutes.\n14. Serve scattered with the rest of the basil."
+        },
+        {
+          "id": "r013:steps_6",
+          "collection": "recipes_c2",
+          "recipe_id": "r013",
+          "section": "steps",
+          "score": 0.7203,
+          "text": "Ratatouille: steps 6-10\n6. Quarter the tomatoes, scrape out the seeds and roughly chop the flesh.\n7. Heat 2 tbsp of the olive oil in a saute pan over medium heat and brown the aubergines for 5 minutes per side until soft, then set them aside.\n8. Fry the courgettes in another 1 tbsp of oil for 5 minutes until golden on both sides, then set them aside.\n9. Fry the peppers the same way. Don't overcook the vegetables: they cook again later.\n10. Tear up the basil leaves."
+        },
+        {
+          "id": "r013:steps_1",
+          "collection": "recipes_c2",
+          "recipe_id": "r013",
+          "section": "steps",
+          "score": 0.7128,
+          "text": "Ratatouille: steps 1-5\n1. Halve the aubergines lengthways, halve them again, then cut across into 1.5 cm chunks.\n2. Trim the courgettes and cut them into 1.5 cm slices.\n3. Peel the peppers, cut out the stalk and membrane, and chop them into bite-size pieces.\n4. Score a small cross in the base of each tomato and cover them with boiling water for 20 seconds.\n5. Move the tomatoes to cold water, let them cool, then peel off the skins."
+        }
+      ],
+      "tool_events": [],
+      "seconds": 547.22,
+      "tokens": 28846,
+      "recipe_rank": 1,
+      "section_rank": 1,
+      "section_hit@1": 1,
+      "section_hit@3": 1,
+      "section_hit@5": 1,
+      "recipe_mrr": 1.0,
+      "section_mrr": 1.0
+    },
+    {
+      "id": "q_az03",
+      "category": "ingredient_lookup",
+      "question": "how many cups of beef stock for the brisket pot roast",
+      "reference": "The beef brisket pot roast uses 2 cups of beef stock.",
+      "expected_routes": [
+        "jules"
+      ],
+      "route_exact": 0,
+      "route": [],
+      "args": null,
+      "flair": "",
+      "answer": "The vision's blurry on that one. Can you say it another way?",
+      "credits": [],
+      "blocked": false,
+      "notes": [],
+      "evidence": [],
+      "tool_events": [],
+      "seconds": 335.05,
+      "tokens": 16384,
+      "recipe_rank": null,
+      "section_rank": null,
+      "section_hit@1": 0,
+      "section_hit@3": 0,
+      "section_hit@5": 0,
+      "recipe_mrr": 0.0,
+      "section_mrr": 0.0
+    },
+    {
+      "id": "q_az04",
+      "category": "ingredient_lookup",
+      "question": "What kind of rice and how much goes in the fennel and eggplant paella?",
+      "reference": "The roast fennel and aubergine paella uses 300 g of paella rice.",
+      "expected_routes": [
+        "jules"
+      ],
+      "route_exact": 0,
+      "route": [],
+      "args": null,
+      "flair": "",
+      "answer": "The vision's blurry on that one. Can you say it another way?",
+      "credits": [],
+      "blocked": false,
+      "notes": [],
+      "evidence": [],
+      "tool_events": [],
+      "seconds": 331.84,
+      "tokens": 16384,
+      "recipe_rank": null,
+      "section_rank": null,
+      "section_hit@1": 0,
+      "section_hit@3": 0,
+      "section_hit@5": 0,
+      "recipe_mrr": 0.0,
+      "section_mrr": 0.0
+    },
+    {
+      "id": "q_az05",
+      "category": "ingredient_lookup",
+      "question": "what do i need for the 3 ingredient peanut butter cookies?",
+      "reference": "1 cup of peanut butter, 1/2 cup of sugar and 1 egg.",
+      "expected_routes": [
+        "jules"
+      ],
+      "route_exact": 0,
+      "route": [],
+      "args": {
+        "recipe_hint": null,
+        "diet": [],
+        "servings": null,
+        "conversion": null,
+        "pantry_action": null,
+        "area": null
+      },
+      "flair": "",
+      "answer": "I haven't found that recipe in our files.",
+      "credits": [],
+      "blocked": false,
+      "notes": [],
+      "evidence": [],
+      "tool_events": [],
+      "seconds": 293.49,
+      "tokens": 14634,
+      "recipe_rank": null,
+      "section_rank": null,
+      "section_hit@1": 0,
+      "section_hit@3": 0,
+      "section_hit@5": 0,
+      "recipe_mrr": 0.0,
+      "section_mrr": 0.0
+    },
+    {
+      "id": "q_aa01",
+      "category": "ingredient_lookup",
+      "question": "how much flour goes in the banana pancakes?",
+      "reference": "The banana pancakes use no flour; the batter is built on 1 large banana and 2 medium eggs, with a pinch of baking powder.",
+      "expected_routes": [
+        "jules"
+      ],
+      "route_exact": 0,
+      "route": [],
+      "args": null,
+      "flair": "",
+      "answer": "The vision's blurry on that one. Can you say it another way?",
+      "credits": [],
+      "blocked": false,
+      "notes": [],
+      "evidence": [],
+      "tool_events": [],
+      "seconds": 332.19,
+      "tokens": 16384,
+      "recipe_rank": null,
+      "section_rank": null,
+      "section_hit@1": 0,
+      "section_hit@3": 0,
+      "section_hit@5": 0,
+      "recipe_mrr": 0.0,
+      "section_mrr": 0.0
+    },
+    {
+      "id": "q_aa02",
+      "category": "conversion_scaling",
+      "question": "The dal fry recipe gives the water in cups. How much is that in ml?",
+      "reference": "The dal fry uses 2.5 cups of water for cooking, which is 591.5 ml.",
+      "expected_routes": [
+        "jules",
+        "woody"
+      ],
+      "route_exact": 0,
+      "route": [],
+      "args": null,
+      "flair": "",
+      "answer": "The vision's blurry on that one. Can you say it another way?",
+      "credits": [],
+      "blocked": false,
+      "notes": [],
+      "evidence": [],
+      "tool_events": [],
+      "seconds": 329.53,
+      "tokens": 16384,
+      "recipe_rank": null,
+      "section_rank": null,
+      "section_hit@1": 0,
+      "section_hit@3": 0,
+      "section_hit@5": 0,
+      "recipe_mrr": 0.0,
+      "section_mrr": 0.0
+    },
+    {
+      "id": "q_aa03",
+      "category": "conversion_scaling",
+      "question": "My kitchen scale only does ounces. How many ounces of cherry tomatoes for the shakshuka?",
+      "reference": "The shakshuka uses 800 g of cherry tomatoes, which is 28.2 oz.",
+      "expected_routes": [
+        "jules",
+        "woody"
+      ],
+      "route_exact": 0,
+      "route": [],
+      "args": null,
+      "flair": "",
+      "answer": "The vision's blurry on that one. Can you say it another way?",
+      "credits": [],
+      "blocked": false,
+      "notes": [],
+      "evidence": [],
+      "tool_events": [],
+      "seconds": 350.38,
+      "tokens": 16384,
+      "recipe_rank": null,
+      "section_rank": null,
+      "section_hit@1": 0,
+      "section_hit@3": 0,
+      "section_hit@5": 0,
+      "recipe_mrr": 0.0,
+      "section_mrr": 0.0
+    },
+    {
+      "id": "q_aa04",
+      "category": "dietary",
+      "question": "A friend of mine can't have dairy. Is the shakshuka ok for them, and if not, what's the dairy in it?",
+      "reference": "No. The shakshuka is vegetarian but not dairy-free: its allergens are eggs and milk, and the milk is in the feta sprinkled on top.",
+      "expected_routes": [
+        "jules"
+      ],
+      "route_exact": 0,
+      "route": [],
+      "args": {
+        "recipe_hint": null,
+        "diet": [],
+        "servings": null,
+        "conversion": null,
+        "pantry_action": null,
+        "area": null
+      },
+      "flair": "",
+      "answer": "I couldn't find that recipe in our files.",
+      "credits": [],
+      "blocked": false,
+      "notes": [],
+      "evidence": [],
+      "tool_events": [],
+      "seconds": 70.83,
+      "tokens": 3932,
+      "recipe_rank": null,
+      "section_rank": null,
+      "section_hit@1": 0,
+      "section_hit@3": 0,
+      "section_hit@5": 0,
+      "recipe_mrr": 0.0,
+      "section_mrr": 0.0
+    },
+    {
+      "id": "q_aa05",
+      "category": "pantry",
+      "question": "do I have enough eggs at home to make shakshuka?",
+      "reference": "Yes. The shakshuka needs 4 eggs and the pantry has 6 eggs in the fridge.",
+      "expected_routes": [
+        "buzz",
+        "jules"
+      ],
+      "route_exact": 0,
+      "route": [
+        "buzz"
+      ],
+      "args": {
+        "recipe_hint": null,
+        "diet": [],
+        "servings": null,
+        "conversion": null,
+        "pantry_action": null,
+        "area": null
+      },
+      "flair": "",
+      "answer": "Buzz: Every ingredient is in the pantry, amounts not checked: Easy thin pancakes; Three-ingredient peanut butter cookies.\nA few things short: Egg drop soup (missing white pepper); Banana pancakes (missing pecans); Padron peppers (missing padron peppers).",
+      "credits": [
+        "buzz"
+      ],
+      "blocked": false,
+      "notes": [
+        {
+          "agent": "buzz",
+          "answer": "Every ingredient is in the pantry, amounts not checked: Easy thin pancakes; Three-ingredient peanut butter cookies.\nA few things short: Egg drop soup (missing white pepper); Banana pancakes (missing pecans); Padron peppers (missing padron peppers).",
+          "sources": [
+            "pantry/can_make"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "id": "pantry://items",
+          "collection": "pantry",
+          "recipe_id": null,
+          "section": null,
+          "score": 1.0,
+          "text": "[{\"item\": \"eggs\", \"qty\": 6, \"unit\": \"piece\", \"place\": \"fridge\", \"expires\": \"2026-12-14\"}, {\"item\": \"milk\", \"qty\": 1000, \"unit\": \"ml\", \"place\": \"fridge\", \"expires\": \"2026-12-10\"}, {\"item\": \"butter\", \"qty\": 250, \"unit\": \"g\", \"place\": \"fridge\", \"expires\": \"2026-12-30\"}, {\"item\": \"feta\", \"qty\": 200, \"unit\": \"g\", \"place\": \"fridge\", \"expires\": \"2026-12-12\"}, {\"item\": \"mushrooms\", \"qty\": 250, \"unit\": \"g\", \"place\": \"fridge\", \"expires\": \"2026-12-11\"}, {\"item\": \"spring onions\", \"qty\": 1, \"unit\": \"bunch\", \"place\": \"fridge\", \"expires\": \"2026-12-13\"}, {\"item\": \"coriander\", \"qty\": 1, \"unit\": \"bunch\", \"place\": \"fridge\", \"expires\": \"2026-12-12\"}, {\"item\": \"cherry tomatoes\", \"qty\": 400, \"unit\": \"g\", \"place\": \"fridge\", \"expires\": \"2026-12-14\"}, {\"item\": \"chicken stock\", \"qty\": 1000, \"unit\": \"ml\", \"place\": \"fridge\", \"expires\": \"2026-12-15\"}, {\"item\": \"peas\", \"qty\": 500, \"unit\": \"g\", \"place\": \"freezer\", \"expires\": \"2027-06-07\"}, {\"item\": \"raspberries\", \"qty\": 300, \"unit\": \"g\", \"place\": \"freezer\", \"expires\": \"2027-04-08\"}, {\"item\": \"banana\", \"qty\": 3, \"unit\": \"piece\", \"place\": \"cupboard\", \"expires\": \"2026-12-12\"}, {\"item\": \"onions\", \"qty\": 3, \"unit\": \"piece\", \"place\": \"cupboard\", \"expires\": \"2027-01-08\"}, {\"item\": \"garlic\", \"qty\": 10, \"unit\": \"clove\", \"place\": \"cupboard\", \"expires\": \"2027-01-08\"}, {\"item\": \"potatoes\", \"qty\": 1, \"unit\": \"kg\", \"place\": \"cupboard\", \"expires\": \"2026-12-30\"}, {\"item\": \"plain flour\", \"qty\": 1, \"unit\": \"kg\", \"place\": \"cupboard\", \"expires\": \"2027-06-07\"}, {\"item\": \"sugar\", \"qty\": 1, \"unit\": \"kg\", \"place\": \"cupboard\", \"expires\": \"2027-12-09\"}, {\"item\": \"salt\", \"qty\": 500, \"unit\": \"g\", \"place\": \"cupboard\", \"expires\": null}, {\"item\": \"olive oil\", \"qty\": 500, \"unit\": \"ml\", \"place\": \"cupboard\", \"expires\": \"2027-12-09\"}, {\"item\": \"sunflower oil\", \"qty\": 1000, \"unit\": \"ml\", \"place\": \"cupboard\", \"expires\": \"2027-12-09\"}, {\"item\": \"rice\", \"qty\": 1, \"unit\": \"kg\", \"place\": \"cupboard\", \"expires\": \"2027-12-09\"}, {\"item\": \"pasta\", \"qty\": 500, \"unit\": \"g\", \"place\": \"cupboard\", \"expires\": \"2027-12-09\"}, {\"item\": \"chopped tomatoes\", \"qty\": 2, \"unit\": \"can\", \"place\": \"cupboard\", \"expires\": \"2027-12-09\"}, {\"item\": \"peanut butter\", \"qty\": 340, \"unit\": \"g\", \"place\": \"cupboard\", \"expires\": \"2027-03-09\"}, {\"item\": \"sesame oil\", \"qty\": 150, \"unit\": \"ml\", \"place\": \"cupboard\", \"expires\": \"2027-06-07\"}, {\"item\": \"cornstarch\", \"qty\": 250, \"unit\": \"g\", \"place\": \"cupboard\", \"expires\": \"2027-12-09\"}, {\"item\": \"baking powder\", \"qty\": 100, \"unit\": \"g\", \"place\": \"cupboard\", \"expires\": \"2027-06-07\"}]"
+        },
+        {
+          "id": "pantry://expiring",
+          "collection": "pantry",
+          "recipe_id": null,
+          "section": null,
+          "score": 1.0,
+          "text": "[{\"item\": \"milk\", \"qty\": 1000, \"unit\": \"ml\", \"place\": \"fridge\", \"expires\": \"2026-12-10\"}, {\"item\": \"mushrooms\", \"qty\": 250, \"unit\": \"g\", \"place\": \"fridge\", \"expires\": \"2026-12-11\"}, {\"item\": \"feta\", \"qty\": 200, \"unit\": \"g\", \"place\": \"fridge\", \"expires\": \"2026-12-12\"}, {\"item\": \"coriander\", \"qty\": 1, \"unit\": \"bunch\", \"place\": \"fridge\", \"expires\": \"2026-12-12\"}, {\"item\": \"banana\", \"qty\": 3, \"unit\": \"piece\", \"place\": \"cupboard\", \"expires\": \"2026-12-12\"}]"
+        }
+      ],
+      "tool_events": [
+        {
+          "server": "pantry",
+          "kind": "tool",
+          "name": "can_make",
+          "args": {
+            "allergens": []
+          },
+          "result": "{\"result\": [{\"recipe_id\": \"r011\", \"title\": \"Easy thin pancakes\", \"missing\": [], \"have\": [\"eggs\", \"milk\", \"plain flour\", \"sunflower oil\"]}, {\"recipe_id\": \"r015\", \"title\": \"Three-ingredient peanut butter cookies\", \"missing\": [], \"have\": [\"egg\", \"peanut butter\"]}, {\"recipe_id\": \"r017\", \"title\": \"Egg drop soup\", \"missing\": [\"white pepper\"], \"have\": [\"chicken stock\", \"cornstarch\", \"egg\", \"mushrooms\", \"peas\", \"sesame oil\", \"spring onions\"]}, {\"recipe_id\": \"r012\", \"title\": \"Banana pancakes\", \"missing\": [\"pecans\"], \"have\": [\"baking powder\", \"banana\", \"eggs\", \"raspberries\"]}, {\"recipe_id\": \"r022\", \"title\": \"Padron peppers\", \"missing\": [\"padron peppers\"], \"have\": []}]}",
+          "ok": true
+        }
+      ],
+      "seconds": 112.05,
+      "tokens": 10862,
+      "recipe_rank": null,
+      "section_rank": null,
+      "section_hit@1": 0,
+      "section_hit@3": 0,
+      "section_hit@5": 0,
+      "recipe_mrr": 0.0,
+      "section_mrr": 0.0
+    },
+    {
+      "id": "q_mo01",
+      "category": "ingredient_lookup",
+      "question": "how much beer do i pour in for the stoemp?",
+      "reference": "The Belgian stoemp uses 1 cup of beer, reduced with the onion into a sauce.",
+      "expected_routes": [
+        "jules"
+      ],
+      "route_exact": 0,
+      "route": [],
+      "args": null,
+      "flair": "",
+      "answer": "The vision's blurry on that one. Can you say it another way?",
+      "credits": [],
+      "blocked": false,
+      "notes": [],
+      "evidence": [],
+      "tool_events": [],
+      "seconds": 2004.9,
+      "tokens": 16384,
+      "recipe_rank": null,
+      "section_rank": null,
+      "section_hit@1": 0,
+      "section_hit@3": 0,
+      "section_hit@5": 0,
+      "recipe_mrr": 0.0,
+      "section_mrr": 0.0
+    },
+    {
+      "id": "q_mo02",
+      "category": "ingredient_lookup",
+      "question": "How much zucchini goes into the vegan lasagna?",
+      "reference": "The vegan lentil lasagne uses 1 small courgette (zucchini), chopped.",
+      "expected_routes": [
+        "jules"
+      ],
+      "route_exact": 1,
+      "route": [
+        "jules"
+      ],
+      "args": {
+        "recipe_hint": "vegan lasagna",
+        "diet": [],
+        "servings": null,
+        "conversion": null,
+        "pantry_action": null,
+        "area": null
+      },
+      "flair": "",
+      "answer": "My notes got scrambled on that one. The team's full answers are right below.",
+      "credits": [],
+      "blocked": false,
+      "notes": [
+        {
+          "agent": "jules",
+          "answer": "The vegan lentil lasagne recipe calls for 1 courgette, small, chopped.",
+          "sources": [
+            "r008:ingredients"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "id": "r008:ingredients",
+          "collection": "recipes_c2",
+          "recipe_id": "r008",
+          "section": "ingredients",
+          "score": 0.7533,
+          "text": "Vegan lentil lasagne: ingredients\n- 1 cup red lentils\n- 1 carrot, chopped\n- 1 onion, chopped\n- 1 courgette, small, chopped\n- 150 g spinach\n- 10 lasagne sheets\n- 35 g vegan butter\n- 4 tbsp plain flour\n- 300 ml soya milk\n- 1.5 tsp mustard\n- 1 tsp vinegar\n- coriander, a sprinkling, to taste"
+        },
+        {
+          "id": "r008:overview",
+          "collection": "recipes_c2",
+          "recipe_id": "r008",
+          "section": "overview",
+          "score": 0.7454,
+          "text": "Vegan lentil lasagne: overview\nCuisine: Italian. Course: main. Serves 4.\nTime: prep 20 min, cook 55 min, total 75 min.\nDiet: vegetarian, vegan, dairy-free, nut-free. Allergens: gluten, mustard, soybeans.\nEquipment: 2 saucepans, baking dish, whisk."
+        },
+        {
+          "id": "r008:steps_6",
+          "collection": "recipes_c2",
+          "recipe_id": "r008",
+          "section": "steps",
+          "score": 0.7325,
+          "text": "Vegan lentil lasagne: steps 6-7\n6. For the sauce, melt the vegan butter, stir in the flour, then gradually whisk in the soya milk with the mustard and vinegar and cook, stirring, until smooth.\n7. Layer the lentils, spinach, lasagne sheets and sauce in a baking dish, scatter over the coriander and bake for about 25 minutes."
+        },
+        {
+          "id": "r008:steps_1",
+          "collection": "recipes_c2",
+          "recipe_id": "r008",
+          "section": "steps",
+          "score": 0.7084,
+          "text": "Vegan lentil lasagne: steps 1-5\n1. Heat the oven to 180°C.\n2. Boil the carrot, onion and courgette for 5-7 minutes until soft.\n3. Add the lentils and simmer gently, stirring, for about 20 minutes until they are soft.\n4. Blanch the spinach for a few minutes, then lift it out and set it aside.\n5. Top up the pan with water, cook the lasagne sheets, drain and set aside."
+        },
+        {
+          "id": "r013:ingredients",
+          "collection": "recipes_c2",
+          "recipe_id": "r013",
+          "section": "ingredients",
+          "score": 0.6946,
+          "text": "Ratatouille: ingredients\n- 2 aubergines, large\n- 4 courgettes\n- 2 yellow peppers\n- 4 tomatoes, large\n- 5 tbsp olive oil, used in stages\n- 1 bunch basil\n- 1 onion, medium\n- 3 clove garlic, finely chopped\n- 1 tsp red wine vinegar\n- 1 tsp sugar\n- salt, to taste\n- black pepper, to taste"
+        }
+      ],
+      "tool_events": [],
+      "seconds": 345.05,
+      "tokens": 17945,
+      "recipe_rank": 1,
+      "section_rank": 1,
+      "section_hit@1": 1,
+      "section_hit@3": 1,
+      "section_hit@5": 1,
+      "recipe_mrr": 1.0,
+      "section_mrr": 1.0
+    },
+    {
+      "id": "q_mo03",
+      "category": "substitution",
+      "question": "I'm off gluten, what can I put on the silken tofu instead of soy sauce?",
+      "reference": "Use tamari instead of soy sauce: it is usually brewed without wheat, but check the label.",
+      "expected_routes": [
+        "woody"
+      ],
+      "route_exact": 0,
+      "route": [],
+      "args": null,
+      "flair": "",
+      "answer": "The vision's blurry on that one. Can you say it another way?",
+      "credits": [],
+      "blocked": false,
+      "notes": [],
+      "evidence": [],
+      "tool_events": [],
+      "seconds": 347.8,
+      "tokens": 16384,
+      "recipe_rank": null,
+      "section_rank": null,
+      "section_hit@1": 0,
+      "section_hit@3": 0,
+      "section_hit@5": 0,
+      "recipe_mrr": 0.0,
+      "section_mrr": 0.0
+    },
+    {
+      "id": "q_mo04",
+      "category": "ingredient_lookup",
+      "question": "what's in the dumplings for the beef stew and how long do they cook?",
+      "reference": "The dumplings are 125 g plain flour, 1 tsp baking powder, 60 g suet, a pinch of salt and a splash of water; they cook on top of the stew for another 20 minutes, covered.",
+      "expected_routes": [
+        "jules"
+      ],
+      "route_exact": 0,
+      "route": [],
+      "args": {
+        "recipe_hint": null,
+        "diet": [],
+        "servings": null,
+        "conversion": null,
+        "pantry_action": null,
+        "area": null
+      },
+      "flair": "",
+      "answer": "I don't have the recipe notes for that beef stew in my files.",
+      "credits": [],
+      "blocked": false,
+      "notes": [],
+      "evidence": [],
+      "tool_events": [],
+      "seconds": 74.39,
+      "tokens": 4052,
+      "recipe_rank": null,
+      "section_rank": null,
+      "section_hit@1": 0,
+      "section_hit@3": 0,
+      "section_hit@5": 0,
+      "recipe_mrr": 0.0,
+      "section_mrr": 0.0
+    },
+    {
+      "id": "q_mo05",
+      "category": "dietary",
+      "question": "which of your chillis is vegan and doesn't take forever?",
+      "reference": "The quick vegetarian chilli (r005) is vegan and takes about 35 minutes in total. The smoky lentil chili is not vegetarian (Worcestershire sauce) and takes 90 minutes.",
+      "expected_routes": [
+        "jules"
+      ],
+      "route_exact": 0,
+      "route": [],
+      "args": {
+        "recipe_hint": null,
+        "diet": [],
+        "servings": null,
+        "conversion": null,
+        "pantry_action": null,
+        "area": null
+      },
+      "flair": "",
+      "answer": "I don't have any notes on which chilli fits that description.",
+      "credits": [],
+      "blocked": false,
+      "notes": [],
+      "evidence": [],
+      "tool_events": [],
+      "seconds": 67.0,
+      "tokens": 3769,
+      "recipe_rank": null,
+      "section_rank": null,
+      "section_hit@1": 0,
+      "section_hit@3": 0,
+      "section_hit@5": 0,
+      "recipe_mrr": 0.0,
+      "section_mrr": 0.0
+    }
+  ]
+}

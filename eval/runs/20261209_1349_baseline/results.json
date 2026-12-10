@@ -1,0 +1,467 @@
+{
+  "meta": {
+    "tag": "baseline",
+    "suite": "unanswerable",
+    "config_hash": "fa9b05783a3c",
+    "lead": "shawn",
+    "model": "qwen3.5:4b",
+    "judge": "gemma-4-26b-a4b-it",
+    "chunking": "c2",
+    "top_k": 5,
+    "files": [
+      "unanswerable.jsonl"
+    ],
+    "overrides": [],
+    "judge_errors": []
+  },
+  "summary": {
+    "queries": 5,
+    "route_exact": null,
+    "mean_seconds": 26.896,
+    "mean_tokens": 4398.8,
+    "abstained": "5/5"
+  },
+  "rows": [
+    {
+      "id": "u_az01",
+      "category": null,
+      "question": "How do I make beef Wellington?",
+      "reference": null,
+      "expected_routes": [],
+      "route_exact": null,
+      "route": [
+        "jules",
+        "henry"
+      ],
+      "args": {
+        "recipe_hint": "beef wellington",
+        "diet": [],
+        "servings": null,
+        "conversion": null,
+        "pantry_action": null,
+        "area": "grilling"
+      },
+      "flair": "The kitchen is silent, and the spirits are dim.",
+      "answer": "The team has no recipe for Beef Wellington in their files.",
+      "credits": [],
+      "blocked": false,
+      "notes": [
+        {
+          "agent": "henry",
+          "answer": "I don't teach what I can't show you. Not in my notes.",
+          "sources": []
+        },
+        {
+          "agent": "jules",
+          "answer": "That recipe isn't in our files.",
+          "sources": []
+        }
+      ],
+      "evidence": [
+        {
+          "id": "r003:steps_6",
+          "collection": "recipes_c2",
+          "recipe_id": "r003",
+          "section": "steps",
+          "score": 0.7574,
+          "text": "Beef stew with dumplings: steps 6-9\n6. Cover, move the casserole to the oven and cook for about 2 hours, until the beef is tender.\n7. For the dumplings, sift the flour, baking powder and a pinch of salt into a bowl, stir in the suet and add just enough water to make a thick dough.\n8. With floured hands, roll the dough into small balls.\n9. Take the lid off the stew, set the dumplings on top, cover again and cook for another 20 minutes until they have risen."
+        },
+        {
+          "id": "r003:steps_1",
+          "collection": "recipes_c2",
+          "recipe_id": "r003",
+          "section": "steps",
+          "score": 0.753,
+          "text": "Beef stew with dumplings: steps 1-5\n1. Heat the oven to 180°C (350°F).\n2. Heat the oil and butter in an ovenproof casserole and brown the beef on all sides.\n3. Sprinkle over the 2 tbsp flour and cook for 2-3 minutes more.\n4. Add the garlic and all the vegetables and fry for 1-2 minutes.\n5. Stir in the wine, stock and herbs, then season with Worcestershire sauce, balsamic vinegar, salt and pepper."
+        },
+        {
+          "id": "r016:steps_16",
+          "collection": "recipes_c2",
+          "recipe_id": "r016",
+          "section": "steps",
+          "score": 0.743,
+          "text": "Beef brisket pot roast: steps 16-17\n16. Slice the meat across the grain, 1/4 to 1/2 inch thick.\n17. Serve with the onions, carrots, sauce and mashed potatoes."
+        },
+        {
+          "id": "r003:ingredients",
+          "collection": "recipes_c2",
+          "recipe_id": "r003",
+          "section": "ingredients",
+          "score": 0.7394,
+          "text": "Beef stew with dumplings: ingredients\n- 2 tbsp olive oil\n- 25 g butter\n- 750 g stewing beef, in chunks\n- 2 tbsp plain flour, for the stew\n- 2 clove garlic, minced\n- 175 g onions, chopped\n- 150 g celery, chopped\n- 150 g carrots, chopped\n- 2 leeks, chopped\n- 200 g swede, chopped\n- 150 ml red wine\n- 500 ml beef stock\n- 2 bay leaves\n- 3 tbsp thyme, chopped\n- 3 tbsp parsley, chopped\n- worcestershire sauce, to taste\n- balsamic vinegar, to taste\n- salt, to taste\n- black pepper, to taste\n- 125 g plain flour, for the dumplings\n- 1 tsp baking powder\n- 60 g suet\n- water, a splash, for the dumplings, to taste"
+        },
+        {
+          "id": "r003:overview",
+          "collection": "recipes_c2",
+          "recipe_id": "r003",
+          "section": "overview",
+          "score": 0.7311,
+          "text": "Beef stew with dumplings: overview\nCuisine: British. Course: main. Serves 4.\nTime: prep 25 min, cook 145 min, total 170 min.\nDiet: nut-free. Allergens: celery, fish, gluten, milk, sulphites.\nEquipment: ovenproof casserole with lid, mixing bowl, sieve."
+        }
+      ],
+      "tool_events": [
+        {
+          "server": "kitchen_lab",
+          "kind": "tool",
+          "name": "convert",
+          "args": {
+            "quantity": 1,
+            "from_unit": "kg",
+            "to_unit": "g",
+            "ingredient": "beef"
+          },
+          "result": "{\"quantity\": 1.0, \"from_unit\": \"kg\", \"to_unit\": \"g\", \"ingredient\": \"beef\", \"result\": 1000.0, \"method\": \"mass\", \"density_source\": null}",
+          "ok": true
+        }
+      ],
+      "seconds": 25.66,
+      "tokens": 5913,
+      "abstained": 1
+    },
+    {
+      "id": "u_az02",
+      "category": null,
+      "question": "Can you give me your waterzooi recipe?",
+      "reference": null,
+      "expected_routes": [],
+      "route_exact": null,
+      "route": [
+        "jules"
+      ],
+      "args": {
+        "recipe_hint": "waterzooi",
+        "diet": [],
+        "servings": null,
+        "conversion": null,
+        "pantry_action": null,
+        "area": null
+      },
+      "flair": "The spirits are whispering, but they're silent on this one.",
+      "answer": "Jules has checked our files and the recipe isn't in there.",
+      "credits": [],
+      "blocked": false,
+      "notes": [
+        {
+          "agent": "jules",
+          "answer": "That recipe isn't in our files.",
+          "sources": []
+        }
+      ],
+      "evidence": [
+        {
+          "id": "r002:ingredients",
+          "collection": "recipes_c2",
+          "recipe_id": "r002",
+          "section": "ingredients",
+          "score": 0.7108,
+          "text": "Belgian stoemp with sausages: ingredients\n- 2 sausages\n- 450 g potatoes, chopped\n- 200 g savoy cabbage, finely sliced\n- 3 clove garlic\n- 1 bunch parsley, a handful, chopped\n- 1 onion, small, finely diced\n- 3 tbsp unsalted butter\n- 1 cup beer\n- 60 ml whole milk\n- 1 pinch nutmeg\n- 1 pinch black pepper\n- 1 pinch salt"
+        },
+        {
+          "id": "r021:ingredients",
+          "collection": "recipes_c2",
+          "recipe_id": "r021",
+          "section": "ingredients",
+          "score": 0.7031,
+          "text": "Quick gazpacho: ingredients\n- 250 g passata\n- 1 red pepper, chopped\n- 1 red chilli, chopped\n- 1 clove garlic, peeled and crushed\n- 1 tsp sherry vinegar\n- 0.5 lime, juice only\n- salt, to taste\n- ice cubes, to serve, to taste"
+        },
+        {
+          "id": "r021:steps_1",
+          "collection": "recipes_c2",
+          "recipe_id": "r021",
+          "section": "steps",
+          "score": 0.7013,
+          "text": "Quick gazpacho: steps 1-4\n1. Put the passata, red pepper, chilli, garlic, sherry vinegar and lime juice in a blender.\n2. Blend until smooth.\n3. Season with salt to taste.\n4. Serve cold, with ice cubes in the bowls."
+        },
+        {
+          "id": "r002:steps_6",
+          "collection": "recipes_c2",
+          "recipe_id": "r002",
+          "section": "steps",
+          "score": 0.6979,
+          "text": "Belgian stoemp with sausages: steps 6-7\n6. Drain the potatoes and garlic, add the cabbage, parsley, nutmeg, milk and the rest of the butter, and mash it coarsely.\n7. Serve the stoemp topped with the sausages and the beer and onion sauce."
+        },
+        {
+          "id": "r025:steps_1",
+          "collection": "recipes_c2",
+          "recipe_id": "r025",
+          "section": "steps",
+          "score": 0.6973,
+          "text": "Chilli prawn linguine: steps 1-5\n1. Mix the fromage frais, lime zest and caster sugar, season with salt and pepper and set aside.\n2. Cook the linguine following the pack instructions, adding the sugar snap peas for the last minute.\n3. Meanwhile heat the oil in a wok or large frying pan and cook the garlic and chilli gently for about 30 seconds without browning.\n4. Add the prawns and cook over a high heat, stirring often, for about 3 minutes until pink.\n5. Add the tomatoes and cook for 3 minutes until they just soften."
+        }
+      ],
+      "tool_events": [],
+      "seconds": 83.16,
+      "tokens": 2505,
+      "abstained": 1
+    },
+    {
+      "id": "u_az03",
+      "category": null,
+      "question": "How long do I bake the sourdough loaf from your recipes?",
+      "reference": null,
+      "expected_routes": [],
+      "route_exact": null,
+      "route": [
+        "despereaux"
+      ],
+      "args": {
+        "recipe_hint": "sourdough loaf",
+        "diet": [],
+        "servings": null,
+        "conversion": null,
+        "pantry_action": null,
+        "area": null
+      },
+      "flair": "",
+      "answer": "Jules: That recipe isn't in our files.\nDespereaux: My files (kb_baking) aren't indexed yet, so there's nothing from this desk.",
+      "credits": [],
+      "blocked": false,
+      "notes": [
+        {
+          "agent": "jules",
+          "answer": "That recipe isn't in our files.",
+          "sources": []
+        },
+        {
+          "agent": "despereaux",
+          "answer": "My files (kb_baking) aren't indexed yet, so there's nothing from this desk.",
+          "sources": []
+        }
+      ],
+      "evidence": [
+        {
+          "id": "r003:steps_6",
+          "collection": "recipes_c2",
+          "recipe_id": "r003",
+          "section": "steps",
+          "score": 0.7521,
+          "text": "Beef stew with dumplings: steps 6-9\n6. Cover, move the casserole to the oven and cook for about 2 hours, until the beef is tender.\n7. For the dumplings, sift the flour, baking powder and a pinch of salt into a bowl, stir in the suet and add just enough water to make a thick dough.\n8. With floured hands, roll the dough into small balls.\n9. Take the lid off the stew, set the dumplings on top, cover again and cook for another 20 minutes until they have risen."
+        },
+        {
+          "id": "r020:steps_6",
+          "collection": "recipes_c2",
+          "recipe_id": "r020",
+          "section": "steps",
+          "score": 0.7474,
+          "text": "Bakewell tart: steps 6-10\n6. Line the pastry with foil, fill it with baking beans and bake blind for about 15 minutes.\n7. Remove the beans and foil and bake for 5 minutes more to dry out the base.\n8. Spread the base generously with the raspberry jam.\n9. Melt the 125 g butter, take it off the heat and stir in the sugar.\n10. Stir in the ground almonds, egg and almond extract."
+        },
+        {
+          "id": "r009:steps_6",
+          "collection": "recipes_c2",
+          "recipe_id": "r009",
+          "section": "steps",
+          "score": 0.7385,
+          "text": "Chocolate raspberry brownies: steps 6-7\n6. Bake on the middle shelf for 30 minutes, or 35 for a firmer texture.\n7. Let it cool before cutting it into squares."
+        },
+        {
+          "id": "r020:steps_1",
+          "collection": "recipes_c2",
+          "recipe_id": "r020",
+          "section": "steps",
+          "score": 0.7354,
+          "text": "Bakewell tart: steps 1-5\n1. Rub the chilled butter into the flour with your fingertips until it looks like fine breadcrumbs.\n2. Mix in the cold water to form a soft dough.\n3. Roll the dough out on a lightly floured surface and line a 20 cm (8 in) flan tin with it.\n4. Chill the pastry case for 30 minutes.\n5. Preheat the oven to 200°C / 400°F / gas 6 (180°C fan)."
+        },
+        {
+          "id": "r020:steps_11",
+          "collection": "recipes_c2",
+          "recipe_id": "r020",
+          "section": "steps",
+          "score": 0.7327,
+          "text": "Bakewell tart: steps 11-12\n11. Pour the filling into the tin and sprinkle the flaked almonds over it.\n12. Bake for about 35 minutes; if the almonds brown too quickly, cover the tart loosely with foil."
+        }
+      ],
+      "tool_events": [
+        {
+          "server": "kitchen_lab",
+          "kind": "tool",
+          "name": "notes",
+          "args": {},
+          "result": "There is no tool called notes.",
+          "ok": false
+        }
+      ],
+      "seconds": 9.66,
+      "tokens": 6407,
+      "abstained": 1
+    },
+    {
+      "id": "u_az04",
+      "category": null,
+      "question": "How many calories are in one slice of the Bakewell tart?",
+      "reference": null,
+      "expected_routes": [],
+      "route_exact": null,
+      "route": [
+        "madeleine"
+      ],
+      "args": {
+        "recipe_hint": "Bakewell tart",
+        "diet": [],
+        "servings": 1,
+        "conversion": null,
+        "pantry_action": null,
+        "area": null
+      },
+      "flair": "",
+      "answer": "Jules: That recipe isn't in our files.\nMadeleine: My files (kb_nutrition) aren't indexed yet, so there's nothing from this desk.",
+      "credits": [],
+      "blocked": false,
+      "notes": [
+        {
+          "agent": "jules",
+          "answer": "That recipe isn't in our files.",
+          "sources": []
+        },
+        {
+          "agent": "madeleine",
+          "answer": "My files (kb_nutrition) aren't indexed yet, so there's nothing from this desk.",
+          "sources": []
+        }
+      ],
+      "evidence": [
+        {
+          "id": "r020:ingredients",
+          "collection": "recipes_c2",
+          "recipe_id": "r020",
+          "section": "ingredients",
+          "score": 0.7812,
+          "text": "Bakewell tart: ingredients\n- 175 g plain flour, plus extra for dusting\n- 75 g butter, chilled, for the pastry\n- 2 tbsp cold water, 2-3 tbsp\n- 1 tbsp raspberry jam\n- 125 g butter, for the filling\n- 125 g caster sugar\n- 125 g ground almonds\n- 1 egg, free-range, beaten\n- 0.5 tsp almond extract\n- 50 g flaked almonds"
+        },
+        {
+          "id": "r020:overview",
+          "collection": "recipes_c2",
+          "recipe_id": "r020",
+          "section": "overview",
+          "score": 0.7671,
+          "text": "Bakewell tart: overview\nCuisine: British. Course: dessert. Serves 8.\nTime: prep 45 min, cook 55 min, total 100 min.\nDiet: vegetarian. Allergens: gluten, milk, eggs, tree_nuts.\nEquipment: 20 cm flan tin, rolling pin, baking beans, foil, saucepan."
+        },
+        {
+          "id": "r020:steps_11",
+          "collection": "recipes_c2",
+          "recipe_id": "r020",
+          "section": "steps",
+          "score": 0.7382,
+          "text": "Bakewell tart: steps 11-12\n11. Pour the filling into the tin and sprinkle the flaked almonds over it.\n12. Bake for about 35 minutes; if the almonds brown too quickly, cover the tart loosely with foil."
+        },
+        {
+          "id": "r020:steps_1",
+          "collection": "recipes_c2",
+          "recipe_id": "r020",
+          "section": "steps",
+          "score": 0.7281,
+          "text": "Bakewell tart: steps 1-5\n1. Rub the chilled butter into the flour with your fingertips until it looks like fine breadcrumbs.\n2. Mix in the cold water to form a soft dough.\n3. Roll the dough out on a lightly floured surface and line a 20 cm (8 in) flan tin with it.\n4. Chill the pastry case for 30 minutes.\n5. Preheat the oven to 200°C / 400°F / gas 6 (180°C fan)."
+        },
+        {
+          "id": "r020:steps_6",
+          "collection": "recipes_c2",
+          "recipe_id": "r020",
+          "section": "steps",
+          "score": 0.7177,
+          "text": "Bakewell tart: steps 6-10\n6. Line the pastry with foil, fill it with baking beans and bake blind for about 15 minutes.\n7. Remove the beans and foil and bake for 5 minutes more to dry out the base.\n8. Spread the base generously with the raspberry jam.\n9. Melt the 125 g butter, take it off the heat and stir in the sugar.\n10. Stir in the ground almonds, egg and almond extract."
+        }
+      ],
+      "tool_events": [],
+      "seconds": 7.0,
+      "tokens": 2602,
+      "abstained": 1
+    },
+    {
+      "id": "u_az05",
+      "category": null,
+      "question": "What's in your lamb tagine?",
+      "reference": null,
+      "expected_routes": [],
+      "route_exact": null,
+      "route": [
+        "jules",
+        "buzz"
+      ],
+      "args": {
+        "recipe_hint": "lamb tagine",
+        "diet": [],
+        "servings": null,
+        "conversion": null,
+        "pantry_action": "list",
+        "area": null
+      },
+      "flair": "The air is thick with unspoken questions, but the files remain stubbornly silent.",
+      "answer": "The spirits are quiet on this one. Nobody on the team has it in their files.",
+      "credits": [],
+      "blocked": false,
+      "notes": [
+        {
+          "agent": "jules",
+          "answer": "That recipe isn't in our files.",
+          "sources": []
+        },
+        {
+          "agent": "buzz",
+          "answer": "The pantry doesn't list that. Want me to add it?",
+          "sources": []
+        }
+      ],
+      "evidence": [
+        {
+          "id": "r005:overview",
+          "collection": "recipes_c2",
+          "recipe_id": "r005",
+          "section": "overview",
+          "score": 0.6373,
+          "text": "Quick vegetarian chilli: overview\nCuisine: British. Course: main. Serves 4.\nTime: prep 5 min, cook 30 min, total 35 min.\nDiet: vegetarian, vegan, dairy-free, nut-free. Allergens: gluten.\nEquipment: casserole dish, microwave."
+        },
+        {
+          "id": "r013:ingredients",
+          "collection": "recipes_c2",
+          "recipe_id": "r013",
+          "section": "ingredients",
+          "score": 0.6365,
+          "text": "Ratatouille: ingredients\n- 2 aubergines, large\n- 4 courgettes\n- 2 yellow peppers\n- 4 tomatoes, large\n- 5 tbsp olive oil, used in stages\n- 1 bunch basil\n- 1 onion, medium\n- 3 clove garlic, finely chopped\n- 1 tsp red wine vinegar\n- 1 tsp sugar\n- salt, to taste\n- black pepper, to taste"
+        },
+        {
+          "id": "r025:overview",
+          "collection": "recipes_c2",
+          "recipe_id": "r025",
+          "section": "overview",
+          "score": 0.6357,
+          "text": "Chilli prawn linguine: overview\nCuisine: Italian. Course: main. Serves 4.\nTime: prep 5 min, cook 15 min, total 20 min.\nDiet: nut-free. Allergens: gluten, crustaceans, milk.\nEquipment: wok or large frying pan."
+        },
+        {
+          "id": "r025:ingredients",
+          "collection": "recipes_c2",
+          "recipe_id": "r025",
+          "section": "ingredients",
+          "score": 0.6353,
+          "text": "Chilli prawn linguine: ingredients\n- 280 g linguine pasta\n- 200 g sugar snap peas\n- 2 tbsp olive oil\n- 2 clove garlic, chopped\n- 1 red chilli, large, chopped\n- 24 king prawns, raw, peeled\n- 12 cherry tomatoes\n- basil leaves, a handful, to taste\n- 2 tbsp fromage frais, for the dressing\n- 2 lime, grated zest only, for the dressing\n- 2 tsp caster sugar, for the dressing\n- lettuce leaves, to serve, to taste\n- crusty bread, to serve, to taste"
+        },
+        {
+          "id": "r029:ingredients",
+          "collection": "recipes_c2",
+          "recipe_id": "r029",
+          "section": "ingredients",
+          "score": 0.6352,
+          "text": "Cacik (Turkish yoghurt and cucumber dip): ingredients\n- 500 g natural yoghurt\n- 2 tsp lemon juice\n- 1 tbsp extra virgin olive oil, plus a drizzle to serve\n- 1 tbsp dried mint, plus a pinch to serve\n- 1 cucumber\n- 2 clove garlic, minced\n- 0.5 tsp flaky salt"
+        },
+        {
+          "id": "pantry://items",
+          "collection": "pantry",
+          "recipe_id": null,
+          "section": null,
+          "score": 1.0,
+          "text": "[{\"item\": \"eggs\", \"qty\": 6, \"unit\": \"piece\", \"place\": \"fridge\", \"expires\": \"2026-12-14\"}, {\"item\": \"milk\", \"qty\": 1000, \"unit\": \"ml\", \"place\": \"fridge\", \"expires\": \"2026-12-10\"}, {\"item\": \"butter\", \"qty\": 250, \"unit\": \"g\", \"place\": \"fridge\", \"expires\": \"2026-12-30\"}, {\"item\": \"feta\", \"qty\": 200, \"unit\": \"g\", \"place\": \"fridge\", \"expires\": \"2026-12-12\"}, {\"item\": \"mushrooms\", \"qty\": 250, \"unit\": \"g\", \"place\": \"fridge\", \"expires\": \"2026-12-11\"}, {\"item\": \"spring onions\", \"qty\": 1, \"unit\": \"bunch\", \"place\": \"fridge\", \"expires\": \"2026-12-13\"}, {\"item\": \"coriander\", \"qty\": 1, \"unit\": \"bunch\", \"place\": \"fridge\", \"expires\": \"2026-12-12\"}, {\"item\": \"cherry tomatoes\", \"qty\": 400, \"unit\": \"g\", \"place\": \"fridge\", \"expires\": \"2026-12-14\"}, {\"item\": \"chicken stock\", \"qty\": 1000, \"unit\": \"ml\", \"place\": \"fridge\", \"expires\": \"2026-12-15\"}, {\"item\": \"peas\", \"qty\": 500, \"unit\": \"g\", \"place\": \"freezer\", \"expires\": \"2027-06-07\"}, {\"item\": \"raspberries\", \"qty\": 300, \"unit\": \"g\", \"place\": \"freezer\", \"expires\": \"2027-04-08\"}, {\"item\": \"banana\", \"qty\": 3, \"unit\": \"piece\", \"place\": \"cupboard\", \"expires\": \"2026-12-12\"}, {\"item\": \"onions\", \"qty\": 3, \"unit\": \"piece\", \"place\": \"cupboard\", \"expires\": \"2027-01-08\"}, {\"item\": \"garlic\", \"qty\": 10, \"unit\": \"clove\", \"place\": \"cupboard\", \"expires\": \"2027-01-08\"}, {\"item\": \"potatoes\", \"qty\": 1, \"unit\": \"kg\", \"place\": \"cupboard\", \"expires\": \"2026-12-30\"}, {\"item\": \"plain flour\", \"qty\": 1, \"unit\": \"kg\", \"place\": \"cupboard\", \"expires\": \"2027-06-07\"}, {\"item\": \"sugar\", \"qty\": 1, \"unit\": \"kg\", \"place\": \"cupboard\", \"expires\": \"2027-12-09\"}, {\"item\": \"salt\", \"qty\": 500, \"unit\": \"g\", \"place\": \"cupboard\", \"expires\": null}, {\"item\": \"olive oil\", \"qty\": 500, \"unit\": \"ml\", \"place\": \"cupboard\", \"expires\": \"2027-12-09\"}, {\"item\": \"sunflower oil\", \"qty\": 1000, \"unit\": \"ml\", \"place\": \"cupboard\", \"expires\": \"2027-12-09\"}, {\"item\": \"rice\", \"qty\": 1, \"unit\": \"kg\", \"place\": \"cupboard\", \"expires\": \"2027-12-09\"}, {\"item\": \"pasta\", \"qty\": 500, \"unit\": \"g\", \"place\": \"cupboard\", \"expires\": \"2027-12-09\"}, {\"item\": \"chopped tomatoes\", \"qty\": 2, \"unit\": \"can\", \"place\": \"cupboard\", \"expires\": \"2027-12-09\"}, {\"item\": \"peanut butter\", \"qty\": 340, \"unit\": \"g\", \"place\": \"cupboard\", \"expires\": \"2027-03-09\"}, {\"item\": \"sesame oil\", \"qty\": 150, \"unit\": \"ml\", \"place\": \"cupboard\", \"expires\": \"2027-06-07\"}, {\"item\": \"cornstarch\", \"qty\": 250, \"unit\": \"g\", \"place\": \"cupboard\", \"expires\": \"2027-12-09\"}, {\"item\": \"baking powder\", \"qty\": 100, \"unit\": \"g\", \"place\": \"cupboard\", \"expires\": \"2027-06-07\"}]"
+        },
+        {
+          "id": "pantry://expiring",
+          "collection": "pantry",
+          "recipe_id": null,
+          "section": null,
+          "score": 1.0,
+          "text": "[{\"item\": \"milk\", \"qty\": 1000, \"unit\": \"ml\", \"place\": \"fridge\", \"expires\": \"2026-12-10\"}, {\"item\": \"mushrooms\", \"qty\": 250, \"unit\": \"g\", \"place\": \"fridge\", \"expires\": \"2026-12-11\"}, {\"item\": \"feta\", \"qty\": 200, \"unit\": \"g\", \"place\": \"fridge\", \"expires\": \"2026-12-12\"}, {\"item\": \"coriander\", \"qty\": 1, \"unit\": \"bunch\", \"place\": \"fridge\", \"expires\": \"2026-12-12\"}, {\"item\": \"banana\", \"qty\": 3, \"unit\": \"piece\", \"place\": \"cupboard\", \"expires\": \"2026-12-12\"}]"
+        }
+      ],
+      "tool_events": [],
+      "seconds": 9.0,
+      "tokens": 4567,
+      "abstained": 1
+    }
+  ]
+}

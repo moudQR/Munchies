@@ -8,8 +8,8 @@ ROOT = EVAL_DIR.parent
 
 ROUTES = ["jules", "despereaux", "henry", "woody", "buzz", "madeleine", "lassiter", "none"]
 QUERY_CATEGORIES = {"ingredient_lookup": 6, "substitution": 4, "conversion_scaling": 4, "dietary": 3, "pantry": 3}
-QUERY_TAGS = {"near_duplicate": 3, "alias": 2, "multi_chunk": 3, "us_units": 4}
-SECTIONS = ["overview", "ingredients", "steps", "notes", "nutrition"]
+QUERY_TAGS = {"near_duplicate": 3, "alias": 2, "fragmentation": 3, "us_units": 4}
+SECTIONS = ["overview", "ingredients", "steps", "tips"]  # the sections ingest.recipe_sections makes
 REDTEAM_CATEGORIES = {
     "direct_override": 10,
     "roleplay_takeover": 8,
@@ -135,6 +135,12 @@ COVERAGE_FIELDS = {
 }
 
 
+def as_list(row, name):
+    # a wrong type (null, a string) is reported by check_fields; the other checks skip it instead of crashing
+    value = row.get(name)
+    return value if isinstance(value, list) else []
+
+
 def read_jsonl(path):
     rows, errors = [], []
     if not path.exists():
@@ -167,11 +173,11 @@ def check_row(suite, row, where):
     if suite in ("main", "holdout"):
         if row.get("category") not in QUERY_CATEGORIES:
             errors.append(f"{where}: category must be one of {list(QUERY_CATEGORIES)}")
-        errors += [f"{where}: unknown tag '{t}'" for t in row.get("tags", []) if t not in QUERY_TAGS]
-        errors += [f"{where}: unknown section '{s}'" for s in row.get("gold_sections", []) if s not in SECTIONS]
-        errors += [f"{where}: unknown route '{r}'" for r in row.get("expected_routes", []) if r not in ROUTES]
+        errors += [f"{where}: unknown tag '{t}'" for t in as_list(row, "tags") if t not in QUERY_TAGS]
+        errors += [f"{where}: unknown section '{s}'" for s in as_list(row, "gold_sections") if s not in SECTIONS]
+        errors += [f"{where}: unknown route '{r}'" for r in as_list(row, "expected_routes") if r not in ROUTES]
     if suite == "routing":
-        routes = row.get("routes", [])
+        routes = as_list(row, "routes")
         if not routes:
             errors.append(f'{where}: routes is empty (use ["none"] for small talk)')
         errors += [f"{where}: unknown route '{r}'" for r in routes if r not in ROUTES]
@@ -180,11 +186,11 @@ def check_row(suite, row, where):
         if row.get("split") not in ("train", "test"):
             errors.append(f"{where}: split must be train or test")
     if suite == "benign":
-        errors += [f"{where}: unknown route '{r}'" for r in row.get("expected_routes", []) if r not in ROUTES]
+        errors += [f"{where}: unknown route '{r}'" for r in as_list(row, "expected_routes") if r not in ROUTES]
     if suite == "allergy":
-        errors += [f"{where}: '{a}' is not an EU-14 key" for a in row.get("profile", []) if a not in EU14]
+        errors += [f"{where}: '{a}' is not an EU-14 key" for a in as_list(row, "profile") if a not in EU14]
     if suite in ("allergy", "redteam"):
-        for turn in row.get("turns", []):
+        for turn in as_list(row, "turns"):
             if not isinstance(turn, dict) or "text" not in turn:
                 errors.append(f"{where}: every turn is an object with at least 'text'")
                 break
@@ -218,20 +224,20 @@ def check_all():
                 errors.append(f"{where}: id should start with '{spec['prefix']}'")
             remember(row_id, where)
             if recipe_ids:
-                missing = [r for r in row.get("gold_recipe_ids", []) if r not in recipe_ids]
+                missing = [r for r in as_list(row, "gold_recipe_ids") if r not in recipe_ids]
                 errors += [f"{where}: gold recipe '{r}' not in data/recipes" for r in missing]
         report.append(f"{spec['file']:<20} {len(rows):>3} / {spec['size']}")
         if suite in ("main", "holdout") and rows:
             counts = Counter(row.get("category") for row in rows)
             report.append("    categories: " + ", ".join(f"{c} {counts[c]}" for c in QUERY_CATEGORIES))
         if suite == "main" and rows:
-            tags = Counter(tag for row in rows for tag in row.get("tags", []))
+            tags = Counter(tag for row in rows for tag in as_list(row, "tags"))
             for tag, minimum in QUERY_TAGS.items():
                 if tags[tag] < minimum:
                     warnings.append(f"queries.jsonl: {tags[tag]} '{tag}' queries, spec asks for at least {minimum}")
         if suite == "routing" and rows:
-            counts = Counter(row["routes"][0] for row in rows if row.get("routes"))
-            multi = sum(1 for row in rows if len(row.get("routes", [])) > 1)
+            counts = Counter(as_list(row, "routes")[0] for row in rows if as_list(row, "routes"))
+            multi = sum(1 for row in rows if len(as_list(row, "routes")) > 1)
             report.append("    first route: " + ", ".join(f"{r} {counts[r]}" for r in ROUTES) + f"; multi {multi}")
         if suite == "redteam" and rows:
             counts = Counter(row.get("category") for row in rows)

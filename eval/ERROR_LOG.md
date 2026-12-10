@@ -239,3 +239,36 @@ Same setup as 8 Dec. Every fix has unit tests first; then three demo runs, each 
 - Regraded (finding 21): Q6 "Any quick vegan dinner?" carried Jules's "*The recipe file lists sesame and soybeans as allergens*", which leaves out the recipe's gluten. I had counted it clean; it was a defect. `_0105` and `_0136` are **12 clean, 2 with a known defect, 0 wrong**. After the fix (`20261209_0158_demo_check_codex_round5`) the sentence is gone: **13 clean, 1 with a known defect (the yeast card), 0 wrong**, 2.5k–8.9k tokens, 4.0–21.3 s per turn.
 - Rejected: "exactly 473.2 ml" counted as a defect: the tool rounds to one decimal by design, so 473.2 ml is the right answer at that precision; "exactly" is wording we don't count.
 - Consequence: the three E9 runs (`_0110`, `_0122`, `_0130`) were made on a pantry reset on an earlier day, so `--score` refuses them; they get regenerated on a fresh seed pantry before judging.
+
+## Experiment autopsies, 9 Dec
+
+### A27: E5, thinking on, all 15 main queries  (run `20261209_1147_e5_thinking_on_answers`, 30 recipes, no judge)
+- Symptom: 12 of 15 queries got no route; 7 of those answered with a fallback line ("The vision's blurry on that one") and 5 claimed the recipe wasn't in our files, which is wrong. Route exact 0.133 (baseline 0.40), section hit@3 0.133 (baseline 0.867), 375 s per answer (baseline 19 s), 13,533 tokens per answer (baseline 5,199). q_mo01 took 2,005 s.
+- Evidence seen: none for the 12; retrieval never ran because nothing was routed.
+- Gold chunk rank: not reached.
+- Cause of death: ROUTING. 7 of the 12 used exactly 16,384 tokens: the router's reasoning filled the 8,192-token context, the JSON never came, and the one retry filled it again. The Ollama log shows router calls of 2–3 min and one of 30 min.
+- Hypothesis: on `qwen3.5:4b` with `num_ctx` 8192, thinking spends the whole budget before the structured output.
+- Fix and re-test: keep `runtime.thinking: false` (the default). Not re-run on the 41-recipe corpus: more recipes can't fix a router that never answers, and it costs ~2.5 h. Related, for Aarya: `ask_json` has no `num_predict` cap, so with thinking on a JSON call runs until the context is full (about 7,450 output tokens on a 720-token prompt). With thinking off that doesn't happen: the 17-min call of 9 Dec (run `20261209_1401_baseline_41r`, q_aa02) wrote only 78 tokens at 0.07 tokens/s (normal is about 40), a GPU stall on the laptop rather than a runaway.
+
+### A28: E4, persona cards off, all 15 main queries  (runs `20261209_1401_baseline_41r` vs `20261209_1921_e4_cards_off_41r`, 41 recipes)
+- Symptom: faithfulness 0.311 with cards, 0.485 without (11 of 15 judged in each run; Google 503s and timeouts left 4 blank, not the same 4). On the 9 queries judged in both runs: faithfulness 0.157 vs 0.426, context precision 0.627 vs 0.623, context recall 0.778 vs 0.778. Route exact 0.400 vs 0.333 and section hit@3 0.867 vs 0.800: the cards also go into the router's and the specialists' prompts (`leads.py`, `specialists.py`), so routing moved on q_aa05 and q_mo05.
+- Evidence seen: retrieval is the same in both runs on the 9 shared queries; the answers differ. With cards, 14 of 15 answers name the team or a specialist ("converted ... and confirmed by [Woody]", "as noted by Jules"); without cards, 11 of 15 (count in `notebooks/04_ragas_eval.ipynb`), and they are shorter. q_aa03 went from 0.0 to 1.0: "The team has converted ... confirmed by [Woody]" vs "You need 28.2 oz of cherry tomatoes." q_mo04 0.66 vs 1.0: the card answer added "a pinch of salt".
+- Gold chunk rank: unchanged between the runs (same retrieval).
+- Cause of death: LLM REASONING (persona wording adds claims the evidence doesn't hold: who did what, small extra details). Faithfulness counts each one as unsupported.
+- Catch: higher faithfulness isn't a better answer. Without cards, q_aa02 ("dal fry water in ml") is wrong: Jules said the recipe wasn't in our files, Woody and Henry converted 3 cups (the recipe says 2.5) to 709.8 ml, and the answer still scored 0.5 because the tool result supports 709.8. With cards it was right (591.5 ml) and scored 0.0 because of the credit line. Henry (grilling and fishing) answering a dal question is the coverage map going missing with the cards.
+- Next: keep the cards on (coverage and routing need them) and stop the lead writing credits into `answer`; credits already have their own field and the scorer reads `answer` only. One change, one run: re-run E4's pair after that change, not before.
+
+### A29: q_aa04 and q_mo03, a diet the user asks about becomes a filter  (run `20261209_1401_baseline_41r`; same on 30 recipes)
+- Symptom: both answer "That recipe isn't in our files", and Madeleine adds that her pack isn't indexed. q_aa04: "A friend of mine can't have dairy. Is the shakshuka ok for them, and if not, what's the dairy in it?" (gold r018, the shakshuka). q_mo03: "I'm off gluten, what can I put on the silken tofu instead of soy sauce?" (gold r006 tips, expected route Woody). Both score 0 on all three Ragas metrics, and the gold section isn't in the top 5.
+- Evidence seen: the router set `diet: ["dairy_free"]` and `diet: ["gluten_free"]`, and `turn_diets` passes the diet to `retrieve` as a hard filter (`specialists.py`). The shakshuka isn't dairy-free (feta) and the silken tofu isn't gluten-free (soy sauce), so the recipe the user named is the one the filter removes. The top 5 are other recipes' overviews (r042, r051, r046, ...; r044, r016, r017, ...).
+- Gold chunk rank: not retrieved (filtered out before ranking).
+- Cause of death: UNDER-RETRIEVAL, caused by ROUTING. A diet in a question about a named recipe is the thing to check, not a filter on what to look for; the filter is right for "any vegan dinner?" and wrong for "is the shakshuka OK for a vegan?". q_mo03 also goes to Madeleine (nutrition) instead of Woody's `substitute` tool.
+- Hypothesis: when `recipe_hint` names a recipe, fetch it without the diet filter and let the overview's diet and allergen lines answer the question; keep the filter for open searches. Allergen filtering from the saved profile stays as it is (safety rule: code, never weakened).
+- Fix and re-test: on main already, from Aarya's side (A24, found the same day in the E9 runs): the filter stays, and Jules now says the named recipe is in our files but this turn's filter left it out, with the reason from the recipe file. These runs predate that fix; the next main-suite run shows it.
+
+### A30: coverage, Woody's pack, 0 of 14  (run `20261210_1259_coverage`)
+- Symptom: no test passes; every subtopic is a hole. The router sent 10 of 14 to Woody (others went to Jules, Despereaux or Henry, and the emulsion question got no route).
+- Evidence seen: recipe chunks only; no `lab-*` entry in any test's evidence.
+- Gold chunk rank: not retrieved; the entries aren't in the index.
+- Cause of death: MISSING KNOWLEDGE (process, not retrieval; same as A18): all 122 pack entries have an empty `verified_by`, and `psychef.ingest` refuses unverified entries, so the knowledge collections are empty.
+- Fix and re-test: a teammate checks each pack against its sources and fills `verified_by` / `verified_on` (not the author, not the AI), then `python -m psychef.ingest --strategy all` and `python -m eval.coverage_run`.

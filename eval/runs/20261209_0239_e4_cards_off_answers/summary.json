@@ -1,0 +1,36 @@
+{
+  "meta": {
+    "tag": "e4_cards_off_answers",
+    "suite": "main",
+    "config_hash": "7031d2f52ce8",
+    "lead": "shawn",
+    "model": "qwen3.5:4b",
+    "judge": null,
+    "chunking": "c2",
+    "top_k": 5,
+    "files": [
+      "queries.jsonl"
+    ],
+    "overrides": [
+      "personas.cards=false"
+    ],
+    "judge_errors": []
+  },
+  "summary": {
+    "queries": 15,
+    "route_exact": 0.333,
+    "mean_seconds": 12.619,
+    "mean_tokens": 5093.6,
+    "section_hit@1": 0.667,
+    "section_hit@3": 0.8,
+    "section_hit@5": 0.8,
+    "recipe_mrr": 0.8,
+    "section_mrr": 0.733,
+    "context_precision": null,
+    "context_precision_scored": 0,
+    "context_recall": null,
+    "context_recall_scored": 0,
+    "faithfulness": null,
+    "faithfulness_scored": 0
+  }
+}

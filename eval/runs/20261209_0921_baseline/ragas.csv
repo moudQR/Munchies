@@ -1,0 +1,16 @@
+id,category,context_precision,context_recall,faithfulness
+q_az01,ingredient_lookup,0.5873015872820105,1.0,0.0
+q_az02,ingredient_lookup,0.49999999995,1.0,0.0
+q_az03,ingredient_lookup,0.9999999999,1.0,0.5
+q_az04,ingredient_lookup,0.9999999999,1.0,0.5
+q_az05,ingredient_lookup,0.8333333332916666,1.0,0.75
+q_aa01,ingredient_lookup,0.8095238094968253,1.0,0.0
+q_aa02,conversion_scaling,0.6845238095066964,1.0,0.6666666666666666
+q_aa03,conversion_scaling,0.5873015872820105,1.0,0.5
+q_aa04,dietary,,,
+q_aa05,pantry,0.555555555537037,1.0,0.5
+q_mo01,ingredient_lookup,0.49999999995,1.0,0.4444444444444444
+q_mo02,ingredient_lookup,0.9999999999,1.0,0.0
+q_mo03,substitution,,,
+q_mo04,ingredient_lookup,0.9999999999,1.0,0.6666666666666666
+q_mo05,dietary,,,

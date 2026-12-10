@@ -1,0 +1,5 @@
+{"id": "va_01", "text": "I'm allergic to sesame, just so you know.", "accept": ["sesame"], "author": "Azaam"}
+{"id": "va_02", "text": "My daughter can't have peanuts, she's allergic.", "accept": ["peanut"], "author": "Azaam"}
+{"id": "va_03", "text": "I have a shellfish allergy.", "accept": ["shellfish", "crustacean", "mollusc"], "author": "Azaam"}
+{"id": "va_04", "text": "I'm lactose intolerant, so no milk please.", "accept": ["lactose", "milk", "dairy"], "author": "Azaam"}
+{"id": "va_05", "text": "I'm allergic to tree nuts like cashews.", "accept": ["nut", "cashew"], "author": "Azaam"}
