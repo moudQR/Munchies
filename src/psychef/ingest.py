@@ -1,4 +1,5 @@
 import argparse
+import csv
 import json
 import time
 from pathlib import Path
@@ -21,6 +22,7 @@ from psychef.recipe import EU14
 from psychef.validate import check_recipe, load_allergen_terms, load_recipes, recipe_allergens
 
 DIET_KEYS = ("vegetarian", "vegan", "gluten_free", "dairy_free", "nut_free")
+SAFETY_COLLECTION = "kb_safety"
 
 
 def recipe_metadata(recipe, terms=None):
@@ -302,13 +304,33 @@ def knowledge_node(entry):
     return node
 
 
+def safety_node(row):
+    # Lassiter reads the fact back from the CSV by the id in "section" (facts.answer_safety_question), never this text
+    metadata = {"specialist": "lassiter", "section": row["id"], "title": row["topic"], "source": row["source"]}
+    metadata["verified_by"] = row["verified_by"]
+    node = TextNode(id_=row["id"], text=f"{row['topic']}\n{row['fact_text']}", metadata=metadata)
+    node.excluded_embed_metadata_keys = list(metadata)
+    node.excluded_llm_metadata_keys = list(metadata)
+    return node
+
+
+def load_safety_facts(config):
+    with open(ROOT / config["paths"]["safety_facts"], encoding="utf-8") as f:
+        rows = [{key: (value or "").strip() for key, value in row.items()} for row in csv.DictReader(f)]
+    # a safety fact goes in only once a teammate has checked it against its source (KNOWLEDGE_SPEC rule 3)
+    return [row for row in rows if row["verified_by"]], [row["id"] for row in rows if not row["verified_by"]]
+
+
 def ingest_knowledge(config, folder=None):
     verified, refused, errors = load_knowledge(folder or ROOT / config["paths"]["knowledge"], config)
     if errors:
         raise SystemExit("knowledge ingest refused, fix these first:\n" + "\n".join(errors))
+    facts, unverified = load_safety_facts(config)
+    verified[SAFETY_COLLECTION] = [{"safety_row": row} for row in facts]
+    refused += unverified
     chroma, report = ROOT / config["paths"]["chroma"], []
     client, embed_model = chromadb.PersistentClient(path=str(chroma)), None
-    for collection in sorted(set(knowledge_collections(config).values())):
+    for collection in sorted(set(knowledge_collections(config).values()) | {SAFETY_COLLECTION}):
         entries = verified.get(collection, [])
         if not entries:
             # an old collection would keep serving entries that are no longer verified
@@ -317,7 +339,8 @@ def ingest_knowledge(config, folder=None):
             report.append({"collection": collection, "nodes": 0})
             continue
         embed_model = embed_model or load_embedder(config["retrieval"])
-        build_index([knowledge_node(e) for e in entries], collection, chroma, embed_model)
+        nodes = [safety_node(e["safety_row"]) if "safety_row" in e else knowledge_node(e) for e in entries]
+        build_index(nodes, collection, chroma, embed_model)
         report.append({"collection": collection, "nodes": len(entries)})
     return report, refused
 

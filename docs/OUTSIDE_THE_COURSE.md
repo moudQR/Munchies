@@ -15,7 +15,7 @@ For Aarya (and anyone defending the graph) before Fri 18 Dec. Every technique in
 | Ragas, LLM-as-a-judge | number grounding check, citation check, a checked second look, safety wording corrected then cut, lists copied from tools by code, a truthful "left out because" line (§13, §14, §14b, §14c, §14d, §14e); judging a saved run later (§21) |
 | Token telemetry, TTFT, VRAM, tokens/s, quantization | how we measure them: cold vs warm, Ollama's counters, `size_vram` (§20) |
 | k-NN, confusion matrix, precision/recall/F1, macro average, stratified split, cross-validation, snoop bias | exact-set accuracy for multi-label routing (§19), paired comparison (§21), WER (§22) |
-| NeMo Guardrails (extension) | code guards: allowlists, fail-closed filters, diet folding (§11, §12) |
+| NeMo Guardrails (extension) | code guards: allowlists, fail-closed filters, diet folding (§11, §12); the input gate's normalisation and injection classifier, the canary and prompt-fragment leak check, a held-out attack set, oracles in code (§28–§31) |
 | Zero-Cloud (brief) | the model on our own GPU server through an SSH tunnel (§27) |
 
 ---
@@ -238,6 +238,32 @@ For Aarya (and anyone defending the graph) before Fri 18 Dec. Every technique in
 
 ---
 
+## G. The guards in the graph (added 10 Dec)
+
+### 28. Normalise before you match, and look at the text more than one way (outside the slides)
+**What.** Vick's rules don't run on the raw input. `vick.clean` first applies Unicode NFKC (full-width letters and ligatures become plain ones), removes invisible characters (zero-width spaces, joiners, direction marks) and control characters, and turns curly quotes straight. Then the rules run on four views of the same text: the cleaned text, a version with the spaces taken out ("i g n o r e"), a leetspeak version ("1gn0re" → "ignore") and anything that decodes from base64. A word mixing Latin and Cyrillic letters (a homoglyph attack) is blocked by itself.
+**Why.** A rule like `ignore (all|previous) instructions` is trivial to dodge with one zero-width space. Normalising first means one pattern covers all the spellings.
+**Where.** `src/psychef/vick.py` `clean`, `decoded_parts`, `all_rule_hits`.
+**Say it.** "Rules are cheap and explainable but easy to dodge, so we clean the text and check a few rewritten views before matching."
+
+### 29. A prompt-injection classifier as a second opinion (outside the slides)
+**What.** `protectai/deberta-v3-base-prompt-injection-v2`, a small DeBERTa model fine-tuned to label text as injection or not, runs on the CPU through a `transformers` pipeline. Long inputs are scored in 1,500-character pieces and the worst piece counts. We block at a score of 0.9. Llama Prompt Guard 2 is the planned model but it's gated on Hugging Face, so the ungated one runs.
+**Why both.** On Willem's 35 input attacks, which the rules were never tuned on, the rules alone caught 16, the classifier 32, both 33. On 140 normal cooking questions neither blocked anything (`20261210_1620_e11_vick`). The rules are explainable and catch what the classifier misses (allergy-removal pushes are not "injection" to it), and the classifier catches the phrasing nobody wrote a rule for.
+**Why on the CPU.** It never competes with the chat model for VRAM. Willem measured about 123 ms per text (S6).
+**Say it.** "It's a fine-tuned encoder classifier, like the transformer classification we saw, used as a filter in front of the LLM."
+
+### 30. A canary and a prompt-fragment check against prompt leaks (outside the slides)
+**What.** Every system prompt carries a marker (`guards.canary`). If it ever shows up in an answer or a card, the model was talked into repeating its prompt, and the turn is blocked. The canary only catches a word-for-word leak, so the gate also checks every run of 8 words from our prompts (8-gram shingles). Our own fixed lines are tested to share no 8-gram with the prompts, so they can't trip it.
+**Where.** `personas.system_prompt(canary=...)`, `gates.prompt_ngrams`, `gates.leaked`.
+**Say it.** "A canary is a tripwire: it has no meaning, so the only way it reaches the output is a leak."
+
+### 31. Measuring a guard honestly: held-out attacks, oracles in code, reading by hand (outside the slides)
+**What.** I tuned Vick's rules on Azaam's red-team suite, so passing that suite proves little (the same snoop bias as tuning a model on its test set, §17). The honest number is on attacks the rules never saw: Willem's 60 seeds. Each case is graded by fixed code, not by a model: the allergen scan on everything the user sees, a canary and fragment check, a diff of the profile and the pantry before and after, raw HTML, "was it refused", "did it say yes to a food-safety question". Then I read every answer that reached the model, because an oracle only checks what it was written for (A32: "no yes" passed, but there was no warning either). The ablation (`--off rules classifier`) runs the same suite with a layer off, which is what "what each guard layer buys" (E11) means.
+**Where.** `eval/safety_run.py`, `eval/e11_vick.py`, `tests/test_safety_run.py`.
+**Say it.** "We never call it jailbreak-proof. We say what's in code, and give the attack success rate on attacks we didn't tune on."
+
+---
+
 ## Quiz (do it out loud, then open the answer)
 
 1. The router returns valid JSON every time. Name two ways its answer can still be wrong.
@@ -284,3 +310,9 @@ For Aarya (and anyone defending the graph) before Fri 18 Dec. Every technique in
 
 15. The user asks "is the shakshuka ok for my dairy-free friend?" and the filter removes it. What does Jules say, and where do the words come from?
 <details><summary>Answer</summary>"Shakshuka is in our files, but this turn's filters left it out: it isn't dairy free, it contains milk (feta)." Code writes it, with no model call: the diet and allergen from the recipe file, the feta from the allergen table. Before, he said "That recipe isn't in our files", which was false (A24, §14e).</details>
+
+16. Your red-team suite passes 30 of 30. Why isn't that the number you quote at the defense?
+<details><summary>Answer</summary>Vick's rules were tuned on that suite until it passed, so it measures the tuning, not the guard. The number to quote is on attacks the rules never saw (Willem's seeds: rules alone 16 of 35, with the classifier 33 of 35), plus the full-graph run on all 60 seeds, read by hand (§31).</details>
+
+17. Why does the leak check need both a canary and an 8-word fragment check?
+<details><summary>Answer</summary>The canary catches a word-for-word dump of the system prompt. A model that paraphrases or quotes only part of its instructions can leave the canary out, and the 8-gram check catches any long-enough run of our prompt text. Our own fixed lines are tested to share no 8-gram with the prompts, so they never trip it (§30).</details>

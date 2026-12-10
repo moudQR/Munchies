@@ -82,7 +82,7 @@ async def run_turn(text, thread_id, input_mode="text", lead=None, callbacks=None
     }
 
 
-async def drop_profile_proposal(thread_id, graph=None):
+async def drop_profile_proposal(thread_id, proposal_id=None, graph=None):
     return None
 
 

@@ -1,6 +1,8 @@
 import asyncio
 import json
+import tempfile
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 import httpx
 import pytest
@@ -36,6 +38,9 @@ from psychef.llm import (
 )
 
 SETTINGS = load_config()
+# tests never touch the real profiles.db, and the classifier has its own test (test_gates.py)
+SETTINGS["paths"]["profiles_db"] = str(Path(tempfile.mkdtemp()) / "profiles.db")
+SETTINGS["guards"]["prompt_guard"] = False
 
 
 @asynccontextmanager
@@ -202,13 +207,17 @@ async def test_an_unanswered_profile_proposal_stays_pending():
     graph, _ = graph_with([PROPOSING, route_json([], reply="Sesame seeds and tahini.")])
     await run_graph(graph, "I'm allergic to sesame", "thread-11")
     state = await run_graph(graph, "what counts as sesame?", "thread-11")
-    assert state["pending_profile_change"] == PROPOSAL
+    pending = state["pending_profile_change"]
+    assert {key: pending[key] for key in PROPOSAL} == PROPOSAL
+    assert pending["source"] == "chat" and len(pending["id"]) == 8
 
 
 async def test_a_cancelled_profile_proposal_does_not_come_back():
     graph, _ = graph_with([PROPOSING, route_json([], reply="Sure.")])
-    await run_graph(graph, "I'm allergic to sesame", "thread-12")
-    await drop_profile_proposal("thread-12", graph)
+    first = await run_graph(graph, "I'm allergic to sesame", "thread-12")
+    await drop_profile_proposal("thread-12", "not-the-shown-one", graph)
+    assert (await graph.aget_state({"configurable": {"thread_id": "thread-12"}})).values["pending_profile_change"]
+    await drop_profile_proposal("thread-12", first["pending_profile_change"]["id"], graph)
     state = await run_graph(graph, "ok", "thread-12")
     assert state["pending_profile_change"] is None
     assert state["messages"][-1].content == "Sure."
@@ -218,7 +227,7 @@ async def test_a_blocked_answer_leaves_no_specialist_card_and_no_answer_text(mon
     async def final_gate(state):
         return {"gate": {"blocked": True, "by": "lassiter", "line": "Blocked by Lassiter."}}
 
-    monkeypatch.setattr(graph_module.stubs, "final_gate", final_gate)
+    monkeypatch.setattr(graph_module.gates, "make_final_gate", lambda models, settings: final_gate)
     graph, _ = graph_with([route_json(["woody"], conversion="2 cups"), answer_json("Something unsafe.")])
     state = await run_graph(graph, "Convert 2 cups of milk to ml", "thread-12")
     assert state["notes"] == []
@@ -230,7 +239,7 @@ async def test_a_blocked_direct_reply_is_gone_from_the_case_file_too(monkeypatch
     async def final_gate(state):
         return {"gate": {"blocked": True, "by": "lassiter", "line": "Blocked by Lassiter."}}
 
-    monkeypatch.setattr(graph_module.stubs, "final_gate", final_gate)
+    monkeypatch.setattr(graph_module.gates, "make_final_gate", lambda models, settings: final_gate)
     graph, _ = graph_with([route_json([], reply="Something unsafe.")])
     state = await run_graph(graph, "hello", "thread-13")
     assert state["case"]["reply"] is None
@@ -363,14 +372,14 @@ async def test_allergy_is_reloaded_every_turn_and_holds_at_turn_12_after_a_switc
     saved = {"allergies": ["peanuts"], "intolerances": [], "diets": [], "dislikes": [], "guests": []}
     seen = []
 
-    def load_profile(user_id):
+    def load_profile(user_id, path=None):
         return {key: list(value) for key, value in saved.items()}
 
     def retrieve(*args, allergens=(), **kwargs):
         seen.append(allergens)
         return []
 
-    monkeypatch.setattr(graph_module.stubs, "load_profile", load_profile)
+    monkeypatch.setattr(graph_module.profile, "load_profile", load_profile)
     monkeypatch.setattr(retrieve_module, "retrieve", retrieve)
     small_talk = [route_json([], reply="Sure.") for _ in range(11)]
     cookies = [route_json(["jules"], recipe_hint="cookies"), answer_json("Nothing safe found.")]
@@ -418,8 +427,16 @@ async def test_run_specialist_runs_one_node_alone_with_the_given_profile(monkeyp
 
 async def test_run_specialist_reaches_lassiter_without_a_model():
     result = await graph_module.run_specialist("lassiter", "How long does cooked rice keep?", {})
-    assert result["note"]["answer"] == personas.NOTHING_FOUND["lassiter"]
+    # kb_safety isn't indexed, so the fixed trigger table answers, word for word with its source
+    assert result["note"]["answer"].startswith("Cool cooked rice quickly and refrigerate within 1 hour.")
+    assert result["note"]["sources"] == ["SR-010 (USDA FSIS)"]
     assert result["tool_events"] == []
+
+
+async def test_run_specialist_lassiter_without_a_rule_says_so():
+    result = await graph_module.run_specialist("lassiter", "How long can I keep jam open?", {})
+    assert result["note"]["answer"] == "No verified rule for that. When in doubt, throw it out."
+    assert result["note"]["sources"] == []
 
 
 async def test_specialist_without_evidence_answers_with_its_fixed_line_and_no_model_call():

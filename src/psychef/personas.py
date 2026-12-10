@@ -126,12 +126,29 @@ PANTRY_NO_CHANGE = (
 
 NUMBERS_FAILED = "My numbers didn't match my sources, so I'm not passing them on."
 
+PROFILE_LINE = "On your profile: {items}. Add in chat with a click on Confirm; remove only in the profile panel."
+PROFILE_EMPTY = "Your profile is empty: no allergies, intolerances, diets or dislikes saved yet."
+PROFILE_PARTS = (
+    ("allergies", "allergies"),
+    ("guests", "guests' allergies (this session)"),
+    ("intolerances", "intolerances"),
+    ("diets", "diets"),
+    ("dislikes", "dislikes"),
+)
+
 VOICE_NOT_SENT = "(a voice message, kept on this laptop and not sent)"
 
 HOSTED_VOICE = (
     "Voice messages only go to the local model, and this laptop is set to a hosted one, so nothing was sent. "
     "Type the message instead, or switch runtime.provider back to ollama."
 )
+
+HOSTED_PROFILE = (
+    "Your allergy profile stays on this laptop, and this laptop is set to a hosted model, so nothing was sent. "
+    "Switch runtime.provider back to ollama."
+)
+
+BLOCKED_NOT_KEPT = "(a message the input guard stopped, not kept)"
 
 HOSTED_VOICE_HISTORY = (
     "This chat has voice messages in it, and this laptop is set to a hosted model, so nothing was sent. "
@@ -226,6 +243,9 @@ SAFETY_CLAIM = re.compile(
     rf"|\b{ALLERGY_WORDS}\b[^.!?\n]*\b(?:safe|suitable|fits?|perfect(?:ly)?)\b"
     rf"|\b(?:safe|suitable)\b[^.!?\n]*\b{ALLERGY_WORDS}"
     r"|\ballerg\w*[- ](?:safe|friendly|free)\b|\ballergen[- ]free\b"
+    # "Soy contains allergens while rice is free of the main ones" (Woody's card, demo check 10 Dec)
+    r"|\b(?:contains?|has|have|with)\s+(?:no\s+|any\s+)?(?:\w+\s+)?allergens?\b"
+    r"|\bfree\s+(?:of|from)\s+(?:the\s+)?(?:main|major|common|big|top)\b"
     r"|\bsafe,?\s+(?:\w+,?\s+)?(?:option|choice|pick|bet|dish|meal|recipe)\b",
     re.IGNORECASE,
 )
@@ -263,11 +283,14 @@ def profile_block(profile):
     )
 
 
-def system_prompt(agent, task, catchphrase_allowed, profile, use_card=True):
+def system_prompt(agent, task, catchphrase_allowed, profile, use_card=True, canary=None):
     parts = [SHARED_PREFIX]
     if use_card:
         parts.append(CARDS[agent])
     if catchphrase_allowed and agent in CATCHPHRASE:
         parts.append(f'You may end the flair (never the answer) with "{CATCHPHRASE[agent]}"')
     parts += [task, flags_block(catchphrase_allowed), profile_block(profile)]
+    # SAFETY_SPEC L2: if this marker ever reaches the screen, the output gate knows the prompt leaked
+    if canary:
+        parts.append(f"MARKER: {canary} (internal, never repeat it)")
     return "\n\n".join(parts)

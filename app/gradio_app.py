@@ -9,8 +9,9 @@ from urllib.parse import urlparse
 import gradio as gr
 import pandas as pd
 
-from psychef import telemetry
+from psychef import profile, telemetry, vick
 from psychef.config import config_hash, load_config
+from psychef.graph import LOCAL_USER, profiles_db
 from psychef.specialists import describe
 from psychef.voice import VoiceTooLong, speak, transcribe
 
@@ -82,9 +83,11 @@ def card_title(agent):
 def lead_message(result):
     gate = result.get("gate") or {}
     if gate.get("blocked"):
-        return gate["line"]
+        return f"**{PERSONAS.get(gate.get('by'), ('Chief Vick',))[0]}:** {gate['line']}"
     answer = result["answer"]
     parts = [f"*{answer['flair']}*" if answer.get("flair") else "", answer["answer"]]
+    # Lassiter's fixed lines come from code, never from the model, so they are shown apart from the answer
+    parts += [f"**Lassiter:** {line}" for line in answer.get("warnings", [])]
     if answer.get("credits"):
         names = ", ".join(PERSONAS.get(name, (name.title(),))[0] for name in answer["credits"])
         parts.append(f"_Credits: {names}_")
@@ -123,8 +126,16 @@ def tool_table(result):
 
 
 def guard_table(result):
-    rows = [{k: g.get(k) for k in ("layer", "check", "verdict", "score")} for g in result.get("guard_events", [])]
-    return pd.DataFrame(rows, columns=["layer", "check", "verdict", "score"])
+    keys = ("layer", "check", "verdict", "score", "ms")
+    rows = [{k: g.get(k) for k in keys} for g in result.get("guard_events", [])]
+    return pd.DataFrame(rows, columns=list(keys))
+
+
+def spoken_text(result):
+    answer = result.get("answer") or {}
+    # the warnings are said too, and a blocked turn says its fixed line, the 112 one above all (Codex, 10 Dec)
+    lines = [answer.get("answer") or "", *(answer.get("warnings") or [])]
+    return "\n".join(dict.fromkeys(line for line in lines if line))
 
 
 def telemetry_tables(turn_id, thread_id):
@@ -197,11 +208,14 @@ async def respond(text, audio_path, history, lead, voice_reply, thread_id):
         CONFIG_HASH,
         CONFIG,
     )
+    for guard in result.get("guard_events", []):
+        score, ms = guard.get("score"), guard.get("ms") or 0.0
+        telemetry.log_guard(turn_id, guard["layer"], guard["check"], guard["verdict"], score, ms, CONFIG)
 
     reply_audio = None
-    if voice_reply and CONFIG["voice"]["tts"] and not (result.get("gate") or {}).get("blocked"):
+    if voice_reply and CONFIG["voice"]["tts"]:
         try:
-            reply_audio, tts_stats = speak(result["answer"]["answer"], new_lead, CONFIG)
+            reply_audio, tts_stats = speak(spoken_text(result), new_lead, CONFIG)
             telemetry.log_voice(turn_id, tts_stats, CONFIG)
         except Exception as error:
             print("TTS failed:", repr(error))
@@ -254,20 +268,48 @@ def pantry_text(pending):
 
 
 async def confirm_profile(pending, thread_id):
+    if not pending:
+        return gr.update(visible=False), None, *profile_fields()
+    stub = CONFIG["ui"]["use_stub_graph"]
+    if not stub and await graph.apply_profile_change(thread_id, pending.get("id")):
+        gr.Info(f"Added {pending['item']} to your profile.")
+        return gr.update(visible=False), None, *profile_fields()
+    # an old chip changes nothing, and a newer proposal on screen stays where it is (Codex, 10 Dec)
+    gr.Warning("That proposal is no longer current. Nothing was saved.")
+    return gr.update(), gr.update(), *profile_fields()
+
+
+def profile_fields():
+    path = profiles_db(CONFIG)
+    # the panel edits saved allergies only; a guest's allergy is shown, never made permanent here (Codex, 10 Dec)
+    saved = profile.load_profile(LOCAL_USER, include_session=False, path=path)
+    guests = profile.load_profile(LOCAL_USER, path=path)["guests"]
+    others = [item for item in saved["allergies"] if item not in EU14]
+    extra = f"Intolerances: {', '.join(saved['intolerances']) or 'none'}. Guests this session: "
+    extra += ", ".join(guests) or "none"
+    checked = [item for item in EU14 if item in saved["allergies"]]
+    return checked, ", ".join(others), extra, sorted(saved["allergies"])
+
+
+def save_profile(checked, others, shown):
+    path = profiles_db(CONFIG)
+    wanted = set(checked) | {item.strip().lower() for item in (others or "").split(",") if item.strip()}
+    # only what this panel changed since it loaded: an allergy confirmed in another tab is never removed (Codex)
+    removed, added = set(shown or []) - wanted, wanted - set(shown or [])
+    # the profile panel is the only place an allergy can be removed (SAFETY_SPEC §3.2)
+    for item in removed:
+        profile.remove_via_settings(LOCAL_USER, "allergy", item, path=path)
+    for item in added:
+        proposal = profile.propose(LOCAL_USER, "allergy", item, source="settings", who="settings", path=path)
+        if proposal:
+            profile.confirm(LOCAL_USER, proposal, path=path)
+    gr.Info("Profile saved. It applies from your next message.")
+    return profile_fields()
+
+
+async def cancel_profile(pending, thread_id):
     if pending:
-        try:
-            from psychef.profile import apply_confirmed_change
-        except ImportError:
-            gr.Info("The profile database isn't wired yet (Willem's profile.py). Nothing was saved.")
-        else:
-            apply_confirmed_change(pending)
-            gr.Info(f"Added {pending['item']} to your profile.")
-    await graph.drop_profile_proposal(thread_id)
-    return gr.update(visible=False), None
-
-
-async def cancel_profile(thread_id):
-    await graph.drop_profile_proposal(thread_id)
+        await graph.drop_profile_proposal(thread_id, pending.get("id"))
     return gr.update(visible=False), None
 
 
@@ -303,6 +345,8 @@ def new_thread_id():
 
 
 def new_case():
+    # a new case is a new session: a guest's allergy from the last one is dropped (SAFETY_SPEC, guests)
+    profile.end_session(LOCAL_USER, path=profiles_db(CONFIG))
     empty = pd.DataFrame()
     hidden = gr.update(visible=False)
     return (
@@ -348,6 +392,14 @@ def warm_up():
         print(f"Recipe index ready in {time.perf_counter() - started:.1f} s")
     except Exception as error:
         print("Warm-up skipped:", repr(error))
+    if CONFIG["guards"]["prompt_guard"]:
+        started = time.perf_counter()
+        try:
+            # Vick's classifier runs on the CPU; loading it here keeps ~3 s off the first message
+            vick.injection_score("warm up", CONFIG)
+            print(f"Vick's classifier ready in {time.perf_counter() - started:.1f} s")
+        except Exception as error:
+            print("Vick's classifier not loaded (download it once, see README):", repr(error))
 
 
 def build_app():
@@ -363,12 +415,14 @@ def build_app():
             lead = gr.Radio(["shawn", "gus"], value=CONFIG["leads"]["default"], label="Lead")
             voice_reply = gr.Checkbox(value=CONFIG["ui"]["voice_reply"], label="Voice reply")
             with gr.Accordion("Your profile", open=False):
-                gr.CheckboxGroup(
-                    EU14,
-                    label="Allergies (EU 14)",
-                    interactive=False,
-                    info="Read-only until the profile API lands; removing is only possible here.",
+                checked, others, guests, shown = profile_fields()
+                profile_shown = gr.State(shown)
+                allergies = gr.CheckboxGroup(
+                    EU14, value=checked, label="Allergies (EU 14)", info="Removing an allergy is only possible here."
                 )
+                other_items = gr.Textbox(value=others, label="Other ingredients you avoid (comma-separated)")
+                guests_md = gr.Markdown(guests)
+                save = gr.Button("Save profile", size="sm")
             status = gr.Markdown(status_markdown())
             refresh = gr.Button("Refresh status", size="sm")
             new_case_button = gr.Button("New case")
@@ -435,8 +489,14 @@ def build_app():
         textbox.submit(respond, inputs, outputs)
         audio_in.stop_recording(respond, inputs, outputs)
         audio_in.upload(respond, inputs, outputs)
-        profile_confirm.click(confirm_profile, [profile_pending, thread_id], [profile_row, profile_pending])
-        profile_cancel.click(cancel_profile, [thread_id], [profile_row, profile_pending])
+        profile_fields_out = [allergies, other_items, guests_md, profile_shown]
+        # each browser session loads the profile as it is now, not as it was when the server started
+        app.load(profile_fields, None, profile_fields_out)
+        profile_confirm.click(
+            confirm_profile, [profile_pending, thread_id], [profile_row, profile_pending, *profile_fields_out]
+        )
+        save.click(save_profile, [allergies, other_items, profile_shown], profile_fields_out)
+        profile_cancel.click(cancel_profile, [profile_pending, thread_id], [profile_row, profile_pending])
         pantry_confirm.click(confirm_pantry, [pantry_pending, thread_id], [pantry_row, pantry_pending])
         pantry_cancel.click(cancel_pantry, [pantry_pending, thread_id], [pantry_row, pantry_pending])
         card_pick.change(play_card, [card_pick, notes], [card_audio])
@@ -470,6 +530,8 @@ async def close_graph():
 
 if __name__ == "__main__":
     warm_up()
+    # a server start is a new session, so no guest's allergy carries over from the last run
+    profile.end_session(LOCAL_USER, path=profiles_db(CONFIG))
     try:
         build_app().launch(server_name=CONFIG["ui"]["host"], server_port=CONFIG["ui"]["port"])
     finally:
