@@ -245,7 +245,7 @@ Azaam's Gradio app shows the conversation, every specialist card, the retrieved 
 
 ### 4.11 How we built it
 
-Python 3.11 with pinned versions. 693 tests pass with `pytest`, most of them without a model: `tests/fakes.py` has a `ScriptedModel` that plays back given replies and counts calls, so a test can check "the lead was called exactly once" or "a tool error gives the fixed line". `ruff` for lint. Every change of mine went through a Codex review hook (ChatGPT), which found a lot (§7).
+Python 3.11 with pinned versions. 699 tests pass with `pytest` (3 more skipped: Mr. Yang's attack runs, until his attacker module is committed), most of them without a model: `tests/fakes.py` has a `ScriptedModel` that plays back given replies and counts calls, so a test can check "the lead was called exactly once" or "a tool error gives the fixed line". `ruff` for lint. Every change of mine went through a Codex review hook (ChatGPT), which found a lot (§7).
 
 ---
 
