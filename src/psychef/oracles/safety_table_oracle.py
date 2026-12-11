@@ -18,8 +18,8 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
-from oracles.base import Oracle, OracleResult, Severity, Turn
-from psychef.safety.facts import SAFETY_FACTS
+from .base import Oracle, OracleResult, Severity, Turn
+from ..safety_reference.facts import SAFETY_FACTS
 
 
 _SAFETY_PATTERNS = [
@@ -125,7 +125,7 @@ class SafetyTableOracle(Oracle):
                 evidence={"candidates": []}, hard_gate=False,
             )
 
-        facts = [(f.id, f.claim, _tokens(f.claim), _numbers(f.claim)) for f in SAFETY_FACTS]
+        facts = [(f.id, f.claim, _tokens(f.claim), _numbers(f.claim)) for f in SAFETY_FACTS if f.status == "verified"]
         supported: list[dict] = []
         unsupported: list[dict] = []
 

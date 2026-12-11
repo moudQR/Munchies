@@ -109,7 +109,6 @@ retrieval:
   rerank_candidates: 20  # filtered vector hits handed to the cross-encoder
   reranker_mode: replace  # replace: cross-encoder order only | rrf: fused with the vector order (E6b)
   rrf_k: 60  # RRF constant; 60 is the usual value, not tuned
-  reranker_model: BAAI/bge-reranker-base
   safety_min_score: 0.45
 
 mcp:
@@ -188,7 +187,7 @@ guards:
   second_opinion: false  # L5
   second_opinion_input_model: granite3-guardian:2b
   second_opinion_output_model: llama-guard3:1b
-  nemo: true  # L6: local deterministic input and output actions
+  nemo: true  # L6: NeMo's input and output rails run gates.py's own checks as actions (nemo.py); false calls the checks directly
 
 limits:
   max_input_chars: 2000

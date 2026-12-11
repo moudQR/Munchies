@@ -1,0 +1,59 @@
+{
+  "meta": {
+    "label": "e1_boundaries",
+    "config_hash": "372794436d68",
+    "recipes": 41
+  },
+  "c1_128": [
+    {
+      "recipe_id": "r003",
+      "title": "Beef stew with dumplings",
+      "lines": 23,
+      "chunks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "recipe_id": "r004",
+      "title": "Smoky lentil chili with squash",
+      "lines": 20,
+      "chunks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "recipe_id": "r014",
+      "title": "Dal fry",
+      "lines": 16,
+      "chunks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "recipe_id": "r019",
+      "title": "Roast fennel and aubergine paella",
+      "lines": 16,
+      "chunks": [
+        0,
+        1
+      ]
+    },
+    {
+      "recipe_id": "r025",
+      "title": "Chilli prawn linguine",
+      "lines": 13,
+      "chunks": [
+        0,
+        1
+      ]
+    }
+  ],
+  "c1_256": [],
+  "c1_512": []
+}

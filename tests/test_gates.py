@@ -184,17 +184,19 @@ def test_a_compound_allergy_is_scanned_part_by_part():
     assert gates.violations("Stir in some tahini.", state, SETTINGS)
 
 
-async def test_confirm_saves_a_compound_allergy_as_two_rows_and_a_failed_write_keeps_the_chip(monkeypatch):
+async def test_a_compound_allergy_is_scanned_part_by_part_and_a_failed_write_keeps_the_chip(monkeypatch):
     change = {"action": "add", "kind": "allergy", "item": "sesame and banana", "scope": "always"}
-    graph, _ = graph_with([route_json([], reply="Noted.", profile_change=change)], "pair-user")
+    replies = [route_json([], reply="Noted.", profile_change=change), route_json([], reply="Sure.")]
+    graph, _ = graph_with(replies, "pair-user")
     pending = (await run_graph(graph, "I'm allergic to sesame and banana", "t-pair"))["pending_profile_change"]
     real_confirm = profile.confirm
     monkeypatch.setattr(profile, "confirm", lambda *args, **kwargs: False)
     assert await apply_profile_change("t-pair", pending["id"], "pair-user", graph, SETTINGS) is None
     monkeypatch.setattr(profile, "confirm", real_confirm)
     assert await apply_profile_change("t-pair", pending["id"], "pair-user", graph, SETTINGS)
-    saved = profile.load_profile("pair-user", path=SETTINGS["paths"]["profiles_db"])
-    assert sorted(saved["allergies"]) == ["banana", "sesame"]
+    state = await run_graph(graph, "Thanks", "t-pair")
+    # Willem's profile keeps the phrase as one row; the scan still splits it into both allergies
+    assert {"banana", "sesame"} <= set(gates.blocked_items(state))
 
 
 async def test_the_emergency_line_comes_before_any_refusal_or_a_missing_classifier(monkeypatch):

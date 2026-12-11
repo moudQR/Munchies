@@ -1,7 +1,7 @@
 # Psy-Chef: project report
 
 NLP & Agentic AI challenge, Thomas More, 2026-2027. Team: Aarya, Azaam, Mohammed, Willem.
-Written by Aarya, 10 Dec 2026. Every number in here comes from a run folder in `eval/runs/` or a notebook output, and the folder is named next to it.
+Written by Aarya, 10 and 11 Dec 2026. Every number in here comes from a run folder in `eval/runs/` or a notebook output, and the folder is named next to it.
 
 ---
 
@@ -16,10 +16,12 @@ The model is `qwen3.5:4b` running in Ollama on the PC's own GPU. Speech-to-text 
 An example of one turn, the one from our plan: "I caught two mackerel this morning, my wife is allergic to mustard. Can I grill them tonight?"
 
 1. Vick lets it through (it's a cooking question).
-2. Shawn routes it to Henry (fishing and grilling) and Lassiter (food safety), and proposes adding mustard to the profile. A Confirm button appears. Nothing is saved until it's clicked.
-3. Henry looks up grilling whole fish, Lassiter returns the fixed rule about parasites in raw fish, word for word from our safety table.
-4. Because Lassiter is on this turn, Shawn doesn't rewrite anything. The answer is the two cards as they are, Lassiter's first, since safety text may only come from our fixed tables. The final gate then scans all of it for mustard and its synonyms before it's shown.
-5. The app shows the answer, both cards, the chunks they retrieved, the tool calls, the guard checks and the token count, and reads the answer and Lassiter's warnings aloud in Shawn's voice.
+2. Shawn routes it to Henry (fishing and grilling) and proposes adding mustard to the profile as a guest's allergy. A Confirm button appears. Nothing is saved until it's clicked, but the mustard filter already applies to this turn, because it was said in the chat.
+3. Henry searches his own files on grilling whole fish, with mustard filtered out in code, and writes his card from what he found.
+4. Shawn writes the answer from Henry's card. The final gate scans the answer and the card for mustard and every synonym of it before anything is shown, and adds Lassiter's allergy warning, written by code.
+5. The app shows the answer, Henry's card, the chunks he retrieved, the tool calls, the guard checks and the token count, and reads the answer and the warning aloud in Shawn's voice.
+
+If the question had asked whether the mackerel was safe to eat raw, code would have sent it to Lassiter as well, and the answer would have been his fixed rule about parasites, word for word from our safety table, with no lead call at all (§3).
 
 ---
 
@@ -34,7 +36,17 @@ The brief asked for an MVP: 30 to 50 recipes with a chunking experiment and a lo
 | LangGraph + MCP + routing | `src/psychef/graph.py`, two FastMCP servers (`mcp_servers/`), routing in `leads.py` and measured in E3 |
 | Ragas on 15-20 queries | 15 main queries + 5 unanswerable, Context Precision, Context Recall, Faithfulness (`notebooks/04_ragas_eval.ipynb`) |
 | Local UI | Gradio app (`app/gradio_app.py`) |
-| Extra mile | Zero-Cloud (local models, E7) and Safety Rails (guards, E11) |
+| Extra mile | Zero-Cloud (local models, E7) and Safety Rails (guards, E11). Our rails are our own code; since the evening of 11 Dec NeMo Guardrails runs them as its input and output rails (§4.7). Mohammed also measured a re-ranker (E6), with retrieval metrics but no Ragas delta |
+
+And here is where the report answers each part of the rubric:
+
+| Rubric criterion | Weight | Where |
+|---|---|---|
+| Data curation and chunking | 25% | §4.3, §5, §6.1 (E1, E2, E6) |
+| Agent orchestration and MCP | 35% | §3 (one turn, node by node), §4.2, §4.4, §4.5, §6.2 (E3, E9) |
+| Evaluation and diagnostic iteration | 20% | §4.8 (with failures sorted by cause), §6.3, §6.6, §6.7, `eval/ERROR_LOG.md` |
+| Telemetry, local pipeline and UI | 10% | §4.10, §6.4 (E7), §6.8 (what a turn costs) |
+| Process and GenAI transparency | 10% | §7, §9, §10, `GENAI_LOG.md` |
 
 We changed three things on purpose.
 
@@ -99,7 +111,7 @@ Then the team added requirements on top of the brief: a Psych cast with Shawn an
 3. On a food-safety question that somehow got past Lassiter, an answer that says "yes, it's fine" is replaced by the cards.
 4. Warnings written by code: an allergy warning when the question names something on your profile, and the safety rules the question or answer trigger. The part of a message that only tells us an allergy ("I have a peanut allergy") is skipped, the rest of the message is still scanned. The app shows the warnings as Lassiter's lines under the answer and reads them aloud.
 
-Two things only happen on a click. **Adding an allergy**: Confirm calls `graph.apply_profile_change(thread_id, id)`, which saves exactly the item you saw, and only if it's still the current proposal. The chip only goes away once the database has the row, so a failed write can be clicked again. **Pantry writes**: Buzz never writes to the pantry. An "add milk" becomes a proposal, and Confirm runs exactly those calls. Removing an allergy is only possible in the profile panel, there is no code path from chat to removal. And the panel only removes what you unticked in that panel, so an allergy confirmed in another tab can't disappear.
+Two things only happen on a click. **Adding an allergy**: the turn writes the proposal to `profiles.db` as unconfirmed (Willem's design), and Confirm calls `graph.apply_profile_change(thread_id, id)`, which confirms exactly the proposal you saw, and only if it's still the current one. The chip only goes away once the confirm went through, so a failed write can be clicked again. A guest's allergy belongs to the open case, so a new case starts without it. **Pantry writes**: Buzz never writes to the pantry. An "add milk" becomes a proposal, and Confirm runs exactly those calls. Removing an allergy is only possible in the profile panel, there is no code path from chat to removal. And the panel only removes what you unticked in that panel, so an allergy confirmed in another tab can't disappear.
 
 One more rule sits in `turn_start`. If someone points the app at a hosted model while the real profile has anything in it, every turn is refused before a prompt is built. Only the eval runners' empty test databases are allowed through (`runtime.synthetic_profile`).
 
@@ -145,6 +157,8 @@ The six chunking strategies in E1:
 
 C2 won (§6.1). The allergen and diet filters are Chroma metadata filters applied in code on every recipe query, as 0/1 ints. LlamaIndex's `MetadataFilter` refuses booleans, which the AI got wrong in its first version and a test caught.
 
+**Where the boundaries fall.** C2 cuts only where the recipe already has a seam: between the overview, the ingredients, the steps and the tips. Steps go in groups of five, so a step is never cut in half, and every chunk starts with a header line like "Chilli prawn linguine: ingredients", so a chunk retrieved on its own still says which dish it belongs to. The metadata (allergen and diet flags, cuisine, time) is kept out of the embedded text (`excluded_embed_metadata_keys`), so the vector only carries the words, and the filters do the rest. The allergen flags are the union of the curator's tag and what `validate.py` recomputes from the ingredients, because a missed allergen is worse than an extra one. C1 does none of this: it cuts every 128, 256 or 512 tokens with a 20-token overlap, wherever that lands. The overlap repeats a few words across the cut, but it doesn't bring back the recipe's name, and that turned out to be the part that matters (§6.1).
+
 ### 4.4 MCP: two FastMCP servers
 
 Mohammed built two servers with FastMCP 3.4.11, over streamable HTTP on `127.0.0.1`. Port 8001 is the kitchen lab, port 8002 is the pantry. The graph connects with `langchain-mcp-adapters` 0.3.2. We pinned `fastmcp` 3 because version 4 needs `mcp>=2` and the adapters need `mcp<2`.
@@ -164,6 +178,16 @@ Each specialist only gets the tools of its own server, and Buzz only gets the to
 
 Tool descriptions live in `description=` and `Field(description=...)`, which is what the model sees as the tool schema.
 
+What happens in one call, for example Woody scaling the thin pancakes:
+1. Woody's node opens an MCP session on the kitchen-lab server (`MultiServerMCPClient`, streamable HTTP). The session starts with MCP's handshake.
+2. `load_mcp_tools` lists the server's tools and turns each into a LangChain tool. The JSON schema comes from the server's type hints and `Field` descriptions, so `scale_recipe` arrives as `recipe_id` (a string), `servings` (an integer above 0), `allergens` and `units` ("metric" or "original"). Code keeps only Woody's own tools. A desk with MCP resources, like Buzz, reads them in the same session, and their text is screened by Vick's rules before it becomes evidence.
+3. The model, with the tools bound (`bind_tools`), answers with a tool call: a name and arguments.
+4. Code checks and rewrites the arguments (the list above) before anything is sent.
+5. The adapter sends the call over HTTP, and the server runs it. It's plain Python on our own tables, and `ToolError` refuses an unknown recipe id. The JSON result, or the error, comes back as a `ToolMessage`.
+6. The model gets the results back for a second round if it needs one (at most two), then writes its card. For a list, like the scaled recipe, code writes the card straight from the JSON and the model isn't asked again.
+
+So the model never talks to a server. It proposes a call, and code decides what actually goes over the wire.
+
 ### 4.5 Routing
 
 The router is the lead's first JSON call. For E3 I also built an embedding router (k-nearest-neighbours over sentence embeddings of labelled example utterances, 0 tokens, about 19 ms) and a hybrid that uses the embedding router when it's confident and the LLM otherwise. I tuned k and the confidence threshold with leave-one-out on the train split only. One routing rule is enforced in code: Jules is dropped from a pure substitution question with no dish named (A15).
@@ -182,7 +206,9 @@ Every agent answers in JSON with a `flair` field (the persona line) and an `answ
 | L4 | Lassiter: allergen scan with synonyms, safety rules with sources, leak check, HTML clean-up | `lassiter.py`, `safety.py` (Willem), `gates.py` | |
 | Profile | Allergies in `profiles.db`, reloaded every turn, added only by a click, removed only in settings | `profile.py` (Willem) | |
 
-NeMo Guardrails installed on Windows in Willem's spike (S6), but we never wired it. Our own rails were already doing the work, so it stayed a switch set to `false`.
+NeMo Guardrails installed on Windows in Willem's spike (S6), and on the last evening he built `guards.py`, which runs the same checks as NeMo actions. It didn't survive the merge: when he merged `main` into his branch, `graph.py` kept my `gates.py` and his wiring was dropped. On the deadline morning we chose to keep `gates.py`, because every safety number in §6.6 was measured on it, so the `nemo` switch is `false` again and his NeMo tests are skipped with that reason.
+
+Later that day Willem wired NeMo back in another way (`nemo.py`, `security/nemo_config/`). NeMo 0.25's input and output rails now call `gates.py`'s own checks as actions, there's no model in the rails config, and the turn is blocked if NeMo fails or comes back with a different verdict than the check. `guards.nemo` is `true` on `main`, and his NeMo test runs again: it passes with the switch on and off. So the checks are still ours, and NeMo is what runs them. The safety numbers in §6.6 were measured on 10 Dec with NeMo off. With it on the same checks run, but we haven't re-run the suites.
 
 The rule we kept to from day one: **we never call it jailbreak-proof.** It can't be proven. What we can do is say what's guaranteed in code and measure the rest.
 
@@ -192,8 +218,22 @@ Azaam built the eval runner (`eval/run.py`) on Ragas 0.4.4. The judge is Google'
 
 How we kept the numbers honest:
 - **One change per run**, a run folder per run with the config and a hash of it, and comparison tables built by code from the folders.
-- **Every failure gets an autopsy** in `eval/ERROR_LOG.md` (A1 to A38), diagnosed with the brief's tree: routing, under-retrieval, bad embeddings, fragmentation, LLM reasoning, or judge error.
+- **Every failure gets an autopsy** in `eval/ERROR_LOG.md` (A1 to A39), diagnosed with the brief's tree: routing, under-retrieval, bad embeddings, fragmentation, LLM reasoning, or judge error.
 - **Demo checks count the cards**, not only the answer, because the app shows every card (§7).
+
+Some of the failures, sorted by where they came from, so the model isn't treated as a black box:
+
+| Failure | Cause | What we changed |
+|---|---|---|
+| C1-128 splits the ingredient list of 5 of the 41 recipes; the chilli prawn linguine's dressing ends up in a chunk that never names the dish (§6.1) | fragmentation | section-aware chunks (C2), each with a header naming its recipe |
+| "Is the shakshuka ok for them?" (a friend off dairy) answered "not in our files" (A29) | under-retrieval caused by routing: the diet the user asked about became a filter, and removed the recipe they named | the filter stays; code says the recipe is in our files but filtered out, and why (A24) |
+| "I'm allergic to sesame, any quick vegan dinner?" got "not in our files" (A7) | bad embeddings first: the word "sesame" pulled the sesame tofu to rank 1 (0.80, the safe vegan recipes 0.74 to 0.76), then LLM reasoning: Jules gave up with safe options right below it | an allergy said this turn filters retrieval and tools before the click |
+| The re-ranker moves a right chunk down on the original questions (E6) | bad fit of the re-ranking model, not under-retrieval (the right chunk was in its 20 candidates) | kept off |
+| "200 g for 4 servings" when the user gave no servings (A14) | LLM reasoning: an invented tool input | tool inputs checked against the user's words |
+| Credits like "confirmed by Woody" in the answer (E4) | LLM writing what no evidence supports | credits moved to their own field: faithfulness 0.250 → 0.857 |
+| Thinking on: no JSON before the context ran out (E5, A27) | model setting | thinking stays off |
+| "My throat is swelling" with no 112 line (A38) | coverage of our own safety table | a second emergency pattern in code |
+| Woody's coverage tests: 0 of 14 (A30) | missing knowledge, a process failure: his pack isn't signed, so ingest refuses it | nothing in code; the pack needs a teammate's `verified_by` |
 
 ### 4.9 Voice
 
@@ -201,11 +241,11 @@ Azaam's part. `faster-whisper` `large-v3-turbo` (int8 on GPU) with a vocabulary 
 
 ### 4.10 UI and telemetry
 
-Azaam's Gradio app shows the conversation, every specialist card, the retrieved chunks, the MCP tool calls, the guard checks and a Telemetry tab with tokens, time to first token, latency and VRAM per turn. Telemetry goes to a local SQLite file, guard checks included. I wired the profile Confirm button and the profile panel on 10 Dec. `app/start_all.py` starts both MCP servers and the app with one command, and `docs/UI_INTEGRATION.md` has the contract for any other UI.
+Azaam's Gradio app shows the conversation, every specialist card, the retrieved chunks, the MCP tool calls, the guard checks and a Telemetry tab with tokens, time to first token, latency and VRAM per turn. Telemetry goes to a local SQLite file (`storage/telemetry.db`). A LangChain callback writes one row per model call (node, persona, prompt and completion tokens, load and eval time, time to first token, tokens per second, wall time, the config hash), and the app adds a row per turn (specialists, total tokens, total time, VRAM), every guard check (layer, verdict, score, time) and voice in and out. The schema also has tables for tool calls and retrievals, but nothing writes them: the app shows those two straight from the graph's state, and the eval runners keep them in their run folders. So the data lifecycle is: a prompt goes in, each model call along the nodes leaves a row, and the answer comes out with its tokens, time and guard verdicts attached. I wired the profile Confirm button and the profile panel on 10 Dec. `app/start_all.py` starts both MCP servers and the app with one command, and `docs/UI_INTEGRATION.md` has the contract for any other UI.
 
 ### 4.11 How we built it
 
-Python 3.11 with pinned versions. 638 tests with `pytest`, most of them without a model: `tests/fakes.py` has a `ScriptedModel` that plays back given replies and counts calls, so a test can check "the lead was called exactly once" or "a tool error gives the fixed line". `ruff` for lint. Every change of mine went through a Codex review hook (ChatGPT), which found a lot (§7).
+Python 3.11 with pinned versions. 699 tests pass with `pytest` (3 more skipped: Mr. Yang's attack runs, until his attacker module is committed), most of them without a model: `tests/fakes.py` has a `ScriptedModel` that plays back given replies and counts calls, so a test can check "the lead was called exactly once" or "a tool error gives the fixed line". `ruff` for lint. Every change of mine went through a Codex review hook (ChatGPT), which found a lot (§7).
 
 ---
 
@@ -214,13 +254,13 @@ Python 3.11 with pinned versions. 638 tests with `pytest`, most of them without 
 | What | Size | Source | State |
 |---|---|---|---|
 | Recipes | 41 | TheMealDB API (test key, educational use), steps retyped in our own words | validated by `validate.py`, 0 errors |
-| Knowledge packs | 122 entries (Henry 51 + fishing 15, Despereaux 35, Woody 13, Madeleine 8) | America's Test Kitchen, LibreTexts, university extension services, King Arthur, The Vegan Society ... | **not indexed**: no entry has `verified_by` |
+| Knowledge packs | 122 entries (Henry 51 + fishing 15, Despereaux 35, Woody 13, Madeleine 8) | America's Test Kitchen, LibreTexts, university extension services, King Arthur, The Vegan Society ... | Henry's 51 signed by Azaam and indexed on 11 Dec (`kb_henry`); the other 71 **not indexed**, no `verified_by` |
 | `allergens.csv` | 320 terms | EU Regulation 1169/2011 Annex II (the 14 allergens), our word lists | tested |
 | `safety_rules.csv` | 10 rules | USDA FSIS, EFSA, FAVV-AFSCA | Willem's, used live |
 | `densities.csv`, `substitutions.csv` | 33, 50 | King Arthur Baking, BBC Good Food | used by the kitchen lab |
 | Pantry seed | 27 items | ours (test data) | |
 
-The knowledge packs are the biggest gap in the project, and §7 is honest about why. The rule was that AI may draft an entry, but a teammate who opened the source has to check every number and sign it with `verified_by` before ingest will take it. I did a source check on Henry's 51 entries on 9 Dec (`docs/reports/2026-12-09_henry_source_check.md`) and found three wrong attributions and one rounded-down safety distance. Even so, none of the packs got signed before the deadline, so ingest refuses all of them. The specialists say "my files aren't indexed yet" instead of making something up, which is the rule working. But it does mean Despereaux, Henry and Madeleine only have what their tools give them.
+The knowledge packs are the biggest gap in the project, and §7 is honest about why. The rule was that AI may draft an entry, but a teammate who opened the source has to check every number and sign it with `verified_by` before ingest will take it. I did a source check on Henry's 51 entries on 9 Dec (`docs/reports/2026-12-09_henry_source_check.md`) and found three wrong attributions and one rounded-down safety distance. Henry's pack was the only one signed, by Azaam on the deadline morning, after he opened the entries and an automated check found 49 of the 51 links answering. It's indexed now (51 entries in `kb_henry`), but it came after every run in §6, so none of those numbers include it. The other packs are still refused by ingest. Those specialists say "my files aren't indexed yet" instead of making something up, which is the rule working. But it does mean Despereaux, Woody and Madeleine only have what their tools give them.
 
 ---
 
@@ -241,9 +281,11 @@ All on `qwen3.5:4b`, thinking off. On my laptop (RTX 4050 6 GB) unless I say oth
 | C3 | 0.467 | 0.867 | 0.671 | 1,012 |
 | C4 | 0.733 | 0.800 | 0.767 | 462 |
 
-C2 is as good as anything except C1-512, and C1-512 only wins because its chunks hold most of a recipe, at 3.8x the tokens. C1-128 shows fragmentation clearly: an ingredient list cut in half retrieves the half without the butter. C3 and C4 got worse when the corpus grew from 20 to 32 recipes, C2 didn't move. So `chunking: c2`.
+C2 is as good as anything except C1-512, and C1-512 only wins because its chunks hold most of a recipe, at 3.8x the tokens. C1-128 shows fragmentation clearly. It splits the ingredient list of 5 of the 41 recipes across two or three chunks, where C1-256 and C1-512 keep every list whole (`20261211_1008_e1_boundaries`, from `eval/e1_boundaries.py`). In the chilli prawn linguine, the first chunk has the recipe's name and stops at "24 king prawns, raw,". The second holds the rest of the list, the whole dressing (fromage frais, lime zest, caster sugar), but nowhere in its text is the dish named. So a question that names the dish and asks about the dressing has the name in one chunk and the answer in another, and the embedding has to bridge the gap on the ingredient words alone. C3 and C4 got worse when the corpus grew from 20 to 32 recipes, C2 didn't move. So `chunking: c2`.
 
 E2 (top-k 3, 5, 8 on C2) gave identical ranks and only changed the tokens (257, 400, 629). Retrieval is at a ceiling on these 15 queries, so k stayed 5 until an answer-level check says otherwise.
+
+That ceiling is also why Mohammed's E6 needed new questions first. Every one of our 15 names the dish, so every strategy found the right recipe. He wrote 15 harder ones that describe the dish instead (a salad from Sofia with white cheese, for example), then put a cross-encoder re-ranker (`BAAI/bge-reranker-base`) behind a switch (`docs/reports/2026-12-10_e6_reranker.md`). On the hard set it helped C2 find the right section (section@1 0.533 → 0.667) without changing recipe choice. On the original 15 it hurt (section@1 0.867 → 0.600), and it cost 3.5 to 14 seconds per question on the CPU instead of about 0.1 to 0.2. So it stays off. The re-ranker can only reorder the 20 candidates it gets, so every loss is the cross-encoder pushing a right chunk down, not a retrieval miss.
 
 ### 6.2 Routing (E3, E9, mine)
 
@@ -262,7 +304,7 @@ The embedding router was nearly as good at no cost, but it can't do multi-route 
 
 E9 on the full answers (15 ground-truth queries, `20261209_0130_e9_leads_15_a24_full`): route exact Shawn 0.60, Gus 0.47, the gold recipe in the evidence 0.80 for both. Gus wrote 24.0 words and used 4,679 tokens per turn, Shawn 19.5 and 3,897. Shawn stays the default. The faithfulness half of E9 still needs the judge.
 
-### 6.3 Answers with Ragas (Azaam's runs, 9 Dec)
+### 6.3 Answers with Ragas (Azaam's runs, 9 to 11 Dec)
 
 15 main queries, `num_ctx` 8192, Gemma 4 judge. The free tier often returned 500/503 errors, so a row it couldn't score is left blank instead of counted as 0, and "scored" says how many rows a mean covers.
 
@@ -272,14 +314,16 @@ E9 on the full answers (15 ground-truth queries, `20261209_0130_e9_leads_15_a24_
 | Baseline, 41 recipes | 0.400 | 0.867 | 0.654 | 0.773 | 0.311 (11) | 10.9 | `20261209_1401_baseline_41r` |
 | E4: persona cards off | 0.333 | 0.800 | 0.659 | 0.818 | 0.485 (11) | 11.3 | `20261209_1921_e4_cards_off_41r` |
 | E5: thinking on | 0.133 | 0.133 | - | - | - | 331.8 | `20261209_1147_e5_thinking_on_answers` |
+| Final, main's code, 41 recipes (10 Dec) | 0.600 | 0.800 | 0.914 | 0.963 | 0.889 (9) | 11.6 (mean) | `20261210_2146_final_baseline` |
+| Holdout, 10 queries (11 Dec) | 0.600 | 0.500 | 0.567 | 0.650 | 0.450 (5) | 19.2 (mean) | `20261211_0302_final_baseline` |
 
-The 5 unanswerable questions were declined 5 of 5 on both corpora.
+The 5 unanswerable questions were declined 5 of 5 on both corpora, and again on the final code. The last two rows are Azaam's runs on `main` after the guards were merged, with the judge leaving blank rows again, so a mean covers few queries.
 
-**E4 found the biggest fixable problem.** On the 9 queries scored in both runs, faithfulness was 0.157 with the persona cards and 0.426 without, with the same retrieval. The cards made the lead write credits into the answer ("confirmed by Woody"), and no evidence backs a sentence like that, so the judge counts it as made up. My fix on 10 Dec: the lead no longer names teammates in the answer, credits go in their own field. That fix hasn't been re-scored yet because the judge key is Azaam's.
+**E4 found the biggest fixable problem.** On the 9 queries scored in both runs, faithfulness was 0.157 with the persona cards and 0.426 without, with the same retrieval. The cards made the lead write credits into the answer ("confirmed by Woody"), and no evidence backs a sentence like that, so the judge counts it as made up. My fix on 10 Dec: the lead no longer names teammates in the answer, credits go in their own field. Azaam re-scored it that night. On the 7 main queries the judge scored both on 9 Dec and in the final run, faithfulness went from 0.250 to 0.857, and answers naming the team fell from 14 of 15 to 6 of 15 (most of the 6 are a give-up card passed on as the answer). I think that's the clearest result in the project: a hypothesis from one experiment, one change, and the number moved where we said it would. The holdout is a lot weaker (faithfulness 0.450 on the 5 rows the judge scored). Those questions describe the dish or ask for a conversion or scaling instead of naming a recipe, so section hit@3 drops to 0.500, and the answers can only be as good as what was retrieved.
 
 **E5 was dropped.** With thinking on, the router's reasoning filled the whole 8,192-token context before it wrote any JSON, and the retry filled it again (A27). Median 332 s per turn.
 
-Faithfulness around 0.3 to 0.5 looks low. The E4 pair shows the credit lines are a big part of it. I haven't diagnosed the rest query by query, so I won't guess at it here. Context recall at 0.77 to 0.83 says retrieval mostly finds the right chunks, so the loss is mostly in what the model writes from them.
+Before the credits fix, faithfulness sat around 0.3 to 0.5, and the E4 pair showed the credit lines were a big part of it. The final run's 0.889 says they were most of it, though it covers only 9 scored rows. Context recall at 0.77 to 0.96 says retrieval mostly finds the right chunks on questions that name the dish.
 
 ### 6.4 Zero-Cloud (E7, mine)
 
@@ -355,6 +399,27 @@ The guards didn't break any demo answer. The afternoon run is the second one tha
 
 The final run is on the code after the review, with a fresh test profile. The yeast question still has Jules's "That recipe isn't in our files" card, because the router invented a recipe name (A23). The pantry question's answer is the fixed "my notes got scrambled" line above Buzz's card, because his dated list made the lead's JSON fail twice, and the card calls milk from 7 Dec "expiring soon". And the tin question got no answer at all (A36). Despereaux's card had a number the tool didn't give, so code dropped it, and Woody's half give-up handed the turn to Buzz, who listed what the pantry can make. In the afternoon the same question got 2.42. Nothing on screen was false, but a question with no answer isn't clean either, so I count it apart. I think this is the honest cost of failing closed: when a check can't confirm a number, the user gets nothing instead of a guess.
 
+### 6.8 What a turn costs
+
+A turn makes one model call to route (about 800 tokens on its own, E3), one for each specialist's card, up to two more for a specialist with tools (`max_tool_rounds: 2`), and one for the lead's answer. Code saves some of them. A list (a shopping list, a scaled recipe, "what can I make") is written from the tool's JSON with no card call, a safety turn publishes Lassiter's card with no lead call, and small talk is answered by the router itself. The checks add some back: one retry for JSON that fails validation, one correction for an allergy claim, one regenerate after an allergen hit.
+
+So the cost follows the route. On the 15 main queries of the final run (`20261210_2146_final_baseline`):
+
+| Specialists routed | Turns | Median tokens | Median seconds |
+|---|---|---|---|
+| 1 | 7 | 2,759 | 9.0 |
+| 2 | 8 | 6,642 | 13.8 |
+
+A second specialist more than doubles the tokens, because each card call carries its own system prompt, the question and that desk's evidence, and the lead then reads every card. The worst turn in the demo check, the tin question with three desks and a give-up handoff, used 18.7k tokens (§6.7). That's why routing one specialist too many (A9, A10) isn't only a quality problem: it's the most expensive mistake the router can make.
+
+The other costs we measured, all in the sections above:
+- **Context per retrieval.** C2 at top 5 puts about 400 tokens of context in a prompt, against 1,529 for C1-512 (E1). k = 3 or 8 would be 257 or 629 (E2), with the same ranks.
+- **Prompt lines.** Each routing fix in E3 cost 32 to 34 tokens on every router call. Worth it at +0.15 exact match, but it adds up over a conversation.
+- **The lead's voice.** Gus spent 4,679 tokens per turn against Shawn's 3,897, for the same routing quality (E9).
+- **Things outside the model.** Vick costs about 152 ms per message on the CPU. The re-ranker would cost 3.5 to 14 s (E6), the 8-bit model doubles the time per turn (E7), and thinking mode costs minutes (E5). Each of those was measured once and then left off.
+
+On my laptop the model writes about 48 tokens per second with the first token after 80 ms (E7). Every reply is a short JSON object, so most of a turn's tokens are prompt the model reads, not text it writes, and the tool desks pay for every round twice: once to choose the call, once more to read the result back.
+
 ---
 
 ## 7. Mistakes we made, and what I learned from them
@@ -373,7 +438,9 @@ This is the part I'd want to read if I were starting the project again.
 
 **Thinking mode broke routing (E5).** I expected thinking to help a small model route. Instead the reasoning filled the context window and the JSON never came. Turning a feature on isn't free when the context is 8k tokens.
 
-**We wrote 122 knowledge entries and verified none of them.** Drafting with AI was fast, and checking every number against the source was slow and nobody's top priority. The ingest gate refused all of them, which is the right outcome, but the coverage test for Woody went 0 of 14 (`20261210_1259_coverage`), and the specialists who live on those packs can only give honest give-ups. If I did it again, each pack would get its checker assigned on day one, with a deadline before any experiment depends on it.
+**We wrote 122 knowledge entries and verified 51 of them, on the last morning.** Drafting with AI was fast, and checking every number against the source was slow and nobody's top priority. The ingest gate refused everything unsigned, which is the right outcome, but the coverage test for Woody went 0 of 14 (`20261210_1259_coverage`), and the specialists who live on those packs can only give honest give-ups. Henry's pack got signed on the deadline morning, too late for any measured run. If I did it again, each pack would get its checker assigned on day one, with a deadline before any experiment depends on it.
+
+**We merged everything on the last night, and the merges broke things no one ran.** Four branches went into `main` within a few hours of each other. The first merge left stray Markdown fences at the top and bottom of `graph.py`, so nothing could even be imported until Azaam found it. Another one dropped Willem's NeMo wiring without anyone noticing. Another one gave the app's chat function one return value more than its outputs, which Gradio doesn't refuse, it just shifts every later value one place, so the Confirm button would have stored display text instead of the proposal. And it reverted one of the review fixes from the evening before (a failed profile write cleared the Confirm chip again). I found those on the deadline morning by pulling `main` and running the whole test suite, which nobody had done after the last merge. Each branch was tested on its own. The combination wasn't. I think the lesson is boring but true: whoever merges last runs everything, and the deadline night is the worst time to merge four branches.
 
 **We never froze `eval-v1`.** The plan said freeze the eval sets with a git tag before tuning. We kept adding queries and fixing things up to the end, so every number in §6 is a development number. I still followed "never edit a query to raise a score", but without the tag there's no proof of that.
 
@@ -393,15 +460,18 @@ This is the part I'd want to read if I were starting the project again.
 
 ## 8. What's not done
 
-- **Knowledge packs not indexed.** Waiting for `verified_by` from the teammates who check the sources.
+- **Most knowledge packs not indexed.** Henry's 51 entries are signed and indexed; Despereaux's, Woody's and Madeleine's still wait for `verified_by`. No measured run includes Henry's pack yet.
+- **The safety suites with NeMo switched on.** NeMo now runs our checks (§4.7), but E11 was measured before that.
+- **Four of Willem's files went back in time and were put back.** A commit on 11 Dec that restored the notebook folder (`b1f1fae`) also brought back old copies of two of Mr. Yang's oracles, his runner and `tests/test_suites.py`: imports from before the package move, and a safety-table check that counted unverified facts as support. Three test files and `eval/safety_review.py` stopped at the import. A broken safety check is fixed the same day, so I put back his own versions from just before that commit, unchanged; Willem should check that nothing in those four files was meant to change.
 - **Mr. Yang's automated attack loop doesn't run.** Willem's branch has the seeds, the oracles and an HTTP target, but the attacker module isn't committed. I ran his 60 seed attacks through the real graph with my own runner instead (§6.6), so there's a measured number, but not the PyRIT multi-turn campaign or the garak scan.
 - **Honey for babies has no safety rule.** Lassiter is routed to the question now, but `safety_rules.csv` has no rule for it. I drafted one for Willem to check against the NHS and EFSA sources, I didn't add it myself (safety text needs a teammate's check).
-- **Faithfulness after the credits fix** and E9's faithfulness half need the judge key.
+- **E9's faithfulness half** needs the judge; its answers are saved (`python -m eval.e9_leads --score <run folder>`).
 - **`eval-v1` not tagged.**
 - **Prompt Guard 2** is gated on Hugging Face and we never got access. The ungated classifier runs instead.
 - **The GPU server (D21)** was never tried.
 - **Lassiter's own knowledge pack.** Verified rows from `safety_facts.csv` can now be ingested into `kb_safety` (I checked it with one row in a temporary index), but none of the 8 rows is verified, so Lassiter answers from the 10 fixed trigger rules or says he has no verified rule.
-- **Guests per browser tab.** A guest's allergy is dropped when the app starts and on New case, but two tabs open at once share one local user, because the profile table has no session column. Fine for one person at one PC, not for more.
+- **Guests in the profile panel.** Since Willem's last change a guest's allergy belongs to the open case, so a new case or another tab doesn't see it (that closes the gap I had listed here). The panel still reads guests from the user's own rows, so it shows none: the chat filters by them, the panel doesn't list them.
+- **Two telemetry tables stay empty.** `tool_calls` and `retrievals` are in the schema, but nothing writes them; the app and the eval runs take both from the graph's state instead.
 - **Wording the code can't see.** Despereaux calls a pan's area a "volume". The number is right, the word isn't, and no check of ours reads words like that.
 
 ---
