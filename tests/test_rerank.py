@@ -73,3 +73,32 @@ def test_reranker_on_an_empty_filtered_result_stays_empty(monkeypatch):
     monkeypatch.setattr(retrieve, "index_for", lambda collection, s: FakeIndex([]))
     monkeypatch.setattr(retrieve, "merging_storage", lambda collection, s: None)
     assert retrieve.retrieve("recipes_c2", "q", 2, allergens=["sesame"], settings=settings(True)) == []
+
+
+class RefusingCrossEncoder:
+    def predict(self, pairs):
+        raise AssertionError("the cross-encoder ran although the vector search was sure")
+
+
+def test_gated_skips_the_cross_encoder_when_the_vector_search_is_sure(monkeypatch):
+    # fake vector scores 1.0, 0.9, ...: a gap of 0.1 is above the 0.02 gate
+    monkeypatch.setattr(retrieve, "index_for", lambda collection, s: FakeIndex(["a", "bbb", "cc", "dddd"]))
+    monkeypatch.setattr(retrieve, "merging_storage", lambda collection, s: None)
+    monkeypatch.setattr(retrieve, "reranker", lambda s: RefusingCrossEncoder())
+    config = settings(True)
+    config["retrieval"]["reranker_mode"] = "gated"
+    config["retrieval"]["rerank_gate_gap"] = 0.02
+    rows = retrieve.retrieve("recipes_c2", "q", 2, settings=config)
+    assert [r["recipe_id"] for r in rows] == ["r0", "r1"]
+
+
+def test_gated_fuses_the_orders_when_the_vector_search_is_unsure(monkeypatch):
+    monkeypatch.setattr(retrieve, "index_for", lambda collection, s: FakeIndex(["a", "bbb", "cc", "dddd"]))
+    monkeypatch.setattr(retrieve, "merging_storage", lambda collection, s: None)
+    monkeypatch.setattr(retrieve, "reranker", lambda s: FakeCrossEncoder())
+    config = settings(True)
+    config["retrieval"]["reranker_mode"] = "gated"
+    config["retrieval"]["rerank_gate_gap"] = 0.5
+    config["retrieval"]["rrf_k"] = 60
+    rows = retrieve.retrieve("recipes_c2", "q", 2, settings=config)
+    assert [r["recipe_id"] for r in rows] == ["r1", "r0"]

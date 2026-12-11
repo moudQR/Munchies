@@ -93,11 +93,16 @@ def retrieve(collection, query, k, diet=(), allergens=(), area=None, settings=No
     ]
     if not rerank or not rows:
         return rows[:k]
+    mode = settings["retrieval"]["reranker_mode"]
+    # gated: first two vector scores far apart means the vector search is sure, so the slow cross-encoder is skipped
+    gap = rows[0]["score"] - rows[1]["score"] if len(rows) > 1 else 1.0
+    if mode == "gated" and gap >= settings["retrieval"]["rerank_gate_gap"]:
+        return rows[:k]
     # the cross-encoder only reorders hits that already passed the filters, so it cannot bring an allergen back
     scores = [float(score) for score in reranker(settings).predict([(query, row["text"]) for row in rows])]
     # sort on the raw scores: most fall below 0.001, so rounding first would turn them into ties
     order = sorted(range(len(rows)), key=lambda i: scores[i], reverse=True)
-    if settings["retrieval"]["reranker_mode"] == "rrf":
+    if mode in ("rrf", "gated"):
         # reciprocal rank fusion: a chunk both the vector search and the cross-encoder rank high wins
         rrf_k, rerank_rank = settings["retrieval"]["rrf_k"], {i: rank for rank, i in enumerate(order, start=1)}
         order = sorted(range(len(rows)), key=lambda i: 1 / (rrf_k + i + 1) + 1 / (rrf_k + rerank_rank[i]), reverse=True)

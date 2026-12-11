@@ -101,7 +101,7 @@ def main():
     parser.add_argument("--label", default="e1_chunking")
     parser.add_argument("--strategy", nargs="+", help="only these strategies, e.g. c2 for E2 (default: all)")
     parser.add_argument("--reranker", action="store_true", help="E6: turn the cross-encoder on for this run only")
-    parser.add_argument("--reranker-mode", choices=["replace", "rrf"], help="E6b: how the re-ranker order is used")
+    parser.add_argument("--reranker-mode", choices=["replace", "rrf", "gated"], help="E6b: how the re-ranker is used")
     args = parser.parse_args()
     if args.reranker:
         config["retrieval"]["reranker"] = True
