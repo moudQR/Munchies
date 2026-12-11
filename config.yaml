@@ -107,6 +107,9 @@ retrieval:
   reranker: false  # E6: re-score the candidates with a cross-encoder, keep the best top_k
   reranker_model: BAAI/bge-reranker-base
   rerank_candidates: 20  # filtered vector hits handed to the cross-encoder
+  reranker_mode: replace  # replace: cross-encoder order only | rrf: fused with the vector order (E6b) | gated: rrf only when the vector search is unsure
+  rrf_k: 60  # RRF constant; 60 is the usual value, not tuned
+  rerank_gate_gap: 0.02  # gated: run the cross-encoder only when the 1st and 2nd vector scores are closer than this (notebook 12, H4)
   safety_min_score: 0.45
 
 mcp:

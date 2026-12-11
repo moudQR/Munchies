@@ -1,0 +1,607 @@
+{
+  "meta": {
+    "label": "e6b_hard_c2_replace",
+    "config_hash": "49c2fad2bfeb",
+    "embedder": "BAAI/bge-small-en-v1.5",
+    "reranker": "BAAI/bge-reranker-base",
+    "reranker_mode": "replace",
+    "top_k": 5,
+    "k_values": [
+      1,
+      3,
+      5
+    ],
+    "query_files": [
+      "eval/contrib/mohammed_hard_queries.jsonl"
+    ],
+    "query_ids": [
+      "q_mh01",
+      "q_mh02",
+      "q_mh03",
+      "q_mh04",
+      "q_mh05",
+      "q_mh06",
+      "q_mh07",
+      "q_mh08",
+      "q_mh09",
+      "q_mh10",
+      "q_mh11",
+      "q_mh12",
+      "q_mh13",
+      "q_mh14",
+      "q_mh15"
+    ]
+  },
+  "summary": {
+    "c2": {
+      "queries": 15,
+      "recipe_hit@1": 0.8,
+      "recipe_hit@3": 0.867,
+      "recipe_hit@5": 0.867,
+      "recipe_mrr": 0.833,
+      "section_hit@1": 0.533,
+      "section_hit@3": 0.8,
+      "section_hit@5": 0.8,
+      "section_mrr": 0.656,
+      "multi_chunk_all_sections": "0/0",
+      "mean_context_tokens": 413.5,
+      "nodes": 158,
+      "seconds": 41.7,
+      "ms_per_query": 2779
+    }
+  },
+  "details": {
+    "c2": [
+      {
+        "id": "q_mh01",
+        "tags": [
+          "us_units"
+        ],
+        "recipe_rank": null,
+        "section_rank": null,
+        "all_sections_in_top_k": false,
+        "context_tokens": 405,
+        "hits": [
+          [
+            "r013",
+            "steps",
+            0.6592
+          ],
+          [
+            "r001",
+            "ingredients",
+            0.656
+          ],
+          [
+            "r022",
+            "ingredients",
+            0.6568
+          ],
+          [
+            "r049",
+            "ingredients",
+            0.6592
+          ],
+          [
+            "r018",
+            "ingredients",
+            0.6754
+          ]
+        ]
+      },
+      {
+        "id": "q_mh02",
+        "tags": [
+          "us_units"
+        ],
+        "recipe_rank": 1,
+        "section_rank": 1,
+        "all_sections_in_top_k": true,
+        "context_tokens": 365,
+        "hits": [
+          [
+            "r048",
+            "ingredients",
+            0.7995
+          ],
+          [
+            "r027",
+            "ingredients",
+            0.6995
+          ],
+          [
+            "r026",
+            "ingredients",
+            0.7083
+          ],
+          [
+            "r048",
+            "steps",
+            0.8073
+          ],
+          [
+            "r010",
+            "ingredients",
+            0.6954
+          ]
+        ]
+      },
+      {
+        "id": "q_mh03",
+        "tags": [],
+        "recipe_rank": 1,
+        "section_rank": null,
+        "all_sections_in_top_k": false,
+        "context_tokens": 452,
+        "hits": [
+          [
+            "r043",
+            "steps",
+            0.7272
+          ],
+          [
+            "r017",
+            "ingredients",
+            0.7143
+          ],
+          [
+            "r030",
+            "ingredients",
+            0.749
+          ],
+          [
+            "r014",
+            "ingredients",
+            0.6946
+          ],
+          [
+            "r042",
+            "ingredients",
+            0.7381
+          ]
+        ]
+      },
+      {
+        "id": "q_mh04",
+        "tags": [
+          "near_duplicate"
+        ],
+        "recipe_rank": 1,
+        "section_rank": 3,
+        "all_sections_in_top_k": true,
+        "context_tokens": 427,
+        "hits": [
+          [
+            "r042",
+            "steps",
+            0.6862
+          ],
+          [
+            "r047",
+            "ingredients",
+            0.6677
+          ],
+          [
+            "r042",
+            "ingredients",
+            0.7077
+          ],
+          [
+            "r050",
+            "ingredients",
+            0.6742
+          ],
+          [
+            "r014",
+            "ingredients",
+            0.6675
+          ]
+        ]
+      },
+      {
+        "id": "q_mh05",
+        "tags": [
+          "alias"
+        ],
+        "recipe_rank": 1,
+        "section_rank": 1,
+        "all_sections_in_top_k": true,
+        "context_tokens": 467,
+        "hits": [
+          [
+            "r013",
+            "ingredients",
+            0.6743
+          ],
+          [
+            "r001",
+            "ingredients",
+            0.6682
+          ],
+          [
+            "r005",
+            "ingredients",
+            0.6782
+          ],
+          [
+            "r003",
+            "ingredients",
+            0.6823
+          ],
+          [
+            "r013",
+            "overview",
+            0.6872
+          ]
+        ]
+      },
+      {
+        "id": "q_mh06",
+        "tags": [],
+        "recipe_rank": 1,
+        "section_rank": 2,
+        "all_sections_in_top_k": true,
+        "context_tokens": 435,
+        "hits": [
+          [
+            "r018",
+            "steps",
+            0.7755
+          ],
+          [
+            "r018",
+            "ingredients",
+            0.7692
+          ],
+          [
+            "r011",
+            "ingredients",
+            0.6923
+          ],
+          [
+            "r018",
+            "overview",
+            0.7385
+          ],
+          [
+            "r024",
+            "ingredients",
+            0.7279
+          ]
+        ]
+      },
+      {
+        "id": "q_mh07",
+        "tags": [],
+        "recipe_rank": 1,
+        "section_rank": 1,
+        "all_sections_in_top_k": true,
+        "context_tokens": 388,
+        "hits": [
+          [
+            "r020",
+            "ingredients",
+            0.7716
+          ],
+          [
+            "r020",
+            "steps",
+            0.7404
+          ],
+          [
+            "r020",
+            "steps",
+            0.7742
+          ],
+          [
+            "r020",
+            "overview",
+            0.7108
+          ],
+          [
+            "r010",
+            "overview",
+            0.6706
+          ]
+        ]
+      },
+      {
+        "id": "q_mh08",
+        "tags": [
+          "near_duplicate"
+        ],
+        "recipe_rank": 1,
+        "section_rank": 1,
+        "all_sections_in_top_k": true,
+        "context_tokens": 441,
+        "hits": [
+          [
+            "r002",
+            "ingredients",
+            0.7915
+          ],
+          [
+            "r002",
+            "steps",
+            0.7446
+          ],
+          [
+            "r001",
+            "ingredients",
+            0.7614
+          ],
+          [
+            "r002",
+            "steps",
+            0.756
+          ],
+          [
+            "r005",
+            "ingredients",
+            0.6769
+          ]
+        ]
+      },
+      {
+        "id": "q_mh09",
+        "tags": [
+          "us_units"
+        ],
+        "recipe_rank": 1,
+        "section_rank": 2,
+        "all_sections_in_top_k": true,
+        "context_tokens": 309,
+        "hits": [
+          [
+            "r015",
+            "steps",
+            0.7022
+          ],
+          [
+            "r015",
+            "ingredients",
+            0.7572
+          ],
+          [
+            "r015",
+            "steps",
+            0.7299
+          ],
+          [
+            "r011",
+            "ingredients",
+            0.7061
+          ],
+          [
+            "r015",
+            "overview",
+            0.7118
+          ]
+        ]
+      },
+      {
+        "id": "q_mh10",
+        "tags": [
+          "alias"
+        ],
+        "recipe_rank": null,
+        "section_rank": null,
+        "all_sections_in_top_k": false,
+        "context_tokens": 448,
+        "hits": [
+          [
+            "r004",
+            "ingredients",
+            0.6783
+          ],
+          [
+            "r008",
+            "ingredients",
+            0.7072
+          ],
+          [
+            "r051",
+            "ingredients",
+            0.738
+          ],
+          [
+            "r043",
+            "ingredients",
+            0.688
+          ],
+          [
+            "r018",
+            "ingredients",
+            0.6975
+          ]
+        ]
+      },
+      {
+        "id": "q_mh11",
+        "tags": [
+          "alias"
+        ],
+        "recipe_rank": 2,
+        "section_rank": 2,
+        "all_sections_in_top_k": true,
+        "context_tokens": 467,
+        "hits": [
+          [
+            "r021",
+            "ingredients",
+            0.6706
+          ],
+          [
+            "r049",
+            "ingredients",
+            0.6979
+          ],
+          [
+            "r049",
+            "steps",
+            0.6659
+          ],
+          [
+            "r025",
+            "ingredients",
+            0.7059
+          ],
+          [
+            "r044",
+            "ingredients",
+            0.6652
+          ]
+        ]
+      },
+      {
+        "id": "q_mh12",
+        "tags": [
+          "alias"
+        ],
+        "recipe_rank": 1,
+        "section_rank": 1,
+        "all_sections_in_top_k": true,
+        "context_tokens": 435,
+        "hits": [
+          [
+            "r050",
+            "ingredients",
+            0.7479
+          ],
+          [
+            "r050",
+            "steps",
+            0.7262
+          ],
+          [
+            "r050",
+            "overview",
+            0.7144
+          ],
+          [
+            "r005",
+            "ingredients",
+            0.6766
+          ],
+          [
+            "r024",
+            "steps",
+            0.6739
+          ]
+        ]
+      },
+      {
+        "id": "q_mh13",
+        "tags": [
+          "alias",
+          "near_duplicate"
+        ],
+        "recipe_rank": 1,
+        "section_rank": 1,
+        "all_sections_in_top_k": true,
+        "context_tokens": 428,
+        "hits": [
+          [
+            "r046",
+            "ingredients",
+            0.7833
+          ],
+          [
+            "r046",
+            "steps",
+            0.7317
+          ],
+          [
+            "r029",
+            "ingredients",
+            0.685
+          ],
+          [
+            "r018",
+            "ingredients",
+            0.7021
+          ],
+          [
+            "r027",
+            "ingredients",
+            0.6663
+          ]
+        ]
+      },
+      {
+        "id": "q_mh14",
+        "tags": [
+          "us_units"
+        ],
+        "recipe_rank": 1,
+        "section_rank": 1,
+        "all_sections_in_top_k": true,
+        "context_tokens": 354,
+        "hits": [
+          [
+            "r007",
+            "ingredients",
+            0.8338
+          ],
+          [
+            "r047",
+            "ingredients",
+            0.6783
+          ],
+          [
+            "r051",
+            "ingredients",
+            0.7041
+          ],
+          [
+            "r041",
+            "ingredients",
+            0.6936
+          ],
+          [
+            "r030",
+            "ingredients",
+            0.6937
+          ]
+        ]
+      },
+      {
+        "id": "q_mh15",
+        "tags": [
+          "near_duplicate"
+        ],
+        "recipe_rank": 1,
+        "section_rank": 1,
+        "all_sections_in_top_k": true,
+        "context_tokens": 381,
+        "hits": [
+          [
+            "r044",
+            "ingredients",
+            0.8378
+          ],
+          [
+            "r044",
+            "steps",
+            0.787
+          ],
+          [
+            "r017",
+            "ingredients",
+            0.7042
+          ],
+          [
+            "r024",
+            "ingredients",
+            0.7215
+          ],
+          [
+            "r023",
+            "ingredients",
+            0.7145
+          ]
+        ]
+      }
+    ]
+  }
+}
