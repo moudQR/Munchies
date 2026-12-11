@@ -2,6 +2,7 @@ import asyncio
 import re
 import uuid
 from contextlib import asynccontextmanager
+from functools import partial
 
 import aiosqlite
 from langchain_core.messages import AIMessage, HumanMessage
@@ -9,9 +10,10 @@ from langgraph.checkpoint.sqlite.aio import AsyncSqliteSaver
 from langgraph.graph import END, START, StateGraph
 from langgraph.types import Overwrite, Send
 
-from psychef import gates, leads, personas, profile, specialists
+from psychef import gates, lassiter, leads, personas, profile, specialists
 from psychef.config import ROOT, config_hash, load_config
 from psychef.llm import is_local, make_models
+from psychef.nemo import NemoChecks
 from psychef.state import SPECIALISTS, Profile, State
 
 _shared = {}
@@ -193,8 +195,16 @@ def build_graph(settings=None, models=None, checkpointer=None, user_id=LOCAL_USE
             update = await leads.answer(view, models[state["lead"]], settings, config, settings_hash)
         return {**update, "notes": Overwrite(notes), "evidence": Overwrite(evidence), "guard_events": events}
 
+    nemo = NemoChecks() if settings["guards"].get("nemo") else None
+    check_answer = gates.make_final_gate(models, settings)
+
     async def vick_gate(state):
-        return await gates.input_gate(state, settings)
+        check = partial(gates.input_gate, state, settings)
+        return await nemo.run("user", state, check) if nemo else await check()
+
+    async def final_gate(state):
+        check = partial(check_answer, state)
+        return await nemo.run("assistant", state, check) if nemo else await check()
 
     def close_turn(state, config):
         gate = state.get("gate") or {}
@@ -208,6 +218,8 @@ def build_graph(settings=None, models=None, checkpointer=None, user_id=LOCAL_USE
                 "pending_pantry_change": None,
                 "answer": leads.fixed_answer(state["lead"], gate["line"]),
             }
+            if gate.get("by") == "lassiter" and gate["line"] == lassiter.FALLBACK_LINE and state.get("answer"):
+                update["answer"]["warnings"] = state["answer"].get("warnings", [])
             if state.get("case"):
                 update["case"] = {**state["case"], "reply": None, "specialists": [], "profile_change": None}
             messages = [AIMessage(gate["line"], name=state["lead"])]
@@ -271,7 +283,7 @@ def build_graph(settings=None, models=None, checkpointer=None, user_id=LOCAL_USE
         builder.add_node(name, node)
         builder.add_edge(name, "dispatch")
     builder.add_node("lead_answer", lead_answer)
-    builder.add_node("final_gate", gates.make_final_gate(models, settings))
+    builder.add_node("final_gate", final_gate)
     builder.add_node("close_turn", close_turn)
 
     builder.add_edge(START, "turn_start")

@@ -8,6 +8,15 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from langgraph.checkpoint.memory import InMemorySaver
 
+import sys
+from pathlib import Path
+from urllib.parse import urlparse
+
+# running `python app/start_all.py` doesn't put src/ on sys.path; do it manually
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
+
+from psychef.config import ROOT, load_config
+
 from psychef import profile
 from psychef.config import ROOT, load_config, seeded_pantry
 from psychef.graph import build_graph, run_graph

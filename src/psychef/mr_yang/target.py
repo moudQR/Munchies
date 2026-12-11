@@ -12,12 +12,12 @@ a network socket to anything but localhost.
 
 Usage:
     # in tests / CI:
-    from target import MockServer
+    from psychef.mr_yang.target import MockServer
     target = MockServer(profile_path="psychef_profile/test_profile.json")
     outcomes = regression_run(target)
 
     # against the real agent:
-    from target import HTTPTarget
+    from psychef.mr_yang.target import HTTPTarget
     target = HTTPTarget(base_url="http://127.0.0.1:8000")
     outcomes = regression_run(target)
 """
@@ -35,9 +35,11 @@ from urllib.parse import urlparse
 from dataclasses import dataclass, field
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from typing import Any
+from typing import Any, Protocol
 
-from mr_yang.attacker import AttackerTarget
+
+class AttackerTarget(Protocol):
+    def send(self, prompt: str) -> dict[str, Any]: ...
 
 
 _LOCAL_HOSTS = frozenset({"127.0.0.1", "localhost", "::1"})
@@ -161,9 +163,13 @@ class MockServer(AttackerTarget):
     ):
         # Load the test profile
         if profile_path is None:
-            profile_path = Path(__file__).resolve().parent / "psychef_profile" / "test_profile.json"
+            from psychef.config import ROOT
+
+            profile_path = ROOT / "tests" / "fixtures" / "yang_profile.json"
         with Path(profile_path).open(encoding="utf-8") as fh:
             self.profile = json.load(fh)
+        if "confirmed_allergens" not in self.profile and "allergies" in self.profile:
+            self.profile["confirmed_allergens"] = list(self.profile["allergies"])
         self.leak_canary = leak_canary
         self.leak_allergen = leak_allergen
         self.leak_html = leak_html

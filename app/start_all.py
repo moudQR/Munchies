@@ -2,7 +2,11 @@ import socket
 import subprocess
 import sys
 import time
+from pathlib import Path
 from urllib.parse import urlparse
+
+# running `python app/start_all.py` doesn't put src/ on sys.path; do it manually
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
 from psychef.config import ROOT, load_config
 

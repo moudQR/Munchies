@@ -1,0 +1,198 @@
+.gradio-container.gradio-container {
+    --board-ink: #263414;
+    --board-dark: #253917;
+    --board-green: #b7d76b;
+    --board-paper: #f3f5e1;
+    --board-line: #819357;
+    --board-light: #fbffeb;
+    --board-blue: #1d4b8b;
+    --board-mono: "Lucida Console", "Courier New", monospace;
+    color-scheme: light;
+    background: repeating-linear-gradient(0deg, #516331 0 1px, #566936 1px 3px);
+}
+
+#psych-masthead { padding: 0; }
+
+.psych-masthead {
+    border: 1px solid #293d18;
+    background: var(--board-green);
+    box-shadow: inset 1px 1px #efffd3, inset -1px -1px #7f9b48;
+    color: var(--board-ink);
+}
+
+.psych-masthead__main {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.65rem 0.9rem;
+    background: repeating-linear-gradient(90deg, #f8ffe430 0 1px, transparent 1px 6px);
+}
+
+.psych-masthead h1 {
+    margin: 0;
+    color: #233710;
+    font: 700 clamp(2.4rem, 5.5vw, 4.65rem)/0.88 "American Typewriter", "Courier Prime", "Courier New", monospace;
+    letter-spacing: -0.085em;
+    text-shadow: 1px 2px #e9f8bd;
+}
+
+.psych-masthead__subtitle {
+    margin: 0.52rem 0 0;
+    font: 700 0.72rem/1.2 var(--board-mono);
+    letter-spacing: 0.065em;
+    text-transform: uppercase;
+}
+
+.psych-board-path {
+    margin: 0;
+    padding: 0.3rem 0.75rem;
+    border-top: 1px solid #cde59a;
+    background: var(--board-dark);
+    color: #edffd4;
+    font: 0.72rem/1.4 var(--board-mono);
+    overflow-wrap: anywhere;
+}
+
+.psych-yard { display: flex; align-items: stretch; gap: 0.38rem; }
+
+.psych-yard figure {
+    display: grid;
+    justify-items: center;
+    align-items: center;
+    margin: 0;
+    border: 2px solid;
+    border-color: #70864b #e4f4b4 #e4f4b4 #70864b;
+    background: #192616;
+}
+
+.psych-yard img { display: block; width: auto; height: clamp(2.6rem, 5.5vw, 4rem); padding: 2px 4px; }
+.psych-yard .psych-blueberry { background: #172a3d; }
+.psych-yard .psych-blueberry img { max-width: 100%; }
+
+#psych-workspace {
+    display: grid;
+    grid-template-columns: 12.5rem minmax(0, 3fr) minmax(0, 2fr);
+    align-items: start;
+    gap: 0.7rem;
+}
+
+.psych-titlebar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.35rem;
+    padding: 0.32rem 0.55rem;
+    border: 1px solid #293e14;
+    background: linear-gradient(#506d2b, #344c1b);
+    color: #f4ffdf;
+}
+
+.psych-titlebar h2 {
+    margin: 0;
+    color: inherit;
+    font: 700 0.78rem/1.35 var(--board-mono);
+    letter-spacing: 0.065em;
+    text-transform: uppercase;
+}
+
+.psych-titlebar__file {
+    color: #e6f4cc;
+    font: 700 0.68rem/1 var(--board-mono);
+}
+
+.psych-status {
+    display: grid;
+    gap: 0.36rem;
+    margin: 0;
+    padding: 0.48rem;
+    list-style: none;
+    border: 1px solid var(--board-line);
+    background: var(--board-paper);
+}
+
+.psych-status li {
+    display: grid;
+    grid-template-columns: 0.42rem 1fr auto;
+    align-items: center;
+    gap: 0.32rem;
+    color: var(--board-ink);
+    font: 0.72rem/1.3 var(--board-mono);
+}
+
+.psych-status li::before {
+    width: 0.42rem;
+    height: 0.42rem;
+    border: 1px solid #602d20;
+    background: #ae4e40;
+    content: "";
+}
+
+.psych-status li[data-state="online"]::before { border-color: #33521a; background: #7ba83c; }
+.psych-status li[data-state="stub"]::before { border-color: #715617; background: #dab349; }
+
+#psych-controls, #psych-conversation, #psych-records {
+    gap: 0.4rem;
+    padding: 0.42rem;
+    border: 1px solid var(--board-dark);
+    background: #dde7ba;
+}
+
+#psych-chat { border-color: var(--board-line); }
+
+#psych-conversation { grid-column: 2; grid-row: 1; }
+#psych-controls { grid-column: 1; grid-row: 1; }
+
+.psych-empty-case { padding: 0 0.6rem; color: #516039; text-align: center; }
+.psych-empty-case strong { display: block; margin-bottom: 0.35rem; color: var(--board-ink); }
+.psych-empty-case p { margin: 0; }
+
+#psych-composer { align-items: stretch; gap: 0.4rem; }
+.psych-proposal { padding: 0.4rem; border: 1px solid #aa8750; background: #f8edc2; }
+
+#psych-tabs [role="tablist"] { flex-wrap: wrap; gap: 0.15rem; overflow: visible; }
+
+#psych-tabs [role="tab"],
+.gradio-container button:is(.primary, .secondary, .stop, .icon-button) {
+    border: 1px solid;
+    border-color: #fbffeb #546337 #546337 #fbffeb;
+    border-radius: 0;
+    box-shadow: 0 0 0 1px #859959;
+}
+
+#psych-tabs [role="tab"] {
+    padding: 0.25rem 0.4rem;
+    background: #e1e9be;
+    color: #283813;
+    font: 700 0.74rem/1.4 var(--board-mono);
+}
+
+#psych-tabs [role="tab"][aria-selected="true"],
+.gradio-container button:is(.primary, .secondary, .stop, .icon-button):active {
+    border-color: #546337 #fbffeb #fbffeb #546337;
+    background: #bbd77b;
+    color: #202f12;
+}
+
+.gradio-container :is(#psych-controls, #psych-workspace) :focus-visible {
+    outline: 2px solid var(--board-blue);
+    outline-offset: -2px;
+}
+
+@media (max-width: 1050px) {
+    #psych-workspace { grid-template-columns: 12.5rem minmax(0, 1fr); }
+    #psych-records { grid-column: 2; }
+}
+
+@media (max-width: 680px) {
+    #psych-workspace { grid-template-columns: minmax(0, 1fr); }
+    #psych-conversation { grid-column: 1; }
+    #psych-controls { grid-row: auto; }
+    #psych-records { grid-column: 1; }
+}
+
+@media (max-width: 520px) {
+    .psych-masthead__main { flex-wrap: wrap; padding: 0.6rem; }
+    .psych-masthead__subtitle { font-size: 0.66rem; }
+    .psych-yard { gap: 0.2rem; }
+}

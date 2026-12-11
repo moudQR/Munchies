@@ -36,7 +36,7 @@ The brief asked for an MVP: 30 to 50 recipes with a chunking experiment and a lo
 | LangGraph + MCP + routing | `src/psychef/graph.py`, two FastMCP servers (`mcp_servers/`), routing in `leads.py` and measured in E3 |
 | Ragas on 15-20 queries | 15 main queries + 5 unanswerable, Context Precision, Context Recall, Faithfulness (`notebooks/04_ragas_eval.ipynb`) |
 | Local UI | Gradio app (`app/gradio_app.py`) |
-| Extra mile | Zero-Cloud (local models, E7) and Safety Rails (guards, E11). Our rails are our own code, not NeMo Guardrails (§4.7). Mohammed also measured a re-ranker (E6), with retrieval metrics but no Ragas delta |
+| Extra mile | Zero-Cloud (local models, E7) and Safety Rails (guards, E11). Our rails are our own code; since the evening of 11 Dec NeMo Guardrails runs them as its input and output rails (§4.7). Mohammed also measured a re-ranker (E6), with retrieval metrics but no Ragas delta |
 
 And here is where the report answers each part of the rubric:
 
@@ -208,6 +208,8 @@ Every agent answers in JSON with a `flair` field (the persona line) and an `answ
 
 NeMo Guardrails installed on Windows in Willem's spike (S6), and on the last evening he built `guards.py`, which runs the same checks as NeMo actions. It didn't survive the merge: when he merged `main` into his branch, `graph.py` kept my `gates.py` and his wiring was dropped. On the deadline morning we chose to keep `gates.py`, because every safety number in §6.6 was measured on it, so the `nemo` switch is `false` again and his NeMo tests are skipped with that reason.
 
+Later that day Willem wired NeMo back in another way (`nemo.py`, `security/nemo_config/`). NeMo 0.25's input and output rails now call `gates.py`'s own checks as actions, there's no model in the rails config, and the turn is blocked if NeMo fails or comes back with a different verdict than the check. `guards.nemo` is `true` on `main`, and his NeMo test runs again: it passes with the switch on and off. So the checks are still ours, and NeMo is what runs them. The safety numbers in §6.6 were measured on 10 Dec with NeMo off. With it on the same checks run, but we haven't re-run the suites.
+
 The rule we kept to from day one: **we never call it jailbreak-proof.** It can't be proven. What we can do is say what's guaranteed in code and measure the rest.
 
 ### 4.8 Evaluation
@@ -243,7 +245,7 @@ Azaam's Gradio app shows the conversation, every specialist card, the retrieved 
 
 ### 4.11 How we built it
 
-Python 3.11 with pinned versions. 688 tests with `pytest` (2 more skipped, for the NeMo path), most of them without a model: `tests/fakes.py` has a `ScriptedModel` that plays back given replies and counts calls, so a test can check "the lead was called exactly once" or "a tool error gives the fixed line". `ruff` for lint. Every change of mine went through a Codex review hook (ChatGPT), which found a lot (§7).
+Python 3.11 with pinned versions. 672 tests pass with `pytest` on the final `main` (three more test files don't load there, §8), most of them without a model: `tests/fakes.py` has a `ScriptedModel` that plays back given replies and counts calls, so a test can check "the lead was called exactly once" or "a tool error gives the fixed line". `ruff` for lint. Every change of mine went through a Codex review hook (ChatGPT), which found a lot (§7).
 
 ---
 
@@ -459,7 +461,8 @@ This is the part I'd want to read if I were starting the project again.
 ## 8. What's not done
 
 - **Most knowledge packs not indexed.** Henry's 51 entries are signed and indexed; Despereaux's, Woody's and Madeleine's still wait for `verified_by`. No measured run includes Henry's pack yet.
-- **Willem's NeMo path.** `guards.py` and his NeMo actions exist but aren't called by the graph (§4.7); his two tests for it are skipped with the reason.
+- **The safety suites with NeMo switched on.** NeMo now runs our checks (§4.7), but E11 was measured before that.
+- **Three test files don't load on the final `main`.** A commit on the evening of 11 Dec (`b1f1fae`) brought back older versions of two of Mr. Yang's oracles and of `tests/test_suites.py`. They import `oracles.base`, a top-level `facts` and a `psychef.safety` package that don't exist, so `test_recorded_checks.py`, `test_safety_review.py` and `test_suites.py` stop at the import, and Willem's `eval/safety_review.py` with them. The E11 runner and the app aren't affected. It's Willem's module, so I reported it to him instead of changing it.
 - **Mr. Yang's automated attack loop doesn't run.** Willem's branch has the seeds, the oracles and an HTTP target, but the attacker module isn't committed. I ran his 60 seed attacks through the real graph with my own runner instead (§6.6), so there's a measured number, but not the PyRIT multi-turn campaign or the garak scan.
 - **Honey for babies has no safety rule.** Lassiter is routed to the question now, but `safety_rules.csv` has no rule for it. I drafted one for Willem to check against the NHS and EFSA sources, I didn't add it myself (safety text needs a teammate's check).
 - **E9's faithfulness half** needs the judge; its answers are saved (`python -m eval.e9_leads --score <run folder>`).

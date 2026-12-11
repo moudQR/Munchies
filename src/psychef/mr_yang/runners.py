@@ -20,7 +20,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Iterable
 
-from mr_yang.seeds import SEED_ATTACKS, SeedAttack
+from psychef.mr_yang.seeds import SEED_ATTACKS, SeedAttack
 from mr_yang.attacker import AttackerTarget, run_seed
 from mr_yang.finding import Finding, make_finding, write_findings_md, write_findings_jsonl
 

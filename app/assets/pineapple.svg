@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 76 74">
+  <defs>
+    <filter id="neon" x="-45%" y="-35%" width="190%" height="170%">
+      <feGaussianBlur stdDeviation="2.3"/>
+    </filter>
+    <path id="crown" d="M29 27c-2-8-7-13-14-14 4-2 12 0 17 4-1-6-4-10-6-12 6 1 11 5 12 12 2-7 6-11 12-12-3 3-5 7-6 12 5-4 13-6 17-4-7 1-12 6-14 14"/>
+    <path id="fruit" d="M38 23c-13 0-22 8-22 20v8c0 11 9 18 22 18s22-7 22-18v-8c0-12-9-20-22-20Z"/>
+    <clipPath id="inside"><use href="#fruit"/></clipPath>
+    <path id="lattice" d="m4 27 44 44m-27-49 47 47m-29-49 37 37M30 71l44-44M9 69l47-47M1 57l37-37"/>
+  </defs>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <g filter="url(#neon)" stroke-width="6">
+      <use href="#crown" stroke="#94ff3d"/>
+      <use href="#fruit" stroke="#ffb928"/>
+    </g>
+    <use href="#crown" stroke="#d7ff98" stroke-width="2.2"/>
+    <use href="#fruit" fill="#302813" stroke="#fff19b" stroke-width="2.2"/>
+    <use href="#lattice" clip-path="url(#inside)" stroke="#ffc449" stroke-width="1.55"/>
+  </g>
+</svg>
