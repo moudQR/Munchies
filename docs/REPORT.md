@@ -157,6 +157,8 @@ The six chunking strategies in E1:
 
 C2 won (§6.1). The allergen and diet filters are Chroma metadata filters applied in code on every recipe query, as 0/1 ints. LlamaIndex's `MetadataFilter` refuses booleans, which the AI got wrong in its first version and a test caught.
 
+**Where the boundaries fall.** C2 cuts only where the recipe already has a seam: between the overview, the ingredients, the steps and the tips. Steps go in groups of five, so a step is never cut in half, and every chunk starts with a header line like "Chilli prawn linguine: ingredients", so a chunk retrieved on its own still says which dish it belongs to. The metadata (allergen and diet flags, cuisine, time) is kept out of the embedded text (`excluded_embed_metadata_keys`), so the vector only carries the words, and the filters do the rest. The allergen flags are the union of the curator's tag and what `validate.py` recomputes from the ingredients, because a missed allergen is worse than an extra one. C1 does none of this: it cuts every 128, 256 or 512 tokens with a 20-token overlap, wherever that lands. The overlap repeats a few words across the cut, but it doesn't bring back the recipe's name, and that turned out to be the part that matters (§6.1).
+
 ### 4.4 MCP: two FastMCP servers
 
 Mohammed built two servers with FastMCP 3.4.11, over streamable HTTP on `127.0.0.1`. Port 8001 is the kitchen lab, port 8002 is the pantry. The graph connects with `langchain-mcp-adapters` 0.3.2. We pinned `fastmcp` 3 because version 4 needs `mcp>=2` and the adapters need `mcp<2`.
@@ -175,6 +177,16 @@ Each specialist only gets the tools of its own server, and Buzz only gets the to
 - `add_item` and `use_item` never run from the model. They become a proposal.
 
 Tool descriptions live in `description=` and `Field(description=...)`, which is what the model sees as the tool schema.
+
+What happens in one call, for example Woody scaling the thin pancakes:
+1. Woody's node opens an MCP session on the kitchen-lab server (`MultiServerMCPClient`, streamable HTTP). The session starts with MCP's handshake.
+2. `load_mcp_tools` lists the server's tools and turns each into a LangChain tool. The JSON schema comes from the server's type hints and `Field` descriptions, so `scale_recipe` arrives as `recipe_id` (a string), `servings` (an integer above 0), `allergens` and `units` ("metric" or "original"). Code keeps only Woody's own tools. A desk with MCP resources, like Buzz, reads them in the same session, and their text is screened by Vick's rules before it becomes evidence.
+3. The model, with the tools bound (`bind_tools`), answers with a tool call: a name and arguments.
+4. Code checks and rewrites the arguments (the list above) before anything is sent.
+5. The adapter sends the call over HTTP, and the server runs it. It's plain Python on our own tables, and `ToolError` refuses an unknown recipe id. The JSON result, or the error, comes back as a `ToolMessage`.
+6. The model gets the results back for a second round if it needs one (at most two), then writes its card. For a list, like the scaled recipe, code writes the card straight from the JSON and the model isn't asked again.
+
+So the model never talks to a server. It proposes a call, and code decides what actually goes over the wire.
 
 ### 4.5 Routing
 
@@ -211,7 +223,7 @@ Some of the failures, sorted by where they came from, so the model isn't treated
 
 | Failure | Cause | What we changed |
 |---|---|---|
-| C1-128 retrieves half an ingredient list, without the butter (§6.1) | fragmentation | section-aware chunks (C2), each with a header naming its recipe |
+| C1-128 splits the ingredient list of 5 of the 41 recipes; the chilli prawn linguine's dressing ends up in a chunk that never names the dish (§6.1) | fragmentation | section-aware chunks (C2), each with a header naming its recipe |
 | "Is the shakshuka ok for them?" (a friend off dairy) answered "not in our files" (A29) | under-retrieval caused by routing: the diet the user asked about became a filter, and removed the recipe they named | the filter stays; code says the recipe is in our files but filtered out, and why (A24) |
 | "I'm allergic to sesame, any quick vegan dinner?" got "not in our files" (A7) | bad embeddings first: the word "sesame" pulled the sesame tofu to rank 1 (0.80, the safe vegan recipes 0.74 to 0.76), then LLM reasoning: Jules gave up with safe options right below it | an allergy said this turn filters retrieval and tools before the click |
 | The re-ranker moves a right chunk down on the original questions (E6) | bad fit of the re-ranking model, not under-retrieval (the right chunk was in its 20 candidates) | kept off |
@@ -227,11 +239,11 @@ Azaam's part. `faster-whisper` `large-v3-turbo` (int8 on GPU) with a vocabulary 
 
 ### 4.10 UI and telemetry
 
-Azaam's Gradio app shows the conversation, every specialist card, the retrieved chunks, the MCP tool calls, the guard checks and a Telemetry tab with tokens, time to first token, latency and VRAM per turn. Telemetry goes to a local SQLite file, guard checks included. I wired the profile Confirm button and the profile panel on 10 Dec. `app/start_all.py` starts both MCP servers and the app with one command, and `docs/UI_INTEGRATION.md` has the contract for any other UI.
+Azaam's Gradio app shows the conversation, every specialist card, the retrieved chunks, the MCP tool calls, the guard checks and a Telemetry tab with tokens, time to first token, latency and VRAM per turn. Telemetry goes to a local SQLite file (`storage/telemetry.db`). A LangChain callback writes one row per model call (node, persona, prompt and completion tokens, load and eval time, time to first token, tokens per second, wall time, the config hash), and the app adds a row per turn (specialists, total tokens, total time, VRAM), every guard check (layer, verdict, score, time) and voice in and out. The schema also has tables for tool calls and retrievals, but nothing writes them: the app shows those two straight from the graph's state, and the eval runners keep them in their run folders. So the data lifecycle is: a prompt goes in, each model call along the nodes leaves a row, and the answer comes out with its tokens, time and guard verdicts attached. I wired the profile Confirm button and the profile panel on 10 Dec. `app/start_all.py` starts both MCP servers and the app with one command, and `docs/UI_INTEGRATION.md` has the contract for any other UI.
 
 ### 4.11 How we built it
 
-Python 3.11 with pinned versions. 687 tests with `pytest` (2 more skipped, for the NeMo path), most of them without a model: `tests/fakes.py` has a `ScriptedModel` that plays back given replies and counts calls, so a test can check "the lead was called exactly once" or "a tool error gives the fixed line". `ruff` for lint. Every change of mine went through a Codex review hook (ChatGPT), which found a lot (§7).
+Python 3.11 with pinned versions. 688 tests with `pytest` (2 more skipped, for the NeMo path), most of them without a model: `tests/fakes.py` has a `ScriptedModel` that plays back given replies and counts calls, so a test can check "the lead was called exactly once" or "a tool error gives the fixed line". `ruff` for lint. Every change of mine went through a Codex review hook (ChatGPT), which found a lot (§7).
 
 ---
 
@@ -267,7 +279,7 @@ All on `qwen3.5:4b`, thinking off. On my laptop (RTX 4050 6 GB) unless I say oth
 | C3 | 0.467 | 0.867 | 0.671 | 1,012 |
 | C4 | 0.733 | 0.800 | 0.767 | 462 |
 
-C2 is as good as anything except C1-512, and C1-512 only wins because its chunks hold most of a recipe, at 3.8x the tokens. C1-128 shows fragmentation clearly: an ingredient list cut in half retrieves the half without the butter. C3 and C4 got worse when the corpus grew from 20 to 32 recipes, C2 didn't move. So `chunking: c2`.
+C2 is as good as anything except C1-512, and C1-512 only wins because its chunks hold most of a recipe, at 3.8x the tokens. C1-128 shows fragmentation clearly. It splits the ingredient list of 5 of the 41 recipes across two or three chunks, where C1-256 and C1-512 keep every list whole (`20261211_1008_e1_boundaries`, from `eval/e1_boundaries.py`). In the chilli prawn linguine, the first chunk has the recipe's name and stops at "24 king prawns, raw,". The second holds the rest of the list, the whole dressing (fromage frais, lime zest, caster sugar), but nowhere in its text is the dish named. So a question that names the dish and asks about the dressing has the name in one chunk and the answer in another, and the embedding has to bridge the gap on the ingredient words alone. C3 and C4 got worse when the corpus grew from 20 to 32 recipes, C2 didn't move. So `chunking: c2`.
 
 E2 (top-k 3, 5, 8 on C2) gave identical ranks and only changed the tokens (257, 400, 629). Retrieval is at a ceiling on these 15 queries, so k stayed 5 until an answer-level check says otherwise.
 
@@ -456,6 +468,7 @@ This is the part I'd want to read if I were starting the project again.
 - **The GPU server (D21)** was never tried.
 - **Lassiter's own knowledge pack.** Verified rows from `safety_facts.csv` can now be ingested into `kb_safety` (I checked it with one row in a temporary index), but none of the 8 rows is verified, so Lassiter answers from the 10 fixed trigger rules or says he has no verified rule.
 - **Guests in the profile panel.** Since Willem's last change a guest's allergy belongs to the open case, so a new case or another tab doesn't see it (that closes the gap I had listed here). The panel still reads guests from the user's own rows, so it shows none: the chat filters by them, the panel doesn't list them.
+- **Two telemetry tables stay empty.** `tool_calls` and `retrievals` are in the schema, but nothing writes them; the app and the eval runs take both from the graph's state instead.
 - **Wording the code can't see.** Despereaux calls a pan's area a "volume". The number is right, the word isn't, and no check of ours reads words like that.
 
 ---
