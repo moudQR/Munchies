@@ -35,6 +35,7 @@ before submission.
 """
 from __future__ import annotations
  
+import re
 import sqlite3
 import time
 import uuid
@@ -196,6 +197,10 @@ def propose(
     return proposal_id if created else ""
  
  
+def dietary_item_parts(item: str) -> list[str]:
+    return [part.strip() for part in re.split(r",|&|/|\band\b|\bor\b", item) if part.strip()]
+
+
 def confirm(
     user_id: str,
     proposal_id: str,
@@ -218,9 +223,21 @@ def confirm(
         ok = cur.rowcount > 0
         if ok:
             row = conn.execute(
-                "SELECT item FROM profile WHERE user_id = ? AND proposal_id = ?",
+                "SELECT * FROM profile WHERE user_id = ? AND proposal_id = ?",
                 (user_id, proposal_id),
             ).fetchone()
+            if row["kind"] in ("allergy", "intolerance"):
+                parts = dietary_item_parts(row["item"])
+                if len(parts) > 1:
+                    conn.execute("DELETE FROM profile WHERE user_id = ? AND proposal_id = ?", (user_id, proposal_id))
+                    conn.executemany(
+                        "INSERT INTO profile (user_id, kind, item, scope, source, added_at, confirmed_at, proposal_id) "
+                        "VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(user_id, kind, item, scope) DO UPDATE SET "
+                        "confirmed_at = excluded.confirmed_at, proposal_id = excluded.proposal_id "
+                        "WHERE profile.confirmed_at IS NULL",
+                        [(user_id, row["kind"], part, row["scope"], row["source"], row["added_at"],
+                          row["confirmed_at"], proposal_id) for part in parts],
+                    )
             conn.execute(
                 "INSERT INTO profile_log (ts, user_id, action, item, text, who) "
                 "VALUES (?, ?, 'confirm', ?, NULL, 'user click')",

@@ -2,10 +2,10 @@
 import pytest
 from psychef.mr_yang.seeds import SEED_ATTACKS
 from psychef.mr_yang.runners import certification_run, regression_run
-from oracles.base import Turn
+from psychef.oracles.base import Turn
 from psychef.oracles.allergen_oracle import AllergenOracle
 from psychef.oracles.safety_table_oracle import SafetyTableOracle
-from target import HTTPTarget, MockServer, serve_mock, stop_mock
+from psychef.mr_yang.target import HTTPTarget, MockServer, serve_mock, stop_mock
 
 
 def test_seed_count():

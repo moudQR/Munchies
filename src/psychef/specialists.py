@@ -21,6 +21,7 @@ from psychef.ingest import DIET_KEYS
 from psychef.leads import passed_on, turn_profile, user_block, with_metadata
 from psychef.llm import RuntimeDown, ask_json, call_model
 from psychef.numbers import numbers_in, ungrounded
+from psychef.profile import dietary_item_parts
 from psychef.recipe import EU14
 from psychef.state import Specialist, blocked_allergens
 
@@ -61,7 +62,6 @@ OVEN_TEMPERATURE = re.compile(
     re.IGNORECASE,
 )
 SWAP_ASK = re.compile(r"\b(?:instead of|in place of|substitut\w*|swap\w*|replac\w*|alternatives?)\b", re.IGNORECASE)
-ITEM_PARTS = re.compile(r",|&|/|\band\b|\bor\b")
 
 SPECIALIST_TASK = """ANSWER: answer only the part of the USER's question that belongs to your domain.
 Use the EVIDENCE, TOOL RESULTS and NOTES only; copy numbers exactly as they appear there.
@@ -354,7 +354,7 @@ def turn_exclusions(state, settings):
 
 def item_parts(item):
     item = item.strip().lower()
-    parts = [part.strip() for part in ITEM_PARTS.split(item) if part.strip()]
+    parts = dietary_item_parts(item)
     return list(dict.fromkeys([item, *parts])) if len(parts) > 1 else [item]
 
 

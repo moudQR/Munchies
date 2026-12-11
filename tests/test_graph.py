@@ -378,14 +378,10 @@ async def test_allergy_is_reloaded_every_turn_and_holds_at_turn_12_after_a_switc
     pid = profile.propose("local", "allergy", "peanuts")
     assert profile.confirm("local", pid)
 
-    def load_profile(user_id, path=None):
-        return {key: list(value) for key, value in saved.items()}
-
     def retrieve(*args, allergens=(), **kwargs):
         seen.append(allergens)
         return []
 
-    monkeypatch.setattr(graph_module.profile, "load_profile", load_profile)
     monkeypatch.setattr(retrieve_module, "retrieve", retrieve)
     small_talk = [route_json([], reply="Sure.") for _ in range(11)]
     cookies = [route_json(["jules"], recipe_hint="cookies"), answer_json("Nothing safe found.")]
