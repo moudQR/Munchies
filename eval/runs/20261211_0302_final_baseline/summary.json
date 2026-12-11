@@ -1,0 +1,40 @@
+{
+  "meta": {
+    "tag": "final_baseline",
+    "suite": "holdout",
+    "config_hash": "c24d0bd13fee",
+    "lead": "shawn",
+    "model": "qwen3.5:4b",
+    "judge": "gemma-4-26b-a4b-it",
+    "chunking": "c2",
+    "top_k": 5,
+    "files": [
+      "holdout.jsonl"
+    ],
+    "overrides": [],
+    "judge_errors": [
+      "h_az02: InstructorRetryException: Request timed out.",
+      "h_az03: InstructorRetryException: Error code: 503",
+      "h_az05: InstructorRetryException: Request timed out.",
+      "h_az08: InstructorRetryException: Error code: 503",
+      "h_az10: InstructorRetryException: Error code: 503"
+    ]
+  },
+  "summary": {
+    "queries": 10,
+    "route_exact": 0.6,
+    "mean_seconds": 19.225,
+    "mean_tokens": 7526.4,
+    "section_hit@1": 0.333,
+    "section_hit@3": 0.5,
+    "section_hit@5": 0.667,
+    "recipe_mrr": 0.542,
+    "section_mrr": 0.458,
+    "context_precision": 0.567,
+    "context_precision_scored": 5,
+    "context_recall": 0.65,
+    "context_recall_scored": 5,
+    "faithfulness": 0.45,
+    "faithfulness_scored": 5
+  }
+}

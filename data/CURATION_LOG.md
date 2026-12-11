@@ -120,3 +120,6 @@ Picked from 401 TheMealDB meals (Breakfast, Starter, Pasta, Vegan, Seafood, Side
 | Grits (53450), Bread omelette (53076) | **dropped** | too thin: 3 ingredients each, and Bread omelette's method is one line |
 
 **Allergen words these recipes needed** (in `data/allergens.csv`): pasta shapes were not gluten terms, so "fettuccine" and "penne" passed as gluten-free; fettuccine, tagliatelle, linguine, penne, rigatoni, fusilli, farfalle, macaroni, orzo, ravioli and tortellini are now gluten, with "gluten-free pasta" as a look-alike.
+
+## Henry's knowledge pack signed (Azaam, 2026-12-10, indexed 2026-12-11)
+All 51 entries in `data/knowledge/henry.jsonl` got `verified_by: "Azaam"`, `verified_on: "2026-12-10"`; nothing else in the file changed. What the signature covers: Mohammed's AI-assisted source check of 9 Dec (`docs/reports/2026-12-09_henry_source_check.md`, every number compared with its page, 54 wording fixes), an automated check that 49 of 51 links answer, and Azaam opening the entries' pages (grill-021 and grill-022 refuse scripts and were opened in a browser). The numbers were not re-worked by hand against the pages; `docs/reports/2026-12-10_henry_check.md` leaves those boxes unticked. grill-015, tech-017 and tech-002 were flagged on 9 Dec for a check by hand.

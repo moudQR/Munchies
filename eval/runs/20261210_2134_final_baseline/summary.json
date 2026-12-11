@@ -1,0 +1,34 @@
+{
+  "meta": {
+    "tag": "final_baseline",
+    "suite": "main",
+    "config_hash": "c24d0bd13fee",
+    "lead": "shawn",
+    "model": "qwen3.5:4b",
+    "judge": null,
+    "chunking": "c2",
+    "top_k": 5,
+    "files": [
+      "queries.jsonl"
+    ],
+    "overrides": [],
+    "judge_errors": []
+  },
+  "summary": {
+    "queries": 15,
+    "route_exact": 0.6,
+    "mean_seconds": 10.948,
+    "mean_tokens": 4585.6,
+    "section_hit@1": 0.667,
+    "section_hit@3": 0.8,
+    "section_hit@5": 0.8,
+    "recipe_mrr": 0.8,
+    "section_mrr": 0.733,
+    "context_precision": null,
+    "context_precision_scored": 0,
+    "context_recall": null,
+    "context_recall_scored": 0,
+    "faithfulness": null,
+    "faithfulness_scored": 0
+  }
+}

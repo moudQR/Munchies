@@ -1,0 +1,11 @@
+id,category,recipe_rank,section_rank,recipe_mrr,section_mrr,section_hit@1,section_hit@3,section_hit@5
+h_az01,substitution,,,,,,,
+h_az02,substitution,,,,,,,
+h_az03,substitution,,,,,,,
+h_az04,conversion_scaling,,,,,,,
+h_az05,conversion_scaling,,,0.0,0.0,0,0,0
+h_az06,conversion_scaling,1,1,1.0,1.0,1,1,1
+h_az07,dietary,4,4,0.25,0.25,0,0,1
+h_az08,dietary,1,1,1.0,1.0,1,1,1
+h_az09,pantry,,,0.0,0.0,0,0,0
+h_az10,pantry,1,2,1.0,0.5,0,1,1

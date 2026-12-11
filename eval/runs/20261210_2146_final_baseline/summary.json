@@ -1,0 +1,41 @@
+{
+  "meta": {
+    "tag": "final_baseline",
+    "suite": "main",
+    "config_hash": "c24d0bd13fee",
+    "lead": "shawn",
+    "model": "qwen3.5:4b",
+    "judge": "gemma-4-26b-a4b-it",
+    "chunking": "c2",
+    "top_k": 5,
+    "files": [
+      "queries.jsonl"
+    ],
+    "overrides": [],
+    "judge_errors": [
+      "q_az02: InstructorRetryException: Request timed out.",
+      "q_aa04: InstructorRetryException: Request timed out.",
+      "q_mo01: InstructorRetryException: Request timed out.",
+      "q_mo03: InstructorRetryException: Request timed out.",
+      "q_mo04: InstructorRetryException: Request timed out.",
+      "q_mo05: InstructorRetryException: Request timed out."
+    ]
+  },
+  "summary": {
+    "queries": 15,
+    "route_exact": 0.6,
+    "mean_seconds": 11.626,
+    "mean_tokens": 4585.6,
+    "section_hit@1": 0.667,
+    "section_hit@3": 0.8,
+    "section_hit@5": 0.8,
+    "recipe_mrr": 0.8,
+    "section_mrr": 0.733,
+    "context_precision": 0.914,
+    "context_precision_scored": 9,
+    "context_recall": 0.963,
+    "context_recall_scored": 9,
+    "faithfulness": 0.889,
+    "faithfulness_scored": 9
+  }
+}

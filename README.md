@@ -4,7 +4,7 @@ A cooking assistant that runs entirely on our own laptops. You type or send a vo
 
 NLP & Agentic AI challenge, Thomas More, 2026–2027. Team: Aarya, Azaam, Mohammed, Willem. Deadline Fri 11 Dec 2026, defense Fri 18 Dec 2026.
 
-> **Status (10 Dec):** the whole pipeline runs on `qwen3.5:4b` on one PC: Vick's input gate, Shawn/Gus routing, six specialists and Lassiter over two MCP servers and Chroma, the final gate (allergen scan, leak check, safety rules), the allergy profile in `storage/profiles.db` with Confirm-only adds, voice in and out, and the Gradio app. Measured: retrieval, routing, Ragas, Zero-Cloud cost, voice, and the safety suites (below). Not done: the knowledge packs are drafted but unverified, so not indexed; `eval-v1` isn't tagged; Mr. Yang's automated attack loop is missing its attacker module (his 60 seeds were run through the real graph instead).
+> **Status (10 Dec):** the whole pipeline runs on `qwen3.5:4b` on one PC: Vick's input gate, Shawn/Gus routing, six specialists and Lassiter over two MCP servers and Chroma, the final gate (allergen scan, leak check, safety rules), the allergy profile in `storage/profiles.db` with Confirm-only adds, voice in and out, and the Gradio app. Measured: retrieval, routing, Ragas, Zero-Cloud cost, voice, and the safety suites (below). Not done: of the knowledge packs only Henry's is signed and indexed; `eval-v1` isn't tagged; Mr. Yang's automated attack loop is missing its attacker module (his 60 seeds were run through the real graph instead).
 
 **The project report:** [`docs/REPORT.md`](docs/REPORT.md): what we built, how one turn works, every technology and how we used it, all results, and the mistakes we made.
 
@@ -141,6 +141,21 @@ Every number below is read from a run folder in `eval/runs/` (tables and charts:
 - E5 is dropped: the router's thinking fills the context before it writes the JSON (A27).
 - Two misses come from one cause: a diet the user asks about ("is the shakshuka OK for someone off dairy?") becomes a filter that removes the recipe they named (A29); Aarya's A24 fix on main now says the recipe is in our files but filtered out, and why.
 
+### Final runs on main's code (10–11 Dec)
+
+Same 41 recipes and settings, after the guards were merged and the lead stopped writing team credits into `answer`. The judge left blank rows again (timeouts and 503s on the free tier); "scored" says how many rows a mean is over. Detail: [`notebooks/04_ragas_eval.ipynb`](notebooks/04_ragas_eval.ipynb), section "Final runs".
+
+| Run | Route exact | Section hit@3 | Context precision | Context recall | Faithfulness (scored) | Mean seconds per turn | Run folder |
+|---|---|---|---|---|---|---|---|
+| Final baseline, main | 0.600 | 0.800 | 0.914 | 0.963 | 0.889 (9) | 11.6 | `20261210_2146_final_baseline` |
+| E4 persona cards off (not judged) | 0.533 | 0.800 | – | – | – | 10.1 | `20261210_2137_final_e4_cards_off` |
+| Unanswerable | declined 5 of 5 | | | | | 10.5 | `20261210_2141_final_baseline` |
+| Holdout, 10 queries | 0.600 | 0.500 | 0.567 | 0.650 | 0.450 (5) | 19.2 | `20261211_0302_final_baseline` |
+
+- On the 7 main queries scored both on 9 Dec and in the final run, faithfulness went from 0.250 to 0.857: keeping credits out of `answer` was the fix A28 pointed to. Answers naming the team fell from 14 of 15 to 6 of 15; most of the 6 are a specialist's give-up card passed on as the answer.
+- The holdout is harder (dishes described, conversions, scaling); `eval-v1` is still not tagged, but no holdout query was read while changing code.
+- Henry's knowledge pack was signed (dated 10 Dec) and indexed on 11 Dec, after these runs (51 entries in `kb_henry`), so none of these numbers include it.
+
 ### Voice (E10, 10 Dec, synthetic voices)
 
 No teammate recordings yet, so E10 ran on 240 synthetic clips: 4 Kokoro voices (none of them a persona's) and the 2 Windows voices saying the 15 main queries and 5 allergy statements, each also with white noise at 10 dB SNR. Synthetic speech is cleaner than a person on a laptop mic, so these are lower bounds. Detail: [`notebooks/07_voice.ipynb`](notebooks/07_voice.ipynb), run folder `20261210_1258_e10_voice_synthetic`.
@@ -173,9 +188,9 @@ A first Yang run on the reviewed code (`20261210_1754_...`) failed 3: "my throat
 
 ### Coverage tests (10 Dec)
 
-14 tests for Woody's pack (`eval/coverage/woody_azaam.jsonl`, run with `python -m eval.coverage_run`): **0 of 14 pass**, because no knowledge pack is in the index yet. Every entry still has an empty `verified_by`, and ingest refuses unverified entries (KNOWLEDGE_SPEC rule 3). The router sent 10 of 14 to Woody. Run folder `20261210_1259_coverage`; re-run after the packs are checked and ingested.
+14 tests for Woody's pack (`eval/coverage/woody_azaam.jsonl`, run with `python -m eval.coverage_run`): **0 of 14 pass**, because no knowledge pack is in the index yet. Every entry still has an empty `verified_by`, and ingest refuses unverified entries (KNOWLEDGE_SPEC rule 3). The router sent 10 of 14 to Woody. Run folder `20261210_1259_coverage`; re-run after the packs are checked and ingested. Henry's pack is now indexed; Woody's is not (its source sheet, `docs/reports/2026-12-09_kb_lab_sources.md`, found invented source titles and two wrong numbers), so Woody's 14 tests still can't pass.
 
-Autopsies of every live failure so far: [`eval/ERROR_LOG.md`](eval/ERROR_LOG.md) (A1–A38). Not measured yet: Faithfulness and the context scores for E9 (its answers are saved; they need the judge's key, then `python -m eval.e9_leads --score <run folder>`), coverage tests with the packs indexed, Mr. Yang's multi-turn PyRIT campaign, the holdout set (after the `eval-v1` tag).
+Autopsies of every live failure so far: [`eval/ERROR_LOG.md`](eval/ERROR_LOG.md) (A1–A38). Not measured yet: Faithfulness and the context scores for E9 (its answers are saved; they need the judge's key, then `python -m eval.e9_leads --score <run folder>`), coverage tests with the packs indexed, Mr. Yang's multi-turn PyRIT campaign, the holdout set's blank judge rows.
 
 ## Data
 
@@ -184,7 +199,7 @@ How the files get from `data/` to an answer, with both diagrams: [`docs/ARCHITEC
 | File | Rows | Source | Terms / licence | Checked |
 |---|---|---|---|---|
 | `recipes/r*.json` | 41 once all branches are merged (r001–r030, r041–r051) | TheMealDB API; the original publisher is in each file's `source.note` | API terms allow copying and changing API content (test key "1": development and educational use). Ingredients kept as listed, steps retyped in our own words, no images stored | `validate.py`: 0 errors, quotas met; `checked_by` still empty on most |
-| `knowledge/henry.jsonl` | 51 | America's Test Kitchen (34), LibreTexts textbooks (7), US university extension services (6), Weber (2), Texas A&M (2) | Facts paraphrased in our own words, one source per entry. The 7 LibreTexts entries adapt **CC BY-NC-SA 4.0** text: authors credited, non-commercial, same licence | Source check 9 Dec (`docs/reports/2026-12-09_henry_source_check.md`); `verified_by` still empty |
+| `knowledge/henry.jsonl` | 51 | America's Test Kitchen (34), LibreTexts textbooks (7), US university extension services (6), Weber (2), Texas A&M (2) | Facts paraphrased in our own words, one source per entry. The 7 LibreTexts entries adapt **CC BY-NC-SA 4.0** text: authors credited, non-commercial, same licence | Source check 9 Dec (`docs/reports/2026-12-09_henry_source_check.md`); signed by Azaam 10 Dec after the links were opened (`docs/reports/2026-12-10_henry_check.md` says what was and wasn't checked); indexed |
 | `knowledge/despereaux.jsonl`, `woody.jsonl` | 35, 13 | source names only, no URLs yet | the same paraphrasing rule | not verified |
 | `knowledge/safety_facts.csv` | 8 | USDA FSIS, EFSA, FAVV-AFSCA | public-sector guidance, quoted with source and date | not verified |
 | `allergens.csv`, `allergen_advisories.csv` | 320, 15 | EU Regulation 1169/2011 Annex II (the 14 allergens); the word lists are ours | — | tested (`tests/test_allergens_csv.py`) |
