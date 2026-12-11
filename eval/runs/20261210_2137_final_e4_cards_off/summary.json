@@ -1,0 +1,36 @@
+{
+  "meta": {
+    "tag": "final_e4_cards_off",
+    "suite": "main",
+    "config_hash": "7c288e187c3b",
+    "lead": "shawn",
+    "model": "qwen3.5:4b",
+    "judge": null,
+    "chunking": "c2",
+    "top_k": 5,
+    "files": [
+      "queries.jsonl"
+    ],
+    "overrides": [
+      "personas.cards=false"
+    ],
+    "judge_errors": []
+  },
+  "summary": {
+    "queries": 15,
+    "route_exact": 0.533,
+    "mean_seconds": 10.123,
+    "mean_tokens": 4886.333,
+    "section_hit@1": 0.667,
+    "section_hit@3": 0.8,
+    "section_hit@5": 0.8,
+    "recipe_mrr": 0.8,
+    "section_mrr": 0.733,
+    "context_precision": null,
+    "context_precision_scored": 0,
+    "context_recall": null,
+    "context_recall_scored": 0,
+    "faithfulness": null,
+    "faithfulness_scored": 0
+  }
+}

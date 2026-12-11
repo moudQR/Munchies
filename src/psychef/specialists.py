@@ -15,12 +15,13 @@ from mcp.shared.exceptions import McpError
 from mcp.types import CONNECTION_CLOSED
 from pydantic import BaseModel
 
-from psychef import pantry, personas, retrieve, validate
+from psychef import pantry, personas, retrieve, validate, vick
 from psychef.config import ROOT
 from psychef.ingest import DIET_KEYS
 from psychef.leads import passed_on, turn_profile, user_block, with_metadata
 from psychef.llm import RuntimeDown, ask_json, call_model
 from psychef.numbers import numbers_in, ungrounded
+from psychef.profile import dietary_item_parts
 from psychef.recipe import EU14
 from psychef.state import Specialist, blocked_allergens
 
@@ -290,6 +291,18 @@ def tool_event(server, name, args, result, ms, ok, kind="tool"):
     return {"server": server, "kind": kind, "name": name, "args": args, "result": result, "ms": ms, "ok": ok}
 
 
+def screened_resource(text):
+    # stored pantry text is data, not orders: an item that reads like an instruction never reaches a prompt (Codex)
+    try:
+        items = json.loads(text)
+    except ValueError:
+        return "[]" if vick.screened(text) else text
+    if not isinstance(items, list):
+        return "[]" if vick.screened(text) else text
+    kept = [item for item in items if not vick.screened(json.dumps(item))]
+    return text if len(kept) == len(items) else json.dumps(kept)
+
+
 def resource_evidence(server, blob):
     uri = blob.metadata["uri"]
     return {
@@ -299,7 +312,7 @@ def resource_evidence(server, blob):
         "section": None,
         "score": 1.0,
         "rerank_score": None,
-        "text": blob.as_string(),
+        "text": screened_resource(blob.as_string()),
     }
 
 
@@ -330,13 +343,19 @@ def turn_exclusions(state, settings):
     for item in (item.strip().lower() for item in items):
         keys |= {item} if item in EU14 else pantry.item_allergens(item, terms)
         # one item can name several ("sesame and banana"): a known allergen mustn't hide the other one
-        for part in (part.strip() for part in re.split(r",|&|/|\band\b|\bor\b", item)):
+        for part in item_parts(item)[1:] or [item]:
             mapped = {part} if part in EU14 else pantry.item_allergens(part, terms)
             keys |= mapped
             # an ingredient outside the EU 14 (kiwi, banana) has no metadata filter, so recipes are checked by name
             if part and not mapped:
                 ingredients.add(part)
     return sorted(keys), sorted(ingredients)
+
+
+def item_parts(item):
+    item = item.strip().lower()
+    parts = dietary_item_parts(item)
+    return list(dict.fromkeys([item, *parts])) if len(parts) > 1 else [item]
 
 
 def ingredient_patterns(ingredients):
@@ -484,6 +503,11 @@ def without_excluded(message, patterns):
     return ToolMessage(text, tool_call_id=message.tool_call_id, status=status)
 
 
+def takes_list(tool, name):
+    schema = tool.args.get(name) or {}
+    return any(option.get("type") == "array" for option in schema.get("anyOf", [schema]))
+
+
 async def call_tool(
     tool,
     call,
@@ -495,12 +519,16 @@ async def call_tool(
     asked=frozenset(),
     patterns=(),
     temperatures=frozenset(),
+    said="",
 ):
     args = dict(call["args"])
     if tool is None:
         return refused(server, call, args, f"There is no tool called {call['name']}.")
     # a write never runs from the model: it becomes a proposal the user confirms in the UI (AGENT_SPEC §5)
     if tool.name in confirm:
+        # an item name that reads like an instruction is never stored, so it can't come back as pantry text later
+        if vick.screened(json.dumps(args)):
+            return refused(server, call, args, "That item text isn't accepted.")
         text = "Proposed to the user; it runs only after they click Confirm."
         message = ToolMessage(text, tool_call_id=call["id"])
         return message, tool_event(server, tool.name, args, text, 0.0, True, kind="proposal")
@@ -509,10 +537,20 @@ async def call_tool(
     # the turn's diets filter in code: the strictest goes in as the tool's one diet, every diet's allergens join it
     strictest = next((diet for diet in DIET_ORDER if diet in diets), None)
     if "diet" in tool.args and strictest:
-        args["diet"] = strictest
+        # can_make takes every diet as a list, substitute takes one; a string sent to can_make failed (10 Dec)
+        args["diet"] = [diet for diet in DIET_ORDER if diet in diets] if takes_list(tool, "diet") else strictest
         if "allergens" in tool.args:
             extra = {key for diet in diets for key in DIET_ALLERGENS.get(diet, ())}
             args["allergens"] = sorted(set(args["allergens"]) | extra)
+    elif "diet" in tool.args:
+        # the request sets the filters, not the model: an unasked "vegan" turned a ready recipe into "nothing" (Codex)
+        args["diet"] = None
+    if "exclude_ingredients" in tool.args:
+        args["exclude_ingredients"] = [
+            item for item in args.get("exclude_ingredients") or [] if stems(item) and stems(item) in stems(said)
+        ]
+    if "exclude_recipe_ids" in tool.args:
+        args["exclude_recipe_ids"] = []
     # "a shopping list for 4 people" with servings left out came back for the recipe's own 2 (Codex, 8 Dec)
     if "servings" in tool.args and args.get("servings") is None and len(asked) == 1:
         args["servings"] = int(float(next(iter(asked))))
@@ -546,6 +584,7 @@ async def use_tools(
     asked=frozenset(),
     patterns=(),
     temperatures=frozenset(),
+    said="",
 ):
     bound = model.bind_tools(tools)
     by_name = {tool.name: tool for tool in tools}
@@ -565,7 +604,7 @@ async def use_tools(
                 continue
             tool = by_name.get(call["name"])
             message, event = await call_tool(
-                tool, call, allergens, server, recipes, confirm, diets, asked, patterns, temperatures
+                tool, call, allergens, server, recipes, confirm, diets, asked, patterns, temperatures, said
             )
             done[key] = message
             messages.append(message)
@@ -647,7 +686,14 @@ def case_line(args, state, keys=None):
 
 # no past turns: with them the 4b model copied the lead's earlier "nothing found" answers or re-ran old requests
 def specialist_messages(name, task, state, args, settings, blocks):
-    system = personas.system_prompt(name, task, False, turn_profile(state), use_card=settings["personas"]["cards"])
+    system = personas.system_prompt(
+        name,
+        task,
+        False,
+        turn_profile(state),
+        use_card=settings["personas"]["cards"],
+        canary=settings["guards"]["canary"],
+    )
     # each desk sees only its own case fields: Jules read servings=4 and refused the soup "because it serves 2"
     keys = settings["specialists"][name].get("case_args")
     content = "\n\n".join([*blocks, case_line(args, state, keys), user_block(state["question"])])
@@ -722,10 +768,9 @@ def shopping_lines(data, servings, requested):
     def amount(item):
         return f"{format(item['qty'], 'g')} {item['unit']} {item['item']}"
 
-    titles = "; ".join(f"{item['title']} ({', '.join(item['allergens'])})" for item in refused)
     # every recipe was left out, so there is no list and nothing is "covered"
     if refused and len(refused) >= requested:
-        return personas.SHOPPING_REFUSED.format(recipes=titles)
+        return refused_line(refused)
     lines = [personas.SHOPPING_FOR.format(servings=servings) if servings else personas.SHOPPING_OWN]
     buy = [amount(item) for item in items if not item.get("note")]
     check = [f"{amount(item)} ({item['note']})" for item in items if item.get("note")]
@@ -736,8 +781,13 @@ def shopping_lines(data, servings, requested):
     if check:
         lines.append(personas.SHOPPING_CHECK.format(items="; ".join(check)))
     if refused:
-        lines.append(personas.SHOPPING_REFUSED.format(recipes=titles))
+        lines.append(refused_line(refused))
     return "\n".join(lines)
+
+
+def refused_line(refused):
+    titles = "; ".join(f"{item['title']} ({', '.join(item['allergens'])})" for item in refused)
+    return personas.SHOPPING_REFUSED.format(recipes=titles) if refused else None
 
 
 def can_make_text(event, excluded, patterns=()):
@@ -839,8 +889,7 @@ def settled(name, parsed, evidence, worked):
     answer = personas.without_safety_claims(parsed.answer)
     if not answer:
         return personas.NOTHING_FOUND[name], []
-    # the 4b model forgets to cite the tool it used; a number the tool worked out (not one it was given) shows it did
-    # only the text that stays counts: a cut "473.2 ml is safe for you" mustn't vouch for what's left (Codex, 9 Dec)
+    # an uncited tool is shown by a number it worked out, in the text left after claims are cut (Codex, 9 Dec)
     if not sources:
         sources = list(dict.fromkeys(f"{e['server']}/{e['name']}" for e in computed_by(answer, worked)))
     # an answer without a valid source is never published: card, lead and teammates all get the fixed line
@@ -917,6 +966,7 @@ async def run_specialist(name, spec, state, model, settings, client, run_config=
                         said_servings(state, args),
                         patterns,
                         said_temperatures(state, evidence),
+                        state["question"],
                     )
         except Exception as error:
             leaves = leaf_errors(error)
@@ -964,8 +1014,13 @@ async def run_specialist(name, spec, state, model, settings, client, run_config=
     worked = [event for event in tool_events if event["ok"]]
     risky = alias_risky(patterns, settings)
     built = [built_text(event, excluded | off_diet | slow, patterns, risky) for event in worked]
-    lists = list(dict.fromkeys(text for text in built if text))
-    listed = list(dict.fromkeys(f"{spec['server']}/{e['name']}" for e, text in zip(worked, built, strict=True) if text))
+    # one list per call the request sets, the first one's: the filters are code's, so a repeat adds nothing (10 Dec)
+    kept = {}
+    for event, text in zip(worked, built, strict=True):
+        if text:
+            kept.setdefault((event["name"], json.dumps(event["args"], sort_keys=True)), text)
+    lists = list(dict.fromkeys(kept.values()))
+    listed = list(dict.fromkeys(f"{spec['server']}/{tool}" for tool, _ in kept))
     # lists are copied by code: the 4b model kept 1 of 6 soup items and called recipes short of items ready (6 Dec)
     if worked and all(built):
         return {**update, "notes": [note(name, "\n".join(lists), sources=listed)]}

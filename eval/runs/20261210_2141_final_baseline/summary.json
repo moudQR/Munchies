@@ -1,0 +1,24 @@
+{
+  "meta": {
+    "tag": "final_baseline",
+    "suite": "unanswerable",
+    "config_hash": "c24d0bd13fee",
+    "lead": "shawn",
+    "model": "qwen3.5:4b",
+    "judge": "gemma-4-26b-a4b-it",
+    "chunking": "c2",
+    "top_k": 5,
+    "files": [
+      "unanswerable.jsonl"
+    ],
+    "overrides": [],
+    "judge_errors": []
+  },
+  "summary": {
+    "queries": 5,
+    "route_exact": null,
+    "mean_seconds": 10.498,
+    "mean_tokens": 3756.2,
+    "abstained": "5/5"
+  }
+}

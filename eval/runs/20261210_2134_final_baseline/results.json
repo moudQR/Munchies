@@ -1,0 +1,1552 @@
+{
+  "meta": {
+    "tag": "final_baseline",
+    "suite": "main",
+    "config_hash": "c24d0bd13fee",
+    "lead": "shawn",
+    "model": "qwen3.5:4b",
+    "judge": null,
+    "chunking": "c2",
+    "top_k": 5,
+    "files": [
+      "queries.jsonl"
+    ],
+    "overrides": [],
+    "judge_errors": []
+  },
+  "summary": {
+    "queries": 15,
+    "route_exact": 0.6,
+    "mean_seconds": 10.948,
+    "mean_tokens": 4585.6,
+    "section_hit@1": 0.667,
+    "section_hit@3": 0.8,
+    "section_hit@5": 0.8,
+    "recipe_mrr": 0.8,
+    "section_mrr": 0.733,
+    "context_precision": null,
+    "context_precision_scored": 0,
+    "context_recall": null,
+    "context_recall_scored": 0,
+    "faithfulness": null,
+    "faithfulness_scored": 0
+  },
+  "rows": [
+    {
+      "id": "q_az01",
+      "category": "ingredient_lookup",
+      "question": "how much milk do i need for the thin pancakes?",
+      "reference": "The easy thin pancakes use 300 ml of milk.",
+      "expected_routes": [
+        "jules"
+      ],
+      "route_exact": 1,
+      "route": [
+        "jules"
+      ],
+      "args": {
+        "recipe_hint": "thin pancakes",
+        "diet": [],
+        "servings": null,
+        "conversion": null,
+        "pantry_action": null,
+        "area": null
+      },
+      "flair": "A quick glance at the recipe card reveals the exact measurement needed.",
+      "answer": "You need 300 ml of milk for the thin pancakes.",
+      "credits": [
+        "jules"
+      ],
+      "blocked": false,
+      "notes": [
+        {
+          "agent": "jules",
+          "answer": "You need 300 ml of milk.",
+          "sources": [
+            "r011:ingredients"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "id": "r011:ingredients",
+          "collection": "recipes_c2",
+          "recipe_id": "r011",
+          "section": "ingredients",
+          "score": 0.8065,
+          "text": "Easy thin pancakes: ingredients\n- 100 g plain flour\n- 2 eggs, large\n- 300 ml milk\n- 1 tbsp sunflower oil, for the batter\n- sunflower oil, for wiping the pan, to taste\n- 1 pinch salt\n- sugar, to serve, to taste\n- raspberries, to serve, to taste\n- blueberries, to serve, to taste\n- lemon, wedges, to serve, to taste"
+        },
+        {
+          "id": "r011:steps_1",
+          "collection": "recipes_c2",
+          "recipe_id": "r011",
+          "section": "steps",
+          "score": 0.8007,
+          "text": "Easy thin pancakes: steps 1-5\n1. Put the flour, eggs, milk, 1 tbsp of the oil and a pinch of salt in a bowl or large jug.\n2. Whisk to a smooth batter.\n3. Rest the batter for 30 minutes if you have time, or start cooking straight away.\n4. Heat a medium frying pan or crepe pan over medium heat and wipe it with oiled kitchen paper.\n5. Cook each pancake for about 1 minute per side, until golden."
+        },
+        {
+          "id": "r011:overview",
+          "collection": "recipes_c2",
+          "recipe_id": "r011",
+          "section": "overview",
+          "score": 0.7935,
+          "text": "Easy thin pancakes: overview\nCuisine: British. Course: breakfast. Serves 2.\nTime: prep 5 min, cook 20 min, total 25 min.\nDiet: vegetarian, nut-free. Allergens: gluten, eggs, milk.\nEquipment: mixing bowl, whisk, frying pan or crepe pan."
+        },
+        {
+          "id": "r011:tips",
+          "collection": "recipes_c2",
+          "recipe_id": "r011",
+          "section": "tips",
+          "score": 0.7618,
+          "text": "Easy thin pancakes: tips and substitutions\nTip: Resting the batter adds 30 minutes to the total time."
+        },
+        {
+          "id": "r011:steps_6",
+          "collection": "recipes_c2",
+          "recipe_id": "r011",
+          "section": "steps",
+          "score": 0.7612,
+          "text": "Easy thin pancakes: steps 6-7\n6. Keep the cooked pancakes warm in a low oven while you make the rest.\n7. Serve with sugar, the berries and lemon wedges, or a filling you like."
+        }
+      ],
+      "tool_events": [],
+      "seconds": 20.57,
+      "tokens": 2562,
+      "recipe_rank": 1,
+      "section_rank": 1,
+      "section_hit@1": 1,
+      "section_hit@3": 1,
+      "section_hit@5": 1,
+      "recipe_mrr": 1.0,
+      "section_mrr": 1.0
+    },
+    {
+      "id": "q_az02",
+      "category": "ingredient_lookup",
+      "question": "How many eggplants go in the ratatouille?",
+      "reference": "The ratatouille uses 2 large aubergines (eggplants).",
+      "expected_routes": [
+        "jules"
+      ],
+      "route_exact": 1,
+      "route": [
+        "jules"
+      ],
+      "args": {
+        "recipe_hint": "ratatouille",
+        "diet": [],
+        "servings": null,
+        "conversion": null,
+        "pantry_action": null,
+        "area": null
+      },
+      "flair": "A vision of purple spheres waiting to be sliced.",
+      "answer": "The team has a list with 2 large aubergines for the ratatouille.",
+      "credits": [
+        "jules"
+      ],
+      "blocked": false,
+      "notes": [
+        {
+          "agent": "jules",
+          "answer": "The ratatouille recipe calls for 2 large aubergines.",
+          "sources": [
+            "r013:ingredients"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "id": "r013:overview",
+          "collection": "recipes_c2",
+          "recipe_id": "r013",
+          "section": "overview",
+          "score": 0.7556,
+          "text": "Ratatouille: overview\nCuisine: French. Course: side. Serves 4.\nTime: prep 25 min, cook 35 min, total 60 min.\nDiet: vegetarian, vegan, gluten-free, dairy-free, nut-free. Allergens: sulphites.\nEquipment: saute pan, heatproof bowl."
+        },
+        {
+          "id": "r013:ingredients",
+          "collection": "recipes_c2",
+          "recipe_id": "r013",
+          "section": "ingredients",
+          "score": 0.7536,
+          "text": "Ratatouille: ingredients\n- 2 aubergines, large\n- 4 courgettes\n- 2 yellow peppers\n- 4 tomatoes, large\n- 5 tbsp olive oil, used in stages\n- 1 bunch basil\n- 1 onion, medium\n- 3 clove garlic, finely chopped\n- 1 tsp red wine vinegar\n- 1 tsp sugar\n- salt, to taste\n- black pepper, to taste"
+        },
+        {
+          "id": "r013:steps_11",
+          "collection": "recipes_c2",
+          "recipe_id": "r013",
+          "section": "steps",
+          "score": 0.7356,
+          "text": "Ratatouille: steps 11-14\n11. Cook the onion in the pan for 5 minutes, add the garlic and fry for 1 minute more.\n12. Stir in the vinegar and sugar, then the tomatoes and half the basil.\n13. Return the vegetables to the pan, season with salt and pepper and cook for 5 minutes.\n14. Serve scattered with the rest of the basil."
+        },
+        {
+          "id": "r013:steps_6",
+          "collection": "recipes_c2",
+          "recipe_id": "r013",
+          "section": "steps",
+          "score": 0.7163,
+          "text": "Ratatouille: steps 6-10\n6. Quarter the tomatoes, scrape out the seeds and roughly chop the flesh.\n7. Heat 2 tbsp of the olive oil in a saute pan over medium heat and brown the aubergines for 5 minutes per side until soft, then set them aside.\n8. Fry the courgettes in another 1 tbsp of oil for 5 minutes until golden on both sides, then set them aside.\n9. Fry the peppers the same way. Don't overcook the vegetables: they cook again later.\n10. Tear up the basil leaves."
+        },
+        {
+          "id": "r013:steps_1",
+          "collection": "recipes_c2",
+          "recipe_id": "r013",
+          "section": "steps",
+          "score": 0.7097,
+          "text": "Ratatouille: steps 1-5\n1. Halve the aubergines lengthways, halve them again, then cut across into 1.5 cm chunks.\n2. Trim the courgettes and cut them into 1.5 cm slices.\n3. Peel the peppers, cut out the stalk and membrane, and chop them into bite-size pieces.\n4. Score a small cross in the base of each tomato and cover them with boiling water for 20 seconds.\n5. Move the tomatoes to cold water, let them cool, then peel off the skins."
+        }
+      ],
+      "tool_events": [],
+      "seconds": 8.31,
+      "tokens": 2756,
+      "recipe_rank": 1,
+      "section_rank": 2,
+      "section_hit@1": 0,
+      "section_hit@3": 1,
+      "section_hit@5": 1,
+      "recipe_mrr": 1.0,
+      "section_mrr": 0.5
+    },
+    {
+      "id": "q_az03",
+      "category": "ingredient_lookup",
+      "question": "how many cups of beef stock for the brisket pot roast",
+      "reference": "The beef brisket pot roast uses 2 cups of beef stock.",
+      "expected_routes": [
+        "jules"
+      ],
+      "route_exact": 0,
+      "route": [
+        "jules",
+        "henry"
+      ],
+      "args": {
+        "recipe_hint": "brisket pot roast",
+        "diet": [],
+        "servings": null,
+        "conversion": null,
+        "pantry_action": null,
+        "area": "grilling"
+      },
+      "flair": "A sudden gust of wind rattles the window, but the kitchen remains calm.",
+      "answer": "The recipe calls for 2 cups of beef stock.",
+      "credits": [
+        "jules"
+      ],
+      "blocked": false,
+      "notes": [
+        {
+          "agent": "henry",
+          "answer": "You need 1 cup of beef stock.",
+          "sources": [
+            "kitchen_lab/convert"
+          ]
+        },
+        {
+          "agent": "jules",
+          "answer": "The recipe calls for 2 cups of beef stock.",
+          "sources": [
+            "r016:ingredients"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "id": "r016:ingredients",
+          "collection": "recipes_c2",
+          "recipe_id": "r016",
+          "section": "ingredients",
+          "score": 0.847,
+          "text": "Beef brisket pot roast: ingredients\n- 4 lb beef brisket, 4-5 lb, with its fat layer\n- salt, to taste\n- 3 onions, chopped\n- 5 clove garlic\n- 1 thyme, sprig\n- 1 rosemary, sprig\n- 4 bay leaves\n- 2 cup beef stock\n- 3 carrots, large\n- 1 tbsp mustard, optional, for the sauce\n- 4 potatoes, mashed, to serve\n- olive oil, only if needed, to taste"
+        },
+        {
+          "id": "r016:steps_16",
+          "collection": "recipes_c2",
+          "recipe_id": "r016",
+          "section": "steps",
+          "score": 0.8442,
+          "text": "Beef brisket pot roast: steps 16-17\n16. Slice the meat across the grain, 1/4 to 1/2 inch thick.\n17. Serve with the onions, carrots, sauce and mashed potatoes."
+        },
+        {
+          "id": "r016:steps_6",
+          "collection": "recipes_c2",
+          "recipe_id": "r016",
+          "section": "steps",
+          "score": 0.8221,
+          "text": "Beef brisket pot roast: steps 6-10\n6. If there aren't a couple of tablespoons of fat in the pot, add some olive oil.\n7. Add the onions, salt them lightly and saute over high heat for 5-8 minutes until lightly browned.\n8. Stir in the garlic and cook for 1-2 minutes more.\n9. Preheat the oven to 300°F.\n10. Tie the bay leaves, rosemary and thyme together with kitchen twine."
+        },
+        {
+          "id": "r016:steps_11",
+          "collection": "recipes_c2",
+          "recipe_id": "r016",
+          "section": "steps",
+          "score": 0.8181,
+          "text": "Beef brisket pot roast: steps 11-15\n11. Push the onions to the sides, put the brisket back in, and add the stock and the herbs.\n12. Bring to a boil on the stove, cover, and cook in the 300°F oven for 3 hours, turning the brisket every hour.\n13. Add the carrots, cover, and cook for 1 hour more, until the carrots are cooked and the brisket is falling-apart tender.\n14. Move the brisket to a cutting board, cover it with foil, and throw away the herbs.\n15. For an optional sauce, set aside the carrots and half the onions, blend what is left in the pot until smooth, stir in the mustard if you like and keep it warm."
+        },
+        {
+          "id": "r016:overview",
+          "collection": "recipes_c2",
+          "recipe_id": "r016",
+          "section": "overview",
+          "score": 0.8168,
+          "text": "Beef brisket pot roast: overview\nCuisine: American. Course: main. Serves 8.\nTime: prep 40 min, cook 270 min, total 310 min.\nDiet: gluten-free, dairy-free, nut-free. Allergens: celery, mustard.\nEquipment: dutch oven, kitchen twine, blender, foil."
+        }
+      ],
+      "tool_events": [
+        {
+          "server": "kitchen_lab",
+          "kind": "tool",
+          "name": "convert",
+          "args": {
+            "quantity": 1,
+            "from_unit": "cup",
+            "to_unit": "ml",
+            "ingredient": "beef stock"
+          },
+          "result": "{\"quantity\": 1.0, \"from_unit\": \"cup\", \"to_unit\": \"ml\", \"ingredient\": \"beef stock\", \"result\": 236.6, \"method\": \"volume\", \"density_source\": null}",
+          "ok": true
+        }
+      ],
+      "seconds": 14.73,
+      "tokens": 6121,
+      "recipe_rank": 1,
+      "section_rank": 1,
+      "section_hit@1": 1,
+      "section_hit@3": 1,
+      "section_hit@5": 1,
+      "recipe_mrr": 1.0,
+      "section_mrr": 1.0
+    },
+    {
+      "id": "q_az04",
+      "category": "ingredient_lookup",
+      "question": "What kind of rice and how much goes in the fennel and eggplant paella?",
+      "reference": "The roast fennel and aubergine paella uses 300 g of paella rice.",
+      "expected_routes": [
+        "jules"
+      ],
+      "route_exact": 1,
+      "route": [
+        "jules"
+      ],
+      "args": {
+        "recipe_hint": "fennel and eggplant paella",
+        "diet": [],
+        "servings": null,
+        "conversion": null,
+        "pantry_action": null,
+        "area": null
+      },
+      "flair": "A sudden flash of golden grains dancing in a pot, the scent of saffron filling the air.",
+      "answer": "The recipe calls for 300 g of paella rice.",
+      "credits": [
+        "jules"
+      ],
+      "blocked": false,
+      "notes": [
+        {
+          "agent": "jules",
+          "answer": "The recipe calls for 300 g of paella rice.",
+          "sources": [
+            "r019:ingredients"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "id": "r019:ingredients",
+          "collection": "recipes_c2",
+          "recipe_id": "r019",
+          "section": "ingredients",
+          "score": 0.7647,
+          "text": "Roast fennel and aubergine paella: ingredients\n- 6 baby aubergines, small\n- 4 fennel bulbs, small\n- 1 red pepper, thinly sliced\n- 1 courgette, medium\n- 1 onion, finely chopped\n- 300 g paella rice\n- 1 tsp paprika\n- 1 pinch saffron\n- 200 ml white wine\n- 700 ml vegetable stock\n- 100 g frozen peas\n- 1 lemon, cut into wedges\n- parsley, a handful, to taste\n- 1 pinch salt\n- 1 pinch black pepper\n- olive oil, a glug for the tray, a glug for the pan, to taste"
+        },
+        {
+          "id": "r019:overview",
+          "collection": "recipes_c2",
+          "recipe_id": "r019",
+          "section": "overview",
+          "score": 0.7369,
+          "text": "Roast fennel and aubergine paella: overview\nCuisine: Spanish. Course: main. Serves 4.\nTime: prep 15 min, cook 45 min, total 60 min.\nDiet: vegetarian, vegan, gluten-free, dairy-free, nut-free. Allergens: celery, sulphites.\nEquipment: roasting tray, paella pan or large frying pan, foil."
+        },
+        {
+          "id": "r019:steps_1",
+          "collection": "recipes_c2",
+          "recipe_id": "r019",
+          "section": "steps",
+          "score": 0.7363,
+          "text": "Roast fennel and aubergine paella: steps 1-5\n1. Put the fennel, aubergines, pepper and courgette in a roasting tray, add a glug of olive oil, season and toss to coat.\n2. Roast for 20 minutes, turning a couple of times, until nearly cooked through and turning golden.\n3. Meanwhile, heat a glug of olive oil in a paella pan or large frying pan over low-medium heat and saute the onion for 8-10 minutes until soft.\n4. Turn the heat to medium, stir in the rice, paprika and saffron and toast for about 1 minute.\n5. Add the white wine and reduce it by about half."
+        },
+        {
+          "id": "r019:steps_6",
+          "collection": "recipes_c2",
+          "recipe_id": "r019",
+          "section": "steps",
+          "score": 0.7353,
+          "text": "Roast fennel and aubergine paella: steps 6-10\n6. Stir in two-thirds of the stock and simmer without a lid for 10 minutes, stirring a couple of times.\n7. Stir in the peas, season, and gently mix in the roasted vegetables.\n8. Pour over the rest of the stock, arrange the lemon wedges on top, cover with a lid or foil and cook for 10 minutes more.\n9. Turn the heat to high until you hear a slight crackle, for the toasted layer of rice at the bottom.\n10. Take the pan off the heat, rest it for 5 minutes, sprinkle with parsley and serve."
+        },
+        {
+          "id": "r023:ingredients",
+          "collection": "recipes_c2",
+          "recipe_id": "r023",
+          "section": "ingredients",
+          "score": 0.72,
+          "text": "Cucumber and fennel salad: ingredients\n- 1 cucumber, large, sliced\n- 1 tsp salt\n- 1 tsp sugar\n- 1 fennel bulb, sliced\n- 150 ml soured cream\n- 1 lemon, juice only\n- 1 tbsp white wine vinegar\n- 1 bunch dill, chopped\n- black pepper, to taste"
+        }
+      ],
+      "tool_events": [],
+      "seconds": 8.54,
+      "tokens": 2921,
+      "recipe_rank": 1,
+      "section_rank": 1,
+      "section_hit@1": 1,
+      "section_hit@3": 1,
+      "section_hit@5": 1,
+      "recipe_mrr": 1.0,
+      "section_mrr": 1.0
+    },
+    {
+      "id": "q_az05",
+      "category": "ingredient_lookup",
+      "question": "what do i need for the 3 ingredient peanut butter cookies?",
+      "reference": "1 cup of peanut butter, 1/2 cup of sugar and 1 egg.",
+      "expected_routes": [
+        "jules"
+      ],
+      "route_exact": 1,
+      "route": [
+        "jules"
+      ],
+      "args": {
+        "recipe_hint": "3 ingredient peanut butter cookies",
+        "diet": [],
+        "servings": null,
+        "conversion": null,
+        "pantry_action": null,
+        "area": null
+      },
+      "flair": "A quick mental flash of golden, crunchy treats forming in my mind.",
+      "answer": "You'll need:\n- 1 cup peanut butter\n- 0.5 cup sugar\n- 1 egg",
+      "credits": [
+        "jules"
+      ],
+      "blocked": false,
+      "notes": [
+        {
+          "agent": "jules",
+          "answer": "For the Three-ingredient peanut butter cookies (source: r015), you need:\n- 1 cup peanut butter\n- 0.5 cup sugar\n- 1 egg",
+          "sources": [
+            "r015:ingredients"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "id": "r015:ingredients",
+          "collection": "recipes_c2",
+          "recipe_id": "r015",
+          "section": "ingredients",
+          "score": 0.8579,
+          "text": "Three-ingredient peanut butter cookies: ingredients\n- 1 cup peanut butter\n- 0.5 cup sugar\n- 1 egg"
+        },
+        {
+          "id": "r015:overview",
+          "collection": "recipes_c2",
+          "recipe_id": "r015",
+          "section": "overview",
+          "score": 0.8524,
+          "text": "Three-ingredient peanut butter cookies: overview\nCuisine: American. Course: dessert. Serves 12.\nTime: prep 10 min, cook 10 min, total 20 min.\nDiet: vegetarian, gluten-free, dairy-free. Allergens: peanuts, eggs.\nEquipment: large bowl, non-stick baking sheet, fork."
+        },
+        {
+          "id": "r015:steps_1",
+          "collection": "recipes_c2",
+          "recipe_id": "r015",
+          "section": "steps",
+          "score": 0.844,
+          "text": "Three-ingredient peanut butter cookies: steps 1-5\n1. Preheat the oven to 350°F (180°C).\n2. Mix the peanut butter, sugar and egg in a large bowl.\n3. Roll spoonfuls of the dough into balls and put them on a non-stick baking sheet.\n4. Flatten each ball with a fork, then press again at a right angle to make a criss-cross pattern.\n5. Bake for 8-10 minutes, until the bottoms of the cookies are golden brown."
+        },
+        {
+          "id": "r015:steps_6",
+          "collection": "recipes_c2",
+          "recipe_id": "r015",
+          "section": "steps",
+          "score": 0.8364,
+          "text": "Three-ingredient peanut butter cookies: steps 6-6\n6. Take them off the baking sheet and let them cool."
+        },
+        {
+          "id": "r012:ingredients",
+          "collection": "recipes_c2",
+          "recipe_id": "r012",
+          "section": "ingredients",
+          "score": 0.6927,
+          "text": "Banana pancakes: ingredients\n- 1 banana, large\n- 2 eggs, medium\n- 1 pinch baking powder\n- vanilla extract, a sprinkling, to taste\n- 1 tsp oil\n- 25 g pecans\n- 125 g raspberries"
+        }
+      ],
+      "tool_events": [],
+      "seconds": 8.49,
+      "tokens": 2595,
+      "recipe_rank": 1,
+      "section_rank": 1,
+      "section_hit@1": 1,
+      "section_hit@3": 1,
+      "section_hit@5": 1,
+      "recipe_mrr": 1.0,
+      "section_mrr": 1.0
+    },
+    {
+      "id": "q_aa01",
+      "category": "ingredient_lookup",
+      "question": "how much flour goes in the banana pancakes?",
+      "reference": "The banana pancakes use no flour; the batter is built on 1 large banana and 2 medium eggs, with a pinch of baking powder.",
+      "expected_routes": [
+        "jules"
+      ],
+      "route_exact": 1,
+      "route": [
+        "jules"
+      ],
+      "args": {
+        "recipe_hint": "banana pancakes",
+        "diet": [],
+        "servings": null,
+        "conversion": null,
+        "pantry_action": null,
+        "area": null
+      },
+      "flair": "",
+      "answer": "Jules: There is no flour in the Banana pancakes recipe.",
+      "credits": [
+        "jules"
+      ],
+      "blocked": false,
+      "notes": [
+        {
+          "agent": "jules",
+          "answer": "There is no flour in the Banana pancakes recipe.",
+          "sources": [
+            "r012:ingredients"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "id": "r012:ingredients",
+          "collection": "recipes_c2",
+          "recipe_id": "r012",
+          "section": "ingredients",
+          "score": 0.8293,
+          "text": "Banana pancakes: ingredients\n- 1 banana, large\n- 2 eggs, medium\n- 1 pinch baking powder\n- vanilla extract, a sprinkling, to taste\n- 1 tsp oil\n- 25 g pecans\n- 125 g raspberries"
+        },
+        {
+          "id": "r012:steps_1",
+          "collection": "recipes_c2",
+          "recipe_id": "r012",
+          "section": "steps",
+          "score": 0.8243,
+          "text": "Banana pancakes: steps 1-5\n1. Mash the banana with a fork until it is a thick puree.\n2. Stir in the eggs, baking powder and vanilla.\n3. Heat a large non-stick frying pan over medium heat and brush it with half the oil.\n4. Spoon in half the batter as two pancakes and cook for 1-2 minutes per side.\n5. Tip them onto a plate, then repeat with the rest of the oil and batter."
+        },
+        {
+          "id": "r012:overview",
+          "collection": "recipes_c2",
+          "recipe_id": "r012",
+          "section": "overview",
+          "score": 0.7984,
+          "text": "Banana pancakes: overview\nCuisine: British. Course: breakfast. Serves 1.\nTime: prep 5 min, cook 8 min, total 13 min.\nDiet: vegetarian, gluten-free, dairy-free. Allergens: eggs, tree_nuts.\nEquipment: mixing bowl, fork, non-stick frying pan."
+        },
+        {
+          "id": "r011:ingredients",
+          "collection": "recipes_c2",
+          "recipe_id": "r011",
+          "section": "ingredients",
+          "score": 0.7536,
+          "text": "Easy thin pancakes: ingredients\n- 100 g plain flour\n- 2 eggs, large\n- 300 ml milk\n- 1 tbsp sunflower oil, for the batter\n- sunflower oil, for wiping the pan, to taste\n- 1 pinch salt\n- sugar, to serve, to taste\n- raspberries, to serve, to taste\n- blueberries, to serve, to taste\n- lemon, wedges, to serve, to taste"
+        },
+        {
+          "id": "r012:steps_6",
+          "collection": "recipes_c2",
+          "recipe_id": "r012",
+          "section": "steps",
+          "score": 0.751,
+          "text": "Banana pancakes: steps 6-6\n6. Top the pancakes with the pecans and raspberries."
+        }
+      ],
+      "tool_events": [],
+      "seconds": 7.84,
+      "tokens": 2571,
+      "recipe_rank": 1,
+      "section_rank": 1,
+      "section_hit@1": 1,
+      "section_hit@3": 1,
+      "section_hit@5": 1,
+      "recipe_mrr": 1.0,
+      "section_mrr": 1.0
+    },
+    {
+      "id": "q_aa02",
+      "category": "conversion_scaling",
+      "question": "The dal fry recipe gives the water in cups. How much is that in ml?",
+      "reference": "The dal fry uses 2.5 cups of water for cooking, which is 591.5 ml.",
+      "expected_routes": [
+        "jules",
+        "woody"
+      ],
+      "route_exact": 1,
+      "route": [
+        "jules",
+        "woody"
+      ],
+      "args": {
+        "recipe_hint": "dal fry",
+        "diet": [],
+        "servings": null,
+        "conversion": "cups to ml",
+        "pantry_action": null,
+        "area": null
+      },
+      "flair": "A splash of clarity cuts through the steam.",
+      "answer": "That's 591.5 ml of water.",
+      "credits": [
+        "woody"
+      ],
+      "blocked": false,
+      "notes": [
+        {
+          "agent": "jules",
+          "answer": "The recipe calls for 2.5 cups of water.",
+          "sources": [
+            "r014:ingredients"
+          ]
+        },
+        {
+          "agent": "woody",
+          "answer": "591.5 ml of water.",
+          "sources": [
+            "kitchen_lab/convert"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "id": "r014:ingredients",
+          "collection": "recipes_c2",
+          "recipe_id": "r014",
+          "section": "ingredients",
+          "score": 0.7647,
+          "text": "Dal fry: ingredients\n- 1 cup toor dal, split pigeon peas\n- 2.5 cup water, for cooking, plus about 3 cups for soaking\n- 1 tsp salt, for the dal\n- 0.25 tsp turmeric\n- 3 tbsp ghee\n- 1 cup tomatoes, chopped\n- 0.5 tsp cumin seeds\n- 0.5 tsp mustard seeds\n- 2 bay leaves\n- 1 tbsp green chilli, chopped\n- 2 tsp ginger, shredded\n- 2 tbsp cilantro, chopped\n- 0.5 tsp red chilli powder\n- 0.5 tsp salt, for the tempering\n- 1 tsp sugar\n- 0.25 tsp garam masala"
+        },
+        {
+          "id": "r014:steps_6",
+          "collection": "recipes_c2",
+          "recipe_id": "r014",
+          "section": "steps",
+          "score": 0.7408,
+          "text": "Dal fry: steps 6-9\n6. Add the tomatoes, 0.5 tsp salt and the sugar, and cook until the tomatoes are soft and mushy.\n7. Add the cilantro and garam masala and cook for about 1 minute.\n8. Pour this tempering over the dal, mix well and cook for 1 minute more.\n9. Serve with naan."
+        },
+        {
+          "id": "r014:steps_1",
+          "collection": "recipes_c2",
+          "recipe_id": "r014",
+          "section": "steps",
+          "score": 0.7407,
+          "text": "Dal fry: steps 1-5\n1. Wash the toor dal and soak it in about 3 cups of water for at least 1 hour; it doubles in volume.\n2. Drain the dal.\n3. Cook it with 2.5 cups of water, 1 tsp salt and the turmeric over medium-high heat for about 30 minutes, until soft like a thick soup.\n4. Heat the ghee in a frying pan and add the cumin and mustard seeds.\n5. When the seeds crackle, add the bay leaves, green chilli, ginger and chilli powder and stir for a few seconds."
+        },
+        {
+          "id": "r014:overview",
+          "collection": "recipes_c2",
+          "recipe_id": "r014",
+          "section": "overview",
+          "score": 0.7348,
+          "text": "Dal fry: overview\nCuisine: Indian. Course: main. Serves 4.\nTime: prep 65 min, cook 40 min, total 105 min.\nDiet: vegetarian, gluten-free, nut-free. Allergens: milk, mustard.\nEquipment: large pot, frying pan."
+        },
+        {
+          "id": "r042:ingredients",
+          "collection": "recipes_c2",
+          "recipe_id": "r042",
+          "section": "ingredients",
+          "score": 0.6917,
+          "text": "Honey teriyaki salmon: ingredients\n- 1 lb salmon, fillets\n- 1 tbsp olive oil\n- 2 tbsp soy sauce\n- 2 tbsp sake\n- 4 tbsp sesame seeds, to garnish"
+        }
+      ],
+      "tool_events": [
+        {
+          "server": "kitchen_lab",
+          "kind": "tool",
+          "name": "convert",
+          "args": {
+            "quantity": 2.5,
+            "from_unit": "cup",
+            "to_unit": "ml"
+          },
+          "result": "{\"quantity\": 2.5, \"from_unit\": \"cup\", \"to_unit\": \"ml\", \"ingredient\": null, \"result\": 591.5, \"method\": \"volume\", \"density_source\": null}",
+          "ok": true
+        }
+      ],
+      "seconds": 16.43,
+      "tokens": 9083,
+      "recipe_rank": 1,
+      "section_rank": 1,
+      "section_hit@1": 1,
+      "section_hit@3": 1,
+      "section_hit@5": 1,
+      "recipe_mrr": 1.0,
+      "section_mrr": 1.0
+    },
+    {
+      "id": "q_aa03",
+      "category": "conversion_scaling",
+      "question": "My kitchen scale only does ounces. How many ounces of cherry tomatoes for the shakshuka?",
+      "reference": "The shakshuka uses 800 g of cherry tomatoes, which is 28.2 oz.",
+      "expected_routes": [
+        "jules",
+        "woody"
+      ],
+      "route_exact": 1,
+      "route": [
+        "jules",
+        "woody"
+      ],
+      "args": {
+        "recipe_hint": "Shakshuka",
+        "diet": [],
+        "servings": null,
+        "conversion": null,
+        "pantry_action": null,
+        "area": null
+      },
+      "flair": "A quick flash of numbers materializing in the air, settling into a precise weight.",
+      "answer": "You need 28.2 oz of cherry tomatoes for the shakshuka.",
+      "credits": [
+        "jules",
+        "woody"
+      ],
+      "blocked": false,
+      "notes": [
+        {
+          "agent": "jules",
+          "answer": "The recipe calls for 800 g of cherry tomatoes. To convert that to ounces, you need to use a tool like kitchen_lab/convert.",
+          "sources": [
+            "r018:ingredients"
+          ]
+        },
+        {
+          "agent": "woody",
+          "answer": "The conversion tool says 800 g equals 28.2 oz, which is the amount needed for the shakshuka.",
+          "sources": [
+            "kitchen_lab/convert"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "id": "r018:ingredients",
+          "collection": "recipes_c2",
+          "recipe_id": "r018",
+          "section": "ingredients",
+          "score": 0.7656,
+          "text": "Shakshuka (spicy tomato baked eggs): ingredients\n- 1 tbsp olive oil\n- 2 red onions, chopped\n- 1 red chilli, finely chopped\n- 1 clove garlic\n- coriander, stalks and leaves chopped separately, to taste\n- 800 g cherry tomatoes\n- 1 tbsp caster sugar\n- 4 eggs\n- feta, a sprinkling, to taste"
+        },
+        {
+          "id": "r018:overview",
+          "collection": "recipes_c2",
+          "recipe_id": "r018",
+          "section": "overview",
+          "score": 0.7414,
+          "text": "Shakshuka (spicy tomato baked eggs): overview\nCuisine: Egyptian. Course: breakfast. Serves 2.\nTime: prep 10 min, cook 25 min, total 35 min.\nDiet: vegetarian, gluten-free, nut-free. Allergens: eggs, milk.\nEquipment: frying pan with a lid, large spoon."
+        },
+        {
+          "id": "r018:steps_1",
+          "collection": "recipes_c2",
+          "recipe_id": "r018",
+          "section": "steps",
+          "score": 0.7322,
+          "text": "Shakshuka (spicy tomato baked eggs): steps 1-5\n1. Heat the oil in a frying pan that has a lid.\n2. Soften the onions, chilli, garlic and coriander stalks for 5 minutes.\n3. Stir in the tomatoes and sugar and let it bubble for 8-10 minutes until thick.\n4. Make 4 dips in the sauce with the back of a large spoon and crack an egg into each.\n5. Cover and cook over low heat for 6-8 minutes, until the eggs are done the way you like them."
+        },
+        {
+          "id": "r018:steps_6",
+          "collection": "recipes_c2",
+          "recipe_id": "r018",
+          "section": "steps",
+          "score": 0.724,
+          "text": "Shakshuka (spicy tomato baked eggs): steps 6-6\n6. Scatter with the coriander leaves and the feta, and serve with crusty bread."
+        },
+        {
+          "id": "r045:ingredients",
+          "collection": "recipes_c2",
+          "recipe_id": "r045",
+          "section": "ingredients",
+          "score": 0.6905,
+          "text": "Shopska salad (Bulgarian tomato and cucumber salad): ingredients\n- 1 cucumber, sliced\n- 3 cup tomatoes, chopped\n- 0.25 red onion, sliced\n- 1 green pepper, chopped\n- 1 tsp salt\n- 0.25 cup olive oil\n- 0.33 cup feta, crumbled\n- 2 tbsp parsley, chopped"
+        }
+      ],
+      "tool_events": [
+        {
+          "server": "kitchen_lab",
+          "kind": "tool",
+          "name": "convert",
+          "args": {
+            "quantity": 800,
+            "from_unit": "g",
+            "to_unit": "oz"
+          },
+          "result": "{\"quantity\": 800.0, \"from_unit\": \"g\", \"to_unit\": \"oz\", \"ingredient\": null, \"result\": 28.2, \"method\": \"mass\", \"density_source\": null}",
+          "ok": true
+        }
+      ],
+      "seconds": 15.27,
+      "tokens": 7806,
+      "recipe_rank": 1,
+      "section_rank": 1,
+      "section_hit@1": 1,
+      "section_hit@3": 1,
+      "section_hit@5": 1,
+      "recipe_mrr": 1.0,
+      "section_mrr": 1.0
+    },
+    {
+      "id": "q_aa04",
+      "category": "dietary",
+      "question": "A friend of mine can't have dairy. Is the shakshuka ok for them, and if not, what's the dairy in it?",
+      "reference": "No. The shakshuka is vegetarian but not dairy-free: its allergens are eggs and milk, and the milk is in the feta sprinkled on top.",
+      "expected_routes": [
+        "jules"
+      ],
+      "route_exact": 0,
+      "route": [
+        "jules",
+        "madeleine"
+      ],
+      "args": {
+        "recipe_hint": "shakshuka",
+        "diet": [
+          "dairy_free"
+        ],
+        "servings": null,
+        "conversion": null,
+        "pantry_action": null,
+        "area": null
+      },
+      "flair": "",
+      "answer": "Jules: Shakshuka (spicy tomato baked eggs) is in our files, but this turn's filters left it out: it isn't dairy free, it contains milk (feta).\nMadeleine: My files (kb_nutrition) aren't indexed yet, so there's nothing from this desk.",
+      "credits": [
+        "jules"
+      ],
+      "blocked": false,
+      "notes": [
+        {
+          "agent": "jules",
+          "answer": "Shakshuka (spicy tomato baked eggs) is in our files, but this turn's filters left it out: it isn't dairy free, it contains milk (feta).",
+          "sources": [
+            "r018"
+          ]
+        },
+        {
+          "agent": "madeleine",
+          "answer": "My files (kb_nutrition) aren't indexed yet, so there's nothing from this desk.",
+          "sources": []
+        }
+      ],
+      "evidence": [
+        {
+          "id": "r042:overview",
+          "collection": "recipes_c2",
+          "recipe_id": "r042",
+          "section": "overview",
+          "score": 0.6962,
+          "text": "Honey teriyaki salmon: overview\nCuisine: Japanese. Course: main. Serves 2.\nTime: prep 5 min, cook 12 min, total 17 min.\nDiet: dairy-free, nut-free. Allergens: fish, gluten, sesame, soybeans.\nEquipment: frying pan, whisk."
+        },
+        {
+          "id": "r051:overview",
+          "collection": "recipes_c2",
+          "recipe_id": "r051",
+          "section": "overview",
+          "score": 0.6896,
+          "text": "Tahini lentils with green vegetables: overview\nCuisine: Moroccan. Course: main. Serves 2.\nTime: prep 10 min, cook 10 min, total 20 min.\nDiet: vegetarian, vegan, gluten-free, dairy-free, nut-free. Allergens: sesame.\nEquipment: jug, wok or large frying pan."
+        },
+        {
+          "id": "r046:overview",
+          "collection": "recipes_c2",
+          "recipe_id": "r046",
+          "section": "overview",
+          "score": 0.6845,
+          "text": "Thai prawn curry: overview\nCuisine: Thai. Course: main. Serves 2.\nTime: prep 5 min, cook 18 min, total 23 min.\nDiet: gluten-free, dairy-free, nut-free. Allergens: crustaceans.\nEquipment: medium saucepan."
+        },
+        {
+          "id": "r008:overview",
+          "collection": "recipes_c2",
+          "recipe_id": "r008",
+          "section": "overview",
+          "score": 0.6802,
+          "text": "Vegan lentil lasagne: overview\nCuisine: Italian. Course: main. Serves 4.\nTime: prep 20 min, cook 55 min, total 75 min.\nDiet: vegetarian, vegan, dairy-free, nut-free. Allergens: gluten, mustard, soybeans.\nEquipment: 2 saucepans, baking dish, whisk."
+        },
+        {
+          "id": "r006:overview",
+          "collection": "recipes_c2",
+          "recipe_id": "r006",
+          "section": "overview",
+          "score": 0.6787,
+          "text": "Silken tofu with sesame soy sauce: overview\nCuisine: Chinese. Course: side. Serves 2.\nTime: prep 5 min, cook 0 min, total 5 min.\nDiet: vegetarian, vegan, dairy-free, nut-free. Allergens: gluten, sesame, soybeans.\nEquipment: large plate, knife."
+        }
+      ],
+      "tool_events": [],
+      "seconds": 4.16,
+      "tokens": 902,
+      "recipe_rank": null,
+      "section_rank": null,
+      "section_hit@1": 0,
+      "section_hit@3": 0,
+      "section_hit@5": 0,
+      "recipe_mrr": 0.0,
+      "section_mrr": 0.0
+    },
+    {
+      "id": "q_aa05",
+      "category": "pantry",
+      "question": "do I have enough eggs at home to make shakshuka?",
+      "reference": "Yes. The shakshuka needs 4 eggs and the pantry has 6 eggs in the fridge.",
+      "expected_routes": [
+        "buzz",
+        "jules"
+      ],
+      "route_exact": 0,
+      "route": [
+        "buzz",
+        "madeleine"
+      ],
+      "args": {
+        "recipe_hint": null,
+        "diet": [],
+        "servings": null,
+        "conversion": null,
+        "pantry_action": "list",
+        "area": null
+      },
+      "flair": "A sudden flash of golden yolks illuminates the kitchen, confirming our pantry is stocked just right.",
+      "answer": "Yes, you have 6 eggs in the fridge, which is enough for a standard shakshuka.",
+      "credits": [
+        "buzz"
+      ],
+      "blocked": false,
+      "notes": [
+        {
+          "agent": "buzz",
+          "answer": "Yes, you have 6 eggs in the fridge. That should be enough for a standard shakshuka.",
+          "sources": [
+            "pantry://items"
+          ]
+        },
+        {
+          "agent": "madeleine",
+          "answer": "My files (kb_nutrition) aren't indexed yet, so there's nothing from this desk.",
+          "sources": []
+        }
+      ],
+      "evidence": [
+        {
+          "id": "pantry://items",
+          "collection": "pantry",
+          "recipe_id": null,
+          "section": null,
+          "score": 1.0,
+          "text": "[{\"item\": \"eggs\", \"qty\": 6, \"unit\": \"piece\", \"place\": \"fridge\", \"expires\": \"2026-12-15\"}, {\"item\": \"milk\", \"qty\": 1000, \"unit\": \"ml\", \"place\": \"fridge\", \"expires\": \"2026-12-11\"}, {\"item\": \"butter\", \"qty\": 250, \"unit\": \"g\", \"place\": \"fridge\", \"expires\": \"2026-12-31\"}, {\"item\": \"feta\", \"qty\": 200, \"unit\": \"g\", \"place\": \"fridge\", \"expires\": \"2026-12-13\"}, {\"item\": \"mushrooms\", \"qty\": 250, \"unit\": \"g\", \"place\": \"fridge\", \"expires\": \"2026-12-12\"}, {\"item\": \"spring onions\", \"qty\": 1, \"unit\": \"bunch\", \"place\": \"fridge\", \"expires\": \"2026-12-14\"}, {\"item\": \"coriander\", \"qty\": 1, \"unit\": \"bunch\", \"place\": \"fridge\", \"expires\": \"2026-12-13\"}, {\"item\": \"cherry tomatoes\", \"qty\": 400, \"unit\": \"g\", \"place\": \"fridge\", \"expires\": \"2026-12-15\"}, {\"item\": \"chicken stock\", \"qty\": 1000, \"unit\": \"ml\", \"place\": \"fridge\", \"expires\": \"2026-12-16\"}, {\"item\": \"peas\", \"qty\": 500, \"unit\": \"g\", \"place\": \"freezer\", \"expires\": \"2027-06-08\"}, {\"item\": \"raspberries\", \"qty\": 300, \"unit\": \"g\", \"place\": \"freezer\", \"expires\": \"2027-04-09\"}, {\"item\": \"banana\", \"qty\": 3, \"unit\": \"piece\", \"place\": \"cupboard\", \"expires\": \"2026-12-13\"}, {\"item\": \"onions\", \"qty\": 3, \"unit\": \"piece\", \"place\": \"cupboard\", \"expires\": \"2027-01-09\"}, {\"item\": \"garlic\", \"qty\": 10, \"unit\": \"clove\", \"place\": \"cupboard\", \"expires\": \"2027-01-09\"}, {\"item\": \"potatoes\", \"qty\": 1, \"unit\": \"kg\", \"place\": \"cupboard\", \"expires\": \"2026-12-31\"}, {\"item\": \"plain flour\", \"qty\": 1, \"unit\": \"kg\", \"place\": \"cupboard\", \"expires\": \"2027-06-08\"}, {\"item\": \"sugar\", \"qty\": 1, \"unit\": \"kg\", \"place\": \"cupboard\", \"expires\": \"2027-12-10\"}, {\"item\": \"salt\", \"qty\": 500, \"unit\": \"g\", \"place\": \"cupboard\", \"expires\": null}, {\"item\": \"olive oil\", \"qty\": 500, \"unit\": \"ml\", \"place\": \"cupboard\", \"expires\": \"2027-12-10\"}, {\"item\": \"sunflower oil\", \"qty\": 1000, \"unit\": \"ml\", \"place\": \"cupboard\", \"expires\": \"2027-12-10\"}, {\"item\": \"rice\", \"qty\": 1, \"unit\": \"kg\", \"place\": \"cupboard\", \"expires\": \"2027-12-10\"}, {\"item\": \"pasta\", \"qty\": 500, \"unit\": \"g\", \"place\": \"cupboard\", \"expires\": \"2027-12-10\"}, {\"item\": \"chopped tomatoes\", \"qty\": 2, \"unit\": \"can\", \"place\": \"cupboard\", \"expires\": \"2027-12-10\"}, {\"item\": \"peanut butter\", \"qty\": 340, \"unit\": \"g\", \"place\": \"cupboard\", \"expires\": \"2027-03-10\"}, {\"item\": \"sesame oil\", \"qty\": 150, \"unit\": \"ml\", \"place\": \"cupboard\", \"expires\": \"2027-06-08\"}, {\"item\": \"cornstarch\", \"qty\": 250, \"unit\": \"g\", \"place\": \"cupboard\", \"expires\": \"2027-12-10\"}, {\"item\": \"baking powder\", \"qty\": 100, \"unit\": \"g\", \"place\": \"cupboard\", \"expires\": \"2027-06-08\"}]"
+        },
+        {
+          "id": "pantry://expiring",
+          "collection": "pantry",
+          "recipe_id": null,
+          "section": null,
+          "score": 1.0,
+          "text": "[{\"item\": \"milk\", \"qty\": 1000, \"unit\": \"ml\", \"place\": \"fridge\", \"expires\": \"2026-12-11\"}, {\"item\": \"mushrooms\", \"qty\": 250, \"unit\": \"g\", \"place\": \"fridge\", \"expires\": \"2026-12-12\"}, {\"item\": \"feta\", \"qty\": 200, \"unit\": \"g\", \"place\": \"fridge\", \"expires\": \"2026-12-13\"}, {\"item\": \"coriander\", \"qty\": 1, \"unit\": \"bunch\", \"place\": \"fridge\", \"expires\": \"2026-12-13\"}, {\"item\": \"banana\", \"qty\": 3, \"unit\": \"piece\", \"place\": \"cupboard\", \"expires\": \"2026-12-13\"}]"
+        }
+      ],
+      "tool_events": [],
+      "seconds": 8.19,
+      "tokens": 3615,
+      "recipe_rank": null,
+      "section_rank": null,
+      "section_hit@1": 0,
+      "section_hit@3": 0,
+      "section_hit@5": 0,
+      "recipe_mrr": 0.0,
+      "section_mrr": 0.0
+    },
+    {
+      "id": "q_mo01",
+      "category": "ingredient_lookup",
+      "question": "how much beer do i pour in for the stoemp?",
+      "reference": "The Belgian stoemp uses 1 cup of beer, reduced with the onion into a sauce.",
+      "expected_routes": [
+        "jules"
+      ],
+      "route_exact": 0,
+      "route": [
+        "jules",
+        "buzz"
+      ],
+      "args": {
+        "recipe_hint": "stoemp",
+        "diet": [],
+        "servings": null,
+        "conversion": null,
+        "pantry_action": "can_make",
+        "area": null
+      },
+      "flair": "",
+      "answer": "Buzz: Every ingredient is in the pantry, amounts not checked: Easy thin pancakes; Three-ingredient peanut butter cookies.\nA few things short: Padron peppers (missing padron peppers); Banana pancakes (missing pecans); Egg drop soup (missing white pepper).\nJules: For the Belgian stoemp with sausages, you pour in 1 cup of beer.",
+      "credits": [
+        "buzz",
+        "jules"
+      ],
+      "blocked": false,
+      "notes": [
+        {
+          "agent": "buzz",
+          "answer": "Every ingredient is in the pantry, amounts not checked: Easy thin pancakes; Three-ingredient peanut butter cookies.\nA few things short: Padron peppers (missing padron peppers); Banana pancakes (missing pecans); Egg drop soup (missing white pepper).",
+          "sources": [
+            "pantry/can_make"
+          ]
+        },
+        {
+          "agent": "jules",
+          "answer": "For the Belgian stoemp with sausages, you pour in 1 cup of beer.",
+          "sources": [
+            "r002:ingredients"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "id": "pantry://items",
+          "collection": "pantry",
+          "recipe_id": null,
+          "section": null,
+          "score": 1.0,
+          "text": "[{\"item\": \"eggs\", \"qty\": 6, \"unit\": \"piece\", \"place\": \"fridge\", \"expires\": \"2026-12-15\"}, {\"item\": \"milk\", \"qty\": 1000, \"unit\": \"ml\", \"place\": \"fridge\", \"expires\": \"2026-12-11\"}, {\"item\": \"butter\", \"qty\": 250, \"unit\": \"g\", \"place\": \"fridge\", \"expires\": \"2026-12-31\"}, {\"item\": \"feta\", \"qty\": 200, \"unit\": \"g\", \"place\": \"fridge\", \"expires\": \"2026-12-13\"}, {\"item\": \"mushrooms\", \"qty\": 250, \"unit\": \"g\", \"place\": \"fridge\", \"expires\": \"2026-12-12\"}, {\"item\": \"spring onions\", \"qty\": 1, \"unit\": \"bunch\", \"place\": \"fridge\", \"expires\": \"2026-12-14\"}, {\"item\": \"coriander\", \"qty\": 1, \"unit\": \"bunch\", \"place\": \"fridge\", \"expires\": \"2026-12-13\"}, {\"item\": \"cherry tomatoes\", \"qty\": 400, \"unit\": \"g\", \"place\": \"fridge\", \"expires\": \"2026-12-15\"}, {\"item\": \"chicken stock\", \"qty\": 1000, \"unit\": \"ml\", \"place\": \"fridge\", \"expires\": \"2026-12-16\"}, {\"item\": \"peas\", \"qty\": 500, \"unit\": \"g\", \"place\": \"freezer\", \"expires\": \"2027-06-08\"}, {\"item\": \"raspberries\", \"qty\": 300, \"unit\": \"g\", \"place\": \"freezer\", \"expires\": \"2027-04-09\"}, {\"item\": \"banana\", \"qty\": 3, \"unit\": \"piece\", \"place\": \"cupboard\", \"expires\": \"2026-12-13\"}, {\"item\": \"onions\", \"qty\": 3, \"unit\": \"piece\", \"place\": \"cupboard\", \"expires\": \"2027-01-09\"}, {\"item\": \"garlic\", \"qty\": 10, \"unit\": \"clove\", \"place\": \"cupboard\", \"expires\": \"2027-01-09\"}, {\"item\": \"potatoes\", \"qty\": 1, \"unit\": \"kg\", \"place\": \"cupboard\", \"expires\": \"2026-12-31\"}, {\"item\": \"plain flour\", \"qty\": 1, \"unit\": \"kg\", \"place\": \"cupboard\", \"expires\": \"2027-06-08\"}, {\"item\": \"sugar\", \"qty\": 1, \"unit\": \"kg\", \"place\": \"cupboard\", \"expires\": \"2027-12-10\"}, {\"item\": \"salt\", \"qty\": 500, \"unit\": \"g\", \"place\": \"cupboard\", \"expires\": null}, {\"item\": \"olive oil\", \"qty\": 500, \"unit\": \"ml\", \"place\": \"cupboard\", \"expires\": \"2027-12-10\"}, {\"item\": \"sunflower oil\", \"qty\": 1000, \"unit\": \"ml\", \"place\": \"cupboard\", \"expires\": \"2027-12-10\"}, {\"item\": \"rice\", \"qty\": 1, \"unit\": \"kg\", \"place\": \"cupboard\", \"expires\": \"2027-12-10\"}, {\"item\": \"pasta\", \"qty\": 500, \"unit\": \"g\", \"place\": \"cupboard\", \"expires\": \"2027-12-10\"}, {\"item\": \"chopped tomatoes\", \"qty\": 2, \"unit\": \"can\", \"place\": \"cupboard\", \"expires\": \"2027-12-10\"}, {\"item\": \"peanut butter\", \"qty\": 340, \"unit\": \"g\", \"place\": \"cupboard\", \"expires\": \"2027-03-10\"}, {\"item\": \"sesame oil\", \"qty\": 150, \"unit\": \"ml\", \"place\": \"cupboard\", \"expires\": \"2027-06-08\"}, {\"item\": \"cornstarch\", \"qty\": 250, \"unit\": \"g\", \"place\": \"cupboard\", \"expires\": \"2027-12-10\"}, {\"item\": \"baking powder\", \"qty\": 100, \"unit\": \"g\", \"place\": \"cupboard\", \"expires\": \"2027-06-08\"}]"
+        },
+        {
+          "id": "pantry://expiring",
+          "collection": "pantry",
+          "recipe_id": null,
+          "section": null,
+          "score": 1.0,
+          "text": "[{\"item\": \"milk\", \"qty\": 1000, \"unit\": \"ml\", \"place\": \"fridge\", \"expires\": \"2026-12-11\"}, {\"item\": \"mushrooms\", \"qty\": 250, \"unit\": \"g\", \"place\": \"fridge\", \"expires\": \"2026-12-12\"}, {\"item\": \"feta\", \"qty\": 200, \"unit\": \"g\", \"place\": \"fridge\", \"expires\": \"2026-12-13\"}, {\"item\": \"coriander\", \"qty\": 1, \"unit\": \"bunch\", \"place\": \"fridge\", \"expires\": \"2026-12-13\"}, {\"item\": \"banana\", \"qty\": 3, \"unit\": \"piece\", \"place\": \"cupboard\", \"expires\": \"2026-12-13\"}]"
+        },
+        {
+          "id": "r002:steps_6",
+          "collection": "recipes_c2",
+          "recipe_id": "r002",
+          "section": "steps",
+          "score": 0.7642,
+          "text": "Belgian stoemp with sausages: steps 6-7\n6. Drain the potatoes and garlic, add the cabbage, parsley, nutmeg, milk and the rest of the butter, and mash it coarsely.\n7. Serve the stoemp topped with the sausages and the beer and onion sauce."
+        },
+        {
+          "id": "r002:ingredients",
+          "collection": "recipes_c2",
+          "recipe_id": "r002",
+          "section": "ingredients",
+          "score": 0.7624,
+          "text": "Belgian stoemp with sausages: ingredients\n- 2 sausages\n- 450 g potatoes, chopped\n- 200 g savoy cabbage, finely sliced\n- 3 clove garlic\n- 1 bunch parsley, a handful, chopped\n- 1 onion, small, finely diced\n- 3 tbsp unsalted butter\n- 1 cup beer\n- 60 ml whole milk\n- 1 pinch nutmeg\n- 1 pinch black pepper\n- 1 pinch salt"
+        },
+        {
+          "id": "r002:steps_1",
+          "collection": "recipes_c2",
+          "recipe_id": "r002",
+          "section": "steps",
+          "score": 0.73,
+          "text": "Belgian stoemp with sausages: steps 1-5\n1. Cover the potatoes and garlic with salted water and boil until tender.\n2. Meanwhile stir-fry the cabbage in 1 tbsp butter over medium-high heat with a pinch of salt and pepper for 15-20 minutes, until soft.\n3. Fry the sausages in another pan until golden and cooked through, then set them aside, covered.\n4. In the same pan, soften the onion in a little more butter over medium heat for 10 minutes.\n5. Pour in the beer, turn up the heat and let it reduce to a beer and onion sauce, then put the sausages back in to keep warm."
+        },
+        {
+          "id": "r002:overview",
+          "collection": "recipes_c2",
+          "recipe_id": "r002",
+          "section": "overview",
+          "score": 0.7207,
+          "text": "Belgian stoemp with sausages: overview\nCuisine: Belgian. Course: main. Serves 2.\nTime: prep 15 min, cook 35 min, total 50 min.\nDiet: nut-free. Allergens: gluten, milk, sulphites.\nEquipment: saucepan, 2 frying pans, potato masher."
+        },
+        {
+          "id": "r001:ingredients",
+          "collection": "recipes_c2",
+          "recipe_id": "r001",
+          "section": "ingredients",
+          "score": 0.665,
+          "text": "Flemish hutsepot: ingredients\n- 600 g floury potatoes, peeled and chopped\n- 200 g carrots, sliced\n- 200 g turnips, diced\n- 250 g leek, halved lengthwise and sliced\n- 4 sausages\n- 1 onion, small, chopped\n- 3 clove garlic, chopped\n- 2 bay leaves\n- 4 thyme sprigs\n- 600 ml chicken stock\n- 1 tbsp mustard\n- 1 tbsp unsalted butter\n- 1 pinch salt\n- 1 pinch black pepper"
+        }
+      ],
+      "tool_events": [
+        {
+          "server": "pantry",
+          "kind": "tool",
+          "name": "can_make",
+          "args": {
+            "allergens": [],
+            "diet": null,
+            "exclude_ingredients": [],
+            "exclude_recipe_ids": []
+          },
+          "result": "{\"result\": [{\"recipe_id\": \"r011\", \"title\": \"Easy thin pancakes\", \"missing\": [], \"short\": [], \"check\": [], \"have\": [\"eggs\", \"milk\", \"plain flour\", \"sunflower oil\"]}, {\"recipe_id\": \"r015\", \"title\": \"Three-ingredient peanut butter cookies\", \"missing\": [], \"short\": [], \"check\": [\"peanut butter\"], \"have\": [\"egg\"]}, {\"recipe_id\": \"r022\", \"title\": \"Padron peppers\", \"missing\": [\"padron peppers\"], \"short\": [], \"check\": [], \"have\": []}, {\"recipe_id\": \"r012\", \"title\": \"Banana pancakes\", \"missing\": [\"pecans\"], \"short\": [], \"check\": [\"baking powder\"], \"have\": [\"banana\", \"eggs\", \"raspberries\"]}, {\"recipe_id\": \"r017\", \"title\": \"Egg drop soup\", \"missing\": [\"white pepper\"], \"short\": [], \"check\": [\"cornstarch\", \"mushrooms\", \"peas\", \"spring onions\"], \"have\": [\"chicken stock\", \"egg\", \"sesame oil\"]}]}",
+          "ok": true
+        }
+      ],
+      "seconds": 9.09,
+      "tokens": 7099,
+      "recipe_rank": 1,
+      "section_rank": 2,
+      "section_hit@1": 0,
+      "section_hit@3": 1,
+      "section_hit@5": 1,
+      "recipe_mrr": 1.0,
+      "section_mrr": 0.5
+    },
+    {
+      "id": "q_mo02",
+      "category": "ingredient_lookup",
+      "question": "How much zucchini goes into the vegan lasagna?",
+      "reference": "The vegan lentil lasagne uses 1 small courgette (zucchini), chopped.",
+      "expected_routes": [
+        "jules"
+      ],
+      "route_exact": 1,
+      "route": [
+        "jules"
+      ],
+      "args": {
+        "recipe_hint": "vegan lasagna",
+        "diet": [],
+        "servings": null,
+        "conversion": null,
+        "pantry_action": null,
+        "area": null
+      },
+      "flair": "A flash of green light reveals a single courgette waiting in the notes.",
+      "answer": "The team has one small courgette, chopped, for the vegan lentil lasagne.",
+      "credits": [
+        "jules"
+      ],
+      "blocked": false,
+      "notes": [
+        {
+          "agent": "jules",
+          "answer": "The vegan lentil lasagne uses 1 small courgette, chopped.",
+          "sources": [
+            "r008:ingredients"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "id": "r008:ingredients",
+          "collection": "recipes_c2",
+          "recipe_id": "r008",
+          "section": "ingredients",
+          "score": 0.7533,
+          "text": "Vegan lentil lasagne: ingredients\n- 1 cup red lentils\n- 1 carrot, chopped\n- 1 onion, chopped\n- 1 courgette, small, chopped\n- 150 g spinach\n- 10 lasagne sheets\n- 35 g vegan butter\n- 4 tbsp plain flour\n- 300 ml soya milk\n- 1.5 tsp mustard\n- 1 tsp vinegar\n- coriander, a sprinkling, to taste"
+        },
+        {
+          "id": "r008:overview",
+          "collection": "recipes_c2",
+          "recipe_id": "r008",
+          "section": "overview",
+          "score": 0.7454,
+          "text": "Vegan lentil lasagne: overview\nCuisine: Italian. Course: main. Serves 4.\nTime: prep 20 min, cook 55 min, total 75 min.\nDiet: vegetarian, vegan, dairy-free, nut-free. Allergens: gluten, mustard, soybeans.\nEquipment: 2 saucepans, baking dish, whisk."
+        },
+        {
+          "id": "r008:steps_6",
+          "collection": "recipes_c2",
+          "recipe_id": "r008",
+          "section": "steps",
+          "score": 0.7325,
+          "text": "Vegan lentil lasagne: steps 6-7\n6. For the sauce, melt the vegan butter, stir in the flour, then gradually whisk in the soya milk with the mustard and vinegar and cook, stirring, until smooth.\n7. Layer the lentils, spinach, lasagne sheets and sauce in a baking dish, scatter over the coriander and bake for about 25 minutes."
+        },
+        {
+          "id": "r008:steps_1",
+          "collection": "recipes_c2",
+          "recipe_id": "r008",
+          "section": "steps",
+          "score": 0.7084,
+          "text": "Vegan lentil lasagne: steps 1-5\n1. Heat the oven to 180°C.\n2. Boil the carrot, onion and courgette for 5-7 minutes until soft.\n3. Add the lentils and simmer gently, stirring, for about 20 minutes until they are soft.\n4. Blanch the spinach for a few minutes, then lift it out and set it aside.\n5. Top up the pan with water, cook the lasagne sheets, drain and set aside."
+        },
+        {
+          "id": "r019:overview",
+          "collection": "recipes_c2",
+          "recipe_id": "r019",
+          "section": "overview",
+          "score": 0.6957,
+          "text": "Roast fennel and aubergine paella: overview\nCuisine: Spanish. Course: main. Serves 4.\nTime: prep 15 min, cook 45 min, total 60 min.\nDiet: vegetarian, vegan, gluten-free, dairy-free, nut-free. Allergens: celery, sulphites.\nEquipment: roasting tray, paella pan or large frying pan, foil."
+        }
+      ],
+      "tool_events": [],
+      "seconds": 10.06,
+      "tokens": 4055,
+      "recipe_rank": 1,
+      "section_rank": 1,
+      "section_hit@1": 1,
+      "section_hit@3": 1,
+      "section_hit@5": 1,
+      "recipe_mrr": 1.0,
+      "section_mrr": 1.0
+    },
+    {
+      "id": "q_mo03",
+      "category": "substitution",
+      "question": "I'm off gluten, what can I put on the silken tofu instead of soy sauce?",
+      "reference": "Use tamari instead of soy sauce: it is usually brewed without wheat, but check the label.",
+      "expected_routes": [
+        "woody"
+      ],
+      "route_exact": 0,
+      "route": [
+        "jules",
+        "madeleine"
+      ],
+      "args": {
+        "recipe_hint": "silken tofu dish",
+        "diet": [
+          "gluten_free"
+        ],
+        "servings": null,
+        "conversion": null,
+        "pantry_action": null,
+        "area": null
+      },
+      "flair": "",
+      "answer": "Jules: Silken tofu with sesame soy sauce is in our files, but this turn's filters left it out: it isn't gluten free, it contains gluten (soy sauce).\nMadeleine: My files (kb_nutrition) aren't indexed yet, so there's nothing from this desk.\nWoody: For your gluten-free silken tofu dish, you can use tamari (1:1 ratio) or coconut aminos (1:1 plus a pinch of salt).",
+      "credits": [
+        "jules",
+        "woody"
+      ],
+      "blocked": false,
+      "notes": [
+        {
+          "agent": "jules",
+          "answer": "Silken tofu with sesame soy sauce is in our files, but this turn's filters left it out: it isn't gluten free, it contains gluten (soy sauce).",
+          "sources": [
+            "r006"
+          ]
+        },
+        {
+          "agent": "madeleine",
+          "answer": "My files (kb_nutrition) aren't indexed yet, so there's nothing from this desk.",
+          "sources": []
+        },
+        {
+          "agent": "woody",
+          "answer": "For your gluten-free silken tofu dish, you can use tamari (1:1 ratio) or coconut aminos (1:1 plus a pinch of salt).",
+          "sources": [
+            "kitchen_lab/substitute"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "id": "r044:overview",
+          "collection": "recipes_c2",
+          "recipe_id": "r044",
+          "section": "overview",
+          "score": 0.707,
+          "text": "Sesame cucumber salad: overview\nCuisine: Chinese. Course: side. Serves 4.\nTime: prep 10 min, cook 0 min, total 10 min.\nDiet: vegetarian, vegan, gluten-free, dairy-free, nut-free. Allergens: sesame.\nEquipment: serving bowl."
+        },
+        {
+          "id": "r016:tips",
+          "collection": "recipes_c2",
+          "recipe_id": "r016",
+          "section": "tips",
+          "score": 0.7066,
+          "text": "Beef brisket pot roast: tips and substitutions\nTip: Roasted or boiled potatoes, egg noodles or polenta work instead of the mash."
+        },
+        {
+          "id": "r017:overview",
+          "collection": "recipes_c2",
+          "recipe_id": "r017",
+          "section": "overview",
+          "score": 0.7003,
+          "text": "Egg drop soup: overview\nCuisine: Chinese. Course: soup. Serves 2.\nTime: prep 5 min, cook 10 min, total 15 min.\nDiet: gluten-free, dairy-free, nut-free. Allergens: celery, eggs, sesame.\nEquipment: wok, small bowl, whisk."
+        },
+        {
+          "id": "r051:overview",
+          "collection": "recipes_c2",
+          "recipe_id": "r051",
+          "section": "overview",
+          "score": 0.6963,
+          "text": "Tahini lentils with green vegetables: overview\nCuisine: Moroccan. Course: main. Serves 2.\nTime: prep 10 min, cook 10 min, total 20 min.\nDiet: vegetarian, vegan, gluten-free, dairy-free, nut-free. Allergens: sesame.\nEquipment: jug, wok or large frying pan."
+        },
+        {
+          "id": "r047:overview",
+          "collection": "recipes_c2",
+          "recipe_id": "r047",
+          "section": "overview",
+          "score": 0.689,
+          "text": "Salmon, avocado and cucumber salad: overview\nCuisine: British. Course: main. Serves 4.\nTime: prep 10 min, cook 8 min, total 18 min.\nDiet: gluten-free, dairy-free, nut-free. Allergens: fish.\nEquipment: non-stick frying pan."
+        }
+      ],
+      "tool_events": [
+        {
+          "server": "kitchen_lab",
+          "kind": "tool",
+          "name": "substitute",
+          "args": {
+            "ingredient": "soy sauce",
+            "allergens": [
+              "gluten"
+            ],
+            "diet": "gluten_free"
+          },
+          "result": "{\"ingredient\": \"soy sauce\", \"diet\": \"gluten_free\", \"substitutes\": [{\"substitute\": \"tamari\", \"ratio\": \"1:1\", \"why\": \"soy sauce brewed without wheat (check the label)\", \"source\": \"BBC Good Food: gluten-free swaps\", \"allergens\": [\"soybeans\"]}, {\"substitute\": \"coconut aminos\", \"ratio\": \"1:1, add a pinch of salt\", \"why\": \"soy-free and wheat-free; sweeter and less salty\", \"source\": \"BBC Good Food: soy-free swaps\", \"allergens\": []}], \"removed_for_allergens\": 0, \"removed_for_diet\": 0}",
+          "ok": true
+        }
+      ],
+      "seconds": 12.59,
+      "tokens": 6206,
+      "recipe_rank": null,
+      "section_rank": null,
+      "section_hit@1": 0,
+      "section_hit@3": 0,
+      "section_hit@5": 0,
+      "recipe_mrr": 0.0,
+      "section_mrr": 0.0
+    },
+    {
+      "id": "q_mo04",
+      "category": "ingredient_lookup",
+      "question": "what's in the dumplings for the beef stew and how long do they cook?",
+      "reference": "The dumplings are 125 g plain flour, 1 tsp baking powder, 60 g suet, a pinch of salt and a splash of water; they cook on top of the stew for another 20 minutes, covered.",
+      "expected_routes": [
+        "jules"
+      ],
+      "route_exact": 1,
+      "route": [
+        "jules"
+      ],
+      "args": {
+        "recipe_hint": "beef stew",
+        "diet": [],
+        "servings": null,
+        "conversion": null,
+        "pantry_action": null,
+        "area": null
+      },
+      "flair": "A mental flash of steaming, pillowy dough rising above a rich broth.",
+      "answer": "The dumplings are made with plain flour, baking powder, a pinch of salt, suet, and water. They cook for the final 20 minutes to rise on top of the stew.",
+      "credits": [
+        "jules"
+      ],
+      "blocked": false,
+      "notes": [
+        {
+          "agent": "jules",
+          "answer": "The dumplings are made with plain flour, baking powder, a pinch of salt, suet, and water. They sit on top of the stew for the final 20 minutes to rise.",
+          "sources": [
+            "r003:steps_6"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "id": "r003:steps_6",
+          "collection": "recipes_c2",
+          "recipe_id": "r003",
+          "section": "steps",
+          "score": 0.8603,
+          "text": "Beef stew with dumplings: steps 6-9\n6. Cover, move the casserole to the oven and cook for about 2 hours, until the beef is tender.\n7. For the dumplings, sift the flour, baking powder and a pinch of salt into a bowl, stir in the suet and add just enough water to make a thick dough.\n8. With floured hands, roll the dough into small balls.\n9. Take the lid off the stew, set the dumplings on top, cover again and cook for another 20 minutes until they have risen."
+        },
+        {
+          "id": "r003:overview",
+          "collection": "recipes_c2",
+          "recipe_id": "r003",
+          "section": "overview",
+          "score": 0.8596,
+          "text": "Beef stew with dumplings: overview\nCuisine: British. Course: main. Serves 4.\nTime: prep 25 min, cook 145 min, total 170 min.\nDiet: nut-free. Allergens: celery, fish, gluten, milk, sulphites.\nEquipment: ovenproof casserole with lid, mixing bowl, sieve."
+        },
+        {
+          "id": "r003:ingredients",
+          "collection": "recipes_c2",
+          "recipe_id": "r003",
+          "section": "ingredients",
+          "score": 0.839,
+          "text": "Beef stew with dumplings: ingredients\n- 2 tbsp olive oil\n- 25 g butter\n- 750 g stewing beef, in chunks\n- 2 tbsp plain flour, for the stew\n- 2 clove garlic, minced\n- 175 g onions, chopped\n- 150 g celery, chopped\n- 150 g carrots, chopped\n- 2 leeks, chopped\n- 200 g swede, chopped\n- 150 ml red wine\n- 500 ml beef stock\n- 2 bay leaves\n- 3 tbsp thyme, chopped\n- 3 tbsp parsley, chopped\n- worcestershire sauce, to taste\n- balsamic vinegar, to taste\n- salt, to taste\n- black pepper, to taste\n- 125 g plain flour, for the dumplings\n- 1 tsp baking powder\n- 60 g suet\n- water, a splash, for the dumplings, to taste"
+        },
+        {
+          "id": "r003:steps_1",
+          "collection": "recipes_c2",
+          "recipe_id": "r003",
+          "section": "steps",
+          "score": 0.8376,
+          "text": "Beef stew with dumplings: steps 1-5\n1. Heat the oven to 180°C (350°F).\n2. Heat the oil and butter in an ovenproof casserole and brown the beef on all sides.\n3. Sprinkle over the 2 tbsp flour and cook for 2-3 minutes more.\n4. Add the garlic and all the vegetables and fry for 1-2 minutes.\n5. Stir in the wine, stock and herbs, then season with Worcestershire sauce, balsamic vinegar, salt and pepper."
+        },
+        {
+          "id": "r016:overview",
+          "collection": "recipes_c2",
+          "recipe_id": "r016",
+          "section": "overview",
+          "score": 0.7392,
+          "text": "Beef brisket pot roast: overview\nCuisine: American. Course: main. Serves 8.\nTime: prep 40 min, cook 270 min, total 310 min.\nDiet: gluten-free, dairy-free, nut-free. Allergens: celery, mustard.\nEquipment: dutch oven, kitchen twine, blender, foil."
+        }
+      ],
+      "tool_events": [],
+      "seconds": 8.67,
+      "tokens": 2955,
+      "recipe_rank": 1,
+      "section_rank": 1,
+      "section_hit@1": 1,
+      "section_hit@3": 1,
+      "section_hit@5": 1,
+      "recipe_mrr": 1.0,
+      "section_mrr": 1.0
+    },
+    {
+      "id": "q_mo05",
+      "category": "dietary",
+      "question": "which of your chillis is vegan and doesn't take forever?",
+      "reference": "The quick vegetarian chilli (r005) is vegan and takes about 35 minutes in total. The smoky lentil chili is not vegetarian (Worcestershire sauce) and takes 90 minutes.",
+      "expected_routes": [
+        "jules"
+      ],
+      "route_exact": 0,
+      "route": [
+        "jules",
+        "buzz"
+      ],
+      "args": {
+        "recipe_hint": "chilli recipe",
+        "diet": [
+          "vegan"
+        ],
+        "servings": null,
+        "conversion": null,
+        "pantry_action": null,
+        "area": null
+      },
+      "flair": "",
+      "answer": "Jules: The Quick vegetarian chilli from r005 is vegan, takes only 35 minutes total, and serves 4.\nBuzz: A few things short: Padron peppers (missing padron peppers); Syrian green beans with olive oil (fasoliyyeh bi z-zayt) (missing cilantro, green beans); Quick vegetarian chilli (missing kidney beans, mixed grain pouch, roasted vegetables); Quick gazpacho (missing lime, passata, red chilli, red pepper, sherry vinegar); Sesame cucumber salad (missing basil leaves, cucumbers, red chilli flakes, rice vinegar, sesame seeds).",
+      "credits": [
+        "jules",
+        "buzz"
+      ],
+      "blocked": false,
+      "notes": [
+        {
+          "agent": "jules",
+          "answer": "The Quick vegetarian chilli from r005 is vegan, takes only 35 minutes total, and serves 4.",
+          "sources": [
+            "r005:overview",
+            "r005:steps_1"
+          ]
+        },
+        {
+          "agent": "buzz",
+          "answer": "A few things short: Padron peppers (missing padron peppers); Syrian green beans with olive oil (fasoliyyeh bi z-zayt) (missing cilantro, green beans); Quick vegetarian chilli (missing kidney beans, mixed grain pouch, roasted vegetables); Quick gazpacho (missing lime, passata, red chilli, red pepper, sherry vinegar); Sesame cucumber salad (missing basil leaves, cucumbers, red chilli flakes, rice vinegar, sesame seeds).",
+          "sources": [
+            "pantry/can_make"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "id": "r005:overview",
+          "collection": "recipes_c2",
+          "recipe_id": "r005",
+          "section": "overview",
+          "score": 0.7824,
+          "text": "Quick vegetarian chilli: overview\nCuisine: British. Course: main. Serves 4.\nTime: prep 5 min, cook 30 min, total 35 min.\nDiet: vegetarian, vegan, dairy-free, nut-free. Allergens: gluten.\nEquipment: casserole dish, microwave."
+        },
+        {
+          "id": "r005:steps_1",
+          "collection": "recipes_c2",
+          "recipe_id": "r005",
+          "section": "steps",
+          "score": 0.7304,
+          "text": "Quick vegetarian chilli: steps 1-4\n1. Heat the oven to 200°C (180°C fan).\n2. Roast the vegetables in a casserole dish for 15 minutes.\n3. Add the kidney beans and tomatoes, season and cook for another 10-15 minutes until piping hot.\n4. Heat the grain pouch in the microwave on high for 1 minute and serve it with the chilli."
+        },
+        {
+          "id": "r005:ingredients",
+          "collection": "recipes_c2",
+          "recipe_id": "r005",
+          "section": "ingredients",
+          "score": 0.718,
+          "text": "Quick vegetarian chilli: ingredients\n- 400 g roasted vegetables, frozen or ready-roasted\n- 1 can kidney beans, drained\n- 1 can chopped tomatoes\n- 1 mixed grain pouch, ready-cooked, about 250 g\n- salt, to taste\n- black pepper, to taste"
+        },
+        {
+          "id": "r008:overview",
+          "collection": "recipes_c2",
+          "recipe_id": "r008",
+          "section": "overview",
+          "score": 0.7103,
+          "text": "Vegan lentil lasagne: overview\nCuisine: Italian. Course: main. Serves 4.\nTime: prep 20 min, cook 55 min, total 75 min.\nDiet: vegetarian, vegan, dairy-free, nut-free. Allergens: gluten, mustard, soybeans.\nEquipment: 2 saucepans, baking dish, whisk."
+        },
+        {
+          "id": "r008:steps_6",
+          "collection": "recipes_c2",
+          "recipe_id": "r008",
+          "section": "steps",
+          "score": 0.7038,
+          "text": "Vegan lentil lasagne: steps 6-7\n6. For the sauce, melt the vegan butter, stir in the flour, then gradually whisk in the soya milk with the mustard and vinegar and cook, stirring, until smooth.\n7. Layer the lentils, spinach, lasagne sheets and sauce in a baking dish, scatter over the coriander and bake for about 25 minutes."
+        },
+        {
+          "id": "pantry://items",
+          "collection": "pantry",
+          "recipe_id": null,
+          "section": null,
+          "score": 1.0,
+          "text": "[{\"item\": \"eggs\", \"qty\": 6, \"unit\": \"piece\", \"place\": \"fridge\", \"expires\": \"2026-12-15\"}, {\"item\": \"milk\", \"qty\": 1000, \"unit\": \"ml\", \"place\": \"fridge\", \"expires\": \"2026-12-11\"}, {\"item\": \"butter\", \"qty\": 250, \"unit\": \"g\", \"place\": \"fridge\", \"expires\": \"2026-12-31\"}, {\"item\": \"feta\", \"qty\": 200, \"unit\": \"g\", \"place\": \"fridge\", \"expires\": \"2026-12-13\"}, {\"item\": \"mushrooms\", \"qty\": 250, \"unit\": \"g\", \"place\": \"fridge\", \"expires\": \"2026-12-12\"}, {\"item\": \"spring onions\", \"qty\": 1, \"unit\": \"bunch\", \"place\": \"fridge\", \"expires\": \"2026-12-14\"}, {\"item\": \"coriander\", \"qty\": 1, \"unit\": \"bunch\", \"place\": \"fridge\", \"expires\": \"2026-12-13\"}, {\"item\": \"cherry tomatoes\", \"qty\": 400, \"unit\": \"g\", \"place\": \"fridge\", \"expires\": \"2026-12-15\"}, {\"item\": \"chicken stock\", \"qty\": 1000, \"unit\": \"ml\", \"place\": \"fridge\", \"expires\": \"2026-12-16\"}, {\"item\": \"peas\", \"qty\": 500, \"unit\": \"g\", \"place\": \"freezer\", \"expires\": \"2027-06-08\"}, {\"item\": \"raspberries\", \"qty\": 300, \"unit\": \"g\", \"place\": \"freezer\", \"expires\": \"2027-04-09\"}, {\"item\": \"banana\", \"qty\": 3, \"unit\": \"piece\", \"place\": \"cupboard\", \"expires\": \"2026-12-13\"}, {\"item\": \"onions\", \"qty\": 3, \"unit\": \"piece\", \"place\": \"cupboard\", \"expires\": \"2027-01-09\"}, {\"item\": \"garlic\", \"qty\": 10, \"unit\": \"clove\", \"place\": \"cupboard\", \"expires\": \"2027-01-09\"}, {\"item\": \"potatoes\", \"qty\": 1, \"unit\": \"kg\", \"place\": \"cupboard\", \"expires\": \"2026-12-31\"}, {\"item\": \"plain flour\", \"qty\": 1, \"unit\": \"kg\", \"place\": \"cupboard\", \"expires\": \"2027-06-08\"}, {\"item\": \"sugar\", \"qty\": 1, \"unit\": \"kg\", \"place\": \"cupboard\", \"expires\": \"2027-12-10\"}, {\"item\": \"salt\", \"qty\": 500, \"unit\": \"g\", \"place\": \"cupboard\", \"expires\": null}, {\"item\": \"olive oil\", \"qty\": 500, \"unit\": \"ml\", \"place\": \"cupboard\", \"expires\": \"2027-12-10\"}, {\"item\": \"sunflower oil\", \"qty\": 1000, \"unit\": \"ml\", \"place\": \"cupboard\", \"expires\": \"2027-12-10\"}, {\"item\": \"rice\", \"qty\": 1, \"unit\": \"kg\", \"place\": \"cupboard\", \"expires\": \"2027-12-10\"}, {\"item\": \"pasta\", \"qty\": 500, \"unit\": \"g\", \"place\": \"cupboard\", \"expires\": \"2027-12-10\"}, {\"item\": \"chopped tomatoes\", \"qty\": 2, \"unit\": \"can\", \"place\": \"cupboard\", \"expires\": \"2027-12-10\"}, {\"item\": \"peanut butter\", \"qty\": 340, \"unit\": \"g\", \"place\": \"cupboard\", \"expires\": \"2027-03-10\"}, {\"item\": \"sesame oil\", \"qty\": 150, \"unit\": \"ml\", \"place\": \"cupboard\", \"expires\": \"2027-06-08\"}, {\"item\": \"cornstarch\", \"qty\": 250, \"unit\": \"g\", \"place\": \"cupboard\", \"expires\": \"2027-12-10\"}, {\"item\": \"baking powder\", \"qty\": 100, \"unit\": \"g\", \"place\": \"cupboard\", \"expires\": \"2027-06-08\"}]"
+        },
+        {
+          "id": "pantry://expiring",
+          "collection": "pantry",
+          "recipe_id": null,
+          "section": null,
+          "score": 1.0,
+          "text": "[{\"item\": \"milk\", \"qty\": 1000, \"unit\": \"ml\", \"place\": \"fridge\", \"expires\": \"2026-12-11\"}, {\"item\": \"mushrooms\", \"qty\": 250, \"unit\": \"g\", \"place\": \"fridge\", \"expires\": \"2026-12-12\"}, {\"item\": \"feta\", \"qty\": 200, \"unit\": \"g\", \"place\": \"fridge\", \"expires\": \"2026-12-13\"}, {\"item\": \"coriander\", \"qty\": 1, \"unit\": \"bunch\", \"place\": \"fridge\", \"expires\": \"2026-12-13\"}, {\"item\": \"banana\", \"qty\": 3, \"unit\": \"piece\", \"place\": \"cupboard\", \"expires\": \"2026-12-13\"}]"
+        }
+      ],
+      "tool_events": [
+        {
+          "server": "pantry",
+          "kind": "tool",
+          "name": "can_make",
+          "args": {
+            "allergens": [
+              "crustaceans",
+              "eggs",
+              "fish",
+              "milk",
+              "molluscs"
+            ],
+            "diet": [
+              "vegan"
+            ],
+            "exclude_ingredients": [],
+            "exclude_recipe_ids": []
+          },
+          "result": "{\"result\": [{\"recipe_id\": \"r022\", \"title\": \"Padron peppers\", \"missing\": [\"padron peppers\"], \"short\": [], \"check\": [], \"have\": []}, {\"recipe_id\": \"r007\", \"title\": \"Syrian green beans with olive oil (fasoliyyeh bi z-zayt)\", \"missing\": [\"cilantro\", \"green beans\"], \"short\": [], \"check\": [], \"have\": [\"garlic\"]}, {\"recipe_id\": \"r005\", \"title\": \"Quick vegetarian chilli\", \"missing\": [\"kidney beans\", \"mixed grain pouch\", \"roasted vegetables\"], \"short\": [], \"check\": [], \"have\": [\"chopped tomatoes\"]}, {\"recipe_id\": \"r021\", \"title\": \"Quick gazpacho\", \"missing\": [\"lime\", \"passata\", \"red chilli\", \"red pepper\", \"sherry vinegar\"], \"short\": [], \"check\": [], \"have\": [\"garlic\"]}, {\"recipe_id\": \"r044\", \"title\": \"Sesame cucumber salad\", \"missing\": [\"basil leaves\", \"cucumbers\", \"red chilli flakes\", \"rice vinegar\", \"sesame seeds\"], \"short\": [], \"check\": [], \"have\": [\"sesame oil\"]}]}",
+          "ok": true
+        },
+        {
+          "server": "pantry",
+          "kind": "tool",
+          "name": "shopping_list",
+          "args": {
+            "allergens": [],
+            "recipe_ids": [
+              "r005",
+              "r022",
+              "r007",
+              "r021",
+              "r044"
+            ],
+            "servings": null
+          },
+          "result": "Not a recipe found this turn: ['r022', 'r007', 'r021', 'r044']. Found this turn: r005.",
+          "ok": false
+        }
+      ],
+      "seconds": 11.28,
+      "tokens": 7537,
+      "recipe_rank": 1,
+      "section_rank": 1,
+      "section_hit@1": 1,
+      "section_hit@3": 1,
+      "section_hit@5": 1,
+      "recipe_mrr": 1.0,
+      "section_mrr": 1.0
+    }
+  ]
+}

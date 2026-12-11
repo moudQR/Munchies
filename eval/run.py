@@ -17,7 +17,7 @@ from langgraph.checkpoint.memory import InMemorySaver
 from eval.judge import METRICS, make_judge, score_sample
 from eval.suites import read_jsonl
 from psychef import personas, retrieve, specialists, telemetry
-from psychef.config import ROOT, config_hash, load_config
+from psychef.config import ROOT, config_hash, load_config, with_test_profile
 from psychef.graph import build_graph, run_graph
 from psychef.llm import is_local
 from psychef.pantry import reset_pantry
@@ -270,6 +270,7 @@ async def main():
     run = run_folder(settings, args.tag)
     print(f"{len(queries)} queries, config {run_hash}, run folder {run.relative_to(ROOT)}")
 
+    with_test_profile(settings, "eval")
     graph = build_graph(settings, checkpointer=InMemorySaver())
     rows = []
     for number, query in enumerate(queries, start=1):

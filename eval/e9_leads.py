@@ -16,7 +16,7 @@ from langgraph.checkpoint.memory import InMemorySaver
 from eval.e7_profile import service_failures
 from eval.judge import METRICS, make_judge, score_sample
 from psychef import pantry, validate
-from psychef.config import ROOT, config_hash, load_config
+from psychef.config import ROOT, config_hash, load_config, with_test_profile
 from psychef.graph import build_graph, run_graph
 from psychef.llm import is_local
 from psychef.retrieve import retrieve
@@ -208,6 +208,7 @@ async def main():
         parser.error("query files must contain at least one query")
     check_pantry(settings["paths"])
     recipes = recipes_by_id(ROOT / settings["paths"]["recipes"])
+    with_test_profile(settings, "e9")
     graph = build_graph(settings, checkpointer=InMemorySaver())
     start = time.perf_counter()
     collection = collection_name(settings["specialists"]["jules"], settings)

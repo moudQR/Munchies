@@ -11,7 +11,7 @@ from langgraph.checkpoint.memory import InMemorySaver
 from ollama import Client
 
 from psychef import personas
-from psychef.config import ROOT, config_hash, load_config
+from psychef.config import ROOT, config_hash, load_config, with_test_profile
 from psychef.graph import build_graph, run_graph
 from psychef.llm import drop_credentials, is_cloud_tag, make_model, ollama_client_kwargs, on_laptop
 from psychef.retrieve import retrieve
@@ -77,6 +77,7 @@ def service_failures(state):
 
 
 async def demo_turns(settings):
+    with_test_profile(settings, "e7")
     graph = build_graph(settings, checkpointer=InMemorySaver())
     # one conversation, as in the demo: later turns carry the history
     thread = "e7-" + uuid.uuid4().hex[:6]

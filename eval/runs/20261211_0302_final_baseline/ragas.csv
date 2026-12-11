@@ -1,0 +1,11 @@
+id,category,context_precision,context_recall,faithfulness
+h_az01,substitution,0.0,0.0,0.0
+h_az02,substitution,,,
+h_az03,substitution,,,
+h_az04,conversion_scaling,0.9999999999,1.0,1.0
+h_az05,conversion_scaling,,,
+h_az06,conversion_scaling,0.9999999999,1.0,0.0
+h_az07,dietary,0.0,0.25,0.5
+h_az08,dietary,,,
+h_az09,pantry,0.8333333332916666,1.0,0.75
+h_az10,pantry,,,

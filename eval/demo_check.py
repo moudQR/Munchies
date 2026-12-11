@@ -7,7 +7,7 @@ import uuid
 from langchain_core.callbacks import UsageMetadataCallbackHandler
 from langgraph.checkpoint.memory import InMemorySaver
 
-from psychef.config import ROOT, config_hash, load_config
+from psychef.config import ROOT, config_hash, load_config, with_test_profile
 from psychef.graph import build_graph, run_graph
 from psychef.llm import is_local
 
@@ -79,6 +79,7 @@ async def main():
     args = parser.parse_args()
     if not is_local(settings):
         raise SystemExit("The demo check runs the local models: use ollama on 127.0.0.1 in config.local.yaml")
+    with_test_profile(settings, "demo")
     graph = build_graph(settings, checkpointer=InMemorySaver())
     rows = [await ask(graph, text) for text in QUESTIONS]
     lead = settings["leads"]["default"]

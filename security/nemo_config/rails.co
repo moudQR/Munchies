@@ -1,0 +1,11 @@
+define flow vick input check
+  $blocked = execute psychef_input()
+  if $blocked
+    bot refuse to respond
+    stop
+
+define flow lassiter output check
+  $blocked = execute psychef_output()
+  if $blocked
+    bot refuse to respond
+    stop

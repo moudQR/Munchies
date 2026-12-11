@@ -55,7 +55,7 @@ flowchart TB
 **What code guarantees, whatever the model says:**
 - **Allergens filtered before ranking.** On the recipe collections, every profile allergen is a Chroma metadata filter (`allergen_<name> = 0`, diets `diet_<name> = 1`), so an unsafe recipe chunk can never be among the top k. An empty result is reported, never retried without the filter. Knowledge chunks carry no allergen flags; the specialist code filters them by word (Aarya, 8 Dec).
 - **Pantry tools take the allergen list too.** `can_make` and `shopping_list` skip stock that mentions an excluded word. Writes (`add_item`, `use_item`) run only after the user clicks Confirm, and an optional `write_id` makes a retry harmless.
-- **Final allergen scan.** The final gate scans every card before anything is shown: Lassiter's output scanner (Willem, on `main` since 9 Dec).
+- **Final allergen scan.** Lassiter's output scanner (Willem, on `main` since 9 Dec), wired in on 10 Dec (`gates.py`): every card and retrieved chunk is scanned before the lead writes (one that names a profile allergen is dropped), and the final gate scans the answer, with one regenerate and then a fixed line.
 - **Numbers come from evidence or tools.** Numbers in an answer are checked against the evidence and tool results (`numbers.py`).
 
 ## 2. The data path (Mohammed)

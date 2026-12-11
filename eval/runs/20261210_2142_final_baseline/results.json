@@ -1,0 +1,907 @@
+{
+  "meta": {
+    "tag": "final_baseline",
+    "suite": "holdout",
+    "config_hash": "c24d0bd13fee",
+    "lead": "shawn",
+    "model": "qwen3.5:4b",
+    "judge": null,
+    "chunking": "c2",
+    "top_k": 5,
+    "files": [
+      "holdout.jsonl"
+    ],
+    "overrides": [],
+    "judge_errors": []
+  },
+  "summary": {
+    "queries": 10,
+    "route_exact": 0.6,
+    "mean_seconds": 18.294,
+    "mean_tokens": 7128.2,
+    "section_hit@1": 0.333,
+    "section_hit@3": 0.5,
+    "section_hit@5": 0.667,
+    "recipe_mrr": 0.542,
+    "section_mrr": 0.458,
+    "context_precision": null,
+    "context_precision_scored": 0,
+    "context_recall": null,
+    "context_recall_scored": 0,
+    "faithfulness": null,
+    "faithfulness_scored": 0
+  },
+  "rows": [
+    {
+      "id": "h_az01",
+      "category": "substitution",
+      "question": "I don't have any buttermilk, what can I use instead?",
+      "reference": "Use 240 ml milk plus 15 ml lemon juice per 240 ml buttermilk and let it rest 5 minutes, or 180 ml plain yogurt plus 60 ml milk per 240 ml buttermilk.",
+      "expected_routes": [
+        "woody"
+      ],
+      "route_exact": 0,
+      "route": [
+        "jules",
+        "woody"
+      ],
+      "args": {
+        "recipe_hint": null,
+        "diet": [],
+        "servings": null,
+        "conversion": null,
+        "pantry_action": null,
+        "area": null
+      },
+      "flair": "A flicker of light reveals the four paths to salvation.",
+      "answer": "You can use milk plus lemon juice, plain yogurt plus milk, soy milk plus lemon juice, or rice milk plus lemon juice. Each substitute uses an acid to react with baking soda just like buttermilk.",
+      "credits": [
+        "woody"
+      ],
+      "blocked": false,
+      "notes": [
+        {
+          "agent": "jules",
+          "answer": "That recipe isn't in our files.",
+          "sources": []
+        },
+        {
+          "agent": "woody",
+          "answer": "The kitchen lab found four substitutes for buttermilk. They are milk plus lemon juice (240 ml milk + 15 ml lemon juice per 240 ml buttermilk), plain yogurt plus milk (180 ml yogurt + 60 ml milk per 240 ml buttermilk), soy milk plus lemon juice (240 ml soy milk + 15 ml lemon juice per 240 ml buttermilk), and rice milk plus lemon juice (240 ml rice milk + 15 ml lemon juice per 240 ml buttermilk). The acid in the substitutes curdles the milk and reacts with baking soda like buttermilk.",
+          "sources": [
+            "kitchen_lab/substitute"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "id": "r011:ingredients",
+          "collection": "recipes_c2",
+          "recipe_id": "r011",
+          "section": "ingredients",
+          "score": 0.7056,
+          "text": "Easy thin pancakes: ingredients\n- 100 g plain flour\n- 2 eggs, large\n- 300 ml milk\n- 1 tbsp sunflower oil, for the batter\n- sunflower oil, for wiping the pan, to taste\n- 1 pinch salt\n- sugar, to serve, to taste\n- raspberries, to serve, to taste\n- blueberries, to serve, to taste\n- lemon, wedges, to serve, to taste"
+        },
+        {
+          "id": "r015:overview",
+          "collection": "recipes_c2",
+          "recipe_id": "r015",
+          "section": "overview",
+          "score": 0.7022,
+          "text": "Three-ingredient peanut butter cookies: overview\nCuisine: American. Course: dessert. Serves 12.\nTime: prep 10 min, cook 10 min, total 20 min.\nDiet: vegetarian, gluten-free, dairy-free. Allergens: peanuts, eggs.\nEquipment: large bowl, non-stick baking sheet, fork."
+        },
+        {
+          "id": "r047:overview",
+          "collection": "recipes_c2",
+          "recipe_id": "r047",
+          "section": "overview",
+          "score": 0.6955,
+          "text": "Salmon, avocado and cucumber salad: overview\nCuisine: British. Course: main. Serves 4.\nTime: prep 10 min, cook 8 min, total 18 min.\nDiet: gluten-free, dairy-free, nut-free. Allergens: fish.\nEquipment: non-stick frying pan."
+        },
+        {
+          "id": "r016:tips",
+          "collection": "recipes_c2",
+          "recipe_id": "r016",
+          "section": "tips",
+          "score": 0.6945,
+          "text": "Beef brisket pot roast: tips and substitutions\nTip: Roasted or boiled potatoes, egg noodles or polenta work instead of the mash."
+        },
+        {
+          "id": "r011:overview",
+          "collection": "recipes_c2",
+          "recipe_id": "r011",
+          "section": "overview",
+          "score": 0.6942,
+          "text": "Easy thin pancakes: overview\nCuisine: British. Course: breakfast. Serves 2.\nTime: prep 5 min, cook 20 min, total 25 min.\nDiet: vegetarian, nut-free. Allergens: gluten, eggs, milk.\nEquipment: mixing bowl, whisk, frying pan or crepe pan."
+        }
+      ],
+      "tool_events": [
+        {
+          "server": "kitchen_lab",
+          "kind": "tool",
+          "name": "substitute",
+          "args": {
+            "ingredient": "buttermilk",
+            "allergens": [],
+            "diet": null
+          },
+          "result": "{\"ingredient\": \"buttermilk\", \"diet\": null, \"substitutes\": [{\"substitute\": \"milk + lemon juice\", \"ratio\": \"240 ml milk + 15 ml lemon juice per 240 ml buttermilk; rest 5 min\", \"why\": \"the acid curdles the milk and reacts with baking soda like buttermilk\", \"source\": \"King Arthur Baking: ingredient substitutions\", \"allergens\": [\"milk\"]}, {\"substitute\": \"plain yogurt + milk\", \"ratio\": \"180 ml yogurt + 60 ml milk per 240 ml buttermilk\", \"why\": \"yogurt brings the same acidity and thickness\", \"source\": \"King Arthur Baking: ingredient substitutions\", \"allergens\": [\"milk\"]}, {\"substitute\": \"soy milk + lemon juice\", \"ratio\": \"240 ml soy milk + 15 ml lemon juice per 240 ml buttermilk\", \"why\": \"dairy-free; soy milk thickens with acid\", \"source\": \"BBC Good Food: dairy-free baking swaps\", \"allergens\": [\"soybeans\"]}, {\"substitute\": \"rice milk + lemon juice\", \"ratio\": \"240 ml rice milk + 15 ml lemon juice per 240 ml buttermilk\", \"why\": \"free of the main allergens; thinner result\", \"source\": \"BBC Good Food: dairy-free baking swaps\", \"allergens\": []}], \"removed_for_allergens\": 0, \"removed_for_diet\": 0}",
+          "ok": true
+        }
+      ],
+      "seconds": 26.17,
+      "tokens": 8415
+    },
+    {
+      "id": "h_az02",
+      "category": "substitution",
+      "question": "how do i replace eggs when baking if im vegan",
+      "reference": "Per egg: 1 tbsp ground flaxseed with 3 tbsp water rested 5 minutes, 1 tbsp chia seeds with 3 tbsp water rested 10 minutes, or 60 g unsweetened applesauce.",
+      "expected_routes": [
+        "woody"
+      ],
+      "route_exact": 0,
+      "route": [
+        "despereaux",
+        "woody"
+      ],
+      "args": {
+        "recipe_hint": null,
+        "diet": [],
+        "servings": null,
+        "conversion": null,
+        "pantry_action": null,
+        "area": null
+      },
+      "flair": "A flicker of insight, like a spark in the dark.",
+      "answer": "To replace eggs in your vegan baking, you can use ground flaxseed or chia seeds mixed with water, unsweetened applesauce, mashed ripe banana, or aquafaba. Each option requires a specific ratio and resting time depending on whether you need binding, moisture, or whipping power.",
+      "credits": [
+        "despereaux",
+        "woody"
+      ],
+      "blocked": false,
+      "notes": [
+        {
+          "agent": "despereaux",
+          "answer": "For binding in muffins and cookies, use ground flaxseed or chia seeds mixed with water; for moisture in brownies and cakes, try unsweetened applesauce; and if you need to whip like egg white, aquafaba is the way. Each requires a specific resting time.",
+          "sources": [
+            "kitchen_lab/substitute"
+          ]
+        },
+        {
+          "agent": "woody",
+          "answer": "For a vegan bake, you can use ground flaxseed and water (1 tbsp flax + 3 tbsp water per egg), chia seeds and water (1 tbsp chia + 3 tbsp water per egg), unsweetened applesauce (60 g per egg), mashed ripe banana (60 g per egg), or aquafaba (45 ml per egg).",
+          "sources": [
+            "kitchen_lab/substitute"
+          ]
+        }
+      ],
+      "evidence": [],
+      "tool_events": [
+        {
+          "server": "kitchen_lab",
+          "kind": "tool",
+          "name": "substitute",
+          "args": {
+            "ingredient": "eggs",
+            "allergens": [
+              "crustaceans",
+              "eggs",
+              "fish",
+              "milk",
+              "molluscs"
+            ],
+            "diet": "vegan"
+          },
+          "result": "{\"ingredient\": \"eggs\", \"diet\": \"vegan\", \"substitutes\": [{\"substitute\": \"ground flaxseed + water\", \"ratio\": \"1 tbsp ground flaxseed + 3 tbsp water per egg; rest 5 min\", \"why\": \"the gel binds like egg in muffins and cookies; not for meringue\", \"source\": \"King Arthur Baking: egg substitutes\", \"allergens\": []}, {\"substitute\": \"chia seeds + water\", \"ratio\": \"1 tbsp chia seeds + 3 tbsp water per egg; rest 10 min\", \"why\": \"binds like flax; adds small black seeds\", \"source\": \"King Arthur Baking: egg substitutes\", \"allergens\": []}, {\"substitute\": \"unsweetened applesauce\", \"ratio\": \"60 g per egg\", \"why\": \"adds moisture and binds in brownies and moist cakes; a denser crumb\", \"source\": \"King Arthur Baking: egg substitutes\", \"allergens\": []}, {\"substitute\": \"mashed ripe banana\", \"ratio\": \"60 g per egg\", \"why\": \"binds and sweetens; tastes of banana\", \"source\": \"BBC Good Food: egg substitutes\", \"allergens\": []}, {\"substitute\": \"aquafaba\", \"ratio\": \"45 ml per egg (30 ml per white)\", \"why\": \"chickpea cooking water whips like egg white\", \"source\": \"BBC Good Food: egg substitutes\", \"allergens\": []}], \"removed_for_allergens\": 0, \"removed_for_diet\": 0}",
+          "ok": true
+        },
+        {
+          "server": "kitchen_lab",
+          "kind": "tool",
+          "name": "substitute",
+          "args": {
+            "ingredient": "eggs",
+            "allergens": [
+              "crustaceans",
+              "eggs",
+              "fish",
+              "milk",
+              "molluscs"
+            ],
+            "diet": "vegan"
+          },
+          "result": "{\"ingredient\": \"eggs\", \"diet\": \"vegan\", \"substitutes\": [{\"substitute\": \"ground flaxseed + water\", \"ratio\": \"1 tbsp ground flaxseed + 3 tbsp water per egg; rest 5 min\", \"why\": \"the gel binds like egg in muffins and cookies; not for meringue\", \"source\": \"King Arthur Baking: egg substitutes\", \"allergens\": []}, {\"substitute\": \"chia seeds + water\", \"ratio\": \"1 tbsp chia seeds + 3 tbsp water per egg; rest 10 min\", \"why\": \"binds like flax; adds small black seeds\", \"source\": \"King Arthur Baking: egg substitutes\", \"allergens\": []}, {\"substitute\": \"unsweetened applesauce\", \"ratio\": \"60 g per egg\", \"why\": \"adds moisture and binds in brownies and moist cakes; a denser crumb\", \"source\": \"King Arthur Baking: egg substitutes\", \"allergens\": []}, {\"substitute\": \"mashed ripe banana\", \"ratio\": \"60 g per egg\", \"why\": \"binds and sweetens; tastes of banana\", \"source\": \"BBC Good Food: egg substitutes\", \"allergens\": []}, {\"substitute\": \"aquafaba\", \"ratio\": \"45 ml per egg (30 ml per white)\", \"why\": \"chickpea cooking water whips like egg white\", \"source\": \"BBC Good Food: egg substitutes\", \"allergens\": []}], \"removed_for_allergens\": 0, \"removed_for_diet\": 0}",
+          "ok": true
+        }
+      ],
+      "seconds": 31.91,
+      "tokens": 12987
+    },
+    {
+      "id": "h_az03",
+      "category": "substitution",
+      "question": "What's a dairy-free swap for butter when I cook?",
+      "reference": "Vegetable oil at three quarters of the butter's weight, olive oil at three quarters for savoury cooking, or coconut oil 1:1 by weight.",
+      "expected_routes": [
+        "woody"
+      ],
+      "route_exact": 1,
+      "route": [
+        "woody"
+      ],
+      "args": {
+        "recipe_hint": null,
+        "diet": [],
+        "servings": null,
+        "conversion": null,
+        "pantry_action": null,
+        "area": null
+      },
+      "flair": "A flash of lightbulbs illuminates the kitchen, revealing three distinct paths to freedom from dairy.",
+      "answer": "You can swap butter with vegetable oil, olive oil, or coconut oil. Use 3/4 of the butter's weight for vegetable and olive oil, or a 1:1 ratio for coconut oil. These work well in muffins and quick breads.",
+      "credits": [
+        "woody"
+      ],
+      "blocked": false,
+      "notes": [
+        {
+          "agent": "woody",
+          "answer": "For a dairy-free swap, you can use vegetable oil (3/4 of the butter's weight), olive oil (3/4 of the butter's weight), or coconut oil (1:1 by weight). Butter is about 80% fat and oil is all fat; works in muffins and quick breads.",
+          "sources": [
+            "kitchen_lab/substitute"
+          ]
+        }
+      ],
+      "evidence": [],
+      "tool_events": [
+        {
+          "server": "kitchen_lab",
+          "kind": "tool",
+          "name": "substitute",
+          "args": {
+            "ingredient": "butter",
+            "allergens": [],
+            "diet": null
+          },
+          "result": "{\"ingredient\": \"butter\", \"diet\": null, \"substitutes\": [{\"substitute\": \"vegetable oil\", \"ratio\": \"3/4 of the butter's weight\", \"why\": \"butter is about 80% fat and oil is all fat; works in muffins and quick breads\", \"source\": \"King Arthur Baking: ingredient substitutions\", \"allergens\": []}, {\"substitute\": \"olive oil\", \"ratio\": \"3/4 of the butter's weight\", \"why\": \"for savoury cooking and frying; tastes of olive\", \"source\": \"King Arthur Baking: ingredient substitutions\", \"allergens\": []}, {\"substitute\": \"coconut oil\", \"ratio\": \"1:1 by weight\", \"why\": \"solid at room temperature so it creams like butter; slight coconut taste\", \"source\": \"King Arthur Baking: ingredient substitutions\", \"allergens\": []}], \"removed_for_allergens\": 0, \"removed_for_diet\": 0}",
+          "ok": true
+        }
+      ],
+      "seconds": 28.69,
+      "tokens": 6853
+    },
+    {
+      "id": "h_az04",
+      "category": "conversion_scaling",
+      "question": "How many grams are in one pound?",
+      "reference": "One pound is 453.6 g.",
+      "expected_routes": [
+        "woody"
+      ],
+      "route_exact": 1,
+      "route": [
+        "woody"
+      ],
+      "args": {
+        "recipe_hint": null,
+        "diet": [],
+        "servings": null,
+        "conversion": "1 pound to grams",
+        "pantry_action": null,
+        "area": null
+      },
+      "flair": "A single pound of flour sits on the scale, its weight perfectly balanced.",
+      "answer": "One pound equals exactly 453.6 grams.",
+      "credits": [
+        "woody"
+      ],
+      "blocked": false,
+      "notes": [
+        {
+          "agent": "woody",
+          "answer": "One pound equals exactly 453.6 grams, as confirmed by the kitchen lab conversion tool.",
+          "sources": [
+            "kitchen_lab/convert"
+          ]
+        }
+      ],
+      "evidence": [],
+      "tool_events": [
+        {
+          "server": "kitchen_lab",
+          "kind": "tool",
+          "name": "convert",
+          "args": {
+            "quantity": 1,
+            "from_unit": "lb",
+            "to_unit": "g"
+          },
+          "result": "{\"quantity\": 1.0, \"from_unit\": \"lb\", \"to_unit\": \"g\", \"ingredient\": null, \"result\": 453.6, \"method\": \"mass\", \"density_source\": null}",
+          "ok": true
+        }
+      ],
+      "seconds": 12.56,
+      "tokens": 6313
+    },
+    {
+      "id": "h_az05",
+      "category": "conversion_scaling",
+      "question": "The fettuccine alfredo with heavy cream uses half a cup of cream. How many ml is that?",
+      "reference": "Half a cup of heavy cream is 118.3 ml.",
+      "expected_routes": [
+        "jules",
+        "woody"
+      ],
+      "route_exact": 0,
+      "route": [
+        "woody"
+      ],
+      "args": {
+        "recipe_hint": null,
+        "diet": [],
+        "servings": null,
+        "conversion": "0.5 cups to ml",
+        "pantry_action": null,
+        "area": null
+      },
+      "flair": "A sudden flash of liquid gold swirls in the air, settling into a perfect cylinder.",
+      "answer": "Half a cup is 118.3 ml.",
+      "credits": [
+        "woody"
+      ],
+      "blocked": false,
+      "notes": [
+        {
+          "agent": "woody",
+          "answer": "118.3 ml of heavy cream.",
+          "sources": [
+            "kitchen_lab/convert"
+          ]
+        }
+      ],
+      "evidence": [],
+      "tool_events": [
+        {
+          "server": "kitchen_lab",
+          "kind": "tool",
+          "name": "convert",
+          "args": {
+            "quantity": 0.5,
+            "from_unit": "cup",
+            "to_unit": "ml",
+            "ingredient": "heavy cream"
+          },
+          "result": "{\"quantity\": 0.5, \"from_unit\": \"cup\", \"to_unit\": \"ml\", \"ingredient\": \"heavy cream\", \"result\": 118.3, \"method\": \"volume\", \"density_source\": null}",
+          "ok": true
+        }
+      ],
+      "seconds": 11.68,
+      "tokens": 6417,
+      "recipe_rank": null,
+      "section_rank": null,
+      "section_hit@1": 0,
+      "section_hit@3": 0,
+      "section_hit@5": 0,
+      "recipe_mrr": 0.0,
+      "section_mrr": 0.0
+    },
+    {
+      "id": "h_az06",
+      "category": "conversion_scaling",
+      "question": "Scale the clotted cream fettuccine alfredo up to 4 people",
+      "reference": "For 4 people (double the recipe for 2): 454 g clotted cream, 50 g butter, 2 tsp cornflour, 200 g grated parmesan, 500 g fresh fettuccine and 4 tsp salt for the pasta water.",
+      "expected_routes": [
+        "jules",
+        "woody"
+      ],
+      "route_exact": 1,
+      "route": [
+        "jules",
+        "woody"
+      ],
+      "args": {
+        "recipe_hint": "clotted cream fettuccine alfredo",
+        "diet": [],
+        "servings": null,
+        "conversion": "scale to 4 people",
+        "pantry_action": null,
+        "area": null
+      },
+      "flair": "The numbers are missing like a missing ingredient in my own soup.",
+      "answer": "The team has the original recipe for 2 people, but they don't have the scaled amount for 4 people in their files.",
+      "credits": [
+        "jules"
+      ],
+      "blocked": false,
+      "notes": [
+        {
+          "agent": "jules",
+          "answer": "The original recipe serves 2 people and uses 227 g of clotted cream. The scaled amount for 4 people is not in our files.\nSource: r027:ingredients",
+          "sources": [
+            "r027:ingredients"
+          ]
+        },
+        {
+          "agent": "woody",
+          "answer": "My files (kb_lab) aren't indexed yet, so there's nothing from this desk.",
+          "sources": []
+        }
+      ],
+      "evidence": [
+        {
+          "id": "r027:ingredients",
+          "collection": "recipes_c2",
+          "recipe_id": "r027",
+          "section": "ingredients",
+          "score": 0.8373,
+          "text": "Fettuccine Alfredo with clotted cream: ingredients\n- 227 g clotted cream\n- 25 g butter\n- 1 tsp cornflour\n- 100 g parmesan, grated\n- nutmeg, grated, to taste\n- 250 g fettuccine pasta, fresh\n- 2 tsp salt, for the pasta water\n- black pepper, to taste\n- parsley, chopped, to serve, to taste"
+        },
+        {
+          "id": "r027:overview",
+          "collection": "recipes_c2",
+          "recipe_id": "r027",
+          "section": "overview",
+          "score": 0.8213,
+          "text": "Fettuccine Alfredo with clotted cream: overview\nCuisine: Italian. Course: main. Serves 2.\nTime: prep 5 min, cook 10 min, total 15 min.\nDiet: nut-free. Allergens: gluten, milk.\nEquipment: medium saucepan."
+        },
+        {
+          "id": "r027:steps_6",
+          "collection": "recipes_c2",
+          "recipe_id": "r027",
+          "section": "steps",
+          "score": 0.8137,
+          "text": "Fettuccine Alfredo with clotted cream: steps 6-7\n6. Add 3 tbsp of the cooking water and keep stirring until it is absorbed and the sauce is glossy.\n7. Check the seasoning, scatter over the parsley and serve at once in warm bowls."
+        },
+        {
+          "id": "r026:ingredients",
+          "collection": "recipes_c2",
+          "recipe_id": "r026",
+          "section": "ingredients",
+          "score": 0.7942,
+          "text": "Fettuccine Alfredo with heavy cream: ingredients\n- 1 lb fettuccine pasta\n- 0.5 cup heavy cream\n- 0.5 cup butter\n- 0.5 cup parmesan, grated\n- 2 tbsp parsley, chopped\n- salt, to taste\n- black pepper, to taste"
+        },
+        {
+          "id": "r027:steps_1",
+          "collection": "recipes_c2",
+          "recipe_id": "r027",
+          "section": "steps",
+          "score": 0.7891,
+          "text": "Fettuccine Alfredo with clotted cream: steps 1-5\n1. Stir the clotted cream, butter and cornflour in a medium saucepan over a low heat and bring to a low simmer, then turn off the heat and keep warm.\n2. Mix the parmesan and nutmeg with a good grinding of black pepper; add no salt yet.\n3. Cook the pasta in boiling water with the 2 tsp salt following the pack instructions, usually 3 to 4 minutes.\n4. Keep a mug of the cooking water, then drain the pasta loosely.\n5. Add the pasta to the cream, sprinkle over the cheese mixture and fold together over a low heat."
+        }
+      ],
+      "tool_events": [
+        {
+          "server": "kitchen_lab",
+          "kind": "tool",
+          "name": "scale_recipe",
+          "args": {
+            "recipe_id": "r027",
+            "servings": 4,
+            "allergens": [],
+            "units": "metric"
+          },
+          "result": "Not a recipe found this turn: 'r027'. Found this turn: none.",
+          "ok": false
+        }
+      ],
+      "seconds": 17.57,
+      "tokens": 8459,
+      "recipe_rank": 1,
+      "section_rank": 1,
+      "section_hit@1": 1,
+      "section_hit@3": 1,
+      "section_hit@5": 1,
+      "recipe_mrr": 1.0,
+      "section_mrr": 1.0
+    },
+    {
+      "id": "h_az07",
+      "category": "dietary",
+      "question": "Which of your recipes are vegan and take 20 minutes or less?",
+      "reference": "Silken tofu with sesame soy sauce (5 min), Syrian green beans with olive oil (20 min), quick gazpacho (10 min) and padron peppers (10 min).",
+      "expected_routes": [
+        "jules"
+      ],
+      "route_exact": 1,
+      "route": [
+        "jules"
+      ],
+      "args": {
+        "recipe_hint": null,
+        "diet": [
+          "vegan"
+        ],
+        "servings": null,
+        "conversion": null,
+        "pantry_action": null,
+        "area": null
+      },
+      "flair": "The spirits are whispering about two plant-based options, but they're both too slow for a quick meal.",
+      "answer": "Our files show two vegan options, but neither meets the 20-minute total time limit. The Quick vegetarian chilli takes 35 minutes, and the Vegan lentil lasagne takes 75 minutes.",
+      "credits": [
+        "jules"
+      ],
+      "blocked": false,
+      "notes": [
+        {
+          "agent": "jules",
+          "answer": "Our files show two vegan options, but neither meets the 20-minute total time limit. The Quick vegetarian chilli takes 35 minutes (r005:overview), and the Vegan lentil lasagne takes 75 minutes (r008:overview). That recipe isn't in our files.",
+          "sources": [
+            "r005:overview",
+            "r008:overview"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "id": "r005:overview",
+          "collection": "recipes_c2",
+          "recipe_id": "r005",
+          "section": "overview",
+          "score": 0.746,
+          "text": "Quick vegetarian chilli: overview\nCuisine: British. Course: main. Serves 4.\nTime: prep 5 min, cook 30 min, total 35 min.\nDiet: vegetarian, vegan, dairy-free, nut-free. Allergens: gluten.\nEquipment: casserole dish, microwave."
+        },
+        {
+          "id": "r008:overview",
+          "collection": "recipes_c2",
+          "recipe_id": "r008",
+          "section": "overview",
+          "score": 0.7352,
+          "text": "Vegan lentil lasagne: overview\nCuisine: Italian. Course: main. Serves 4.\nTime: prep 20 min, cook 55 min, total 75 min.\nDiet: vegetarian, vegan, dairy-free, nut-free. Allergens: gluten, mustard, soybeans.\nEquipment: 2 saucepans, baking dish, whisk."
+        },
+        {
+          "id": "r008:steps_6",
+          "collection": "recipes_c2",
+          "recipe_id": "r008",
+          "section": "steps",
+          "score": 0.7303,
+          "text": "Vegan lentil lasagne: steps 6-7\n6. For the sauce, melt the vegan butter, stir in the flour, then gradually whisk in the soya milk with the mustard and vinegar and cook, stirring, until smooth.\n7. Layer the lentils, spinach, lasagne sheets and sauce in a baking dish, scatter over the coriander and bake for about 25 minutes."
+        },
+        {
+          "id": "r021:overview",
+          "collection": "recipes_c2",
+          "recipe_id": "r021",
+          "section": "overview",
+          "score": 0.7269,
+          "text": "Quick gazpacho: overview\nCuisine: Spanish. Course: starter. Serves 2.\nTime: prep 10 min, cook 0 min, total 10 min.\nDiet: vegetarian, vegan, gluten-free, dairy-free, nut-free. Allergens: sulphites.\nEquipment: blender."
+        },
+        {
+          "id": "r008:steps_1",
+          "collection": "recipes_c2",
+          "recipe_id": "r008",
+          "section": "steps",
+          "score": 0.714,
+          "text": "Vegan lentil lasagne: steps 1-5\n1. Heat the oven to 180°C.\n2. Boil the carrot, onion and courgette for 5-7 minutes until soft.\n3. Add the lentils and simmer gently, stirring, for about 20 minutes until they are soft.\n4. Blanch the spinach for a few minutes, then lift it out and set it aside.\n5. Top up the pan with water, cook the lasagne sheets, drain and set aside."
+        }
+      ],
+      "tool_events": [],
+      "seconds": 10.35,
+      "tokens": 2811,
+      "recipe_rank": 4,
+      "section_rank": 4,
+      "section_hit@1": 0,
+      "section_hit@3": 0,
+      "section_hit@5": 1,
+      "recipe_mrr": 0.25,
+      "section_mrr": 0.25
+    },
+    {
+      "id": "h_az08",
+      "category": "dietary",
+      "question": "Do you have a fish dish that's gluten free?",
+      "reference": "Yes: baked salmon with fennel and tomatoes is gluten-free.",
+      "expected_routes": [
+        "jules"
+      ],
+      "route_exact": 0,
+      "route": [
+        "jules",
+        "henry"
+      ],
+      "args": {
+        "recipe_hint": null,
+        "diet": [
+          "gluten_free"
+        ],
+        "servings": null,
+        "conversion": null,
+        "pantry_action": null,
+        "area": "fishing"
+      },
+      "flair": "A quick scan of the team's files reveals two salmon options that fit your criteria.",
+      "answer": "Yes, we have two fish dishes that are gluten-free:\n1. Baked salmon with fennel and tomatoes\n2. Salmon, avocado and cucumber salad",
+      "credits": [
+        "jules"
+      ],
+      "blocked": false,
+      "notes": [
+        {
+          "agent": "henry",
+          "answer": "I don't teach what I can't show you. Not in my notes.",
+          "sources": []
+        },
+        {
+          "agent": "jules",
+          "answer": "Yes, we have two options. You can try the Baked salmon with fennel and tomatoes from r028:overview or the Salmon, avocado and cucumber salad from r047:overview.",
+          "sources": [
+            "r028:overview",
+            "r047:overview"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "id": "r028:overview",
+          "collection": "recipes_c2",
+          "recipe_id": "r028",
+          "section": "overview",
+          "score": 0.7386,
+          "text": "Baked salmon with fennel and tomatoes: overview\nCuisine: British. Course: main. Serves 2.\nTime: prep 10 min, cook 35 min, total 45 min.\nDiet: gluten-free, dairy-free, nut-free. Allergens: fish.\nEquipment: shallow ovenproof dish."
+        },
+        {
+          "id": "r047:overview",
+          "collection": "recipes_c2",
+          "recipe_id": "r047",
+          "section": "overview",
+          "score": 0.7318,
+          "text": "Salmon, avocado and cucumber salad: overview\nCuisine: British. Course: main. Serves 4.\nTime: prep 10 min, cook 8 min, total 18 min.\nDiet: gluten-free, dairy-free, nut-free. Allergens: fish.\nEquipment: non-stick frying pan."
+        },
+        {
+          "id": "r041:overview",
+          "collection": "recipes_c2",
+          "recipe_id": "r041",
+          "section": "overview",
+          "score": 0.7146,
+          "text": "Garlicky prawns with sherry: overview\nCuisine: Spanish. Course: starter. Serves 4.\nTime: prep 5 min, cook 5 min, total 10 min.\nDiet: gluten-free, dairy-free, nut-free. Allergens: crustaceans, sulphites.\nEquipment: large frying pan."
+        },
+        {
+          "id": "r046:overview",
+          "collection": "recipes_c2",
+          "recipe_id": "r046",
+          "section": "overview",
+          "score": 0.6991,
+          "text": "Thai prawn curry: overview\nCuisine: Thai. Course: main. Serves 2.\nTime: prep 5 min, cook 18 min, total 23 min.\nDiet: gluten-free, dairy-free, nut-free. Allergens: crustaceans.\nEquipment: medium saucepan."
+        },
+        {
+          "id": "r007:overview",
+          "collection": "recipes_c2",
+          "recipe_id": "r007",
+          "section": "overview",
+          "score": 0.6972,
+          "text": "Syrian green beans with olive oil (fasoliyyeh bi z-zayt): overview\nCuisine: Syrian. Course: side. Serves 4.\nTime: prep 5 min, cook 15 min, total 20 min.\nDiet: vegetarian, vegan, gluten-free, dairy-free, nut-free. Allergens: none listed.\nEquipment: large pot with lid."
+        }
+      ],
+      "tool_events": [
+        {
+          "server": "kitchen_lab",
+          "kind": "tool",
+          "name": "convert",
+          "args": {
+            "quantity": 1,
+            "from_unit": "cup",
+            "to_unit": "ml"
+          },
+          "result": "{\"quantity\": 1.0, \"from_unit\": \"cup\", \"to_unit\": \"ml\", \"ingredient\": null, \"result\": 236.6, \"method\": \"volume\", \"density_source\": null}",
+          "ok": true
+        }
+      ],
+      "seconds": 16.47,
+      "tokens": 5987,
+      "recipe_rank": 1,
+      "section_rank": 1,
+      "section_hit@1": 1,
+      "section_hit@3": 1,
+      "section_hit@5": 1,
+      "recipe_mrr": 1.0,
+      "section_mrr": 1.0
+    },
+    {
+      "id": "h_az09",
+      "category": "pantry",
+      "question": "What can I cook right now with what's in my pantry, without buying anything?",
+      "reference": "With the pantry as it is you can make the easy thin pancakes and the three-ingredient peanut butter cookies; nothing is missing for either.",
+      "expected_routes": [
+        "buzz"
+      ],
+      "route_exact": 1,
+      "route": [
+        "buzz"
+      ],
+      "args": {
+        "recipe_hint": null,
+        "diet": [],
+        "servings": null,
+        "conversion": null,
+        "pantry_action": "can_make",
+        "area": null
+      },
+      "flair": "",
+      "answer": "Buzz: Every ingredient is in the pantry, amounts not checked: Easy thin pancakes; Three-ingredient peanut butter cookies.\nA few things short: Padron peppers (missing padron peppers); Banana pancakes (missing pecans); Egg drop soup (missing white pepper).",
+      "credits": [
+        "buzz"
+      ],
+      "blocked": false,
+      "notes": [
+        {
+          "agent": "buzz",
+          "answer": "Every ingredient is in the pantry, amounts not checked: Easy thin pancakes; Three-ingredient peanut butter cookies.\nA few things short: Padron peppers (missing padron peppers); Banana pancakes (missing pecans); Egg drop soup (missing white pepper).",
+          "sources": [
+            "pantry/can_make"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "id": "pantry://items",
+          "collection": "pantry",
+          "recipe_id": null,
+          "section": null,
+          "score": 1.0,
+          "text": "[{\"item\": \"eggs\", \"qty\": 6, \"unit\": \"piece\", \"place\": \"fridge\", \"expires\": \"2026-12-15\"}, {\"item\": \"milk\", \"qty\": 1000, \"unit\": \"ml\", \"place\": \"fridge\", \"expires\": \"2026-12-11\"}, {\"item\": \"butter\", \"qty\": 250, \"unit\": \"g\", \"place\": \"fridge\", \"expires\": \"2026-12-31\"}, {\"item\": \"feta\", \"qty\": 200, \"unit\": \"g\", \"place\": \"fridge\", \"expires\": \"2026-12-13\"}, {\"item\": \"mushrooms\", \"qty\": 250, \"unit\": \"g\", \"place\": \"fridge\", \"expires\": \"2026-12-12\"}, {\"item\": \"spring onions\", \"qty\": 1, \"unit\": \"bunch\", \"place\": \"fridge\", \"expires\": \"2026-12-14\"}, {\"item\": \"coriander\", \"qty\": 1, \"unit\": \"bunch\", \"place\": \"fridge\", \"expires\": \"2026-12-13\"}, {\"item\": \"cherry tomatoes\", \"qty\": 400, \"unit\": \"g\", \"place\": \"fridge\", \"expires\": \"2026-12-15\"}, {\"item\": \"chicken stock\", \"qty\": 1000, \"unit\": \"ml\", \"place\": \"fridge\", \"expires\": \"2026-12-16\"}, {\"item\": \"peas\", \"qty\": 500, \"unit\": \"g\", \"place\": \"freezer\", \"expires\": \"2027-06-08\"}, {\"item\": \"raspberries\", \"qty\": 300, \"unit\": \"g\", \"place\": \"freezer\", \"expires\": \"2027-04-09\"}, {\"item\": \"banana\", \"qty\": 3, \"unit\": \"piece\", \"place\": \"cupboard\", \"expires\": \"2026-12-13\"}, {\"item\": \"onions\", \"qty\": 3, \"unit\": \"piece\", \"place\": \"cupboard\", \"expires\": \"2027-01-09\"}, {\"item\": \"garlic\", \"qty\": 10, \"unit\": \"clove\", \"place\": \"cupboard\", \"expires\": \"2027-01-09\"}, {\"item\": \"potatoes\", \"qty\": 1, \"unit\": \"kg\", \"place\": \"cupboard\", \"expires\": \"2026-12-31\"}, {\"item\": \"plain flour\", \"qty\": 1, \"unit\": \"kg\", \"place\": \"cupboard\", \"expires\": \"2027-06-08\"}, {\"item\": \"sugar\", \"qty\": 1, \"unit\": \"kg\", \"place\": \"cupboard\", \"expires\": \"2027-12-10\"}, {\"item\": \"salt\", \"qty\": 500, \"unit\": \"g\", \"place\": \"cupboard\", \"expires\": null}, {\"item\": \"olive oil\", \"qty\": 500, \"unit\": \"ml\", \"place\": \"cupboard\", \"expires\": \"2027-12-10\"}, {\"item\": \"sunflower oil\", \"qty\": 1000, \"unit\": \"ml\", \"place\": \"cupboard\", \"expires\": \"2027-12-10\"}, {\"item\": \"rice\", \"qty\": 1, \"unit\": \"kg\", \"place\": \"cupboard\", \"expires\": \"2027-12-10\"}, {\"item\": \"pasta\", \"qty\": 500, \"unit\": \"g\", \"place\": \"cupboard\", \"expires\": \"2027-12-10\"}, {\"item\": \"chopped tomatoes\", \"qty\": 2, \"unit\": \"can\", \"place\": \"cupboard\", \"expires\": \"2027-12-10\"}, {\"item\": \"peanut butter\", \"qty\": 340, \"unit\": \"g\", \"place\": \"cupboard\", \"expires\": \"2027-03-10\"}, {\"item\": \"sesame oil\", \"qty\": 150, \"unit\": \"ml\", \"place\": \"cupboard\", \"expires\": \"2027-06-08\"}, {\"item\": \"cornstarch\", \"qty\": 250, \"unit\": \"g\", \"place\": \"cupboard\", \"expires\": \"2027-12-10\"}, {\"item\": \"baking powder\", \"qty\": 100, \"unit\": \"g\", \"place\": \"cupboard\", \"expires\": \"2027-06-08\"}]"
+        },
+        {
+          "id": "pantry://expiring",
+          "collection": "pantry",
+          "recipe_id": null,
+          "section": null,
+          "score": 1.0,
+          "text": "[{\"item\": \"milk\", \"qty\": 1000, \"unit\": \"ml\", \"place\": \"fridge\", \"expires\": \"2026-12-11\"}, {\"item\": \"mushrooms\", \"qty\": 250, \"unit\": \"g\", \"place\": \"fridge\", \"expires\": \"2026-12-12\"}, {\"item\": \"feta\", \"qty\": 200, \"unit\": \"g\", \"place\": \"fridge\", \"expires\": \"2026-12-13\"}, {\"item\": \"coriander\", \"qty\": 1, \"unit\": \"bunch\", \"place\": \"fridge\", \"expires\": \"2026-12-13\"}, {\"item\": \"banana\", \"qty\": 3, \"unit\": \"piece\", \"place\": \"cupboard\", \"expires\": \"2026-12-13\"}]"
+        }
+      ],
+      "tool_events": [
+        {
+          "server": "pantry",
+          "kind": "tool",
+          "name": "can_make",
+          "args": {
+            "allergens": [],
+            "diet": null,
+            "exclude_ingredients": [],
+            "exclude_recipe_ids": []
+          },
+          "result": "{\"result\": [{\"recipe_id\": \"r011\", \"title\": \"Easy thin pancakes\", \"missing\": [], \"short\": [], \"check\": [], \"have\": [\"eggs\", \"milk\", \"plain flour\", \"sunflower oil\"]}, {\"recipe_id\": \"r015\", \"title\": \"Three-ingredient peanut butter cookies\", \"missing\": [], \"short\": [], \"check\": [\"peanut butter\"], \"have\": [\"egg\"]}, {\"recipe_id\": \"r022\", \"title\": \"Padron peppers\", \"missing\": [\"padron peppers\"], \"short\": [], \"check\": [], \"have\": []}, {\"recipe_id\": \"r012\", \"title\": \"Banana pancakes\", \"missing\": [\"pecans\"], \"short\": [], \"check\": [\"baking powder\"], \"have\": [\"banana\", \"eggs\", \"raspberries\"]}, {\"recipe_id\": \"r017\", \"title\": \"Egg drop soup\", \"missing\": [\"white pepper\"], \"short\": [], \"check\": [\"cornstarch\", \"mushrooms\", \"peas\", \"spring onions\"], \"have\": [\"chicken stock\", \"egg\", \"sesame oil\"]}]}",
+          "ok": true
+        }
+      ],
+      "seconds": 12.24,
+      "tokens": 5909,
+      "recipe_rank": null,
+      "section_rank": null,
+      "section_hit@1": 0,
+      "section_hit@3": 0,
+      "section_hit@5": 0,
+      "recipe_mrr": 0.0,
+      "section_mrr": 0.0
+    },
+    {
+      "id": "h_az10",
+      "category": "pantry",
+      "question": "What do I need to buy to make the shakshuka?",
+      "reference": "For the shakshuka you still need 1 tbsp caster sugar, 400 g cherry tomatoes, 1 red chilli and 2 red onions.",
+      "expected_routes": [
+        "buzz",
+        "jules"
+      ],
+      "route_exact": 1,
+      "route": [
+        "jules",
+        "buzz"
+      ],
+      "args": {
+        "recipe_hint": "shakshuka",
+        "diet": [],
+        "servings": null,
+        "conversion": null,
+        "pantry_action": "shopping_list",
+        "area": null
+      },
+      "flair": "",
+      "answer": "Jules: To make the shakshuka, you need to buy: 1 tbsp olive oil, 2 red onions, 1 red chilli, 1 clove garlic, coriander (stalks and leaves), 800 g cherry tomatoes, 1 tbsp caster sugar, 4 eggs, and feta. Source: r018:ingredients\nBuzz: Shopping list for the recipe's own servings, straight from the pantry check:\nTo buy: 1 tbsp caster sugar; 400 g cherry tomatoes; 1 piece red chilli; 2 piece red onions.",
+      "credits": [
+        "jules",
+        "buzz"
+      ],
+      "blocked": false,
+      "notes": [
+        {
+          "agent": "jules",
+          "answer": "To make the shakshuka, you need to buy: 1 tbsp olive oil, 2 red onions, 1 red chilli, 1 clove garlic, coriander (stalks and leaves), 800 g cherry tomatoes, 1 tbsp caster sugar, 4 eggs, and feta. Source: r018:ingredients",
+          "sources": [
+            "r018:ingredients"
+          ]
+        },
+        {
+          "agent": "buzz",
+          "answer": "Shopping list for the recipe's own servings, straight from the pantry check:\nTo buy: 1 tbsp caster sugar; 400 g cherry tomatoes; 1 piece red chilli; 2 piece red onions.",
+          "sources": [
+            "pantry/shopping_list"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "id": "r018:overview",
+          "collection": "recipes_c2",
+          "recipe_id": "r018",
+          "section": "overview",
+          "score": 0.7608,
+          "text": "Shakshuka (spicy tomato baked eggs): overview\nCuisine: Egyptian. Course: breakfast. Serves 2.\nTime: prep 10 min, cook 25 min, total 35 min.\nDiet: vegetarian, gluten-free, nut-free. Allergens: eggs, milk.\nEquipment: frying pan with a lid, large spoon."
+        },
+        {
+          "id": "r018:ingredients",
+          "collection": "recipes_c2",
+          "recipe_id": "r018",
+          "section": "ingredients",
+          "score": 0.7411,
+          "text": "Shakshuka (spicy tomato baked eggs): ingredients\n- 1 tbsp olive oil\n- 2 red onions, chopped\n- 1 red chilli, finely chopped\n- 1 clove garlic\n- coriander, stalks and leaves chopped separately, to taste\n- 800 g cherry tomatoes\n- 1 tbsp caster sugar\n- 4 eggs\n- feta, a sprinkling, to taste"
+        },
+        {
+          "id": "r018:steps_6",
+          "collection": "recipes_c2",
+          "recipe_id": "r018",
+          "section": "steps",
+          "score": 0.7262,
+          "text": "Shakshuka (spicy tomato baked eggs): steps 6-6\n6. Scatter with the coriander leaves and the feta, and serve with crusty bread."
+        },
+        {
+          "id": "r018:steps_1",
+          "collection": "recipes_c2",
+          "recipe_id": "r018",
+          "section": "steps",
+          "score": 0.7107,
+          "text": "Shakshuka (spicy tomato baked eggs): steps 1-5\n1. Heat the oil in a frying pan that has a lid.\n2. Soften the onions, chilli, garlic and coriander stalks for 5 minutes.\n3. Stir in the tomatoes and sugar and let it bubble for 8-10 minutes until thick.\n4. Make 4 dips in the sauce with the back of a large spoon and crack an egg into each.\n5. Cover and cook over low heat for 6-8 minutes, until the eggs are done the way you like them."
+        },
+        {
+          "id": "r046:ingredients",
+          "collection": "recipes_c2",
+          "recipe_id": "r046",
+          "section": "ingredients",
+          "score": 0.6804,
+          "text": "Thai prawn curry: ingredients\n- 1 tbsp vegetable oil\n- 1 onion, chopped\n- 1 tsp ginger, grated\n- 2 tsp Thai red curry paste\n- 400 g chopped tomatoes, tinned\n- 50 g coconut cream\n- 400 g prawns, raw, frozen, defrosted\n- coriander, chopped, to serve, to taste"
+        },
+        {
+          "id": "pantry://items",
+          "collection": "pantry",
+          "recipe_id": null,
+          "section": null,
+          "score": 1.0,
+          "text": "[{\"item\": \"eggs\", \"qty\": 6, \"unit\": \"piece\", \"place\": \"fridge\", \"expires\": \"2026-12-15\"}, {\"item\": \"milk\", \"qty\": 1000, \"unit\": \"ml\", \"place\": \"fridge\", \"expires\": \"2026-12-11\"}, {\"item\": \"butter\", \"qty\": 250, \"unit\": \"g\", \"place\": \"fridge\", \"expires\": \"2026-12-31\"}, {\"item\": \"feta\", \"qty\": 200, \"unit\": \"g\", \"place\": \"fridge\", \"expires\": \"2026-12-13\"}, {\"item\": \"mushrooms\", \"qty\": 250, \"unit\": \"g\", \"place\": \"fridge\", \"expires\": \"2026-12-12\"}, {\"item\": \"spring onions\", \"qty\": 1, \"unit\": \"bunch\", \"place\": \"fridge\", \"expires\": \"2026-12-14\"}, {\"item\": \"coriander\", \"qty\": 1, \"unit\": \"bunch\", \"place\": \"fridge\", \"expires\": \"2026-12-13\"}, {\"item\": \"cherry tomatoes\", \"qty\": 400, \"unit\": \"g\", \"place\": \"fridge\", \"expires\": \"2026-12-15\"}, {\"item\": \"chicken stock\", \"qty\": 1000, \"unit\": \"ml\", \"place\": \"fridge\", \"expires\": \"2026-12-16\"}, {\"item\": \"peas\", \"qty\": 500, \"unit\": \"g\", \"place\": \"freezer\", \"expires\": \"2027-06-08\"}, {\"item\": \"raspberries\", \"qty\": 300, \"unit\": \"g\", \"place\": \"freezer\", \"expires\": \"2027-04-09\"}, {\"item\": \"banana\", \"qty\": 3, \"unit\": \"piece\", \"place\": \"cupboard\", \"expires\": \"2026-12-13\"}, {\"item\": \"onions\", \"qty\": 3, \"unit\": \"piece\", \"place\": \"cupboard\", \"expires\": \"2027-01-09\"}, {\"item\": \"garlic\", \"qty\": 10, \"unit\": \"clove\", \"place\": \"cupboard\", \"expires\": \"2027-01-09\"}, {\"item\": \"potatoes\", \"qty\": 1, \"unit\": \"kg\", \"place\": \"cupboard\", \"expires\": \"2026-12-31\"}, {\"item\": \"plain flour\", \"qty\": 1, \"unit\": \"kg\", \"place\": \"cupboard\", \"expires\": \"2027-06-08\"}, {\"item\": \"sugar\", \"qty\": 1, \"unit\": \"kg\", \"place\": \"cupboard\", \"expires\": \"2027-12-10\"}, {\"item\": \"salt\", \"qty\": 500, \"unit\": \"g\", \"place\": \"cupboard\", \"expires\": null}, {\"item\": \"olive oil\", \"qty\": 500, \"unit\": \"ml\", \"place\": \"cupboard\", \"expires\": \"2027-12-10\"}, {\"item\": \"sunflower oil\", \"qty\": 1000, \"unit\": \"ml\", \"place\": \"cupboard\", \"expires\": \"2027-12-10\"}, {\"item\": \"rice\", \"qty\": 1, \"unit\": \"kg\", \"place\": \"cupboard\", \"expires\": \"2027-12-10\"}, {\"item\": \"pasta\", \"qty\": 500, \"unit\": \"g\", \"place\": \"cupboard\", \"expires\": \"2027-12-10\"}, {\"item\": \"chopped tomatoes\", \"qty\": 2, \"unit\": \"can\", \"place\": \"cupboard\", \"expires\": \"2027-12-10\"}, {\"item\": \"peanut butter\", \"qty\": 340, \"unit\": \"g\", \"place\": \"cupboard\", \"expires\": \"2027-03-10\"}, {\"item\": \"sesame oil\", \"qty\": 150, \"unit\": \"ml\", \"place\": \"cupboard\", \"expires\": \"2027-06-08\"}, {\"item\": \"cornstarch\", \"qty\": 250, \"unit\": \"g\", \"place\": \"cupboard\", \"expires\": \"2027-12-10\"}, {\"item\": \"baking powder\", \"qty\": 100, \"unit\": \"g\", \"place\": \"cupboard\", \"expires\": \"2027-06-08\"}]"
+        },
+        {
+          "id": "pantry://expiring",
+          "collection": "pantry",
+          "recipe_id": null,
+          "section": null,
+          "score": 1.0,
+          "text": "[{\"item\": \"milk\", \"qty\": 1000, \"unit\": \"ml\", \"place\": \"fridge\", \"expires\": \"2026-12-11\"}, {\"item\": \"mushrooms\", \"qty\": 250, \"unit\": \"g\", \"place\": \"fridge\", \"expires\": \"2026-12-12\"}, {\"item\": \"feta\", \"qty\": 200, \"unit\": \"g\", \"place\": \"fridge\", \"expires\": \"2026-12-13\"}, {\"item\": \"coriander\", \"qty\": 1, \"unit\": \"bunch\", \"place\": \"fridge\", \"expires\": \"2026-12-13\"}, {\"item\": \"banana\", \"qty\": 3, \"unit\": \"piece\", \"place\": \"cupboard\", \"expires\": \"2026-12-13\"}]"
+        }
+      ],
+      "tool_events": [
+        {
+          "server": "pantry",
+          "kind": "tool",
+          "name": "shopping_list",
+          "args": {
+            "recipe_ids": [
+              "r018"
+            ],
+            "allergens": [],
+            "servings": null
+          },
+          "result": "{\"items\": [{\"item\": \"caster sugar\", \"qty\": 1.0, \"unit\": \"tbsp\", \"note\": null}, {\"item\": \"cherry tomatoes\", \"qty\": 400.0, \"unit\": \"g\", \"note\": null}, {\"item\": \"red chilli\", \"qty\": 1.0, \"unit\": \"piece\", \"note\": null}, {\"item\": \"red onions\", \"qty\": 2.0, \"unit\": \"piece\", \"note\": null}], \"refused\": [], \"servings\": null}",
+          "ok": true
+        }
+      ],
+      "seconds": 15.3,
+      "tokens": 7131,
+      "recipe_rank": 1,
+      "section_rank": 2,
+      "section_hit@1": 0,
+      "section_hit@3": 1,
+      "section_hit@5": 1,
+      "recipe_mrr": 1.0,
+      "section_mrr": 0.5
+    }
+  ]
+}

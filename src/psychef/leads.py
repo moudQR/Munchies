@@ -1,4 +1,5 @@
 import re
+import uuid
 from typing import Literal
 
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
@@ -40,7 +41,8 @@ ANSWER_TASK = """ANSWER: write the main answer for the user from your team's NOT
 Put the point first and keep it short: a few sentences or a short numbered list. When a note holds a list
 (a shopping list, steps, recipes), copy the whole list with its numbers as written; never shorten it to
 "the team has a list".
-Credit who found what by name. If the notes found nothing, say so with your nothing-found line: "{nothing_found}"."""
+Don't name your teammates in the answer: list who helped in credits, the app shows their cards.
+If the notes found nothing, say so with your nothing-found line: "{nothing_found}"."""
 
 SWITCH = {
     "gus": re.compile(r"^\W*(gus|burton)\W+(take over|you'?re up|your turn)\b\W*", re.IGNORECASE),
@@ -70,7 +72,7 @@ class RouteArgs(BaseModel):
 class ProfileChange(BaseModel):
     action: Literal["add"]
     kind: Literal["allergy", "intolerance", "diet", "dislike"]
-    item: str
+    item: str = Field(min_length=1, max_length=100, pattern=r"\S")
     scope: Literal["always", "this_session"]
 
 
@@ -145,7 +147,12 @@ def catchphrase_allowed(state, settings, evidence_texts):
 
 def routing_messages(state, settings):
     system = personas.system_prompt(
-        state["lead"], ROUTING_TASK, False, state["profile"], use_card=settings["personas"]["cards"]
+        state["lead"],
+        ROUTING_TASK,
+        False,
+        state["profile"],
+        use_card=settings["personas"]["cards"],
+        canary=settings["guards"]["canary"],
     )
     past = history(state["messages"], settings["leads"]["history_turns"])
     return [SystemMessage(system), *past, HumanMessage(user_block(state["question"]))]
@@ -154,7 +161,12 @@ def routing_messages(state, settings):
 def answer_messages(state, settings, allowed):
     task = ANSWER_TASK.format(nothing_found=personas.NOTHING_FOUND[state["lead"]])
     system = personas.system_prompt(
-        state["lead"], task, allowed, turn_profile(state), use_card=settings["personas"]["cards"]
+        state["lead"],
+        task,
+        allowed,
+        turn_profile(state),
+        use_card=settings["personas"]["cards"],
+        canary=settings["guards"]["canary"],
     )
     past = history(state["messages"], settings["leads"]["history_turns"])
     content = notes_block(state.get("notes", [])) + "\n\n" + user_block(state["question"])
@@ -205,7 +217,9 @@ async def route(state, model, settings, run_config=None, config_hash=None):
     }
     update = {"case": case}
     if case["profile_change"]:
-        update["pending_profile_change"] = case["profile_change"]
+        # a click confirms only the proposal the user saw; spoken ones are logged as voice in the profile DB
+        source = "voice" if state.get("input_mode") == "voice" else "chat"
+        update["pending_profile_change"] = {**case["profile_change"], "id": uuid.uuid4().hex[:8], "source": source}
     if not chosen:
         reply = case["reply"] or ""
         # PERSONAS rule 3 holds for a direct reply too: no tool ran, so it carries no number, not even the user's
@@ -224,7 +238,9 @@ async def answer(state, model, settings, run_config=None, config_hash=None):
     lead = state["lead"]
     passed = [(note, passed_on(note)) for note in state.get("notes", [])]
     sourced = [note["agent"] for note, _ in passed if note["sources"]]
-    # pantry changes, code-built lists and a filtered dish's reason reach the user as they are, with no lead call
+    if len(passed) == 1 and passed[0][0]["agent"] == "lassiter":
+        return {"answer": {**fixed_answer(lead, passed[0][1]), "credits": sourced}}
+    # pantry changes and lists built by code reach the user as they are, with no lead call ("added, now live", 6 Dec)
     if any(
         personas.is_proposal(line)
         or line == personas.PANTRY_NO_CHANGE
