@@ -5,6 +5,14 @@ from urllib.parse import urlparse
 from fastmcp import FastMCP
 from fastmcp.exceptions import ToolError
 from pydantic import Field
+import sys
+from pathlib import Path
+from urllib.parse import urlparse
+
+# running `python app/start_all.py` doesn't put src/ on sys.path; do it manually
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
+
+from psychef.config import ROOT, load_config
 
 from psychef import pantry
 from psychef.config import ROOT, load_config

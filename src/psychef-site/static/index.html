@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PSY-CHEF · Munchies Live Dashboard</title>
+<style>
+:root{--green:#3f8f2f;--forest:#1f3d2b;--lime:#9fbf3b;--yellow:#ffd23f;--orange:#e07b39;
+--cream:#f6efdc;--paper:#fffaf0;--ink:#1b2a22;--muted:#6c7a70;--danger:#b3382c;
+--shadow:0 10px 28px rgba(20,40,30,.18)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);
+font:14px/1.45 "Trebuchet MS","Segoe UI",system-ui,sans-serif}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.5;
+background:radial-gradient(1100px 500px at 80% -10%,#fff7d6 0,transparent 60%),
+radial-gradient(900px 500px at -10% 110%,#dff0d4 0,transparent 60%)}
+.topbar{position:sticky;top:0;z-index:6;display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+padding:12px 18px;color:#fff;background:linear-gradient(135deg,#16301f,#2f5d3a 70%);
+border-bottom:6px solid var(--yellow);box-shadow:var(--shadow)}
+.brand{display:flex;align-items:center;gap:10px}
+.pineapple{font-size:36px;filter:drop-shadow(2px 3px 0 rgba(0,0,0,.35))}
+.brand h1{margin:0;font:900 28px/1 "Arial Black",Impact,sans-serif;letter-spacing:1px;color:var(--yellow);text-shadow:2px 2px 0 #123}
+.brand p{margin:2px 0 0;font-style:italic;opacity:.85}
+.status{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.pill{border-radius:999px;padding:5px 10px;font-size:11px;font-weight:700;
+background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28);white-space:nowrap}
+.pill.ok{background:#2f6b34}.pill.bad{background:#8f2d22}.pill.warn{background:#8a6100}
+.lead_switch{display:flex;border-radius:999px;padding:3px;background:#122a18;border:1px solid rgba(255,255,255,.2)}
+.lead_switch button{border:0;background:transparent;color:#dfeee2;padding:7px 14px;border-radius:999px;cursor:pointer;font-weight:800}
+.lead_switch button.active{background:var(--yellow);color:#17301f}
+.repo{color:var(--yellow);font-weight:800;text-decoration:none;white-space:nowrap}
+main{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(350px,.88fr);gap:16px;
+max-width:1580px;margin:16px auto;padding:0 14px}
+@media(max-width:1020px){main{grid-template-columns:1fr}}
+.card{background:var(--paper);border:1px solid #e3d8bd;border-radius:14px;box-shadow:var(--shadow);overflow:hidden}
+.card_head{padding:10px 14px;background:#efe2b7;color:#5c4a1e;font-weight:800;
+font-size:12px;letter-spacing:.12em;text-transform:uppercase;display:flex;justify-content:space-between;gap:10px}
+.messages{height:62vh;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:10px;background:#fffdf6}
+.msg{max-width:90%;padding:10px 12px;border-radius:12px}
+.msg.user{align-self:flex-end;background:#dcefd8;border:1px solid #b8dcb2;border-bottom-right-radius:3px;white-space:pre-wrap}
+.msg.bot{align-self:flex-start;background:#fff;border:1px solid #e7dcc0;border-bottom-left-radius:3px}
+.flair{display:block;font-style:italic;color:#7a5c17;margin-bottom:5px}
+.warnings{margin-top:8px;padding:8px 10px;background:#fdecea;border-left:4px solid var(--danger);border-radius:6px;font-size:13px}
+.credits{margin-top:8px;font-size:12px;color:#6b5a2c}
+.meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.chip{font-size:11px;padding:3px 7px;border-radius:999px;background:#eef3ea;border:1px solid #cfdcc9}
+.cards{display:grid;gap:8px;margin-top:10px}
+.note{border:1px solid #e5d9ba;border-left:7px solid var(--ac,#999);border-radius:8px;padding:8px 10px;background:#fffdf6}
+.note h4{margin:0 0 4px;font-size:13px}.note .src{font-size:11px;color:var(--muted);margin-top:5px}
+.panel{margin-top:10px;border-top:1px dashed #d8c795;padding-top:6px}
+.panel summary{cursor:pointer;font-weight:800;font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:#6b5a2c}
+.panel ul{margin:8px 0 0;padding-left:18px;font-size:12px;color:#3c4a41}
+.composer{display:flex;gap:8px;border-top:1px solid #e7dcc0;padding:10px;background:#fbf5e6}
+.composer input{flex:1;border:1px solid #d8c795;border-radius:10px;padding:10px 12px;font:inherit;background:#fff}
+button.send{background:var(--green);color:#fff;border:0;border-radius:10px;padding:0 16px;font-weight:800;cursor:pointer}
+button.voice{background:#efe2b7;border:1px solid #d8c795;border-radius:10px;padding:0 12px;cursor:pointer;font-size:16px}
+.hint{padding:8px 14px;margin:0;font-size:12px;color:var(--muted);background:#fbf5e6}
+.pending{display:flex;flex-direction:column;gap:6px;padding:10px 14px;background:#fff8e0;border-top:1px solid #e7dcc0}
+.pending:empty{display:none}
+.pending .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px}
+.pending button{border:0;border-radius:8px;padding:5px 10px;font-weight:800;cursor:pointer}
+.pending .yes{background:var(--green);color:#fff}.pending .no{background:#efe2b7;color:#5c4a1e}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{flex:1;min-width:90px;border:1px solid #d8c795;background:#f1e8cf;border-radius:10px 10px 0 0;
+padding:9px 8px;font-weight:800;cursor:pointer;text-transform:uppercase;font-size:11px;letter-spacing:.07em;color:#5c4a1e}
+.tabs button.active{background:var(--yellow);border-bottom-color:transparent}
+.tabpage{background:var(--paper);border:1px solid #e3d8bd;border-top:0;border-radius:0 0 14px 14px;padding:14px;min-height:72vh}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(116px,1fr));gap:10px}
+.tile{background:#fff;border:1px solid #eadfbe;border-radius:10px;padding:10px}
+.tile b{display:block;font-size:21px;color:var(--forest)}.tile span{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.bar{display:grid;grid-template-columns:118px 1fr 42px;gap:8px;align-items:center;margin:6px 0;font-size:12px}
+.bar .track{background:#eee4c8;border-radius:999px;overflow:hidden;height:14px}
+.bar .fill{height:100%;background:linear-gradient(90deg,var(--green),var(--lime))}
+.donut{width:118px;aspect-ratio:1;border-radius:50%;margin:8px auto;background:#eee}
+.donut_legend{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;font-size:12px}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{text-align:left;padding:6px;border-bottom:1px solid #eee4c8;vertical-align:top}
+th{text-transform:uppercase;font-size:10px;letter-spacing:.07em;color:#8a7540}
+.feed{max-height:190px;overflow:auto;font-size:12px;display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.event{border-left:3px solid var(--green);padding:5px 7px;background:#fbf8ec;border-radius:5px}
+.event.block{border-color:var(--danger)}
+.badge{display:inline-block;padding:2px 6px;border-radius:999px;font-size:10px;font-weight:800;text-transform:uppercase}
+.badge.pass{background:#e0f2dc;color:#2f6b2a}.badge.block{background:#fbdedb;color:#8f2d22}
+.badge.warn{background:#fff1c7;color:#8a6100}.badge.info{background:#e3ecf7;color:#2d5a86}
+.persona{border:1px solid #eadfbe;border-left:7px solid var(--pc,#999);border-radius:10px;padding:9px 11px;margin:8px 0;background:#fffdf6}
+.persona h3{margin:0;font-size:15px}.persona .role{color:var(--muted);font-size:12px}
+.quote{font-style:italic;color:#7a6435}
+.small{color:var(--muted);font-size:12px}
+h2.sec{margin:16px 0 8px;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#6b5a2c}
+footer{padding:16px;text-align:center;color:var(--muted);font-size:12px}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="pineapple">🍍</span>
+    <div><h1>PSY&#8209;CHEF</h1><p>“I’ve heard it both ways.” · Munchies live dashboard</p></div>
+  </div>
+  <div class="status" id="status"></div>
+  <div class="lead_switch" id="lead">
+    <button data-lead="shawn" class="active">SHAWN</button>
+    <button data-lead="gus">GUS</button>
+  </div>
+  <a class="repo" href="https://github.com/moudQR/Munchies" target="_blank" rel="noreferrer">moudQR/Munchies ↗</a>
+</header>
+
+<main>
+  <section class="card">
+    <div class="card_head"><span>THE INTERROGATION ROOM</span><span id="thread"></span></div>
+    <div id="messages" class="messages"></div>
+    <div id="pending" class="pending"></div>
+    <form id="composer" class="composer">
+      <input id="prompt" autocomplete="off" placeholder="Type a cooking question… (or “Gus, take over”)">
+      <button type="button" class="voice" id="voice" title="voice (if supported)">🎙️</button>
+      <button class="send" type="submit">SEND</button>
+    </form>
+    <p class="hint">Chief Vick checks every input · Lassiter checks every answer · allergy Confirm buttons actually write to <b>storage/profiles.db</b>.</p>
+  </section>
+
+  <aside class="side">
+    <nav class="tabs">
+      <button data-tab="metrics" class="active">Live metrics</button>
+      <button data-tab="dossier">Dossier</button>
+      <button data-tab="precinct">Precinct</button>
+      <button data-tab="repo">Repo</button>
+    </nav>
+
+    <div id="tab-metrics" class="tabpage">
+      <div class="tiles" id="m-tiles"></div>
+      <h2 class="sec">Route board</h2><div id="m-routes"></div>
+      <h2 class="sec">Guard verdicts</h2><div id="m-guards"></div>
+      <h2 class="sec">Tool calls</h2><div id="m-tools"></div>
+      <h2 class="sec">Retrieval</h2><div id="m-retrieval"></div>
+      <h2 class="sec">Voice</h2><div id="m-voice"></div>
+      <h2 class="sec">Recent turns</h2><div id="m-turns"></div>
+      <h2 class="sec">Live wire</h2><div id="m-feed" class="feed"></div>
+    </div>
+
+    <div id="tab-dossier" class="tabpage" hidden></div>
+    <div id="tab-precinct" class="tabpage" hidden></div>
+    <div id="tab-repo" class="tabpage" hidden></div>
+  </aside>
+</main>
+
+<footer>Psy‑Chef · moudQR/Munchies · local Ollama DAG · numbers from committed <code>eval/runs</code> folders · every request stays at 127.0.0.1</footer>
+
+<script>
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const state = { lead:'shawn', thread:null, since:null, tab:'metrics' };
+const COLOR = {shawn:'#3f8f2f',gus:'#e0a52e',jules:'#7d5ba6',despereaux:'#c2577a',henry:'#3b7dd8',
+  woody:'#2a9d8f',buzz:'#e07b39',madeleine:'#b07cc6',lassiter:'#6b7280',vick:'#1f3d5a',yang:'#8f2d22'};
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'"',"'":'&#39;'}[c]));
+const ago = t => { if(!t) return ''; const d=(Date.now()-new Date(t).getTime())/1000;
+  return d<90?Math.round(d)+'s ago':d<5400?Math.round(d/60)+'m ago':Math.round(d/3600)+'h ago'; };
+
+async function api(path, opts={}) {
+  const r = await fetch(path, {headers:{'Content-Type':'application/json'}, ...opts});
+  if(!r.ok) throw new Error((await r.json().catch(()=>({}))).error || r.statusText);
+  return r.json();
+}
+function bubbles(obj){ return Object.entries(obj||{}).map(([k,v]) =>
+  `<span class="chip">${esc(k)}: ${esc(typeof v==='object'?JSON.stringify(v):v)}</span>`).join(''); }
+
+/* ---------------------------------------------------------------- chat */
+function addUser(text){ const m=document.createElement('div'); m.className='msg user'; m.textContent=text;
+  $('#messages').appendChild(m); $('#messages').scrollTop=1e9; }
+function addError(text){ const m=document.createElement('div'); m.className='msg bot';
+  m.innerHTML=`<div class="warnings">⚠ ${esc(text)}</div>`; $('#messages').appendChild(m); $('#messages').scrollTop=1e9; }
+
+function renderTurn(d){
+  const m=document.createElement('div'); m.className='msg bot';
+  let h='';
+  if(d.gate && d.gate.blocked){
+    h += `<div><b>${esc(d.gate.by==='lassiter'?'LASSITER':'CHIEF VICK')}:</b> ${esc(d.gate.line||'Turn blocked.')}</div>`;
+  } else {
+    h += (d.answer?.flair ? `<span class="flair">${esc(d.answer.flair)}</span>` : '')
+       + `<div class="answer">${esc(d.answer?.answer||'')}</div>`;
+    (d.answer?.warnings||[]).forEach(w => h += `<div class="warnings">⚠ <b>Lassiter:</b> ${esc(w)}</div>`);
+    if(d.answer?.credits) h += `<div class="credits">Credits: ${esc(d.answer.credits)}</div>`;
+  }
+  const chips = [];
+  if(d.turn_id) chips.push(`turn <span class="chip">${esc(String(d.turn_id).slice(0,18))}</span>`);
+  chips.push(`route <span class="chip">${(d.route||[]).join(' · ')||'lead only'}</span>`);
+  if(d.telemetry?.llm_calls?.length){
+    const t=d.telemetry.llm_calls[0];
+    chips.push(`<span class="chip">${esc(String(t.completion_tokens||0))} out tok · ${esc(String(t.tokens_per_s||'…'))} tok/s · ${esc(String(t.ttft_ms||'…'))} ms TTFT</span>`);
+  }
+  h += `<div class="meta">${chips.join(' ')}</div>`;
+
+  if((d.notes||[]).length){
+    h += `<div class="cards">` + d.notes.map(n =>
+      `<div class="note" style="--ac:${COLOR[n.agent]||'#999'}">
+        <h4>${esc((n.agent||'?').toUpperCase())}</h4>
+        ${n.flair?`<div class="flair">${esc(n.flair)}</div>`:''}
+        <div>${esc(n.answer||'')}</div>
+        ${n.sources?`<div class="src">${esc(n.sources)}</div>`:''}
+      </div>`).join('') + `</div>`;
+  }
+  const ev = d.evidence||[], tl = d.tool_calls||[], gd = d.guard_events||[];
+  if(ev.length) h += `<details class="panel"><summary>Retrieved context (${ev.length})</summary><ul>` +
+    ev.map(e=>`<li><b>${esc(e.collection||'')}/${esc(e.section||e.id||'')}</b> <span class="small">${esc((e.score??'').toString().slice(0,6))}</span> — ${esc(String(e.text||'').slice(0,260))}</li>`).join('') + `</ul></details>`;
+  if(tl.length) h += `<details class="panel"><summary>Tool calls (${tl.length})</summary><ul>` +
+    tl.map(t=>`<li><b>${esc(t.server)} · ${esc(t.name)}</b> ${t.ok?'<span class="badge pass">ok</span>':'<span class="badge block">fail</span>'} ${esc(String(t.ms||0))} ms</li>`).join('') + `</ul></details>`;
+  if(gd.length) h += `<details class="panel"><summary>Guards (${gd.length})</summary><ul>` +
+    gd.map(g=>`<li>${esc(g.layer)} · ${esc(g.check)} → <span class="badge ${String(g.verdict).toLowerCase().includes('block')?'block':'pass'}">${esc(g.verdict)}</span> <span class="small">${esc(String(g.score??''))} ${esc(String(g.ms||0))} ms</span></li>`).join('') + `</ul></details>`;
+
+  m.innerHTML=h; $('#messages').appendChild(m); $('#messages').scrollTop=1e9;
+
+  const pend = $('#pending'); pend.innerHTML='';
+  const pp = d.pending_profile_change, py = d.pending_pantry_change;
+  if(pp) pend.innerHTML += `<div class="row"><span>🧾 Add <b>${esc(pp.item)}</b> to your allergy profile?</span>
+    <button class="yes" data-kind="profile" data-act="confirm" data-id="${esc(pp.id)}">CONFIRM</button>
+    <button class="no" data-kind="profile" data-act="cancel" data-id="${esc(pp.id)}">CANCEL</button></div>`;
+  if(py) pend.innerHTML += `<div class="row"><span>🧺 Apply the pantry change (${(py.calls||[]).map(c=>esc(c.name||c)).join(', ')})?</span>
+    <button class="yes" data-kind="pantry" data-act="confirm" data-id="${esc(py.id)}">CONFIRM</button>
+    <button class="no" data-kind="pantry" data-act="cancel" data-id="${esc(py.id)}">CANCEL</button></div>`;
+}
+
+$('#composer').addEventListener('submit', async e => {
+  e.preventDefault(); const inp=$('#prompt'), p=inp.value.trim(); if(!p) return; inp.value='';
+  addUser(p);
+  try{
+    const d = await api('/api/chat',{method:'POST',body:JSON.stringify({prompt:p,thread_id:state.thread,lead:state.lead})});
+    state.thread=d.thread_id; $('#thread').textContent='case '+d.thread_id;
+    renderTurn(d); loadMetrics(); loadEvents();
+  }catch(err){ addError(err.message); }
+});
+$('#pending').addEventListener('click', async e => {
+  const b=e.target.closest('button'); if(!b) return;
+  try{
+    const r = await api(`/api/${b.dataset.kind}/${b.dataset.act}`,{method:'POST',
+      body:JSON.stringify({thread_id:state.thread,id:b.dataset.id})});
+    b.parentElement.innerHTML=`<span class="small">✓ ${b.dataset.act==='confirm'?'applied':'dropped'} — ${esc(JSON.stringify(r.result||'')).slice(0,180)}</span>`;
+    loadMetrics();
+  }catch(err){ addError(err.message); }
+});
+$('#lead').addEventListener('click', e => {
+  const b=e.target.closest('button'); if(!b) return;
+  state.lead=b.dataset.lead; $$('#lead button').forEach(x=>x.classList.toggle('active',x===b));
+});
+$$('.tabs button').forEach(b=>b.addEventListener('click',()=>{
+  state.tab=b.dataset.tab; $$('.tabs button').forEach(x=>x.classList.toggle('active',x===b));
+  $$('.tabpage').forEach(p=>p.hidden=p.id!=='tab-'+state.tab);
+  if(state.tab==='metrics'){ loadMetrics(); loadEvents(); }
+}));
+
+/* ---------------------------------------------------------------- metrics */
+function bar(label, n, max, color){ const pct = max?Math.round(100*n/max):0;
+  return `<div class="bar"><span>${esc(label)}</span><div class="track"><div class="fill" style="width:${pct}%;${color?`background:${color}`:''}"></div></div><b>${n}</b></div>`; }
+function fmt(n,d=1){ return n===null||n===undefined?'—':Number(n).toFixed(d); }
+
+async function loadMetrics(){
+  let m; try{ m = await api('/api/metrics'); }catch(e){ $('#m-tiles').innerHTML=`<div class="tile"><b>offline</b><span>${esc(e.message)}</span></div>`; return; }
+  if(!m.available){ $('#m-tiles').innerHTML=`<div class="tile"><b>no data</b><span>${esc(m.reason||'')}</span></div>`; return; }
+  const t=m.totals, tr=m.turns;
+  $('#m-tiles').innerHTML = [
+    ['turns',tr.count],['tokens',t.prompt_tokens+t.completion_tokens],['avg TTFT',fmt(t.avg_ttft_ms,0)+' ms'],
+    ['tok/s',fmt(t.tokens_per_s)],['avg turn',fmt(tr.avg_ms,0)+' ms'],['VRAM',tr.avg_vram_mb?fmt(tr.avg_vram_mb,0)+' MB':'—'],
+    ['guards',t.guards],['tool calls',t.tools]
+  ].map(([k,v])=>`<div class="tile"><b>${esc(v)}</b><span>${esc(k)}</span></div>`).join('');
+
+  const maxS=Math.max(1,...Object.values(tr.by_specialist||{}));
+  $('#m-routes').innerHTML = Object.entries(tr.by_specialist||{}).map(([k,v]) => bar(k,v,maxS,COLOR[k])).join('') || '<div class="small">no routes yet</div>';
+
+  const v=m.guards.verdicts||{}; const tot=Object.values(v).reduce((a,b)=>a+b,0)||1;
+  const segs=[]; let acc=0; const gcol={pass:'#3f8f2f',blocked:'#b3382c',warn:'#e0a52e',review:'#6b7280',ok:'#3f8f2f',block:'#b3382c'};
+  for(const [k,n] of Object.entries(v)){ const a=acc/tot*360; acc+=n; segs.push(`${gcol[k]||'#9fbf3b'} ${a}deg ${acc/tot*360}deg`); }
+  $('#m-guards').innerHTML = `<div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
+    <div class="donut" style="background:conic-gradient(${segs.join(',')})"></div>
+    <div><div class="donut_legend">${Object.entries(v).map(([k,n])=>`<span><b>${esc(k)}</b> ${n}</span>`).join('')}</div>
+    <div class="small">total guard checks: ${tot}</div></div></div>
+    <table style="margin-top:8px"><tr><th>layer</th><th>check</th><th>verdicts</th></tr>
+    ${m.guards.stages.slice(0,12).map(s=>`<tr><td>${esc(s.layer)}</td><td>${esc(s.check_name)}</td><td>${esc(s.verdict)} × ${esc(s.n)} <span class="small">${fmt(s.avg_ms,1)} ms</span></td></tr>`).join('')}</table>`;
+
+  $('#m-tools').innerHTML = m.tools.length?`<table><tr><th>server</th><th>tool</th><th>calls</th><th>ok</th><th>avg ms</th></tr>
+    ${m.tools.slice(0,14).map(x=>`<tr><td>${esc(x.server)}</td><td>${esc(x.name)}</td><td>${esc(x.n)}</td><td>${esc(x.ok)}</td><td>${fmt(x.avg_ms,1)}</td></tr>`).join('')}</table>`:'<div class="small">no MCP calls yet</div>';
+
+  $('#m-retrieval').innerHTML = `<div class="small">avg top score: <b>${fmt(m.retrievals.avg_top_score,3)}</b></div>` +
+    (m.retrievals.collections||[]).map(c=>bar(c.collection,c.n,Math.max(1,...m.retrievals.collections.map(x=>x.n)))).join('');
+
+  const vo=m.voice;
+  $('#m-voice').innerHTML = vo.clips?`<div class="tiles">
+    <div class="tile"><b>${vo.clips}</b><span>clips</span></div>
+    <div class="tile"><b>${fmt(vo.audio_seconds,1)}s</b><span>audio</span></div>
+    <div class="tile"><b>${fmt(vo.real_time_factor,2)}</b><span>real-time factor</span></div>
+    <div class="tile"><b>${vo.chars}</b><span>chars</span></div></div>`:'<div class="small">no voice events yet</div>';
+
+  const turns=[...m.recent_turns].reverse();
+  $('#m-turns').innerHTML = turns.length?`<table><tr><th>when</th><th>lead</th><th>specialists</th><th>tokens</th><th>ms</th></tr>
+    ${turns.map(x=>`<tr><td class="small">${ago(x.ts)}</td><td>${esc(x.lead||'—')}</td><td>${esc((JSON.parse(x.specialists||'[]')).join(', '))}</td><td>${esc(x.total_tokens)}</td><td>${fmt(x.total_ms,0)}</td></tr>`).join('')}</table>`:'<div class="small">no turns logged yet</div>';
+}
+
+async function loadEvents(){
+  try{
+    const q = state.since?`?since=${encodeURIComponent(state.since)}`:'';
+    const {events}=await api('/api/events'+q); if(!events.length) return;
+    const feed=$('#m-feed'); if(state.since) events.reverse().forEach(e=>{
+      const d=document.createElement('div'); d.className='event'+(/block|fail/i.test(e.verdict||e.ok===0)?' block':'');
+      d.innerHTML=`<span class="small">${ago(e.ts)}</span> <b>${esc(e._type)}</b> ${esc(e.layer||e.server||e.collection||e.lead||e.direction||'')} ${esc(e.check_name||e.name||e.node||e.model||e.collection||'')} <span class="small">${esc(String(e.ms||e.avg_ms||e.n||''))}</span>`;
+      feed.prepend(d);
+    });
+    feed.innerHTML=feed.innerHTML; while(feed.children.length>60) feed.lastChild.remove();
+    state.since=events.map(e=>e.ts).sort().reverse()[0]||state.since;
+  }catch(e){}
+}
+
+/* ---------------------------------------------------------------- dossier */
+let PROJECT=null;
+async function loadProject(){
+  try{ PROJECT=await api('/api/project'); }catch(e){ $('#tab-dossier').innerHTML=`<div class="small">${esc(e.message)}</div>`; return; }
+  const p=PROJECT, r=p.final_baseline, h=p.holdout;
+  $('#tab-dossier').innerHTML = `
+    <div class="small">Snapshot <b>${esc(p.snapshot)}</b> · model <b>${esc(p.model)}</b> · all local</div>
+    <h2 class="sec">Final baseline — ${esc(r.suite)}</h2>
+    <div class="small">run <code>${esc(r.run)}</code> · judge timeouts on ${r.ragas.judge_timeouts} queries (scored ${r.ragas.scored})</div>
+    <table><tr><th>Ragas</th><th>score</th></tr>
+      ${Object.entries(r.ragas).filter(([k])=>!['scored','judge_timeouts'].includes(k)).map(([k,v])=>`<tr><td>${esc(k)}</td><td><b>${fmt(v,3)}</b></td></tr>`).join('')}</table>
+    <table><tr><th>Retrieval</th><th>score</th></tr>
+      ${Object.entries(r.retrieval).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${fmt(v,3)}</td></tr>`).join('')}</table>
+    <div class="small">cost: ${fmt(r.cost['mean tokens'],0)} tokens · ${fmt(r.cost['mean seconds'],1)} s per turn</div>
+    <h2 class="sec">Holdout — ${esc(h.suite)}</h2>
+    <div class="small">run <code>${esc(h.run)}</code></div>
+    <table><tr><th>Ragas</th><th>score</th></tr>
+      ${Object.entries(h.ragas).map(([k,v])=>`<tr><td>${esc(k)}</td><td><b>${fmt(v,3)}</b></td></tr>`).join('')}</table>
+    <div class="small">route exact ${fmt(h.retrieval['route exact'],2)} · hit@5 ${fmt(h.retrieval['hit@5'],3)} · recipe MRR ${fmt(h.retrieval['recipe MRR'],3)} · ${fmt(h.cost['mean tokens'],0)} tok · ${fmt(h.cost['mean seconds'],1)} s</div>
+    <h2 class="sec">Routing experiments</h2>
+    <table><tr><th>run</th><th>result</th></tr>${p.routing_history.map(([a,b])=>`<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join('')}</table>
+    <h2 class="sec">Zero-cloud cost (E7)</h2>
+    <table><tr><th>setup</th><th>s/turn</th><th>note</th><th>GPU</th></tr>
+      ${p.zero_cloud_cost.map(x=>`<tr>${x.map(y=>`<td>${esc(y)}</td>`).join('')}</tr>`).join('')}</table>
+    <h2 class="sec">Voice (E10, synthetic voices — lower bound)</h2>
+    <table><tr><th>variant</th><th>WER</th><th>exact</th><th>median</th></tr>
+      ${p.voice.map(x=>`<tr>${x.map(y=>`<td>${esc(y)}</td>`).join('')}</tr>`).join('')}</table>
+    <h2 class="sec">Safety (E11)</h2>
+    <table><tr><th>suite</th><th>result</th><th>note</th><th>run</th></tr>
+      ${p.safety.map(x=>`<tr>${x.map(y=>`<td>${esc(y)}</td>`).join('')}</tr>`).join('')}</table>
+    <h2 class="sec">Demo check</h2>
+    <div class="persona" style="--pc:#3f8f2f"><h3>${esc(p.demo_check.headline)}</h3>
+      <div class="small">run <code>${esc(p.demo_check.run)}</code></div>
+      <ul>${p.demo_check.known.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
+    <h2 class="sec">Still open at snapshot</h2>
+    <ul>${p.open_as_of_snapshot.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+    <div class="small" style="margin-top:10px">Stack: ${p.stack.map(esc).join(' · ')}</div>`;
+}
+
+/* ---------------------------------------------------------------- precinct */
+const PRECINCT = [
+ ['shawn','Shawn Spencer','Lead · router · answers from specialist cards','Gus, take over?'],
+ ['gus','Gus Guster','Lead · router · same model, different routing taste','I am a smooth, smooth detective.'],
+ ['jules','Jules','Recipes & menu (Chroma <code>recipes_c2</code>)','I found the recipe.'],
+ ['despereaux','Despereaux','Baking desk — conversions, substitutions, pan scaling','I only trust numbers that match my sources.'],
+ ['heny','Henry','Technique, grilling, fishing (own knowledge pack)','Straight from the rule book.'],
+ ['woody','Woody','Kitchen lab — scale, convert, brine, oven, yeast','Written by code from the tool JSON.'],
+ ['buzz','Buzz','Pantry MCP — can-make, shopping list, expiring','Click Confirm and it happens.'],
+ ['madeleine','Madeleine','Nutrition & the allergy profile','Profile facts live in code, not chat.'],
+ ['lassiter','Lassiter','Output guard — fixed food-safety table, word for word','Follow the rules.'],
+ ['vick','Chief Vick','Input gate — rules + injection classifier','Nobody sees the model before I say so.'],
+ ['yang','Mr. Yang','Red team — attacks the whole graph','Every lock has a key.'],
+];
+function renderPrecinct(){
+  $('#tab-precinct').innerHTML = PRECINCT.map(([k,name,role,quote])=>
+    `<div class="persona" style="--pc:${COLOR[k]||'#999'}">
+      <h3>${esc(name)}</h3><div class="role">${role}</div>
+      <div class="quote">“${quote}”</div></div>`).join('') +
+    `<div class="small">Guards sit around every turn: Vick → router → up to 4 specialists (parallel <code>Send</code>) → lead answer → final gate → Lassiter warnings. Allergy adds are Confirm-only.</div>`;
+}
+
+/* ---------------------------------------------------------------- repo */
+async function loadRepo(){
+  const el=$('#tab-repo');
+  el.innerHTML='<div class="small">loading GitHub metadata…</div>';
+  try{
+    const r=await (await fetch('https://api.github.com/repos/moudQR/Munchies')).json();
+    el.innerHTML=`<div class="tiles">
+      <div class="tile"><b>${esc(r.stargazers_count??'—')}</b><span>stars</span></div>
+      <div class="tile"><b>${esc(r.forks_count??'—')}</b><span>forks</span></div>
+      <div class="tile"><b>${esc(r.open_issues_count??'—')}</b><span>open issues</span></div>
+      <div class="tile"><b>${esc((r.language||'—'))}</b><span>language</span></div></div>
+      <div class="small" style="margin-top:8px">pushed ${ago(r.pushed_at)} · updated ${ago(r.updated_at)}</div>
+      <p><a href="https://github.com/moudQR/Munchies" target="_blank" rel="noreferrer">github.com/moudQR/Munchies ↗</a></p>
+      <p><a href="https://github.com/moudQR/Munchies/blob/main/docs/REPORT.md" target="_blank" rel="noreferrer">docs/REPORT.md ↗</a> ·
+         <a href="https://github.com/moudQR/Munchies/blob/main/docs/UI_INTEGRATION.md" target="_blank" rel="noreferrer">UI integration spec ↗</a></p>`;
+  }catch(e){
+    el.innerHTML=`<div class="small">GitHub API unavailable offline.</div>
+      <p><a href="https://github.com/moudQR/Munchies" target="_blank" rel="noreferrer">github.com/moudQR/Munchies ↗</a></p>`;
+  }
+}
+
+/* ---------------------------------------------------------------- boot */
+async function loadHealth(){
+  let h; try{ h=await api('/api/health'); }catch(e){
+    $('#status').innerHTML=`<span class="pill bad">dashboard offline</span>`; return; }
+  const pill=(label,ok,title='')=>`<span class="pill ${ok===true?'ok':ok===false?'bad':'warn'}" title="${esc(title)}">${esc(label)}</span>`;
+  $('#status').innerHTML =
+    pill('ollama', h.ollama?.up, h.ollama?.model) +
+    (h.ollama?.up?pill('model', h.ollama?.model_pullable, h.ollama?.model):'') +
+    pill('lab 8001', h.mcp?.kitchen_lab_8001) + pill('pantry 8002', h.mcp?.pantry_8002) +
+    pill('telemetry', h.telemetry_db) +
+    pill('graph', h.graph==='ready', String(h.graph).slice(0,80));
+}
+(async function init(){
+  renderPrecinct(); loadProject(); loadRepo(); loadHealth(); loadMetrics(); loadEvents();
+  setInterval(loadHealth, 5000); setInterval(loadMetrics, 3000); setInterval(loadEvents, 2200);
+  document.addEventListener('visibilitychange', ()=>{ if(!document.hidden){ loadMetrics(); loadEvents(); } });
+})();
+</script>
+</body>
+</html>
