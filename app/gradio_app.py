@@ -1,33 +1,30 @@
 import asyncio
+from base64 import b64encode
 import json
 import socket
+import sys
 import time
 import urllib.request
 import uuid
+from pathlib import Path
 from urllib.parse import urlparse
 
 import gradio as gr
 import pandas as pd
-import sys
-from pathlib import Path
-from urllib.parse import urlparse
 
 # running `python app/start_all.py` doesn't put src/ on sys.path; do it manually
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
-from psychef.config import ROOT, load_config
-
-
-from psychef.recipe import EU14
 from psychef import profile, telemetry, vick
 from psychef.config import config_hash, load_config
 from psychef.graph import LOCAL_USER, profiles_db
+from psychef.recipe import EU14
 from psychef.specialists import describe
-
 from psychef.voice import VoiceTooLong, speak, transcribe
 
 CONFIG = load_config()
 CONFIG_HASH = config_hash(CONFIG)
+ASSETS = Path(__file__).resolve().with_name("assets")
 
 if CONFIG["ui"]["use_stub_graph"]:
     from psychef import stub_graph as graph
@@ -58,16 +55,19 @@ def port_open(url):
         return False
 
 
-def status_markdown():
+def status_html():
     lights = {
-        "Model runtime (Ollama)": port_open(CONFIG["runtime"]["ollama_url"]),
-        "kitchen-lab MCP": port_open(CONFIG["mcp"]["kitchen_lab_url"]),
-        "pantry MCP": port_open(CONFIG["mcp"]["pantry_url"]),
+        "Ollama": port_open(CONFIG["runtime"]["ollama_url"]),
+        "Kitchen lab": port_open(CONFIG["mcp"]["kitchen_lab_url"]),
+        "Pantry": port_open(CONFIG["mcp"]["pantry_url"]),
     }
-    lines = [f"{'🟢' if up else '🔴'} {name}" for name, up in lights.items()]
+    rows = []
+    for name, up in lights.items():
+        state = "Online" if up else "Offline"
+        rows.append(f'<li data-state="{state.lower()}"><span>{name}</span><span>{state}</span></li>')
     if CONFIG["ui"]["use_stub_graph"]:
-        lines.append("🟡 Graph: stub (placeholder answers)")
-    return "\n\n".join(lines)
+        rows.append('<li data-state="stub"><span>Graph</span><span>Stub mode</span></li>')
+    return '<ul class="psych-status" aria-label="Service status" aria-live="polite">' + "".join(rows) + "</ul>"
 
 
 def card_title(agent):
@@ -172,7 +172,7 @@ async def respond(text, audio_path, history, lead, voice_reply, thread_id):
         gr.Warning(f"Messages can be at most {CONFIG['limits']['max_input_chars']} characters.")
         return skip_update(history, lead)
 
-    history.append({"role": "user", "content": f"🎙 {text}" if input_mode == "voice" else text})
+    history.append({"role": "user", "content": f"**Voice note**\n\n{text}" if input_mode == "voice" else text})
     started = time.perf_counter()
     try:
         callbacks = [telemetry.TelemetryCallback(CONFIG)]
@@ -396,65 +396,163 @@ def warm_up():
         except Exception as error:
             print("Vick's classifier not loaded (download it once, see README):", repr(error))
 
+
+CHAT_PLACEHOLDER = """
+<div class="psych-empty-case">
+    <strong>What’s the case?</strong>
+    <p>Ask for a recipe, a cooking technique, or ideas for what’s in your pantry.</p>
+</div>
+"""
+
+
+def masthead_html():
+    pineapple = b64encode((ASSETS / "pineapple.svg").read_bytes()).decode("ascii")
+    blueberry = b64encode((ASSETS / "blueberry.svg").read_bytes()).decode("ascii")
+    return f"""
+    <header class="psych-masthead">
+        <div class="psych-masthead__main">
+            <div>
+                <h1>psy-chef</h1>
+                <p class="psych-masthead__subtitle">Santa Barbara cooking cases</p>
+            </div>
+            <div class="psych-yard">
+                <figure><img src="data:image/svg+xml;base64,{pineapple}" alt="Neon pineapple sign"></figure>
+                <figure class="psych-blueberry">
+                    <img src="data:image/svg+xml;base64,{blueberry}" alt="The Blueberry, a blue hatchback">
+                </figure>
+            </div>
+        </div>
+        <p class="psych-board-path">local.psychef.cooking / case board</p>
+    </header>
+    """
+
+
+def office_theme():
+    colors = {
+        "body_background_fill": "#566936",
+        "body_text_color": "#202b15",
+        "body_text_color_subdued": "#475635",
+        "background_fill_primary": "#f3f5e1",
+        "background_fill_secondary": "#e4ebc9",
+        "block_background_fill": "*background_fill_primary",
+        "code_background_fill": "*background_fill_secondary",
+        "border_color_primary": "#819357",
+        "border_color_accent": "#28589d",
+        "color_accent_soft": "#d8e8ad",
+        "link_text_color": "#1d4b8b",
+        "link_text_color_hover": "#163c74",
+        "link_text_color_visited": "#634270",
+        "block_label_text_color": "#2e3e1a",
+        "block_title_text_color": "#2e3e1a",
+        "checkbox_background_color": "*input_background_fill",
+        "checkbox_background_color_selected": "#426625",
+        "checkbox_border_color": "*border_color_primary",
+        "checkbox_label_background_fill_selected": "#d3e4a4",
+        "checkbox_label_border_color_selected": "#6e8746",
+        "checkbox_label_text_color_selected": "#233410",
+        "input_background_fill": "#fcfdeb",
+        "input_border_color_focus": "#28589d",
+        "input_placeholder_color": "#586449",
+        "table_even_background_fill": "#f4f6e2",
+        "table_odd_background_fill": "#e6edce",
+        "table_row_focus": "#d3e4a4",
+        "button_primary_background_fill": "#b7d76b",
+        "button_primary_background_fill_hover": "#c8e483",
+        "button_primary_text_color": "#202f12",
+        "button_primary_text_color_hover": "#202f12",
+        "button_secondary_background_fill": "#e9eed0",
+        "button_secondary_background_fill_hover": "#f6f9e3",
+        "button_secondary_text_color": "#263414",
+        "button_secondary_text_color_hover": "#263414",
+    }
+    return gr.themes.Base(
+        primary_hue="lime", secondary_hue="blue", radius_size="none", font=("Verdana", "Tahoma", "sans-serif"),
+    ).set(color_accent="#40651a", **colors, **{f"{name}_dark": color for name, color in colors.items()})
+
+
+def office_css():
+    # Embedding the bundled fallback keeps the wordmark available offline and under Gradio URL prefixes.
+    font = b64encode((ASSETS / "courier-prime-bold.woff2").read_bytes()).decode("ascii")
+    font_face = (
+        "@font-face { font-family: 'Courier Prime'; font-weight: 700; font-display: swap; "
+        f"src: url(data:font/woff2;base64,{font}) format('woff2'); }}"
+    )
+    return font_face + "\n" + (ASSETS / "psych.css").read_text(encoding="utf-8")
+
+
 def build_app():
-    with gr.Blocks(title="Psy-Chef") as app:
+    # Gradio analytics compares custom font stacks with built-in fonts and can raise during launch.
+    with gr.Blocks(title="Psy-Chef", analytics_enabled=False) as app:
         # a callable runs once per browser session, so every tab gets its own conversation
         thread_id = gr.State(new_thread_id)
         profile_pending = gr.State(None)
         pantry_pending = gr.State(None)
         notes = gr.State([])
 
-        with gr.Sidebar():
-            gr.Markdown("## Psy-Chef")
-            lead = gr.Radio(["shawn", "gus"], value=CONFIG["leads"]["default"], label="Lead")
-            voice_reply = gr.Checkbox(value=CONFIG["ui"]["voice_reply"], label="Voice reply")
-            with gr.Accordion("Your profile", open=False):
-                checked, others, guests, shown = profile_fields()
-                profile_shown = gr.State(shown)
-                allergies = gr.CheckboxGroup(
-                    EU14, value=checked, label="Allergies (EU 14)", info="Removing an allergy is only possible here."
+        gr.HTML(masthead_html(), elem_id="psych-masthead")
+        with gr.Row(elem_id="psych-workspace"):
+            with gr.Column(scale=3, min_width=0, elem_id="psych-conversation"):
+                gr.HTML('<div class="psych-titlebar"><h2>Case conversation</h2></div>')
+                chatbot = gr.Chatbot(
+                    label="Case conversation", show_label=False, height=325,
+                    placeholder=CHAT_PLACEHOLDER, elem_id="psych-chat",
                 )
-                other_items = gr.Textbox(value=others, label="Other ingredients you avoid (comma-separated)")
-                guests_md = gr.Markdown(guests)
-                save = gr.Button("Save profile", size="sm")
-            status = gr.Markdown(status_markdown())
-            refresh = gr.Button("Refresh status", size="sm")
-            new_case_button = gr.Button("New case")
-
-        with gr.Row():
-            with gr.Column(scale=3):
-                chatbot = gr.Chatbot(label="Case", height=560)
-                with gr.Row(visible=False) as profile_row:
+                with gr.Row(visible=False, elem_classes=["psych-proposal"]) as profile_row:
                     profile_md = gr.Markdown()
                     profile_confirm = gr.Button("Confirm", variant="primary", scale=0)
                     profile_cancel = gr.Button("Cancel", scale=0)
-                with gr.Row(visible=False) as pantry_row:
+                with gr.Row(visible=False, elem_classes=["psych-proposal"]) as pantry_row:
                     pantry_md = gr.Markdown()
                     pantry_confirm = gr.Button("Confirm", variant="primary", scale=0)
                     pantry_cancel = gr.Button("Cancel", scale=0)
-                with gr.Row():
-                    textbox = gr.Textbox(placeholder="Ask Shawn anything about cooking...", show_label=False, scale=4)
-                    send = gr.Button("Send", variant="primary", scale=1)
+                with gr.Row(elem_id="psych-composer"):
+                    textbox = gr.Textbox(
+                        label="Cooking question", placeholder="Ask a cooking question…",
+                        show_label=False, scale=4, min_width=105,
+                    )
+                    send = gr.Button("Send", variant="primary", scale=0, min_width=74)
+                    new_case_button = gr.Button("New case", scale=0, min_width=83)
                 audio_in = gr.Audio(sources=["microphone", "upload"], type="filepath", label="Voice note")
                 reply_audio = gr.Audio(label="Lead's reply", autoplay=True, interactive=False)
                 with gr.Row():
                     card_pick = gr.Dropdown(choices=[], label="Read a specialist card aloud", type="value", scale=3)
                     card_audio = gr.Audio(label="Card", interactive=False, scale=2)
-            with gr.Column(scale=2):
-                with gr.Tab("Case file"):
-                    case_json = gr.JSON()
-                with gr.Tab("Evidence"):
-                    evidence = gr.Dataframe(wrap=True)
-                with gr.Tab("Tool calls"):
-                    tools = gr.Dataframe(wrap=True)
-                with gr.Tab("Telemetry"):
-                    session_md = gr.Markdown()
-                    llm_calls = gr.Dataframe(label="Model calls this turn")
-                    voice_calls = gr.Dataframe(label="Speech-to-text and TTS this turn")
-                with gr.Tab("Pantry"):
-                    gr.Markdown("Live from `pantry://items` once the pantry MCP server is running.")
-                with gr.Tab("Guards"):
-                    guards = gr.Dataframe()
+            with gr.Column(scale=1, min_width=0, elem_id="psych-controls"):
+                gr.HTML('<div class="psych-titlebar"><h2>Case settings</h2></div>')
+                lead = gr.Radio([("Shawn", "shawn"), ("Gus", "gus")], value=CONFIG["leads"]["default"], label="Lead")
+                voice_reply = gr.Checkbox(value=CONFIG["ui"]["voice_reply"], label="Voice reply")
+                with gr.Accordion("Your profile", open=False):
+                    checked, others, guests, shown = profile_fields()
+                    profile_shown = gr.State(shown)
+                    allergies = gr.CheckboxGroup(
+                        EU14, value=checked, label="Allergies (EU 14)", info="Removing an allergy is only possible here."
+                    )
+                    other_items = gr.Textbox(value=others, label="Other ingredients you avoid (comma-separated)")
+                    guests_md = gr.Markdown(guests)
+                    save = gr.Button("Save profile", size="sm")
+                status = gr.HTML(status_html())
+                refresh = gr.Button("Refresh status", size="sm")
+            with gr.Column(scale=2, min_width=0, elem_id="psych-records"):
+                gr.HTML("""
+                    <div class="psych-titlebar">
+                        <h2>Case records</h2><span class="psych-titlebar__file">[SBPD]</span>
+                    </div>
+                """)
+                with gr.Tabs(overflow_behavior="wrap", elem_id="psych-tabs"):
+                    with gr.Tab("Case file"):
+                        case_json = gr.JSON()
+                    with gr.Tab("Evidence"):
+                        evidence = gr.Dataframe(wrap=True)
+                    with gr.Tab("Tool calls"):
+                        tools = gr.Dataframe(wrap=True)
+                    with gr.Tab("Telemetry"):
+                        session_md = gr.Markdown()
+                        llm_calls = gr.Dataframe(label="Model calls this turn")
+                        voice_calls = gr.Dataframe(label="Speech-to-text and TTS this turn")
+                    with gr.Tab("Pantry"):
+                        gr.Markdown("Live from `pantry://items` once the pantry MCP server is running.")
+                    with gr.Tab("Guards"):
+                        guards = gr.Dataframe()
 
         outputs = [
             chatbot,
@@ -494,7 +592,7 @@ def build_app():
         pantry_confirm.click(confirm_pantry, [pantry_pending, thread_id], [pantry_row, pantry_pending])
         pantry_cancel.click(cancel_pantry, [pantry_pending, thread_id], [pantry_row, pantry_pending])
         card_pick.change(play_card, [card_pick, notes], [card_audio])
-        refresh.click(status_markdown, None, status)
+        refresh.click(status_html, None, status, api_name="status_markdown")
         new_case_outputs = [
             chatbot,
             thread_id,
@@ -527,7 +625,12 @@ if __name__ == "__main__":
     # a server start is a new session, so no guest's allergy carries over from the last run
     profile.end_session(LOCAL_USER, path=profiles_db(CONFIG))
     try:
-        build_app().launch(server_name=CONFIG["ui"]["host"], server_port=CONFIG["ui"]["port"])
+        build_app().launch(
+            server_name=CONFIG["ui"]["host"],
+            server_port=CONFIG["ui"]["port"],
+            theme=office_theme(),
+            css=office_css(),
+        )
     finally:
         try:
             asyncio.run(close_graph())
