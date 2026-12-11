@@ -185,7 +185,7 @@ guards:
   second_opinion: false  # L5
   second_opinion_input_model: granite3-guardian:2b
   second_opinion_output_model: llama-guard3:1b
-  nemo: false  # L6: Willem's guards.py + NeMo; the graph runs gates.py, so this switch has no effect until guards.py is wired in
+  nemo: true  # L6: NeMo's input and output rails run gates.py's own checks as actions (nemo.py); false calls the checks directly
 
 limits:
   max_input_chars: 2000

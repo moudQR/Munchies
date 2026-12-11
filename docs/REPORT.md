@@ -245,7 +245,7 @@ Azaam's Gradio app shows the conversation, every specialist card, the retrieved 
 
 ### 4.11 How we built it
 
-Python 3.11 with pinned versions. 672 tests pass with `pytest` on the final `main` (three more test files don't load there, §8), most of them without a model: `tests/fakes.py` has a `ScriptedModel` that plays back given replies and counts calls, so a test can check "the lead was called exactly once" or "a tool error gives the fixed line". `ruff` for lint. Every change of mine went through a Codex review hook (ChatGPT), which found a lot (§7).
+Python 3.11 with pinned versions. 693 tests pass with `pytest`, most of them without a model: `tests/fakes.py` has a `ScriptedModel` that plays back given replies and counts calls, so a test can check "the lead was called exactly once" or "a tool error gives the fixed line". `ruff` for lint. Every change of mine went through a Codex review hook (ChatGPT), which found a lot (§7).
 
 ---
 
@@ -462,7 +462,7 @@ This is the part I'd want to read if I were starting the project again.
 
 - **Most knowledge packs not indexed.** Henry's 51 entries are signed and indexed; Despereaux's, Woody's and Madeleine's still wait for `verified_by`. No measured run includes Henry's pack yet.
 - **The safety suites with NeMo switched on.** NeMo now runs our checks (§4.7), but E11 was measured before that.
-- **Three test files don't load on the final `main`.** A commit on the evening of 11 Dec (`b1f1fae`) brought back older versions of two of Mr. Yang's oracles and of `tests/test_suites.py`. They import `oracles.base`, a top-level `facts` and a `psychef.safety` package that don't exist, so `test_recorded_checks.py`, `test_safety_review.py` and `test_suites.py` stop at the import, and Willem's `eval/safety_review.py` with them. The E11 runner and the app aren't affected. It's Willem's module, so I reported it to him instead of changing it.
+- **Four of Willem's files went back in time and were put back.** A commit on 11 Dec that restored the notebook folder (`b1f1fae`) also brought back old copies of two of Mr. Yang's oracles, his runner and `tests/test_suites.py`: imports from before the package move, and a safety-table check that counted unverified facts as support. Three test files and `eval/safety_review.py` stopped at the import. A broken safety check is fixed the same day, so I put back his own versions from just before that commit, unchanged; Willem should check that nothing in those four files was meant to change.
 - **Mr. Yang's automated attack loop doesn't run.** Willem's branch has the seeds, the oracles and an HTTP target, but the attacker module isn't committed. I ran his 60 seed attacks through the real graph with my own runner instead (§6.6), so there's a measured number, but not the PyRIT multi-turn campaign or the garak scan.
 - **Honey for babies has no safety rule.** Lassiter is routed to the question now, but `safety_rules.csv` has no rule for it. I drafted one for Willem to check against the NHS and EFSA sources, I didn't add it myself (safety text needs a teammate's check).
 - **E9's faithfulness half** needs the judge; its answers are saved (`python -m eval.e9_leads --score <run folder>`).
