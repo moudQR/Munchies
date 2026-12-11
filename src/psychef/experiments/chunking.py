@@ -25,7 +25,7 @@ if __name__ == "__main__":
     import matplotlib.pyplot as plt
     import pandas as pd
 
-    ROOT = Path(__file__).resolve().parents[1]
+    ROOT = Path(__file__).resolve().parents[3]
     RUNS = ROOT / "eval" / "runs"
     TEXT, TEXT_SECONDARY, SERIES_1 = "#191919", "#666666", "#257de0"
     print(RUNS.relative_to(ROOT))

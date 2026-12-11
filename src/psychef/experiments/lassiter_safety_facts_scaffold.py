@@ -1,7 +1,7 @@
 if __name__ == "__main__":
     from pathlib import Path
 
-    output = Path(__file__).resolve().parents[1] / "storage" / "notebook_drafts"
+    output = Path(__file__).resolve().parents[3] / "storage" / "notebook_drafts"
 
     # # Lassiter Safety Facts Scaffold
     #

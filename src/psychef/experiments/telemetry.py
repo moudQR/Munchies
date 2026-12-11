@@ -13,7 +13,7 @@ if __name__ == "__main__":
 
     import pandas as pd
 
-    ROOT = Path(__file__).resolve().parents[1]
+    ROOT = Path(__file__).resolve().parents[3]
     db = sqlite3.connect(f"file:{ROOT / 'storage' / 'telemetry.db'}?mode=ro", uri=True)
 
 

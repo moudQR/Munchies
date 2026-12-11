@@ -16,7 +16,7 @@ if __name__ == "__main__":
     import pandas as pd
     from matplotlib.colors import LinearSegmentedColormap
 
-    ROOT = Path(__file__).resolve().parents[1]
+    ROOT = Path(__file__).resolve().parents[3]
     RUNS = ROOT / "eval" / "runs"
     TEXT, TEXT_SECONDARY, SERIES_1 = "#191919", "#666666", "#257de0"
     BLUE_RAMP = ["#ffffff", "#cce3fd", "#84b9f3", "#338ced", "#1b64be", "#0e3d7e"]

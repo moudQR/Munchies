@@ -14,7 +14,7 @@ if __name__ == "__main__":
 
     import pandas as pd
 
-    ROOT = Path(__file__).resolve().parents[1]
+    ROOT = Path(__file__).resolve().parents[3]
     RUNS = ROOT / "eval" / "runs"
     print(pd.set_option("display.max_colwidth", 80))
 

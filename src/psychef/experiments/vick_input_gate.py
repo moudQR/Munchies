@@ -1,9 +1,4 @@
 if __name__ == "__main__":
-    import os
-    from pathlib import Path
-
-    os.chdir(Path(__file__).resolve().parent)
-
     # # Vick's Input Gate
     #
     # **Owner:** Willem · **Due:** Mon 30 Nov

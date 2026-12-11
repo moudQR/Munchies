@@ -1,9 +1,4 @@
 if __name__ == "__main__":
-    import os
-    from pathlib import Path
-
-    os.chdir(Path(__file__).resolve().parent)
-
     # # Willem's Setup & Index — Psy-Chef Security Track
     #
     # **Owner:** Willem · **Hardware:** 8 GB GPU · **Period:** Fri 27 Nov → Mon 30 Nov 2026
@@ -102,7 +97,7 @@ if __name__ == "__main__":
     import subprocess, sys
     from pathlib import Path
 
-    repo_root = Path("..").resolve()  # notebooks/ -> repo root; adjust if needed
+    repo_root = Path(__file__).resolve().parents[3]
     req_files = ["requirements.txt", "requirements-yang.txt", "requirements-garak.txt"]
     missing = [f for f in req_files if not (repo_root / f).exists()]
 
@@ -236,7 +231,7 @@ if __name__ == "__main__":
       is approved.
     """
 
-    log_path = Path("../GENAI_LOG.md")  # notebooks/ -> repo root
+    log_path = repo_root / "GENAI_LOG.md"
     if log_path.exists():
         log_path.write_text(log_path.read_text(encoding="utf-8") + entry, encoding="utf-8")
         print(f"Appended to {log_path}")
@@ -298,5 +293,5 @@ if __name__ == "__main__":
     # | `05_lassiter_safety_facts_scaffold` | safety-facts schema + seed entries + allergen map | draft by Mon 30 |
     # | `06_everyone_chores` | 10 recipes, 5 queries, 20 routing, 15 attacks, voice, log | Mon 30 Nov |
     #
-    # **Next:** open `01_profile_db_and_allergens.py` — it is the first deliverable
+    # **Next:** open `profile_db_and_allergens.py` — it is the first deliverable
     # you owe Aarya and Mohammed (by Sunday).
