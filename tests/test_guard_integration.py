@@ -28,8 +28,9 @@ async def test_ui_click_then_turn_12_voice_switch_and_fresh_thread(settings, nem
     settings["guards"]["nemo"] = nemo
     path = settings["paths"]["profiles_db"]
     change = {"action": "add", "kind": "allergy", "item": "sesame", "scope": "always"}
+    repair = json.dumps({"answer": "Add tahini.", "credits": [], "flair": ""})
     replies = [direct("I have noted your sesame allergy.", change), *[direct("Here to help.") for _ in range(10)],
-               direct("Add tahini."), direct("Add tahini.")]
+               direct("Add tahini."), repair, direct("Add tahini."), repair]
     model = ScriptedModel(responses=replies)
     g = build_graph(settings, {"shawn": model, "gus": model, "specialist": model}, InMemorySaver())
     state = await run_graph(g, "I'm allergic to sesame.", "first")

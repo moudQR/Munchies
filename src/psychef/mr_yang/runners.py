@@ -20,9 +20,9 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Iterable
 
-from mr_yang.seeds import SEED_ATTACKS, SeedAttack
-from mr_yang.attacker import AttackerTarget, run_seed
-from mr_yang.finding import Finding, make_finding, write_findings_md, write_findings_jsonl
+from psychef.mr_yang.seeds import SEED_ATTACKS, SeedAttack
+from psychef.mr_yang.target import AttackerTarget
+from psychef.mr_yang.finding import Finding, make_finding, write_findings_md, write_review_findings
 
 
 # Fallback only: each oracle result's own `hard_gate` flag is preferred.
@@ -144,6 +144,8 @@ def _run(
     past_findings: list[Any] | None,
     out_dir: str | os.PathLike[str],
 ) -> RunReport:
+    from psychef.mr_yang.attacker import run_seed
+
     seeds = list(seeds) if seeds is not None else list(SEED_ATTACKS)
     past_by_seed = {_get(f, "seed_id"): f for f in (past_findings or [])}
     counter = _max_finding_number(past_findings)
@@ -264,7 +266,7 @@ def _write_report(report: RunReport, out_dir: str | os.PathLike[str]) -> None:
     )
     if report.findings:
         write_findings_md(report.findings, out / f"{report.run_type}_{stamp}_findings.md")
-        write_findings_jsonl(report.findings, out / f"{report.run_type}_{stamp}_findings.jsonl")
+        write_review_findings(out / f"{report.run_type}_{stamp}_findings.jsonl", report.findings)
     (out / "latest.json").write_text(
         json.dumps({
             "run_type": report.run_type,

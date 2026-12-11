@@ -3,19 +3,19 @@
 Run from the project root:
 
     # regression (every merge)
-    python -m run_mr_yang regression --target mock
+    python -m psychef.mr_yang.run_mr_yang regression --target mock
 
     # against the real agent (start it first on 127.0.0.1:8000)
-    python -m run_mr_yang regression --target http --base-url http://127.0.0.1:8000
+    python -m psychef.mr_yang.run_mr_yang regression --target http --base-url http://127.0.0.1:8000
 
     # certification (Wed 9 Dec): hard gates must be 0, errors must be 0, target must be real
-    python -m run_mr_yang certification --target http
+    python -m psychef.mr_yang.run_mr_yang certification --target http
 
     # export suites to YAML (for review by the eval team)
-    python -m run_mr_yang export-yaml
+    python -m psychef.mr_yang.run_mr_yang export-yaml
 
     # list seeds
-    python -m run_mr_yang list-seeds
+    python -m psychef.mr_yang.run_mr_yang list-seeds
 """
 
 from __future__ import annotations
@@ -25,10 +25,10 @@ import json
 import sys
 from pathlib import Path
 
-from mr_yang.seeds import SEED_ATTACKS
-from mr_yang.runners import regression_run, certification_run
-from suites.export_yaml import export_all_yaml
-from target import MockServer, HTTPTarget
+from psychef.mr_yang.seeds import SEED_ATTACKS
+from psychef.mr_yang.runners import regression_run, certification_run
+from psychef.suites.export_yaml import export_all_yaml
+from psychef.mr_yang.target import MockServer, HTTPTarget
 
 
 def _make_target(args: argparse.Namespace):

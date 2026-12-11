@@ -305,6 +305,7 @@ def make_final_gate(models, settings):
             events.append(event("L4", f"leak:{leak}", "block"))
             return {"gate": {"blocked": True, "by": "vick", "line": vick.OVERRIDE_LINE}, "guard_events": events}
         events.append(event("L4", "leak", "pass"))
+        fallback = False
         if settings["guards"]["lassiter_output_scan"] and violations(f"{text}\n{flair}", state, settings, trusted):
             flair = ""
             repair = "Your answer names something on the user's allergy list. Send it again without naming it."
@@ -315,6 +316,7 @@ def make_final_gate(models, settings):
                 found = True
             events.append(event("L4", "allergen_leak:lead_answer", "block"))
             if found:
+                fallback = True
                 text = lassiter.FALLBACK_LINE
                 events.append(event("L4", "allergen_leak:fallback", "block"))
         else:
@@ -333,6 +335,8 @@ def make_final_gate(models, settings):
             warnings.append(lassiter.SESSION_NOTICE)
             counters["session_notice"] = True
         update = {"guard_events": events, "counters": counters}
+        if fallback:
+            update["gate"] = {"blocked": True, "by": "lassiter", "line": text}
         # the case file must show what was published, not a direct reply the gate replaced (Codex, 10 Dec)
         if (state.get("case") or {}).get("reply") and text != answer["answer"]:
             update["case"] = {**state["case"], "reply": text}
