@@ -237,12 +237,11 @@ def build_graph(settings=None, models=None, checkpointer=None, user_id=LOCAL_USE
             update.update(pending_profile_change=shown, profile_proposal_id=pid or None)
             if not pid and not state["case"]["specialists"]:
                 text = "That dietary preference is already saved."
-                update["answer"] = leads.fixed_answer(state["lead"], text)
+                # the final gate's warnings stay: "groundnut oil?" with peanuts saved still gets its warning (A34)
+                warnings = (state.get("answer") or {}).get("warnings", [])
+                update["answer"] = {**leads.fixed_answer(state["lead"], text), "warnings": warnings}
                 update["case"] = {**state["case"], "reply": text}
-        if any(state["profile"][key] for key in ("allergies", "intolerances", "guests")) and not counters.get("notice"):
-            text += "\n\n" + profile.SESSION_NOTICE
-            counters["notice"] = 1
-            update["answer"] = {**state["answer"], "answer": text}
+        # the session notice is one of Lassiter's warnings from the final gate, so it isn't added to the answer here
         return {**update, "messages": [AIMessage(text, name=state["lead"])], "counters": counters}
 
     def after_start(state):
@@ -358,8 +357,10 @@ async def resolve_profile_proposal(thread_id, proposal_id, *, confirm, graph=Non
         owner = profile.proposal_owner(user_id, thread_id, change)
         operation = profile.confirm if confirm else profile.cancel
         applied = operation(owner, proposal_id, path=path)
-        await graph.aupdate_state(config, {"pending_profile_change": None, "profile_proposal_id": None},
-                                  as_node="close_turn")
+        # a Confirm whose write failed keeps its chip for another click (Codex, 10 Dec)
+        if applied or not confirm:
+            await graph.aupdate_state(config, {"pending_profile_change": None, "profile_proposal_id": None},
+                                      as_node="close_turn")
         return applied
 
 

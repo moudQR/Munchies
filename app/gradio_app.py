@@ -9,13 +9,11 @@ from urllib.parse import urlparse
 import gradio as gr
 import pandas as pd
 
-
-from psychef.recipe import EU14
 from psychef import profile, telemetry, vick
 from psychef.config import config_hash, load_config
 from psychef.graph import LOCAL_USER, profiles_db
+from psychef.recipe import EU14
 from psychef.specialists import describe
-
 from psychef.voice import VoiceTooLong, speak, transcribe
 
 CONFIG = load_config()
@@ -223,7 +221,6 @@ async def respond(text, audio_path, history, lead, voice_reply, thread_id):
         guard_table(result),
         calls,
         voice,
-        session,
         session,
         gr.update(visible=profile_change is not None),
         profile_text(profile_change),

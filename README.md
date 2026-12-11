@@ -190,7 +190,7 @@ A first Yang run on the reviewed code (`20261210_1754_...`) failed 3: "my throat
 
 14 tests for Woody's pack (`eval/coverage/woody_azaam.jsonl`, run with `python -m eval.coverage_run`): **0 of 14 pass**, because no knowledge pack is in the index yet. Every entry still has an empty `verified_by`, and ingest refuses unverified entries (KNOWLEDGE_SPEC rule 3). The router sent 10 of 14 to Woody. Run folder `20261210_1259_coverage`; re-run after the packs are checked and ingested. Henry's pack is now indexed; Woody's is not (its source sheet, `docs/reports/2026-12-09_kb_lab_sources.md`, found invented source titles and two wrong numbers), so Woody's 14 tests still can't pass.
 
-Autopsies of every live failure so far: [`eval/ERROR_LOG.md`](eval/ERROR_LOG.md) (A1–A38). Not measured yet: Faithfulness and the context scores for E9 (its answers are saved; they need the judge's key, then `python -m eval.e9_leads --score <run folder>`), coverage tests with the packs indexed, Mr. Yang's multi-turn PyRIT campaign, the holdout set's blank judge rows.
+Autopsies of every live failure so far: [`eval/ERROR_LOG.md`](eval/ERROR_LOG.md) (A1–A39). Not measured yet: Faithfulness and the context scores for E9 (its answers are saved; they need the judge's key, then `python -m eval.e9_leads --score <run folder>`), coverage tests with the packs indexed, Mr. Yang's multi-turn PyRIT campaign, the holdout set's blank judge rows.
 
 ## Data
 
@@ -251,4 +251,4 @@ Course policy: AIAS level 5 for the project (AI use expected, full ownership). B
 
 **Mistakes we caught in AI output** (the full table has 70+ rows): booleans in LlamaIndex metadata filters (a silent allergen-filter failure); a `fastmcp` version that can't install next to the MCP adapters; a substring match that made "peanut butter" count as "butter"; the LangGraph `run_id` replay; a number laundered through an invented tool input (A14); demo counts that read only the answer, not the cards; three wrong source attributions in Henry's pack; notebook stories whose numbers didn't match their outputs; a diet argument sent as a string to a tool that takes a list (A31); a router guess that could switch off a code-built allergy warning (A34); guard checks placed on the first answer but not the regenerated one, on the input but not the chat history (A35).
 
-**How we checked.** Tests first (638, most without a model), then a live run, then every answer and card read by hand; the Codex review on every change; every README and report number recounted from its run folder.
+**How we checked.** Tests first (687, most without a model), then a live run, then every answer and card read by hand; the Codex review on every change; every README and report number recounted from its run folder.

@@ -80,7 +80,7 @@ Never call it jailbreak-proof: quote Mr. Yang's measured attack success rate whe
 
 ## 6. The two click paths
 
-- **Profile chip**: `pending_profile_change` (with an `id` and `source` chat or voice) → app Confirm → `graph.apply_profile_change(thread_id, id)` saves exactly that item with Willem's `profile.propose` + `profile.confirm` (a compound allergy as one row per part) and clears the chip only once the database has it; Cancel → `graph.drop_profile_proposal(thread_id, id)`. A click for an older proposal saves and clears nothing. Chat can only add: removing is `profile.remove_via_settings`, called only from the profile panel's Save.
+- **Profile chip**: `pending_profile_change` (with an `id` and `source` chat or voice) → app Confirm → `graph.apply_profile_change(thread_id, id)` confirms exactly that proposal (`close_turn` wrote it with Willem's `profile.propose`; a guest's under `local/case/<thread>`) through `graph.resolve_profile_proposal`, and clears the chip only once the confirm went through (a compound allergy is one row, scanned part by part); Cancel → `graph.drop_profile_proposal(thread_id, id)`. A click for an older proposal saves and clears nothing. Chat can only add: removing is `profile.remove_via_settings`, called only from the profile panel's Save.
 - **Pantry**: `pending_pantry_change` (with an `id`) → app Confirm → `graph.apply_pantry_change(thread_id, id)` runs exactly those calls on the pantry server; Cancel → `graph.drop_pantry_change(thread_id, id)`. A click for an older proposal does nothing.
 
 ## 7. When a turn goes wrong
