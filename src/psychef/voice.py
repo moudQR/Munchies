@@ -1,5 +1,6 @@
 import hashlib
 import os
+import re
 import sys
 import time
 from pathlib import Path
@@ -99,8 +100,36 @@ def load_tts(config):
     return _tts_pipelines["kokoro"]
 
 
+UNITS = {
+    "min": ("minute", "minutes"), "mins": ("minute", "minutes"),
+    "hr": ("hour", "hours"), "hrs": ("hour", "hours"),
+    "tbsp": ("tablespoon", "tablespoons"), "tsp": ("teaspoon", "teaspoons"),
+    "g": ("gram", "grams"), "kg": ("kilogram", "kilograms"),
+    "ml": ("millilitre", "millilitres"), "l": ("litre", "litres"),
+    "oz": ("ounce", "ounces"), "lb": ("pound", "pounds"), "lbs": ("pound", "pounds"),
+    "°c": ("degree Celsius", "degrees Celsius"), "°f": ("degree Fahrenheit", "degrees Fahrenheit"),
+}
+FRACTIONS = {"1/2": "a half", "1/4": "a quarter", "3/4": "three quarters", "1/3": "a third", "2/3": "two thirds"}
+FRACTION = "|".join(re.escape(f) for f in FRACTIONS)
+
+
+def say_units(text):
+    # Kokoro reads "10 min" as "10 men" and "1/2" as "1 slash 2", so units after a number are written out
+    text = re.sub(rf"\b(\d+) ({FRACTION})(?!\d)", lambda m: f"{m[1]} and {FRACTIONS[m[2]]}", text)
+    text = re.sub(rf"(?<![\d/])({FRACTION})(?![\d/])", lambda m: FRACTIONS[m[1]], text)
+
+    def unit(m):
+        forms = UNITS.get(m[2].replace(" ", "").lower())
+        if not forms:
+            return m[0]
+        return f"{m[1]} {forms[0] if m[1] == '1' else forms[1]}"
+
+    return re.sub(r"(\d+(?:\.\d+)?)\s?(°\s?[CcFf]\b|[A-Za-z]+\b)", unit, text)
+
+
 def speak(text, persona="shawn", config=None):
     config = config or load_config()
+    text = say_units(text)
     voice_name = voice_for(persona, config)
     started = time.perf_counter()
     lang = "en-gb" if voice_name.startswith("b") else "en-us"
