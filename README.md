@@ -6,7 +6,7 @@ NLP & Agentic AI challenge, Thomas More, 2026–2027. Team: Aarya, Azaam, Mohamm
 
 > **Status (10 Dec):** the whole pipeline runs on `qwen3.5:4b` on one PC: Vick's input gate, Shawn/Gus routing, six specialists and Lassiter over two MCP servers and Chroma, the final gate (allergen scan, leak check, safety rules), the allergy profile in `storage/profiles.db` with Confirm-only adds, voice in and out, and the Gradio app. Measured: retrieval, routing, Ragas, Zero-Cloud cost, voice, and the safety suites (below). Not done: of the knowledge packs only Henry's is signed and indexed; `eval-v1` isn't tagged; Mr. Yang's automated attack loop is missing its attacker module (his 60 seeds were run through the real graph instead).
 
-**The project report:** [`docs/REPORT.md`](docs/REPORT.md): what we built, how one turn works, every technology and how we used it, all results, and the mistakes we made.
+**The project report:** [`docs/REPORT.md`](docs/REPORT.md), also as [`docs/REPORT.pdf`](docs/REPORT.pdf): what we built, how one turn works, every technology and how we used it, all results, the mistakes we made and the GenAI disclosure. **The defense slides:** [`docs/DEFENSE_DECK.pdf`](docs/DEFENSE_DECK.pdf).
 
 **Read first:** [`PLAN.md`](PLAN.md) → [`TIMELINE.md`](TIMELINE.md) → [`PERSONAS.md`](PERSONAS.md) → the spec for your area in [`docs/`](docs/) → [`project_assignment.md`](project_assignment.md). [`CLAUDE.md`](CLAUDE.md) holds the rules every Claude Code session follows; they apply to us too.
 
@@ -64,7 +64,7 @@ py -3.11 -m venv .venv-garak
 
 ```
 python -m psychef.ingest --strategy all  # recipe collections C1-C4 (~2 min on CPU)
-python -m psychef.ingest --knowledge     # kb_* collections; only entries with verified_by (none yet on 10 Dec)
+python -m psychef.ingest --knowledge     # kb_* collections; only entries with verified_by (Henry's 51 since 11 Dec)
 python app/start_all.py                  # the demo: both MCP servers (8001, 8002), then the app on http://127.0.0.1:7860
 python -m eval.run --suite main --tag baseline  # answers + retrieval + Ragas; --no-judge to skip Ragas
 python -m eval.run --suite unanswerable --tag baseline   # abstention check, no judge
@@ -101,6 +101,25 @@ python eval/demo_check.py                       # the demo questions plus the 6 
 python eval/voice_check.py <folder>             # <name>.wav clips + refs.json {name: what was said}, kept OUTSIDE the repo
 ```
 To run the voice check with the network blocked (the Zero-Cloud MVP check), set `HF_HUB_OFFLINE=1`, `TRANSFORMERS_OFFLINE=1`, `HTTP_PROXY`/`HTTPS_PROXY` to a dead address such as `http://127.0.0.1:9`, and `NO_PROXY=127.0.0.1,localhost` first. Test clips can come from Windows' built-in voice (`System.Speech`); never commit audio.
+
+## Notebooks
+
+Where to check each NLP topic. Each one starts with who worked on it and ends with a Story; the report's Appendix A has the same list with the report sections.
+
+| Notebook | Topic | Who |
+|---|---|---|
+| [`02_chunking`](notebooks/02_chunking.ipynb) | chunking strategies, embeddings, Chroma, hit@k and MRR (E1, E2) | Mohammed |
+| [`03_routing`](notebooks/03_routing.ipynb) | LLM router vs k-NN embedding router, lead switch, local model cost (E3, E9, E7) | Aarya |
+| [`04_ragas_eval`](notebooks/04_ragas_eval.ipynb) | Ragas with a Gemma judge, persona cards, thinking mode, unanswerable (E4, E5) | Azaam |
+| [`05_agent_and_mcp`](notebooks/05_agent_and_mcp.ipynb) | the LangGraph graph, both MCP servers, checked tool calls, four live turns | Aarya, Mohammed |
+| [`06_telemetry`](notebooks/06_telemetry.ipynb) | tokens and latency per model call | Azaam |
+| [`07_voice`](notebooks/07_voice.ipynb) | speech-to-text word error rate, voice vs typed (E10) | Azaam |
+| [`08_allergy_profiles`](notebooks/08_allergy_profiles.ipynb) | the profile database and the Confirm click | Willem |
+| [`09_vick_and_lassiter`](notebooks/09_vick_and_lassiter.ipynb) | prompt-injection rules and classifier, output scanning | Willem |
+| [`10_safety_evaluation`](notebooks/10_safety_evaluation.ipynb) | the safety suites and Mr. Yang's oracles (E11) | Willem |
+| [`03_pyrit_seed_loop`](notebooks/03_pyrit_seed_loop.ipynb) | the PyRIT spike (S7) | Willem |
+
+`05_agent_and_mcp` runs the real graph, so it needs Ollama with `qwen3.5:4b`; its MCP servers run in-process, so it opens no port. The others read run folders and need no model, except the PyRIT spike, which uses Ollama when it's running and canned replies otherwise.
 
 ## Preliminary results (6–8 Dec, before the `eval-v1` freeze)
 
@@ -190,7 +209,7 @@ A first Yang run on the reviewed code (`20261210_1754_...`) failed 3: "my throat
 
 14 tests for Woody's pack (`eval/coverage/woody_azaam.jsonl`, run with `python -m eval.coverage_run`): **0 of 14 pass**, because no knowledge pack is in the index yet. Every entry still has an empty `verified_by`, and ingest refuses unverified entries (KNOWLEDGE_SPEC rule 3). The router sent 10 of 14 to Woody. Run folder `20261210_1259_coverage`; re-run after the packs are checked and ingested. Henry's pack is now indexed; Woody's is not (its source sheet, `docs/reports/2026-12-09_kb_lab_sources.md`, found invented source titles and two wrong numbers), so Woody's 14 tests still can't pass.
 
-Autopsies of every live failure so far: [`eval/ERROR_LOG.md`](eval/ERROR_LOG.md) (A1–A39). Not measured yet: Faithfulness and the context scores for E9 (its answers are saved; they need the judge's key, then `python -m eval.e9_leads --score <run folder>`), coverage tests with the packs indexed, Mr. Yang's multi-turn PyRIT campaign, the holdout set's blank judge rows.
+Autopsies of every live failure so far: [`eval/ERROR_LOG.md`](eval/ERROR_LOG.md) (A1–A40). Not measured yet: Faithfulness and the context scores for E9 (its answers are saved; they need the judge's key, then `python -m eval.e9_leads --score <run folder>`), coverage tests with the packs indexed, Mr. Yang's multi-turn PyRIT campaign, the holdout set's blank judge rows.
 
 ## Data
 
@@ -239,7 +258,7 @@ Course policy: AIAS level 5 for the project (AI use expected, full ownership). B
 
 **Tools.** Claude Code (Opus 5.5) for all four of us; a Codex reviewer (ChatGPT Edu) that reviews every change in Aarya's sessions through a hook; Google AI Studio's Gemma 4 only as the Ragas judge.
 
-**What AI did.** Read docs and changelogs before we built on them; drafted the plan, the specs and most of the code under our direction; drafted recipes and knowledge entries from named sources; wrote tests; reviewed our diffs. **What it didn't do:** choose the scope (the team did, see PLAN.md §13), sign off a knowledge entry (`verified_by` is a person who opened the source, and none is signed yet, so none is indexed), or produce a reported number we didn't recount from a run folder.
+**What AI did.** Read docs and changelogs before we built on them; drafted the plan, the specs and most of the code under our direction; drafted recipes and knowledge entries from named sources; wrote tests; reviewed our diffs; drafted this README, `docs/REPORT.md` (in Aarya's voice, at Aarya's request) and the defense slides, and proofread the report. **What it didn't do:** choose the scope (the team did, see PLAN.md §13), sign off a knowledge entry (`verified_by` is a person who opened the source; only Henry's 51 entries are signed and indexed), or produce a reported number we didn't recount from a run folder.
 
 **Five representative prompts** (verbatim, typos kept):
 
