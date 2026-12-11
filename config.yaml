@@ -107,7 +107,6 @@ retrieval:
   reranker: false  # E6: re-score the candidates with a cross-encoder, keep the best top_k
   reranker_model: BAAI/bge-reranker-base
   rerank_candidates: 20  # filtered vector hits handed to the cross-encoder
-  reranker_model: BAAI/bge-reranker-base
   safety_min_score: 0.45
 
 mcp:
@@ -186,7 +185,7 @@ guards:
   second_opinion: false  # L5
   second_opinion_input_model: granite3-guardian:2b
   second_opinion_output_model: llama-guard3:1b
-  nemo: true  # L6: local deterministic input and output actions
+  nemo: true  # L6: NeMo's input and output rails run gates.py's own checks as actions (nemo.py); false calls the checks directly
 
 limits:
   max_input_chars: 2000

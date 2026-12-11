@@ -44,12 +44,12 @@ Card text is already stripped of HTML, links and images by the graph, but render
 
 | Button | Call |
 |---|---|
-| profile Confirm | `await graph.apply_profile_change(thread_id, pending["id"])` with the id of the row **on screen**. It saves the item (a compound like "sesame and banana" as two rows) and clears the proposal only once the database has it. It returns `None` if that proposal is no longer current or the write failed: then change nothing on screen, a newer proposal may be showing |
+| profile Confirm | `await graph.apply_profile_change(thread_id, pending["id"])` with the id of the row **on screen**. It confirms the proposal that `close_turn` already wrote to `profiles.db` (Willem's `profile.propose` with its own id) and clears the chip only once the confirm went through. A compound like "sesame and banana" is one row, scanned and filtered part by part. It returns `None` if that proposal is no longer current or the write failed: then change nothing on screen, a newer proposal may be showing |
 | profile Cancel | `await graph.drop_profile_proposal(thread_id, pending["id"])`: ends only the proposal on screen |
 | pantry Confirm | `await graph.apply_pantry_change(thread_id, pending["id"])` (returns the tool events) |
 | pantry Cancel | `await graph.drop_pantry_change(thread_id, pending["id"])` |
 | profile panel | Load it when the page opens, not when the server starts: `profile.load_profile("local", include_session=False, path=graph.profiles_db(settings))` for the editable list (saved allergies only, **never** the guests), and keep that list as the session's snapshot. On Save, apply only what the user changed against the snapshot: removed items with `profile.remove_via_settings("local", "allergy", item, path=...)`, added ones with `profile.propose(...)` + `profile.confirm(...)` and `source="settings"`. Then reload the snapshot. **The panel is the only place an allergy can be removed** (SAFETY_SPEC §3.2): never wire removal to chat. Guests are shown read-only from `load_profile(...)["guests"]` |
-| New case / app start | `profile.end_session("local", path=...)`: a guest's allergy ends with the session |
+| New case / app start | `profile.end_session("local", path=...)`. A guest's allergy is saved under the case (`profile.proposal_owner(user, thread_id, ...)`, so `local/case/<thread>`), so a new case starts without it; the graph reads it with `profile.for_thread` |
 
 `app/gradio_app.py` (`confirm_profile`, `cancel_profile`, `save_profile`, `profile_fields`, `confirm_pantry`, `new_case`) does exactly this.
 
