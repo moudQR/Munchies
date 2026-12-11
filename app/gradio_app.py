@@ -8,6 +8,14 @@ from urllib.parse import urlparse
 
 import gradio as gr
 import pandas as pd
+import sys
+from pathlib import Path
+from urllib.parse import urlparse
+
+# running `python app/start_all.py` doesn't put src/ on sys.path; do it manually
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
+
+from psychef.config import ROOT, load_config
 
 
 from psychef.recipe import EU14
@@ -223,7 +231,6 @@ async def respond(text, audio_path, history, lead, voice_reply, thread_id):
         guard_table(result),
         calls,
         voice,
-        session,
         session,
         gr.update(visible=profile_change is not None),
         profile_text(profile_change),
